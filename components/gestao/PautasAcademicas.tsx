@@ -7,15 +7,17 @@ import {
 } from "@/lib/notas";
 import { CURSOS_DOCENCIA, type CursoDocenciaSlug } from "@/lib/docencia";
 import type { RegimeCurso } from "@/lib/curriculo";
+import type { TipoPauta } from "@/lib/notas";
 
 export default function PautasAcademicas({ onAction }: { onAction: (m: string) => void }) {
   const [curso, setCurso] = useState<CursoDocenciaSlug>("jornalismo");
   const [regime, setRegime] = useState<RegimeCurso>("diurno");
+  const [tipoPauta, setTipoPauta] = useState<TipoPauta>("frequencia");
   const [lista, setLista] = useState<CadeiraComNotas[] | null>(null);
   const [busy, setBusy] = useState("");
 
   const carregar = () => {
-    listarCadeirasComNotas(curso, regime)
+    listarCadeirasComNotas(curso, regime, tipoPauta)
       .then(setLista)
       .catch(() => setLista([]));
   };
@@ -23,7 +25,7 @@ export default function PautasAcademicas({ onAction }: { onAction: (m: string) =
   useEffect(() => {
     carregar();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [curso, regime]);
+  }, [curso, regime, tipoPauta]);
 
   const publicar = async (cadeiraCodigo: string, publicado: boolean) => {
     setBusy(cadeiraCodigo);
@@ -31,14 +33,14 @@ export default function PautasAcademicas({ onAction }: { onAction: (m: string) =
       const res = await fetch("/api/gestao-notas-publicar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ curso, cadeiraCodigo, regime, publicado }),
+        body: JSON.stringify({ curso, cadeiraCodigo, regime, tipoPauta, publicado }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Falha ao actualizar.");
       onAction(
         publicado
-          ? `Pauta final de ${cadeiraCodigo} aprovada — visível aos estudantes.`
-          : `Pauta final de ${cadeiraCodigo} retirada (só frequência).`
+          ? `Pauta de ${tipoPauta === "admissao" ? "Admissão" : tipoPauta === "frequencia" ? "Frequência" : tipoPauta === "semestral" ? "Semestral" : "Exame Final"} de ${cadeiraCodigo} aprovada — visível aos estudantes.`
+          : `Pauta de ${tipoPauta === "admissao" ? "Admissão" : tipoPauta === "frequencia" ? "Frequência" : tipoPauta === "semestral" ? "Semestral" : "Exame Final"} de ${cadeiraCodigo} retirada.`
       );
       carregar();
     } catch (e) {
@@ -53,7 +55,7 @@ export default function PautasAcademicas({ onAction }: { onAction: (m: string) =
       <div>
         <h2 className="font-semibold text-[15px] text-[#1d2327]">Pautas académicas (aprovação DP)</h2>
         <p className="mt-1 text-sm text-navy-900/60">
-          O docente lança a frequência em tempo real. A pauta final só aparece no painel do
+          O docente lança as notas em tempo real. As pautas só aparecem no painel do
           estudante e em /pautas depois de aprovar aqui.
         </p>
       </div>
@@ -77,6 +79,16 @@ export default function PautasAcademicas({ onAction }: { onAction: (m: string) =
         >
           <option value="diurno">Diurno</option>
           <option value="pos-laboral">Pós-laboral</option>
+        </select>
+        <select
+          value={tipoPauta}
+          onChange={(e) => setTipoPauta(e.target.value as TipoPauta)}
+          className="border border-navy-100 bg-white px-3 py-2 text-sm"
+        >
+          <option value="admissao">Pauta de Admissão</option>
+          <option value="frequencia">Pauta de Frequência</option>
+          <option value="semestral">Pauta Semestral</option>
+          <option value="exame_final">Pauta de Exame Final</option>
         </select>
       </div>
 

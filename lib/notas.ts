@@ -245,14 +245,16 @@ export type CadeiraComNotas = {
  */
 export async function listarCadeirasComNotas(
   curso: CursoDocenciaSlug,
-  regime: RegimeCurso
+  regime: RegimeCurso,
+  tipoPauta: TipoPauta = "frequencia"
 ): Promise<CadeiraComNotas[] | null> {
   const supabase = createBrowserSupabase();
   const { data, error } = await supabase
     .from("estudantes_notas")
     .select("cadeira_codigo, cadeira_nome, ano, semestre, publicado")
     .eq("curso", curso)
-    .eq("regime", regime);
+    .eq("regime", regime)
+    .eq("tipo_pauta", tipoPauta);
   if (error) {
     if (isMissingTable(error)) return null;
     throw error;

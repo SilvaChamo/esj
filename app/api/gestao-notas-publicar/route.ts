@@ -30,6 +30,7 @@ export async function POST(request: Request) {
   const curso = String(body?.curso || "");
   const cadeiraCodigo = String(body?.cadeiraCodigo || "");
   const regime = body?.regime === "pos-laboral" ? "pos-laboral" : "diurno";
+  const tipoPauta = body?.tipoPauta || "frequencia";
   const publicado = body?.publicado !== false;
 
   if (!curso || !cadeiraCodigo) {
@@ -49,7 +50,8 @@ export async function POST(request: Request) {
     .update({ publicado, updated_at: new Date().toISOString() }, { count: "exact" })
     .eq("curso", curso)
     .eq("cadeira_codigo", cadeiraCodigo)
-    .eq("regime", regime);
+    .eq("regime", regime)
+    .eq("tipo_pauta", tipoPauta);
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 });
