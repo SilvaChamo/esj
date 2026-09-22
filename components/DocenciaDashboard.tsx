@@ -111,6 +111,10 @@ export default function DocenciaDashboard({
   const [cadeiraEditando, setCadeiraEditando] = useState<CadeiraAtribuida | null>(null);
   const [planoAnaliticoForm, setPlanoAnaliticoForm] = useState("");
   const [guardandoPlano, setGuardandoPlano] = useState(false);
+
+  // Tipo de pauta selecionado para lançamento de notas
+  const [tipoPautaSel, setTipoPautaSel] = useState<"admissao" | "frequencia" | "semestral" | "exame_final">("frequencia");
+  const [menuNotasAberto, setMenuNotasAberto] = useState(false);
   const [buscaEstudante, setBuscaEstudante] = useState("");
   const [resultadosBusca, setResultadosBusca] = useState<EstudanteBusca[]>([]);
   const [buscandoEstudante, setBuscandoEstudante] = useState(false);
@@ -566,20 +570,84 @@ export default function DocenciaDashboard({
             {!isSidebarCollapsed && <span>Minhas Cadeiras</span>}
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              setSection("notas");
-              setIsMobileMenuOpen(false);
-            }}
-            className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "notas"
-                ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
-                : "text-white/70 hover:bg-white/5 hover:text-white"
-              }`}
-          >
-            <ClipboardList size={20} className="shrink-0" />
-            {!isSidebarCollapsed && <span>Lançar Notas</span>}
-          </button>
+          <div>
+            <button
+              type="button"
+              onClick={() => setMenuNotasAberto((v) => !v)}
+              className={`w-full flex items-center justify-between px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "notas"
+                  ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
+                  : "text-white/70 hover:bg-white/5 hover:text-white"
+                }`}
+            >
+              <div className="flex items-center gap-3">
+                <ClipboardList size={20} className="shrink-0" />
+                {!isSidebarCollapsed && <span>Lançar Notas</span>}
+              </div>
+              {!isSidebarCollapsed &&
+                (menuNotasAberto ? <ChevronDown size={16} /> : <ChevronRight size={16} />)}
+            </button>
+
+            {menuNotasAberto && !isSidebarCollapsed && (
+              <div className="ml-4 pl-3 border-l border-white/15 space-y-1 mt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTipoPautaSel("admissao");
+                    setSection("notas");
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className={`w-full text-left px-3 py-2 text-xs font-semibold rounded transition-colors ${section === "notas" && tipoPautaSel === "admissao"
+                      ? "bg-sky/20 text-sky-300"
+                      : "text-white/60 hover:bg-white/5 hover:text-white"
+                    }`}
+                >
+                  Pauta de Admissão
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTipoPautaSel("frequencia");
+                    setSection("notas");
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className={`w-full text-left px-3 py-2 text-xs font-semibold rounded transition-colors ${section === "notas" && tipoPautaSel === "frequencia"
+                      ? "bg-sky/20 text-sky-300"
+                      : "text-white/60 hover:bg-white/5 hover:text-white"
+                    }`}
+                >
+                  Pauta de Frequência
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTipoPautaSel("semestral");
+                    setSection("notas");
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className={`w-full text-left px-3 py-2 text-xs font-semibold rounded transition-colors ${section === "notas" && tipoPautaSel === "semestral"
+                      ? "bg-sky/20 text-sky-300"
+                      : "text-white/60 hover:bg-white/5 hover:text-white"
+                    }`}
+                >
+                  Pauta Semestral
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTipoPautaSel("exame_final");
+                    setSection("notas");
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className={`w-full text-left px-3 py-2 text-xs font-semibold rounded transition-colors ${section === "notas" && tipoPautaSel === "exame_final"
+                      ? "bg-sky/20 text-sky-300"
+                      : "text-white/60 hover:bg-white/5 hover:text-white"
+                    }`}
+                >
+                  Pauta de Exame Final
+                </button>
+              </div>
+            )}
+          </div>
 
           <button
             type="button"
@@ -647,7 +715,7 @@ export default function DocenciaDashboard({
               {section === "partilhar" && "Publicar Novo Material de Ensino"}
               {section === "gerir" && "Gestão e Remoção de Ficheiros"}
               {section === "cadeiras" && "Minhas Cadeiras Leccionadas"}
-              {section === "notas" && "Lançamento de Notas & Pautas"}
+              {section === "notas" && `Lançamento de Notas — ${tipoPautaSel === "admissao" ? "Pauta de Admissão" : tipoPautaSel === "frequencia" ? "Pauta de Frequência" : tipoPautaSel === "semestral" ? "Pauta Semestral" : "Pauta de Exame Final"}`}
             </h2>
             <span className="text-[11px] font-bold tracking-widest text-sky uppercase mt-0.5 block">
               Docência · ESJ

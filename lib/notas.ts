@@ -6,6 +6,8 @@ import { calcularFrequencia, type EstadoFrequencia, type ResultadoNota } from "@
 
 export type { ResultadoNota } from "@/lib/notas-formula";
 
+export type TipoPauta = "admissao" | "frequencia" | "semestral" | "exame_final";
+
 export type NotaEstudante = {
   id: string;
   estudanteId: string;
@@ -17,6 +19,7 @@ export type NotaEstudante = {
   regime: RegimeCurso;
   ano: number;
   semestre: number;
+  tipoPauta: TipoPauta;
   teste1: number | null;
   teste2: number | null;
   trabalho: number | null;
@@ -44,6 +47,7 @@ type NotaRow = {
   regime: RegimeCurso;
   ano: number;
   semestre: number;
+  tipo_pauta: TipoPauta;
   teste1: number | null;
   teste2: number | null;
   trabalho: number | null;
@@ -77,6 +81,7 @@ function deLinha(row: NotaRow): NotaEstudante {
     regime: row.regime,
     ano: row.ano,
     semestre: row.semestre,
+    tipoPauta: row.tipo_pauta,
     teste1: row.teste1,
     teste2: row.teste2,
     trabalho: row.trabalho,
