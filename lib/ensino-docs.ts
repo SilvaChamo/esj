@@ -68,16 +68,16 @@ export const MINUTAS: DocLink[] = [
 ];
 
 export const REGULAMENTOS: DocLink[] = [
-  { label: "Regulamento de Taxas de serviço académico" },
-  { label: "Regulamento Pedagógico" },
-  { label: "Regulamento de Estágio" },
-  { label: "Regulamento de culminação de curso" },
+  { label: "Regulamento de Taxas de serviço académico" }, // TODO: Adicionar href quando o documento estiver disponível
+  { label: "Regulamento Pedagógico" }, // TODO: Adicionar href quando o documento estiver disponível
+  { label: "Regulamento de Estágio" }, // TODO: Adicionar href quando o documento estiver disponível
+  { label: "Regulamento de culminação de curso" }, // TODO: Adicionar href quando o documento estiver disponível
   {
     label: "Regulamento – Tipo de Delegação Académica",
     href: "https://esj.ac.mz/wp-content/uploads/2026/05/Regulamento-Tipo-da-DAM-BR.pdf",
   },
-  { label: "Currículo dos Cursos da ESJ" },
-  { label: "Normas de citação" },
+  { label: "Currículo dos Cursos da ESJ" }, // TODO: Adicionar href quando o documento estiver disponível
+  { label: "Normas de citação" }, // TODO: Adicionar href quando o documento estiver disponível
 ];
 
 export const DOC_SECOES: DocSecao[] = [

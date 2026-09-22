@@ -295,24 +295,52 @@ export default function EstudanteDashboard({
     e.preventDefault();
     setErroConfig(null);
     setSucessoConfig(null);
+
+    // Validação dos campos
+    if (!nomeForm.trim()) {
+      setErroConfig("O nome é obrigatório.");
+      return;
+    }
+    if (!emailForm.trim()) {
+      setErroConfig("O email é obrigatório.");
+      return;
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(emailForm)) {
+      setErroConfig("Por favor insira um email válido.");
+      return;
+    }
+    if (telefoneForm && telefoneForm.trim() && !/^\+?\d{9,15}$/.test(telefoneForm.replace(/\s/g, ""))) {
+      setErroConfig("Por favor insira um número de telefone válido (9-15 dígitos).");
+      return;
+    }
+    if (biForm && biForm.trim() && biForm.trim().length < 6) {
+      setErroConfig("O número de BI deve ter pelo menos 6 caracteres.");
+      return;
+    }
+    if (emergenciaTelefoneForm && emergenciaTelefoneForm.trim() && !/^\+?\d{9,15}$/.test(emergenciaTelefoneForm.replace(/\s/g, ""))) {
+      setErroConfig("Por favor insira um número de telefone de emergência válido (9-15 dígitos).");
+      return;
+    }
+
     setLoadingConfig(true);
 
     try {
       const perfilAtualizado: PerfilUtilizador = {
         ...perfil,
         tipo: "estudante",
-        nome: nomeForm,
-        email: emailForm,
+        nome: nomeForm.trim(),
+        email: emailForm.trim().toLowerCase(),
         numeroEstudante: perfil?.numeroEstudante || "",
         curso: perfil?.curso || curso,
         regime: perfil?.regime || regime,
         regularizado: perfil?.regularizado !== false,
         avatar_url: perfil?.avatar_url,
-        ...(telefoneForm && { telefone: telefoneForm }),
-        ...(biForm && { bi: biForm }),
-        ...(enderecoForm && { endereco: enderecoForm }),
-        ...(emergenciaNomeForm && { emergenciaNome: emergenciaNomeForm }),
-        ...(emergenciaTelefoneForm && { emergenciaTelefone: emergenciaTelefoneForm }),
+        ...(telefoneForm && { telefone: telefoneForm.trim() }),
+        ...(biForm && { bi: biForm.trim() }),
+        ...(enderecoForm && { endereco: enderecoForm.trim() }),
+        ...(emergenciaNomeForm && { emergenciaNome: emergenciaNomeForm.trim() }),
+        ...(emergenciaTelefoneForm && { emergenciaTelefone: emergenciaTelefoneForm.trim() }),
       } as PerfilUtilizador;
 
       savePerfilActual(perfilAtualizado);
@@ -321,15 +349,15 @@ export default function EstudanteDashboard({
       const supabase = createBrowserSupabase();
       if (supabase) {
         await supabase.auth.updateUser({
-          email: emailForm !== perfil?.email ? emailForm : undefined,
+          email: emailForm.trim().toLowerCase() !== perfil?.email ? emailForm.trim().toLowerCase() : undefined,
           data: {
-            full_name: nomeForm,
-            nome: nomeForm,
-            telefone: telefoneForm,
-            bi: biForm,
-            endereco: enderecoForm,
-            emergencia_nome: emergenciaNomeForm,
-            emergencia_telefone: emergenciaTelefoneForm,
+            full_name: nomeForm.trim(),
+            nome: nomeForm.trim(),
+            telefone: telefoneForm ? telefoneForm.trim() : undefined,
+            bi: biForm ? biForm.trim() : undefined,
+            endereco: enderecoForm ? enderecoForm.trim() : undefined,
+            emergencia_nome: emergenciaNomeForm ? emergenciaNomeForm.trim() : undefined,
+            emergencia_telefone: emergenciaTelefoneForm ? emergenciaTelefoneForm.trim() : undefined,
           },
         });
       }
@@ -348,13 +376,29 @@ export default function EstudanteDashboard({
     setErroConfig(null);
     setSucessoConfig(null);
 
+    // Validação dos campos
+    if (!senhaAtualForm.trim()) {
+      setErroConfig("Por favor insira a palavra-passe atual.");
+      return;
+    }
+    if (!novaSenhaForm.trim()) {
+      setErroConfig("Por favor insira a nova palavra-passe.");
+      return;
+    }
     if (novaSenhaForm.length < 6) {
       setErroConfig("A nova palavra-passe deve ter pelo menos 6 caracteres.");
       return;
     }
-
+    if (!confirmarSenhaForm.trim()) {
+      setErroConfig("Por favor confirme a nova palavra-passe.");
+      return;
+    }
     if (novaSenhaForm !== confirmarSenhaForm) {
       setErroConfig("A nova palavra-passe e a confirmação não coincidem.");
+      return;
+    }
+    if (senhaAtualForm === novaSenhaForm) {
+      setErroConfig("A nova palavra-passe deve ser diferente da atual.");
       return;
     }
 

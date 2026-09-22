@@ -41,7 +41,7 @@ export default function DocumentosEnsino() {
   const [ler, setLer] = useState<DocLink | null>(null);
 
   const escolher = (id: string) => {
-    router.replace(`/documentos?sec=${id}`, { scroll: false });
+    router.push(`/documentos?sec=${id}`, { scroll: false });
   };
 
   const baixar = async (doc: DocLink) => {

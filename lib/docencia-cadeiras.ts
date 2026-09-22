@@ -11,6 +11,7 @@ export type CadeiraAtribuida = {
   cadeiraNome: string;
   ano: number | null;
   semestre: number | null;
+  planoAnaliticoUrl?: string;
 };
 
 type CadeiraAtribuidaRow = {
@@ -21,6 +22,7 @@ type CadeiraAtribuidaRow = {
   cadeira_nome: string;
   ano: number | null;
   semestre: number | null;
+  plano_analitico_url?: string;
 };
 
 function deLinha(row: CadeiraAtribuidaRow): CadeiraAtribuida {
@@ -32,6 +34,7 @@ function deLinha(row: CadeiraAtribuidaRow): CadeiraAtribuida {
     cadeiraNome: row.cadeira_nome,
     ano: row.ano,
     semestre: row.semestre,
+    planoAnaliticoUrl: row.plano_analitico_url,
   };
 }
 

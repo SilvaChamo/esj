@@ -444,9 +444,6 @@ export default function Cadeiras() {
   return (
     <>
     <div className="space-y-6">
-      {/* Botão oculto para acionamento a partir do cabeçalho do painel */}
-      <button id="btn-criar-cadeira-modal" type="button" onClick={abrirModal} className="hidden" />
-
       <div className="bg-white border border-navy-100">
         <div className="px-6 py-4 border-b border-navy-100 flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
           {/* Título faz sempre parte da estrutura — ao seleccionar, as acções

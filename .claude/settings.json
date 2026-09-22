@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(awk 'NR==1927,NR==2033' /Users/imac/Desktop/APP/ESJ/components/gestao/GestaoDashboard.tsx)"
+    ]
+  }
+}

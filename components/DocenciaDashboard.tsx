@@ -20,6 +20,7 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  Pencil,
   Plus,
   Save,
   Search,
@@ -104,6 +105,12 @@ export default function DocenciaDashboard({
   // Formulário de lançamento de notas
   const [cadeiraNotaSel, setCadeiraNotaSel] = useState("");
   const [regimeNotaSel, setRegimeNotaSel] = useState<"diurno" | "pos-laboral">("diurno");
+
+  // Modal de edição de plano analítico
+  const [modalPlanoAberto, setModalPlanoAberto] = useState(false);
+  const [cadeiraEditando, setCadeiraEditando] = useState<CadeiraAtribuida | null>(null);
+  const [planoAnaliticoForm, setPlanoAnaliticoForm] = useState("");
+  const [guardandoPlano, setGuardandoPlano] = useState(false);
   const [buscaEstudante, setBuscaEstudante] = useState("");
   const [resultadosBusca, setResultadosBusca] = useState<EstudanteBusca[]>([]);
   const [buscandoEstudante, setBuscandoEstudante] = useState(false);
@@ -394,6 +401,37 @@ export default function DocenciaDashboard({
       carregarMateriais();
     } catch (err) {
       setToast(cmsError(err));
+    }
+  };
+
+  const abrirModalPlano = (cadeira: CadeiraAtribuida) => {
+    setCadeiraEditando(cadeira);
+    setPlanoAnaliticoForm("");
+    setModalPlanoAberto(true);
+  };
+
+  const guardarPlanoAnalitico = async () => {
+    if (!cadeiraEditando) return;
+    setGuardandoPlano(true);
+    setToast(null);
+    try {
+      const res = await fetch("/api/docencia-plano-analitico", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          curso: cadeiraEditando.curso,
+          cadeiraCodigo: cadeiraEditando.cadeiraCodigo,
+          planoAnalitico: planoAnaliticoForm.trim(),
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || "Não foi possível guardar o plano analítico.");
+      setToast("Plano analítico guardado com sucesso!");
+      setModalPlanoAberto(false);
+    } catch (err) {
+      setToast(err instanceof Error ? err.message : "Não foi possível guardar o plano analítico.");
+    } finally {
+      setGuardandoPlano(false);
     }
   };
 
@@ -847,9 +885,20 @@ export default function DocenciaDashboard({
                           {c.ano && c.semestre ? ` · ${c.ano}º Ano · ${c.semestre}º Semestre` : ""}
                         </p>
                       </div>
-                      <span className="shrink-0 px-2.5 py-1 bg-leaf/10 text-leaf text-[11px] font-bold rounded border border-leaf/30">
-                        Atribuída
-                      </span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => abrirModalPlano(c)}
+                          title="Editar Plano Analítico"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky/10 text-sky text-[11px] font-bold rounded border border-sky/30 hover:bg-sky/20 transition-colors"
+                        >
+                          <Pencil size={12} />
+                          <span>Plano Analítico</span>
+                        </button>
+                        <span className="shrink-0 px-2.5 py-1 bg-leaf/10 text-leaf text-[11px] font-bold rounded border border-leaf/30">
+                          Atribuída
+                        </span>
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -1171,6 +1220,69 @@ export default function DocenciaDashboard({
                 modo="modal"
                 onClose={() => setLer(null)}
               />
+            </div>
+          </div>
+        )}
+
+        {/* Modal de Edição de Plano Analítico */}
+        {modalPlanoAberto && cadeiraEditando && (
+          <div className="fixed inset-0 z-[190] bg-black/50 flex items-center justify-center p-4">
+            <div className="bg-white rounded-lg shadow-xl border border-navy-100 w-full max-w-2xl p-6 space-y-4">
+              <div className="flex items-center justify-between border-b border-navy-100 pb-3">
+                <h3 className="font-serif font-bold text-navy-900 text-base flex items-center gap-2">
+                  <Pencil size={18} className="text-sky" />
+                  Plano Analítico - {cadeiraEditando.cadeiraNome}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setModalPlanoAberto(false)}
+                  className="text-navy-900/50 hover:text-navy-900"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-xs font-bold text-navy-900 mb-1">
+                    URL do Plano Analítico
+                  </label>
+                  <input
+                    type="url"
+                    value={planoAnaliticoForm}
+                    onChange={(e) => setPlanoAnaliticoForm(e.target.value)}
+                    placeholder="https://..."
+                    className="w-full p-2.5 bg-cream/40 border border-navy-100 rounded text-xs text-navy-900 focus:outline-none focus:border-sky"
+                  />
+                  <p className="text-[11px] text-navy-900/45 mt-1">
+                    Insira o link para o documento do plano analítico desta cadeira (PDF, Word, etc.).
+                  </p>
+                </div>
+
+                {toast && (
+                  <p className={`text-xs font-semibold ${toast.includes("sucesso") ? "text-leaf" : "text-crimson"}`}>
+                    {toast}
+                  </p>
+                )}
+
+                <div className="flex items-center justify-end gap-2 pt-3 border-t border-navy-100">
+                  <button
+                    type="button"
+                    onClick={() => setModalPlanoAberto(false)}
+                    className="px-3 py-2 border border-navy-100 text-xs font-semibold rounded text-navy-900/70 hover:bg-cream"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    disabled={guardandoPlano}
+                    onClick={() => void guardarPlanoAnalitico()}
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-navy-900 hover:bg-sky text-white text-xs font-bold rounded shadow-sm disabled:opacity-60 transition-colors"
+                  >
+                    {guardandoPlano ? "A guardar…" : "Guardar Plano"}
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         )}

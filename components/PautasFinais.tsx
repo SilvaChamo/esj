@@ -5,6 +5,7 @@ import { ClipboardList } from "lucide-react";
 import type { CursoDocenciaSlug } from "@/lib/docencia";
 import { getCurriculoPorCurso, type RegimeCurso } from "@/lib/curriculo";
 import { listarPautaFinalPublica, listarPautaFinalPublicaCurso, type NotaEstudante } from "@/lib/notas";
+import { separarNome } from "@/lib/admissao";
 
 const REGIMES: { valor: RegimeCurso; label: string }[] = [
   { valor: "diurno", label: "Diurno" },
@@ -203,44 +204,49 @@ export default function PautasFinais({
                       <th className="p-3 text-center w-12">#</th>
                       {!cadeiraSel && <th className="p-3">Cadeira</th>}
                       <th className="p-3">Nº Estudante</th>
-                      <th className="p-3">Nome Completo</th>
+                      <th className="p-3">APELIDO</th>
+                      <th className="p-3">1º e 2º Nome</th>
                       <th className="p-3 text-center">Nota de Frequência</th>
                       <th className="p-3 text-center">Exame Normal</th>
                       <th className="p-3 text-center">Exame Recorrência</th>
                       <th className="p-3 text-center">Média</th>
-                      <th className="p-3 text-center">Observação</th>
+                      <th className="p-3 text-center">Situação</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-navy-100">
-                    {pautaVisivel.map((e, idx) => (
-                      <tr key={e.id} className={idx % 2 === 1 ? "bg-cream/40" : "bg-white"}>
-                        <td className="p-3 text-center font-bold">{idx + 1}</td>
-                        {!cadeiraSel && (
-                          <td className="p-3 text-navy-900/70">{e.cadeiraNome}</td>
-                        )}
-                        <td className="p-3 font-mono font-bold text-sky">{e.numeroEstudante}</td>
-                        <td className="p-3">{e.nomeEstudante}</td>
-                        <td className="p-3 text-center font-bold">
-                          {e.notaFrequencia?.toFixed(1) ?? "-"}
-                        </td>
-                        <td className="p-3 text-center">{e.exameNormal?.toFixed(1) ?? "-"}</td>
-                        <td className="p-3 text-center">{e.exameRecorrencia?.toFixed(1) ?? "-"}</td>
-                        <td className="p-3 text-center font-bold">{e.mediaFinal?.toFixed(1) ?? "-"}</td>
-                        <td className="p-3 text-center">
-                          <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                              e.resultado === "Aprovado"
-                                ? "bg-leaf/20 text-leaf"
-                                : e.resultado === "Reprovado" || e.resultado === "Excluído"
-                                ? "bg-crimson/20 text-crimson"
-                                : "bg-amber-100 text-amber-800"
-                            }`}
-                          >
-                            {e.resultado}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
+                    {pautaVisivel.map((e, idx) => {
+                      const { apelido, nome } = separarNome(e.nomeEstudante);
+                      return (
+                        <tr key={e.id} className={idx % 2 === 1 ? "bg-cream/40" : "bg-white"}>
+                          <td className="p-3 text-center font-bold">{idx + 1}</td>
+                          {!cadeiraSel && (
+                            <td className="p-3 text-navy-900/70">{e.cadeiraCodigo}</td>
+                          )}
+                          <td className="p-3 font-mono font-bold text-sky">{e.numeroEstudante}</td>
+                          <td className="p-3 font-bold uppercase">{apelido}</td>
+                          <td className="p-3">{nome}</td>
+                          <td className="p-3 text-center font-bold">
+                            {e.notaFrequencia?.toFixed(1) ?? "-"}
+                          </td>
+                          <td className="p-3 text-center">{e.exameNormal?.toFixed(1) ?? "-"}</td>
+                          <td className="p-3 text-center">{e.exameRecorrencia?.toFixed(1) ?? "-"}</td>
+                          <td className="p-3 text-center font-bold">{e.mediaFinal?.toFixed(1) ?? "-"}</td>
+                          <td className="p-3 text-center">
+                            <span
+                              className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                e.resultado === "Aprovado"
+                                  ? "bg-leaf/20 text-leaf"
+                                  : e.resultado === "Reprovado" || e.resultado === "Excluído"
+                                  ? "bg-crimson/20 text-crimson"
+                                  : "bg-amber-100 text-amber-800"
+                              }`}
+                            >
+                              {e.resultado}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>

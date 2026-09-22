@@ -17,6 +17,10 @@ export type CadeiraCurriculo = {
   notaFinal?: number;
   resultado?: "Aprovado" | "Em Frequência" | "Reprovado" | "Excluído";
   anoConclusao?: string;
+  // Campos de teste/demonstração - usados apenas para dados de exemplo no currículo estático.
+  // Quando as notas reais forem lançadas pelos docentes na tabela estudantes_notas,
+  // esses valores serão substituídos pelos dados reais do Supabase.
+  // Estes campos servem para mostrar como o sistema funciona antes da implementação completa.
   teste1?: number;
   teste2?: number;
   trabalho?: number;
