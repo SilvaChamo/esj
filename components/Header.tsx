@@ -47,43 +47,49 @@ const menu: MenuItem[] = [
       {
         label: "Calendário Académico",
         href: "/calendario",
-        description: "Datas oficiais de inscrições, exames de admissão e início do ano lectivo.",
+        description: "Datas oficiais de inscrições, exames de admissão e início do ano lectivo",
         cta: "Ver calendário",
       },
       {
         label: "Admissões",
-        href: "/inscricoes",
-        description: "Como concorrer à ESJ: prazos, requisitos e estado das inscrições.",
-        cta: "Ver admissões",
+        href: "/inscricao",
+        description: "Preencha o boletim, anexe os documentos e guarde o protocolo para o exame",
+        cta: "Inscreva-se",
+      },
+      {
+        label: "Pauta de Exames",
+        href: "/exames",
+        description: "Escola, júri e sala onde cada candidato realiza o exame de admissão",
+        cta: "Ver pauta",
       },
       {
         label: "Resultados de Admissão",
         href: "/resultados",
-        description: "Consulte os resultados publicados dos exames de admissão por curso e regime.",
+        description: "Consulte os resultados publicados dos exames de admissão por curso e regime",
         cta: "Ver resultados",
       },
       {
         label: "Pautas Finais",
         href: "/pautas",
-        description: "Pautas finais das cadeiras publicadas pelo registo académico, por curso e cadeira.",
+        description: "Pautas finais das cadeiras publicadas pelo registo académico, por curso e cadeira",
         cta: "Ver pautas",
       },
       {
         label: "Portal do Estudante",
         href: "/estudantes",
-        description: "Aceda aos materiais de estudo, pautas de frequências, calendário e minutas da ESJ.",
+        description: "Aceda aos materiais de estudo, pautas de frequências, calendário e minutas da ESJ",
         cta: "Entrar no portal",
       },
       {
         label: "Painel do Docente",
         href: "/docencia",
-        description: "Área de publicação e gestão de materiais pedagógicos para professores.",
+        description: "Área de publicação e gestão de materiais pedagógicos para professores",
         cta: "Ver painel",
       },
       {
         label: "Estudantes internacionais",
         href: "/estudantes-internacionais",
-        description: "Acolhimento, intercâmbio e candidatura para estudantes de outros países.",
+        description: "Acolhimento, intercâmbio e candidatura para estudantes de outros países",
         cta: "Saber mais",
       },
     ],
@@ -96,37 +102,37 @@ const menu: MenuItem[] = [
       {
         label: "Linhas de Pesquisa",
         href: "/investigacao/linhas-de-pesquisa",
-        description: "Áreas e temas de investigação em curso na Escola Superior de Jornalismo.",
+        description: "Áreas e temas de investigação em curso na Escola Superior de Jornalismo",
         cta: "Ver linhas de pesquisa",
       },
       {
         label: "Projectos",
         href: "/investigacao/projectos",
-        description: "Projectos de investigação e parcerias científicas em desenvolvimento.",
+        description: "Projectos de investigação e parcerias científicas em desenvolvimento",
         cta: "Ver projectos",
       },
       {
         label: "Centro de Pesquisa em Ciências da Comunicação da Informação",
         href: "/investigacao/centro-de-pesquisa",
-        description: "Missão, actividades e publicações do centro de pesquisa da ESJ.",
+        description: "Missão, actividades e publicações do centro de pesquisa da ESJ",
         cta: "Conhecer o centro",
       },
       {
         label: "Biblioteca",
         href: "/biblioteca-virtual",
-        description: "Acervo científico e materiais de apoio à investigação, por curso.",
+        description: "Acervo científico e materiais de apoio à investigação, por curso",
         cta: "Aceder à biblioteca",
       },
       {
         label: "Política de Investigação",
         href: "/investigacao/politica-de-investigacao",
-        description: "Princípios e regras que orientam a actividade de investigação na ESJ.",
+        description: "Princípios e regras que orientam a actividade de investigação na ESJ",
         cta: "Ver política",
       },
       {
         label: "Política de Publicação",
         href: "/investigacao/politica-de-publicacao",
-        description: "Critérios e procedimentos para publicação científica na ESJ.",
+        description: "Critérios e procedimentos para publicação científica na ESJ",
         cta: "Ver política",
       },
     ],
@@ -463,7 +469,7 @@ export default function Header() {
                           href={child.href}
                           className="group/card block border border-navy-100 p-4 hover:border-sky hover:bg-cream transition-colors"
                         >
-                          <h3 className="text-sm font-bold text-navy-900 group-hover/card:text-crimson transition-colors">
+                          <h3 className="text-sm font-bold text-navy-900">
                             {child.label}
                           </h3>
                           {child.description && (

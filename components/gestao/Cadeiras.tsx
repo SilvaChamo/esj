@@ -13,6 +13,7 @@ import {
   type CadeiraOverride,
   type CadeiraRemovida,
 } from "@/lib/docencia-cadeiras";
+import { proximoCodigo } from "@/lib/codigos-cadeiras";
 
 type ContaDocente = { id: string; email: string | null; nome: string | null };
 type CadeiraAtribuidaRow = { curso: string; cadeira_codigo: string };
@@ -37,7 +38,7 @@ export default function Cadeiras() {
   const catalogo = useMemo(() => montarCatalogo(extras, overrides), [extras, overrides]);
 
   const [busca, setBusca] = useState("");
-  const [cursoFiltro, setCursoFiltro] = useState("todos");
+  const [cursoFiltro, setCursoFiltro] = useState<string>(CURSOS_DOCENCIA[0].slug);
   const [anoFiltro, setAnoFiltro] = useState("todos");
   const [semestreFiltro, setSemestreFiltro] = useState("todos");
   const [verEliminadas, setVerEliminadas] = useState(false);
@@ -126,11 +127,27 @@ export default function Cadeiras() {
     setToastDocente(null);
   };
 
+  /** O código a seguir à última cadeira do curso, ano e semestre escolhidos. */
+  const sugerirCodigo = (curso: string, ano: string, semestre: string) => {
+    const doCurso = [
+      ...(catalogo.find((g) => g.curso === curso)?.cadeiras ?? []),
+      ...eliminadas.filter((c) => c.curso === curso).map((c) => ({ ...c, codigo: c.codigoActual })),
+    ];
+    return proximoCodigo(doCurso, Number(ano), Number(semestre));
+  };
+
+  /** Ao mudar curso, ano ou semestre, a proposta acompanha — sem pisar um código escrito à mão. */
+  const actualizarProposta = (curso: string, ano: string, semestre: string) => {
+    if (editando) return;
+    if (codigoNovo && codigoNovo !== sugerirCodigo(cursoNovo, anoNovo, semestreNovo)) return;
+    setCodigoNovo(sugerirCodigo(curso, ano, semestre));
+  };
+
   const abrirModal = () => {
     setEditando(null);
     setCursoNovo(cursoFiltro !== "todos" ? (cursoFiltro as CursoDocenciaSlug) : CURSOS_DOCENCIA[0].slug);
     setNomeNovo("");
-    setCodigoNovo("");
+    setCodigoNovo(sugerirCodigo(cursoFiltro, "1", "1"));
     setAnoNovo("1");
     setSemestreNovo("1");
     setToast(null);
@@ -157,7 +174,7 @@ export default function Cadeiras() {
   };
 
   const abrirModalEdicaoBase = (curso: CursoDocenciaSlug, cad: CadeiraCatalogo) => {
-    setEditando({ tipo: "base", curso, codigoOriginal: cad.codigo });
+    setEditando({ tipo: "base", curso, codigoOriginal: cad.codigoBase ?? cad.codigo });
     setCursoNovo(curso);
     setNomeNovo(cad.nome);
     setCodigoNovo(cad.codigo);
@@ -273,7 +290,7 @@ export default function Cadeiras() {
       }
 
       const cursoFinal = editando?.tipo === "base" ? editando.curso : cursoNovo;
-      const codigoFinal = editando?.tipo === "base" ? editando.codigoOriginal : codigo;
+      const codigoFinal = codigo;
       if (editando?.tipo === "base") {
         await pedir("/api/cadeiras-base", {
           method: "PUT",
@@ -339,7 +356,7 @@ export default function Cadeiras() {
       return;
     try {
       await pedir(
-        `/api/cadeiras-base?curso=${encodeURIComponent(curso)}&codigo=${encodeURIComponent(cad.codigo)}`,
+        `/api/cadeiras-base?curso=${encodeURIComponent(curso)}&codigo=${encodeURIComponent(cad.codigoBase ?? cad.codigo)}`,
         { method: "DELETE" }
       );
       carregarTudo();
@@ -393,7 +410,7 @@ export default function Cadeiras() {
     if (!window.confirm(`Eliminar/esconder ${selecionadas.size} cadeira(s) selecionada(s)?`)) return;
     const extrasPorChaveAtual = new Map(extras.map((e) => [`${e.curso}::${e.codigo}`, e]));
     const alvos = catalogo
-      .flatMap((g) => g.cadeiras.map((c) => ({ curso: g.curso, codigo: c.codigo })))
+      .flatMap((g) => g.cadeiras.map((c) => ({ curso: g.curso, codigo: c.codigo, codigoBase: c.codigoBase })))
       .filter((c) => selecionadas.has(`${c.curso}::${c.codigo}`));
     try {
       await Promise.all(
@@ -402,7 +419,7 @@ export default function Cadeiras() {
           return extra
             ? pedir(`/api/cadeiras-adicionais?id=${encodeURIComponent(extra.id)}`, { method: "DELETE" })
             : pedir(
-                `/api/cadeiras-base?curso=${encodeURIComponent(c.curso)}&codigo=${encodeURIComponent(c.codigo)}`,
+                `/api/cadeiras-base?curso=${encodeURIComponent(c.curso)}&codigo=${encodeURIComponent(c.codigoBase ?? c.codigo)}`,
                 { method: "DELETE" }
               );
         })
@@ -444,12 +461,14 @@ export default function Cadeiras() {
   return (
     <>
     <div className="space-y-6">
+      {/* Accionado por «Adicionar Cadeira», na barra do topo da gestão */}
+      <button id="btn-criar-cadeira-modal" type="button" onClick={abrirModal} className="hidden" />
       <div className="bg-white border border-navy-100">
-        <div className="px-6 py-4 border-b border-navy-100 flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
+        <div className="px-6 py-4 border-b border-navy-100 flex items-center gap-3 justify-between overflow-x-auto">
           {/* Título faz sempre parte da estrutura — ao seleccionar, as acções
               em lote aparecem ao lado dele, sem inserir um bloco novo que
               empurre o resto da página. */}
-          <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center gap-3 shrink-0">
             <h2 className="font-serif text-lg font-bold text-navy-900">Cadeiras</h2>
             {selecionadas.size > 0 && (
               <div className="flex items-center gap-3 text-xs">
@@ -483,8 +502,8 @@ export default function Cadeiras() {
               </div>
             )}
           </div>
-          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
-            <div className="relative w-full sm:w-64">
+          <div className="flex items-center justify-end gap-2 min-w-0 flex-1">
+            <div className="relative flex-1 min-w-[140px] max-w-64">
               <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-navy-900/40" />
               <input
                 type="text"
@@ -500,9 +519,8 @@ export default function Cadeiras() {
             <select
               value={cursoFiltro}
               onChange={(e) => setCursoFiltro(e.target.value)}
-              className="w-full sm:w-auto border border-navy-100 px-3 h-9 text-xs outline-none focus:border-sky bg-white"
+              className="min-w-0 border border-navy-100 px-3 h-9 text-xs outline-none focus:border-sky bg-white"
             >
-              <option value="todos">Todos os cursos</option>
               {CURSOS_DOCENCIA.map((c) => (
                 <option key={c.slug} value={c.slug}>
                   {c.titulo}
@@ -512,7 +530,7 @@ export default function Cadeiras() {
             <select
               value={anoFiltro}
               onChange={(e) => setAnoFiltro(e.target.value)}
-              className="w-full sm:w-auto border border-navy-100 px-3 h-9 text-xs outline-none focus:border-sky bg-white"
+              className="min-w-0 border border-navy-100 px-3 h-9 text-xs outline-none focus:border-sky bg-white"
             >
               <option value="todos">Todos os anos</option>
               {[1, 2, 3, 4].map((a) => (
@@ -524,7 +542,7 @@ export default function Cadeiras() {
             <select
               value={semestreFiltro}
               onChange={(e) => setSemestreFiltro(e.target.value)}
-              className="w-full sm:w-auto border border-navy-100 px-3 h-9 text-xs outline-none focus:border-sky bg-white"
+              className="min-w-0 border border-navy-100 px-3 h-9 text-xs outline-none focus:border-sky bg-white"
             >
               <option value="todos">Todos os semestres</option>
               {[1, 2].map((s) => (
@@ -620,7 +638,7 @@ export default function Cadeiras() {
                             </span>
                             <div className="min-w-0 flex-1 sm:contents">
                               <span className="font-mono text-navy-900/50 block sm:inline sm:border-r sm:border-navy-100/60 sm:pr-2">
-                                {cad.codigo}
+                                {cad.codigoActual}
                               </span>
                               <span className="text-navy-900/70 block sm:inline truncate">{cad.nome}</span>
                               <span className="text-navy-900/40 block sm:inline">{cad.cursoNome}</span>
@@ -646,30 +664,36 @@ export default function Cadeiras() {
                 );
               })()
             : (() => {
-                const grupos = catalogo
-                  .filter((grupo) => cursoFiltro === "todos" || grupo.curso === cursoFiltro)
-                  .map((grupo) => {
-                    const cadeiras = grupo.cadeiras
-                      .filter((c) => !q || c.nome.toLowerCase().includes(q) || c.codigo.toLowerCase().includes(q))
-                      .filter((c) => anoFiltro === "todos" || String(c.ano) === anoFiltro)
-                      .filter((c) => semestreFiltro === "todos" || String(c.semestre) === semestreFiltro)
-                      .sort((a, b) => a.ano - b.ano || a.semestre - b.semestre || a.nome.localeCompare(b.nome, "pt"));
-                    return { grupo, cadeiras };
-                  })
-                  .filter((g) => g.cadeiras.length > 0);
+                const grupo = catalogo.find((g) => g.curso === cursoFiltro);
+                if (!grupo) return null;
+                // Os 8 semestres dos 4 anos, mesmo os que ainda não têm cadeiras.
+                const semestres = [1, 2, 3, 4]
+                  .filter((a) => anoFiltro === "todos" || String(a) === anoFiltro)
+                  .flatMap((ano) =>
+                    [1, 2]
+                      .filter((sem) => semestreFiltro === "todos" || String(sem) === semestreFiltro)
+                      .map((semestre) => ({
+                        ano,
+                        semestre,
+                        cadeiras: grupo.cadeiras
+                          .filter((c) => c.ano === ano && c.semestre === semestre)
+                          .filter((c) => !q || c.nome.toLowerCase().includes(q) || c.codigo.toLowerCase().includes(q))
+                          .sort((a, b) => a.codigo.localeCompare(b.codigo, "pt", { numeric: true })),
+                      }))
+                  )
+                  .filter((s) => !q || s.cadeiras.length > 0);
 
-                if (grupos.length === 0) {
-                  return <p className="text-xs text-navy-900/45 italic">Sem cadeiras neste filtro.</p>;
+                if (semestres.length === 0) {
+                  return <p className="text-xs text-navy-900/45 italic">Sem cadeiras neste filtro</p>;
                 }
 
                 return (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
-                    {grupos.map(({ grupo, cadeiras }) => {
-                      const todasSelecionadasGrupo = cadeiras.every((c) =>
-                        selecionadas.has(`${grupo.curso}::${c.codigo}`)
-                      );
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                    {semestres.map(({ ano, semestre, cadeiras }) => {
+                      const todasSelecionadasGrupo =
+                        cadeiras.length > 0 && cadeiras.every((c) => selecionadas.has(`${grupo.curso}::${c.codigo}`));
                       return (
-                        <div key={grupo.curso} className="border border-navy-100 min-w-0">
+                        <div key={`${ano}-${semestre}`} className="border border-navy-100 min-w-0">
                           <div className="flex items-center gap-2 px-3 py-2.5 bg-cream/50 border-b border-navy-100">
                             <input
                               type="checkbox"
@@ -678,14 +702,18 @@ export default function Cadeiras() {
                                 toggleTodasNaLista(cadeiras.map((c) => ({ curso: grupo.curso, codigo: c.codigo })))
                               }
                               className="w-3 h-3 rounded-[2px] border-navy-300 accent-sky cursor-pointer shrink-0"
-                              title="Seleccionar todas deste curso"
+                              title="Seleccionar todas deste semestre"
+                              disabled={cadeiras.length === 0}
                             />
-                            <p className="text-[11px] font-bold uppercase tracking-widest text-sky leading-snug min-w-0">
-                              {grupo.cursoNome}{" "}
-                              <span className="text-navy-900/40 normal-case font-semibold">({cadeiras.length})</span>
+                            <p className="text-[15px] font-bold text-sky leading-snug min-w-0">
+                              {ano}.º ano, {semestre}.º semestre{" "}
+                              <span className="text-navy-900/40 font-semibold">({cadeiras.length})</span>
                             </p>
                           </div>
                           <div className="divide-y divide-navy-100">
+                            {cadeiras.length === 0 && (
+                              <p className="px-3 py-2 text-[13px] text-navy-900/45">Sem cadeiras</p>
+                            )}
                             {cadeiras.map((cad, idx) => {
                               const extra = extrasPorChave.get(`${grupo.curso}::${cad.codigo}`);
                               const chave = `${grupo.curso}::${cad.codigo}`;
@@ -693,7 +721,7 @@ export default function Cadeiras() {
                               return (
                                 <div
                                   key={cad.id}
-                                  className={`px-3 py-2 text-xs ${
+                                  className={`px-3 py-2 text-[13px] ${
                                     selecionada ? "bg-sky/5" : idx % 2 === 1 ? "bg-slate-100/70" : ""
                                   }`}
                                 >
@@ -707,7 +735,7 @@ export default function Cadeiras() {
                                     <div className="min-w-0 flex-1">
                                       <p className="font-medium text-navy-900 leading-snug">{cad.nome}</p>
                                       <p className="mt-0.5 text-[10px] text-navy-900/45 font-mono">
-                                        {cad.codigo} · {cad.ano}º ano · {cad.semestre}º sem.
+                                        {cad.codigo}
                                       </p>
                                     </div>
                                     <span className="flex items-center gap-0.5 shrink-0">
@@ -775,7 +803,10 @@ export default function Cadeiras() {
                 <select
                   value={cursoNovo}
                   disabled={editando?.tipo === "base"}
-                  onChange={(e) => setCursoNovo(e.target.value as CursoDocenciaSlug)}
+                  onChange={(e) => {
+                    setCursoNovo(e.target.value as CursoDocenciaSlug);
+                    actualizarProposta(e.target.value, anoNovo, semestreNovo);
+                  }}
                   className="w-full p-2.5 bg-cream/40 border border-navy-100 rounded text-xs text-navy-900 focus:outline-none focus:border-sky disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {CURSOS_DOCENCIA.map((c) => (
@@ -813,7 +844,10 @@ export default function Cadeiras() {
                   <label className="block text-xs font-bold text-navy-900 mb-1">Ano</label>
                   <select
                     value={anoNovo}
-                    onChange={(e) => setAnoNovo(e.target.value)}
+                    onChange={(e) => {
+                      setAnoNovo(e.target.value);
+                      actualizarProposta(cursoNovo, e.target.value, semestreNovo);
+                    }}
                     className="w-full p-2.5 bg-cream/40 border border-navy-100 rounded text-xs text-navy-900 focus:outline-none focus:border-sky"
                   >
                     {[1, 2, 3, 4].map((a) => (
@@ -827,7 +861,10 @@ export default function Cadeiras() {
                   <label className="block text-xs font-bold text-navy-900 mb-1">Semestre</label>
                   <select
                     value={semestreNovo}
-                    onChange={(e) => setSemestreNovo(e.target.value)}
+                    onChange={(e) => {
+                      setSemestreNovo(e.target.value);
+                      actualizarProposta(cursoNovo, anoNovo, e.target.value);
+                    }}
                     className="w-full p-2.5 bg-cream/40 border border-navy-100 rounded text-xs text-navy-900 focus:outline-none focus:border-sky"
                   >
                     {[1, 2].map((s) => (

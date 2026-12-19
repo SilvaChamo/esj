@@ -8,7 +8,7 @@ export const metadata = {
     "Vídeos da Escola Superior de Jornalismo: telejornal académico, entrevistas e vida da escola.",
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function VideosPage() {
   const items = await listVideos();

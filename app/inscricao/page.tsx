@@ -7,25 +7,23 @@ import BannerInterior from "@/components/BannerInterior";
 import { CarregandoTexto } from "@/components/Carregando";
 
 export const metadata = {
-  title: "Pré-inscrição 2026 | ESJ",
+  title: "Pré-inscrição 2027 | ESJ",
   description:
-    "Boletim de pré-inscrição da Escola Superior de Jornalismo para o ano lectivo 2026.",
+    "Boletim de pré-inscrição da Escola Superior de Jornalismo para o ano lectivo 2027",
 };
 
 export default function InscricaoPage() {
   return (
     <main className="bg-cream min-h-[70vh]">
       <BannerInterior
-        kicker="ANO LECTIVO 2026"
+        kicker="ANO LECTIVO 2027"
         title="Pré-inscrição"
         description={
           <>
-            Boletim de demonstração da proposta. As inscrições reais para 2026 estão encerradas.
-            Consulte o{" "}
+            Preencha o boletim para se candidatar aos exames de admissão. Consulte o{" "}
             <Link href="/edital" className="text-sky hover:underline">
               edital
             </Link>
-            .
           </>
         }
       />

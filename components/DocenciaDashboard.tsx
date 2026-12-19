@@ -46,6 +46,7 @@ import {
 } from "@/lib/docencia";
 import { listarMinhasCadeiras, type CadeiraAtribuida } from "@/lib/docencia-cadeiras";
 import PautaCadeira from "@/components/docencia/PautaCadeira";
+import PautaAdmissaoDocente from "@/components/docencia/PautaAdmissaoDocente";
 import { listarPautaCadeira, type NotaEstudante, type ResultadoNota } from "@/lib/notas";
 import SchemaInstall from "@/components/gestao/SchemaInstall";
 import LeitorDocumento from "@/components/LeitorDocumento";
@@ -458,7 +459,7 @@ export default function DocenciaDashboard({
   }
 
   return (
-    <div className="min-h-screen bg-cream flex flex-col lg:flex-row">
+    <div className="painel min-h-screen bg-cream flex flex-col lg:flex-row">
       {/* Cabeçalho Mobile */}
       <header className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-navy-900 border-b border-white/10 z-[80] flex items-center justify-between px-4">
         <span className="flex items-center gap-2.5 overflow-hidden">
@@ -762,7 +763,6 @@ export default function DocenciaDashboard({
         {needsSchema && (
           <div className="p-6 md:p-8">
             <SchemaInstall
-              sqlPath="/docencia.sql"
               titulo="Criar a tabela de Docência no Supabase"
               descricao="A secção de Docência requer a tabela de materiais no banco de dados."
               onVerificar={carregarMateriais}
@@ -773,7 +773,6 @@ export default function DocenciaDashboard({
         {!cadeirasCarregando && minhasCadeiras === null && (
           <div className="p-6 md:p-8">
             <SchemaInstall
-              sqlPath="/docencia-cadeiras.sql"
               titulo="Criar a tabela de Cadeiras de Docência no Supabase"
               descricao="Para atribuir cadeiras aos docentes e mostrar «Minhas Cadeiras» é preciso criar esta tabela."
               onVerificar={() => listarMinhasCadeiras().then(setMinhasCadeiras)}
@@ -784,7 +783,6 @@ export default function DocenciaDashboard({
         {(section === "notas") && pautaCadeiraAtual === null && cadeiraNotaInfo && (
           <div className="p-6 md:p-8">
             <SchemaInstall
-              sqlPath="/estudantes-notas.sql"
               titulo="Criar a tabela de Notas dos Estudantes no Supabase"
               descricao="Para lançar notas e alimentar a pauta do estudante é preciso criar esta tabela."
               onVerificar={() =>
@@ -799,7 +797,7 @@ export default function DocenciaDashboard({
           <div className="p-6 md:p-8 space-y-6">
 
             {/* Barra de Pesquisa */}
-            <div className="relative max-w-md">
+            <div className="relative">
               <Search
                 size={16}
                 className="absolute left-3.5 top-1/2 -translate-y-1/2 text-navy-900/40"
@@ -975,8 +973,15 @@ export default function DocenciaDashboard({
           </div>
         )}
 
+        {/* A pauta de admissão é do exame, não de uma cadeira */}
+        {section === "notas" && tipoPautaSel === "admissao" && (
+          <div className="p-6 md:p-8 space-y-6">
+            <PautaAdmissaoDocente />
+          </div>
+        )}
+
         {/* SECÇÃO: LANÇAR NOTAS */}
-        {section === "notas" && (
+        {section === "notas" && tipoPautaSel !== "admissao" && (
           <div className="p-6 md:p-8 space-y-6">
             {(!minhasCadeiras || minhasCadeiras.length === 0) && !souSuperAdmin ? (
               <div className="bg-white border border-navy-100 p-12 text-center">
@@ -1042,7 +1047,7 @@ export default function DocenciaDashboard({
 
         {/* SECÇÃO: PUBLICAR NOVO MATERIAL */}
         {section === "partilhar" && (
-          <div className="p-6 md:p-8 max-w-3xl">
+          <div className="p-6 md:p-8">
             <div className="bg-white border border-navy-100 rounded-lg p-6 md:p-8 shadow-sm space-y-6">
               <div>
                 <h3 className="font-serif font-bold text-lg text-navy-900">

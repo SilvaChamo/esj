@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase-env";
+import { supabaseAnonKey, supabaseUrl, ESQUEMA } from "@/lib/supabase-env";
 
 export function createServerSupabase() {
   const url = supabaseUrl();
@@ -9,6 +9,7 @@ export function createServerSupabase() {
 
   const cookieStore = cookies();
   return createServerClient(url, key, {
+    db: { schema: ESQUEMA },
     cookies: {
       getAll() {
         return cookieStore.getAll();

@@ -10,7 +10,7 @@ export const metadata = {
     "Consulte o edital de admissão da Escola Superior de Jornalismo e faça a pré-inscrição para o ano lectivo 2026.",
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function EditalPage() {
   const edital = await loadEdital();

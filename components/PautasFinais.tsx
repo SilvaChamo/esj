@@ -1,10 +1,14 @@
 "use client";
 
+import BaixarPdf from "@/components/BaixarPdf";
 import { useEffect, useMemo, useState } from "react";
-import { ClipboardList } from "lucide-react";
-import type { CursoDocenciaSlug } from "@/lib/docencia";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ChevronDown, ClipboardList } from "lucide-react";
+import { CURSOS_DOCENCIA, type CursoDocenciaSlug } from "@/lib/docencia";
 import { getCurriculoPorCurso, type RegimeCurso } from "@/lib/curriculo";
-import { listarPautaFinalPublica, listarPautaFinalPublicaCurso, type NotaEstudante } from "@/lib/notas";
+import { comCodigosActuais, listarCadeirasOverrides, type CadeiraOverride } from "@/lib/docencia-cadeiras";
+import type { NotaEstudante } from "@/lib/notas";
 import { separarNome } from "@/lib/admissao";
 
 const REGIMES: { valor: RegimeCurso; label: string }[] = [
@@ -31,39 +35,65 @@ export default function PautasFinais({
   curso: CursoDocenciaSlug;
   regimeInicial?: RegimeCurso;
 }) {
+  const router = useRouter();
   const [regime, setRegime] = useState<RegimeCurso>(regimeInicial);
   const [ano, setAno] = useState<1 | 2 | 3 | 4>(1);
   const [semestre, setSemestre] = useState<1 | 2>(() => semestreActual());
   const [cadeiraCodigo, setCadeiraCodigo] = useState<string | null>(null);
   const [pauta, setPauta] = useState<NotaEstudante[] | null>(null);
   const [carregando, setCarregando] = useState(false);
+  const [erro, setErro] = useState("");
+  const [semSessao, setSemSessao] = useState(false);
 
   // Ano + Semestre juntos — nunca mistura cadeiras de anos diferentes.
+  // Os números das cadeiras podem ter mudado desde o plano fixo.
+  const [codigos, setCodigos] = useState<CadeiraOverride[]>([]);
+  useEffect(() => {
+    void listarCadeirasOverrides().then(({ overrides }) => setCodigos(overrides));
+  }, []);
+
   const cadeirasFiltradas = useMemo(
     () =>
-      getCurriculoPorCurso(curso, regime).filter((c) => c.ano === ano && c.semestre === semestre),
-    [curso, regime, ano, semestre]
+      comCodigosActuais(getCurriculoPorCurso(curso, regime), codigos, curso).filter(
+        (c) => c.ano === ano && c.semestre === semestre
+      ),
+    [curso, regime, ano, semestre, codigos]
   );
   const cadeiraSel = cadeirasFiltradas.find((c) => c.codigo === cadeiraCodigo) || null;
 
   useEffect(() => {
     setCadeiraCodigo(null);
-  }, [regime, ano, semestre]);
+  }, [curso, regime, ano, semestre]);
 
   useEffect(() => {
+    let cancelado = false;
+    setPauta(null);
+    setErro("");
+    setSemSessao(false);
     setCarregando(true);
-    const pedido = cadeiraCodigo
-      ? listarPautaFinalPublica(curso, regime, cadeiraCodigo)
-      : listarPautaFinalPublicaCurso(curso, regime);
-    pedido
-      .then((rows) => setPauta(rows ?? []))
-      .catch(() => setPauta([]))
-      .finally(() => setCarregando(false));
-  }, [curso, regime, cadeiraCodigo]);
+    fetch("/api/pauta-final", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ curso, regime }),
+    })
+      .then(async (res) => {
+        const json = await res.json().catch(() => ({}));
+        if (cancelado) return;
+        if (res.ok) return setPauta(json.linhas);
+        setSemSessao(res.status === 401);
+        setErro(json.error || "Não foi possível abrir a pauta");
+      })
+      .catch(() => !cancelado && setErro("Não foi possível abrir a pauta"))
+      .finally(() => !cancelado && setCarregando(false));
+    return () => {
+      cancelado = true;
+    };
+  }, [curso, regime]);
 
   // Pauta geral (sem cadeira seleccionada): só o ano/semestre escolhidos.
   const pautaVisivel = useMemo(() => {
-    if (!pauta || cadeiraSel) return pauta;
+    if (!pauta) return pauta;
+    if (cadeiraSel) return pauta.filter((e) => e.cadeiraCodigo === cadeiraSel.codigo);
     return pauta.filter((e) => e.ano === ano && e.semestre === semestre);
   }, [pauta, cadeiraSel, ano, semestre]);
 
@@ -117,29 +147,26 @@ export default function PautasFinais({
 
             <div>
               <label
-                htmlFor="pautas-cadeira"
+                htmlFor="pautas-curso"
                 className="block text-xs font-bold text-navy-900 mb-1.5 uppercase tracking-wide"
               >
-                Cadeira
+                Curso
               </label>
-              <select
-                id="pautas-cadeira"
-                value={cadeiraCodigo ?? ""}
-                onChange={(e) => setCadeiraCodigo(e.target.value || null)}
-                className="w-full border border-navy-100 rounded px-3 py-2.5 text-sm text-navy-900 bg-white focus:outline-none focus:border-sky"
-              >
-                <option value="">Todas as cadeiras</option>
-                {cadeirasFiltradas.map((c) => (
-                  <option key={c.id} value={c.codigo}>
-                    {c.nome}
-                  </option>
-                ))}
-              </select>
-              {cadeirasFiltradas.length === 0 && (
-                <p className="text-[11px] text-navy-900/50 mt-1.5">
-                  Sem cadeiras neste ano/semestre/regime.
-                </p>
-              )}
+              <div className="relative">
+                <select
+                  id="pautas-curso"
+                  value={curso}
+                  onChange={(e) => router.push(`/pautas/${e.target.value}?regime=${regime}`)}
+                  className="w-full appearance-none border border-navy-100 rounded pl-3 pr-10 py-2.5 text-sm text-navy-900 bg-white focus:outline-none focus:border-sky"
+                >
+                  {CURSOS_DOCENCIA.map((c) => (
+                    <option key={c.slug} value={c.slug}>
+                      {c.titulo}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={16} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-navy-900/60" />
+              </div>
             </div>
 
             <div>
@@ -164,7 +191,8 @@ export default function PautasFinais({
 
         <div className="min-w-0 space-y-5">
           <div className="bg-white border border-navy-100 overflow-hidden">
-            <div className="px-5 py-4 bg-cream/70 border-b border-navy-100">
+            <div className="px-5 py-4 bg-cream/70 border-b border-navy-100 flex flex-wrap items-center justify-between gap-3">
+              <div>
               {cadeiraSel ? (
                 <>
                   <h3 className="font-serif font-bold text-lg text-navy-900">{cadeiraSel.nome}</h3>
@@ -177,15 +205,60 @@ export default function PautasFinais({
                 <>
                   <h3 className="font-serif font-bold text-lg text-navy-900">Pauta geral</h3>
                   <p className="text-xs text-navy-900/60 mt-0.5">
-                    {ano}º Ano · {semestre}º Semestre — todas as cadeiras já publicadas. Seleccione
-                    uma cadeira para filtrar.
+                    {ano}º Ano · {semestre}º Semestre — todas as cadeiras já publicadas
                   </p>
                 </>
+              )}
+              </div>
+              {pauta && (
+                <div className="flex w-full items-center gap-3 sm:w-auto">
+                <div className="relative min-w-0 flex-1 sm:flex-none">
+                  <select
+                    aria-label="Cadeira"
+                    value={cadeiraCodigo ?? ""}
+                    onChange={(e) => setCadeiraCodigo(e.target.value || null)}
+                    className="w-full appearance-none border border-navy-100 rounded pl-3 pr-10 py-2.5 text-sm text-navy-900 bg-white focus:outline-none focus:border-sky"
+                  >
+                    <option value="">Todas as cadeiras</option>
+                    {cadeirasFiltradas.map((c) => (
+                      <option key={c.id} value={c.codigo}>
+                        {c.nome}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown size={16} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-navy-900/60" />
+                </div>
+                {pautaVisivel && pautaVisivel.length > 0 && (
+                  <BaixarPdf
+                    className="h-[42px]"
+                    titulo={`Pauta final · ${CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo ?? curso} · ${regime === "diurno" ? "Diurno" : "Pós-laboral"} · ${ano}º Ano · ${semestre}º Semestre${cadeiraSel ? ` · ${cadeiraSel.nome}` : ""}`}
+                    colunas={["#", "Cadeira", "Nº Estudante", "Apelido", "Nome", "Frequência", "Exame normal", "Recorrência", "Média", "Situação"]}
+                    linhas={pautaVisivel.map((e, i) => {
+                      const { apelido, nome } = separarNome(e.nomeEstudante);
+                      return [i + 1, e.cadeiraCodigo, e.numeroEstudante, apelido, nome, e.notaFrequencia?.toFixed(1) ?? "-", e.exameNormal?.toFixed(1) ?? "-", e.exameRecorrencia?.toFixed(1) ?? "-", e.mediaFinal?.toFixed(1) ?? "-", e.resultado ?? "-"];
+                    })}
+                  />
+                )}
+                </div>
               )}
             </div>
 
             {carregando ? (
               <div className="p-8 text-center text-sm text-navy-900/60">A carregar pauta…</div>
+            ) : !pauta ? (
+              <div className="p-8 text-center">
+                <p className="text-sm font-bold text-navy-900" role="alert">
+                  {erro}
+                </p>
+                {semSessao && (
+                  <Link
+                    href={`/entrar?next=${encodeURIComponent(`/pautas/${curso}?regime=${regime}`)}`}
+                    className="mt-4 inline-flex h-11 items-center bg-sky hover:bg-crimson text-white font-bold text-[15px] px-6 transition-colors"
+                  >
+                    Entrar no portal
+                  </Link>
+                )}
+              </div>
             ) : !pautaVisivel || pautaVisivel.length === 0 ? (
               <div className="p-8 text-center">
                 <ClipboardList size={28} className="mx-auto text-navy-900/30 mb-2" />
@@ -198,7 +271,7 @@ export default function PautasFinais({
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-navy-900 border-collapse">
+                <table className="pauta-tabela w-full min-w-[900px] text-left text-xs text-navy-900 border-collapse">
                   <thead>
                     <tr className="bg-navy-900 text-white">
                       <th className="p-3 text-center w-12">#</th>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
-  ANO_LECTIVO,
+  ANO_INSCRICOES,
   NIVEIS,
   REGIME_LABEL,
   REGIMES,
@@ -30,10 +30,10 @@ export default function AdmissaoSidebar({ inscricoesHref = false }: Props) {
     <aside className="space-y-5 print:hidden">
       <div className="bg-white border border-navy-100 p-5">
         <p className="text-[11px] font-bold tracking-widest text-sky">FILTROS</p>
-        <h2 className="font-serif font-bold text-navy-900 mt-1">Inscrições {ANO_LECTIVO}</h2>
+        <h2 className="font-serif font-bold text-navy-900 mt-1">Inscrições {ANO_INSCRICOES}</h2>
         <p className="mt-2 text-sm text-navy-900/65 leading-relaxed">
           Escolha o nível e o regime. Os mesmos dados passam para o boletim de
-          pré-inscrição e para a pauta de resultados.
+          pré-inscrição e para a pauta de resultados
         </p>
 
         <fieldset className="mt-5">

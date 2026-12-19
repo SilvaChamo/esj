@@ -1,8 +1,9 @@
 "use client";
 
+import CalendarioPublico, { contarPalavras } from "@/components/CalendarioPublico";
 import Image from "next/image";
 import Link from "next/link";
-import { FormEvent, KeyboardEvent, useEffect, useState } from "react";
+import { CSSProperties, FormEvent, KeyboardEvent, useEffect, useState } from "react";
 import {
   AlertTriangle,
   Bell,
@@ -12,7 +13,6 @@ import {
   Calendar,
   CalendarCheck,
   CalendarDays,
-  ChevronRight,
   ChevronUp,
   ClipboardList,
   Copy,
@@ -23,6 +23,9 @@ import {
   Image as ImageIcon,
   Images,
   KeyRound,
+  Plus,
+  UserRound,
+  ChevronDown,
   LayoutDashboard,
   Mail,
   Menu,
@@ -31,6 +34,7 @@ import {
   PanelLeftOpen,
   ScrollText,
   Send,
+  Share2,
   ShieldCheck,
   Trash2,
   Upload,
@@ -52,6 +56,7 @@ import {
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { COURSES } from "@/lib/inscricao";
 import {
+  ANO_INSCRICOES,
   ANO_LECTIVO,
   classificacao,
   codigoCurso,
@@ -79,7 +84,6 @@ import {
   deleteEdital,
   setEditalVigente,
   publishCalendario,
-  guardarNoticia,
   addPublicacaoImagem,
   listPublicacoesGestao,
   updatePublicacaoImagem,
@@ -90,7 +94,6 @@ import {
   deleteVideo,
   setVideoPrincipal,
   statsAnoLectivo,
-  type EstadoNoticia,
 } from "@/lib/cms";
 import { destEhSubscritores, segmentosSms, telemoveisDeContactos, telemoveisUnicos } from "@/lib/sms";
 import { videoEmbedSrc } from "@/lib/videos";
@@ -100,7 +103,8 @@ import ResultadosPauta from "@/components/gestao/ResultadosPauta";
 import Galeria from "@/components/gestao/Galeria";
 import AlbunsGaleria from "@/components/gestao/AlbunsGaleria";
 import ImageSelector from "@/components/gestao/ImageSelector";
-import NoticiaEditor from "@/components/gestao/NoticiaEditor";
+import RedesSociais from "@/components/gestao/noticias/RedesSociais";
+import NoticiasPainel from "@/components/gestao/noticias/NoticiasPainel";
 import Documentos from "@/components/gestao/Documentos";
 import EventosEsjGestao from "@/components/gestao/EventosEsjGestao";
 import ContasDocentes from "@/components/gestao/ContasDocentes";
@@ -113,7 +117,6 @@ import PautasAcademicas from "@/components/gestao/PautasAcademicas";
 import NewsletterEnvio from "@/components/gestao/NewsletterEnvio";
 import FolhaAcademica from "@/components/gestao/FolhaAcademica";
 import BibliotecaCientificaGestao from "@/components/gestao/BibliotecaCientifica";
-import { textoDeHtml } from "@/lib/html-noticia";
 import type { CursoBibliotecaCodigo } from "@/lib/producao-cientifica";
 
 type Section =
@@ -132,6 +135,7 @@ type Section =
   | "galeria"
   | "albuns"
   | "videos"
+  | "redes"
   | "documentos"
   | "subscritores"
   | "cadeiras"
@@ -169,6 +173,8 @@ function isBibSection(section: Section): section is keyof typeof BIB_SECTION {
 
 /** Mesmo fundo da zona da conta (avatar) no fundo da barra lateral. */
 const SIDEBAR_MUTED = "bg-black/20";
+const LARGURA_LATERAL = 260;
+const limitarLargura = (px: number) => Math.min(420, Math.max(220, Math.round(px)));
 
 const NAV: NavEntry[] = [
   { id: "painel", label: "Painel", icon: LayoutDashboard },
@@ -194,6 +200,7 @@ const NAV: NavEntry[] = [
       { id: "anuncios", label: "SMS", icon: Bell },
       { id: "eventos", label: "Eventos", icon: CalendarDays },
       { id: "videos", label: "Vídeos", icon: Video },
+      { id: "redes", label: "Redes sociais", icon: Share2 },
     ],
   },
   {
@@ -254,6 +261,18 @@ export default function GestaoDashboard() {
   const [userEmail, setUserEmail] = useState("");
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [isCollapsed, setIsCollapsed] = useState(false);
+  // Largura da barra lateral: arrasta-se pela borda direita e fica guardada.
+  const [largura, setLargura] = useState(LARGURA_LATERAL);
+  const [aArrastar, setAArrastar] = useState(false);
+  useEffect(() => {
+    const guardada = Number(window.localStorage.getItem("esj-gestao-lateral"));
+    if (guardada) setLargura(limitarLargura(guardada));
+  }, []);
+  const redimensionar = (px: number) => {
+    const nova = limitarLargura(px);
+    setLargura(nova);
+    window.localStorage.setItem("esj-gestao-lateral", String(nova));
+  };
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [smsBloqueado, setSmsBloqueado] = useState<{ telefones: string[] } | null>(null);
   const [eventosTab, setEventosTab] = useState<"conferencia" | "semana" | "coloquio" | "livro">(
@@ -264,6 +283,11 @@ export default function GestaoDashboard() {
   const [filtroEstudantesInicial, setFiltroEstudantesInicial] = useState<{ curso: string; ano: number } | null>(
     null
   );
+
+  // Ligação «Ligar as redes sociais» do formulário de notícia: abre directamente essa secção
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("seccao") === "redes") setSection("redes");
+  }, []);
 
   useEffect(() => {
     const active = groupOf(section);
@@ -364,13 +388,14 @@ export default function GestaoDashboard() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-[80] lg:z-30 bg-navy-900 text-white flex flex-col transition-all duration-300 transform
-          ${isCollapsed ? "w-20" : "w-[240px]"}
+        style={{ "--lateral": `${largura}px` } as CSSProperties}
+        className={`fixed inset-y-0 left-0 z-[80] lg:z-30 bg-navy-900 text-white border-r border-white/10 flex flex-col transition-all duration-300 transform
+          ${isCollapsed ? "w-20" : "w-[var(--lateral)]"} ${aArrastar ? "!transition-none select-none" : ""}
           ${isMobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
       >
         <div
-          className={`flex items-center gap-3 border-b border-white/10 transition-all ${
-            isCollapsed ? "justify-center py-5 px-2" : "px-5 py-5"
+          className={`flex items-center gap-3 h-16 shrink-0 border-b border-white/10 transition-all ${
+            isCollapsed ? "justify-center px-2" : "px-5"
           }`}
         >
           <Image
@@ -388,7 +413,7 @@ export default function GestaoDashboard() {
           )}
         </div>
 
-        <nav className="flex-1 py-4 overflow-y-auto">
+        <nav className="flex-1 pb-4 overflow-y-auto">
           {NAV.map((entry) => {
             if (!isNavGroup(entry)) {
               const { id, label, icon: Icon } = entry;
@@ -397,17 +422,17 @@ export default function GestaoDashboard() {
                   key={id}
                   type="button"
                   onClick={() => goToLeaf(id)}
-                  title={isCollapsed ? label : undefined}
-                  className={`w-full flex items-center gap-3 text-sm text-left transition-colors ${
-                    isCollapsed ? "justify-center px-2 py-3" : "px-5 py-3"
+                  title={label}
+                  className={`w-full flex items-center gap-3 text-[13px] leading-snug text-left transition-colors ${
+                    isCollapsed ? "justify-center px-2 py-2" : "px-5 py-2"
                   } ${
                     section === id
-                      ? "bg-sky/10 text-sky-300 font-bold border-l-2 border-sky-300"
+                      ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
                       : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
                   }`}
                 >
                   <Icon size={16} className="shrink-0" />
-                  {!isCollapsed && label}
+                  {!isCollapsed && <span className="truncate">{label}</span>}
                 </button>
               );
             }
@@ -423,8 +448,8 @@ export default function GestaoDashboard() {
                   type="button"
                   onClick={() => goToGroup(entry.label, entry.children[0].id)}
                   title={entry.label}
-                  className={`w-full flex items-center justify-center px-2 py-3 transition-colors ${
-                    hasActiveChild ? "text-sky-300" : "text-white/70 hover:bg-white/5 hover:text-white"
+                  className={`w-full flex items-center justify-center px-2 py-2 transition-colors ${
+                    hasActiveChild ? "relative text-sky-300 before:absolute before:inset-y-0 before:left-0 before:w-1.5 before:rounded-r-md before:bg-sky-300" : "text-white/70 hover:bg-white/5 hover:text-white"
                   }`}
                 >
                   <GroupIcon size={16} className="shrink-0" />
@@ -436,24 +461,19 @@ export default function GestaoDashboard() {
               <div key={entry.label}>
                 <div
                   className={`flex items-center transition-colors ${
-                    hasActiveChild ? "text-sky-300" : "text-white/70"
+                    hasActiveChild ? "relative text-sky-300 before:absolute before:inset-y-0 before:left-0 before:w-1.5 before:rounded-r-md before:bg-sky-300" : "text-white/70"
                   }`}
                 >
                   <button
                     type="button"
-                    onClick={() => goToGroup(entry.label, entry.children[0].id)}
-                    className="flex-1 min-w-0 flex items-center gap-3 pl-5 pr-2 py-3 text-sm font-bold text-left hover:text-white transition-colors"
+                    onClick={() =>
+                      isOpen || hasActiveChild ? toggleGroupOnly(entry.label) : goToGroup(entry.label, entry.children[0].id)
+                    }
+                    aria-expanded={isOpen}
+                    className="flex-1 min-w-0 flex items-center gap-3 px-5 py-2 text-[13px] leading-snug font-bold text-left hover:text-white transition-colors"
                   >
                     <GroupIcon size={16} className="shrink-0" />
                     <span className="truncate">{entry.label}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => toggleGroupOnly(entry.label)}
-                    title={isOpen ? "Colapsar" : "Expandir"}
-                    className="pl-2 pr-5 py-3 text-white/50 hover:text-white transition-colors"
-                  >
-                    <ChevronRight size={14} className={`transition-transform ${isOpen ? "rotate-90" : ""}`} />
                   </button>
                 </div>
                 {isOpen && (
@@ -467,6 +487,7 @@ export default function GestaoDashboard() {
                           key={child.id}
                           type="button"
                           onClick={() => goToLeaf(child.id)}
+                          title={child.label}
                           className={`relative w-full flex items-center gap-3 pl-11 pr-5 py-1.5 text-[13px] text-left transition-colors ${
                             active
                               ? "text-sky-300 font-bold"
@@ -477,7 +498,7 @@ export default function GestaoDashboard() {
                             <div className="absolute left-[26px] top-1/2 -translate-y-1/2 h-4 w-[2px] bg-sky-300" />
                           )}
                           <ChildIcon size={14} className="shrink-0" />
-                          {child.label}
+                          <span className="truncate">{child.label}</span>
                         </button>
                       );
                     })}
@@ -508,30 +529,58 @@ export default function GestaoDashboard() {
             {isCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
           </button>
         </div>
+
+        {!isCollapsed && (
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Largura da barra lateral"
+            aria-valuenow={largura}
+            aria-valuemin={220}
+            aria-valuemax={420}
+            tabIndex={0}
+            title="Arraste para mudar a largura"
+            onPointerDown={(e) => {
+              e.preventDefault();
+              e.currentTarget.setPointerCapture(e.pointerId);
+              setAArrastar(true);
+            }}
+            onPointerMove={(e) => aArrastar && redimensionar(e.clientX)}
+            onPointerUp={() => setAArrastar(false)}
+            onPointerCancel={() => setAArrastar(false)}
+            onDoubleClick={() => redimensionar(LARGURA_LATERAL)}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowLeft") redimensionar(largura - 10);
+              if (e.key === "ArrowRight") redimensionar(largura + 10);
+            }}
+            className={`hidden lg:block absolute inset-y-0 right-0 w-1.5 cursor-col-resize touch-none hover:bg-sky-300/60 focus-visible:bg-sky-300/60 outline-none ${
+              aArrastar ? "bg-sky-300/60" : ""
+            }`}
+          />
+        )}
       </aside>
 
       <div
-        className={`flex flex-col min-h-screen transition-all duration-300 mt-16 lg:mt-0 ${
-          isCollapsed ? "lg:ml-20" : "lg:ml-[240px]"
+        style={{ "--lateral": `${largura}px` } as CSSProperties}
+        className={`painel flex flex-col min-h-screen transition-all duration-300 mt-16 lg:mt-0 ${aArrastar ? "!transition-none" : ""} ${
+          isCollapsed ? "lg:ml-20" : "lg:ml-[var(--lateral)]"
         }`}
       >
-        <header className="sticky top-0 z-30 bg-white border-b border-navy-100 px-4 sm:px-8 py-3 flex items-center justify-between gap-4 shadow-sm">
+        <header className="sticky top-0 z-30 min-h-[64px] lg:h-16 bg-navy-900 text-white border-b border-white/10 px-4 sm:px-8 py-2 flex items-center justify-between gap-4 shadow-sm">
           <div>
-            <h1 className="font-serif text-xl font-bold text-navy-900">
+            <h1 className="font-serif text-xl font-bold text-white">
               {sectionLabel(section)}
             </h1>
-            {section === "noticias" ? (
-              <p className="mt-0.5 text-[15px] font-bold text-sky">Adicionar notícia</p>
-            ) : section === "estudantes" ? (
-              <p className="mt-0.5 text-xs text-navy-900/60 font-medium">
+            {section === "estudantes" ? (
+              <p className="mt-0.5 text-xs text-white/60 font-medium">
                 Gestão de Contas de Estudantes · Visualize e garanta o acesso dos estudantes por curso/regime
               </p>
             ) : section === "situacao" ? (
-              <p className="mt-0.5 text-xs text-navy-900/60 font-medium">
+              <p className="mt-0.5 text-xs text-white/60 font-medium">
                 Regularização e matrícula (Activo/Trancado/Desistiu) · o n.º nunca é reatribuído
               </p>
             ) : section === "calendario-datas" ? (
-              <p className="mt-0.5 text-xs text-navy-900/60 font-medium">
+              <p className="mt-0.5 text-xs text-white/60 font-medium">
                 Feriados, exames, férias e outros eventos do calendário público em /calendario · clique num dia
                 para adicionar ou editar
               </p>
@@ -670,14 +719,7 @@ export default function GestaoDashboard() {
                 Adicionar Cadeira
               </button>
             )}
-            <button
-              type="button"
-              onClick={sair}
-              className="flex items-center gap-2 text-sm font-bold text-navy-900/70 hover:text-sky transition-colors"
-            >
-              <LogOut size={15} />
-              Sair
-            </button>
+            <MenuUtilizador email={userEmail} onPainel={() => goToLeaf("painel")} onSair={sair} />
           </div>
         </header>
 
@@ -709,7 +751,7 @@ export default function GestaoDashboard() {
           </div>
         )}
 
-        <main className="flex-1 px-4 sm:px-8 py-4 sm:py-5">
+        <main className={`flex-1 ${section === "painel" ? "p-4" : "px-4 sm:px-8 py-4 sm:py-5"}`}>
           {needsSchema && <SchemaInstall />}
           {section === "painel" && (
             <Painel
@@ -741,8 +783,19 @@ export default function GestaoDashboard() {
           {section === "calendario-datas" && <CalendarioAcademicoGestao onAction={showNote} />}
           {section === "resultados" && <ResultadosPauta onAction={showNote} />}
           {section === "pautas-academicas" && <PautasAcademicas onAction={showNote} />}
-          {section === "noticias" && <Noticias onAction={showNote} />}
-          {section === "newsletter" && <NewsletterEnvio onAction={showNote} />}
+          {section === "noticias" && <NoticiasPainel onAction={showNote} />}
+          {section === "redes" && <RedesSociais />}
+          {section === "newsletter" && <NewsletterEnvio
+            onAction={showNote}
+            subscritores={
+              <Subscritores
+                onAction={showNote}
+                onEnviarSms={(telefones) => {
+                  setSmsBloqueado({ telefones });
+                  setSection("anuncios");
+                }}
+              />
+            } />}
           {section === "folha" && <FolhaAcademica onAction={showNote} />}
           {section === "videos" && <Videos onAction={showNote} />}
           {section === "documentos" && <Documentos />}
@@ -792,6 +845,56 @@ const CARD_COLORS = [
   { bg: "bg-navy-100", text: "text-navy-800" },
 ];
 
+/** Ícone de quem tem a sessão iniciada, com as opções do painel. */
+function MenuUtilizador({ email, onPainel, onSair }: { email: string; onPainel: () => void; onSair: () => void }) {
+  const [aberto, setAberto] = useState(false);
+  const item = "w-full flex items-center gap-2.5 px-3 py-2 text-[12px] text-left text-white/80 hover:bg-white/10 hover:text-white";
+
+  return (
+    <div className="relative" onKeyDown={(e) => e.key === "Escape" && setAberto(false)}>
+      <button
+        type="button"
+        onClick={() => setAberto((v) => !v)}
+        aria-label="Conta do utilizador"
+        aria-haspopup="menu"
+        aria-expanded={aberto}
+        className="h-11 px-1 flex items-center justify-center gap-1 text-white/80 hover:text-white transition-colors"
+      >
+        <UserRound size={22} />
+        <ChevronDown size={16} className={`transition-transform ${aberto ? "rotate-180" : ""}`} />
+      </button>
+      {aberto && (
+        <>
+          <div className="fixed inset-0 z-10" onClick={() => setAberto(false)} />
+          <div role="menu" className="absolute right-0 top-full z-20 mt-2 w-52 bg-navy-900 border border-white/10 rounded shadow-lg py-1">
+            <p className="px-3 py-2 text-[11px] text-white/50 truncate border-b border-white/10">{email || "Utilizador"}</p>
+            <button
+              type="button"
+              role="menuitem"
+              className={item}
+              onClick={() => {
+                setAberto(false);
+                onPainel();
+              }}
+            >
+              <LayoutDashboard size={14} className="shrink-0" /> Painel
+            </button>
+            <a role="menuitem" href="/" target="_blank" rel="noopener noreferrer" className={item} onClick={() => setAberto(false)}>
+              <ExternalLink size={14} className="shrink-0" /> Ver o sítio
+            </a>
+            <a role="menuitem" href="/redefinir-senha" className={item}>
+              <KeyRound size={14} className="shrink-0" /> Alterar a senha
+            </a>
+            <button type="button" role="menuitem" className={`${item} border-t border-white/10`} onClick={onSair}>
+              <LogOut size={14} className="shrink-0" /> Sair
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 function Painel({ onGo, userEmail }: { onGo: (s: Section) => void; userEmail: string }) {
   const [stats, setStats] = useState<{ total: number; porCurso: { curso: string; total: number }[] }>({
     total: 0,
@@ -810,28 +913,32 @@ function Painel({ onGo, userEmail }: { onGo: (s: Section) => void; userEmail: st
   }));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="bg-white border border-navy-100 p-8">
         <h2 className="font-serif text-base font-bold text-navy-900">Bem-vindo ao painel de administração</h2>
         <p className="mt-1 text-xs text-navy-900/65">
-          Olá, {userEmail || "utilizador"}. Este é o seu painel de gestão.
+          Olá, {userEmail || "utilizador"}. Este é o seu painel de gestão
         </p>
 
-        <div className="mt-6 pt-6 border-t border-navy-100 grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="mt-6 pt-6 border-t border-navy-100 grid md:grid-cols-2 xl:grid-cols-[auto_1fr_1fr_1fr] gap-5">
           <div>
-            <p className="text-[11px] font-bold tracking-widest text-sky">INTRODUÇÃO</p>
-            <p className="mt-2 text-sm text-navy-900/65">Veja todas as notícias ou</p>
+            <p className="text-[10px] font-bold tracking-widest text-sky">INTRODUÇÃO</p>
+            <p className="mt-2 text-xs text-navy-900/65">Veja todas as notícias ou</p>
             <button
               type="button"
-              onClick={() => onGo("noticias")}
-              className="mt-3 bg-leaf hover:bg-crimson text-white font-semibold text-xs tracking-wide px-4 py-2.5 transition-colors"
+              onClick={() => {
+                onGo("noticias");
+                // Abre já uma notícia nova, depois de o painel das notícias montar
+                setTimeout(() => document.getElementById("btn-criar-noticia")?.click(), 0);
+              }}
+              className="mt-3 inline-flex h-9 items-center whitespace-nowrap bg-leaf hover:bg-crimson px-4 text-[11px] font-semibold tracking-wide text-white transition-colors"
             >
               ADICIONAR NOVA NOTÍCIA
             </button>
           </div>
           <div>
-            <p className="text-[11px] font-bold tracking-widest text-sky">PRÓXIMOS PASSOS</p>
-            <ul className="mt-2 space-y-2 text-sm">
+            <p className="text-[10px] font-bold tracking-widest text-sky">PRÓXIMOS PASSOS</p>
+            <ul className="mt-2 space-y-2 text-xs">
               <li>
                 <a
                   href="/"
@@ -839,7 +946,7 @@ function Painel({ onGo, userEmail }: { onGo: (s: Section) => void; userEmail: st
                   rel="noreferrer"
                   className="inline-flex items-center gap-1.5 text-navy-900 hover:text-crimson"
                 >
-                  <ExternalLink size={13} /> Ver o seu sítio
+                  <ExternalLink size={12} /> Ver o seu sítio
                 </a>
               </li>
               <li>
@@ -848,21 +955,21 @@ function Painel({ onGo, userEmail }: { onGo: (s: Section) => void; userEmail: st
                   onClick={() => onGo("candidaturas")}
                   className="inline-flex items-center gap-1.5 text-navy-900 hover:text-crimson"
                 >
-                  <Users size={13} /> Gerir candidaturas
+                  <Users size={12} /> Gerir candidaturas
                 </button>
               </li>
             </ul>
           </div>
           <div>
-            <p className="text-[11px] font-bold tracking-widest text-sky">MAIS ACÇÕES</p>
-            <ul className="mt-2 space-y-2 text-sm">
+            <p className="text-[10px] font-bold tracking-widest text-sky">MAIS ACÇÕES</p>
+            <ul className="mt-2 space-y-2 text-xs">
               <li>
                 <button
                   type="button"
                   onClick={() => onGo("galeria")}
                   className="inline-flex items-center gap-1.5 text-navy-900 hover:text-crimson"
                 >
-                  <Images size={13} /> Adicionar multimédia
+                  <Images size={12} /> Adicionar multimédia
                 </button>
               </li>
               <li>
@@ -871,16 +978,16 @@ function Painel({ onGo, userEmail }: { onGo: (s: Section) => void; userEmail: st
                   onClick={() => onGo("videos")}
                   className="inline-flex items-center gap-1.5 text-navy-900 hover:text-crimson"
                 >
-                  <Video size={13} /> Gerir vídeos
+                  <Video size={12} /> Gerir vídeos
                 </button>
               </li>
             </ul>
           </div>
           <div>
-            <p className="text-[11px] font-bold tracking-widest text-sky flex items-center gap-1.5">
-              <GraduationCap size={13} /> RESUMO DO ANO LECTIVO
+            <p className="text-[10px] font-bold tracking-widest text-sky flex items-center gap-1.5">
+              <GraduationCap size={12} /> RESUMO DO ANO LECTIVO
             </p>
-            <ul className="mt-2 space-y-1.5 text-sm">
+            <ul className="mt-2 space-y-1.5 text-xs">
               <li className="flex items-center justify-between gap-4">
                 <span className="text-navy-900/70">Inscritos</span>
                 <strong className="text-navy-900">{stats.total}</strong>
@@ -1157,14 +1264,14 @@ function Edital({ onAction }: { onAction: (m: string) => void }) {
                   setSelectorTab("galeria");
                   setSelectorAberto(true);
                 }}
-                className="bg-sky hover:bg-crimson text-white font-semibold text-xs tracking-wide px-6 py-3.5 transition-colors"
+                className="bg-sky hover:bg-crimson inline-flex h-9 items-center whitespace-nowrap text-white font-semibold text-xs tracking-wide px-4 transition-colors"
               >
                 BUSCAR DA GALERIA
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="bg-leaf hover:bg-crimson disabled:opacity-60 text-white font-semibold text-xs tracking-wide px-6 py-3.5 transition-colors"
+                className="bg-leaf hover:bg-crimson disabled:opacity-60 inline-flex h-9 items-center whitespace-nowrap text-white font-semibold text-xs tracking-wide px-4 transition-colors"
               >
                 {busy ? "A GRAVAR…" : editar ? "GUARDAR" : "ADICIONAR"}
               </button>
@@ -1356,11 +1463,8 @@ function CalendarioAcademico({ onAction }: { onAction: (m: string) => void }) {
     loadCalendario().then(setData);
   }, []);
 
-  const palavrasDe = (texto: string) =>
-    texto.trim() ? texto.trim().split(/\s+/).filter(Boolean).length : 0;
-
   const actualizarCampo = (key: keyof Calendario, valor: string) => {
-    if (palavrasDe(valor) > 30) return;
+    if (contarPalavras(valor) > 30) return;
     setData({ ...data, [key]: valor });
   };
 
@@ -1378,275 +1482,18 @@ function CalendarioAcademico({ onAction }: { onAction: (m: string) => void }) {
     }
   };
 
-  const fields: { key: keyof Calendario; label: string }[] = [
-    { key: "inscricoes", label: "Inscrições" },
-    { key: "exames", label: "Exames de admissão" },
-    { key: "resultados", label: "Publicação de resultados" },
-    { key: "inicioAno", label: "Início do ano lectivo" },
-  ];
-
   return (
     <div className="w-full bg-white border border-navy-100 p-8 space-y-4">
-      <h2 className="font-serif text-2xl font-bold text-navy-900">Resumo do Calendário</h2>
-      <p className="text-sm text-navy-900/65 leading-relaxed">
-        Estes textos aparecem na secção Ensino e História, separador &ldquo;Calendário
-        Académico&rdquo;, em /#ensino. Máximo de 30 palavras por campo.
-      </p>
       {missing && <SchemaInstall />}
-      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {fields.map((f) => {
-          const palavras = palavrasDe(data[f.key]);
-          return (
-            <label key={f.key} className="block">
-              <span className="block text-sm font-bold text-navy-900 mb-1.5">{f.label}</span>
-              <textarea
-                className="esj-field min-h-[11rem] py-3 leading-relaxed resize-y"
-                value={data[f.key]}
-                onChange={(e) => actualizarCampo(f.key, e.target.value)}
-              />
-              <span
-                className={`mt-1.5 block text-xs ${
-                  palavras >= 30 ? "text-crimson font-semibold" : "text-navy-900/55"
-                }`}
-              >
-                {palavras}/30 palavras
-              </span>
-            </label>
-          );
-        })}
-      </div>
+      <CalendarioPublico cal={data} editar={actualizarCampo} />
       <button
         type="button"
         disabled={busy}
         onClick={publish}
-        className="bg-leaf hover:bg-crimson disabled:opacity-60 text-white font-semibold text-xs tracking-wide px-6 py-3.5 transition-colors"
+        className="bg-leaf hover:bg-crimson disabled:opacity-60 mx-auto flex h-9 w-fit items-center whitespace-nowrap text-white font-semibold text-xs tracking-wide px-4 transition-colors"
       >
         {busy ? "A GRAVAR…" : "GUARDAR CALENDÁRIO"}
       </button>
-    </div>
-  );
-}
-
-const noticiaInputClass =
-  "w-full bg-white text-[#2c3338] border border-[#ccd0d4] outline-none focus:border-[#2271b1] shadow-sm";
-
-const RASCUNHO_NOTICIA_KEY = "esj-rascunho-noticia";
-
-function Noticias({ onAction }: { onAction: (m: string) => void }) {
-  const [busy, setBusy] = useState(false);
-  const [isImageSelectorOpen, setIsImageSelectorOpen] = useState(false);
-  const [title, setTitle] = useState("");
-  const [excerpt, setExcerpt] = useState("");
-  const [body, setBody] = useState("");
-  const [imageUrl, setImageUrl] = useState("");
-  const [estado, setEstado] = useState<EstadoNoticia>("publicado");
-  const [slugAtual, setSlugAtual] = useState("");
-  const [filtro, setFiltro] = useState<EstadoNoticia>("publicado");
-
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(RASCUNHO_NOTICIA_KEY);
-      if (raw) {
-        const draft = JSON.parse(raw);
-        setTitle(draft.title || "");
-        setExcerpt(draft.excerpt || "");
-        setBody(draft.body || "");
-        setImageUrl(draft.imageUrl || "");
-        setEstado(draft.estado || "publicado");
-        setFiltro(draft.estado || "publicado");
-        setSlugAtual(draft.slug || "");
-      }
-    } catch {
-      /* rascunho inválido, ignora */
-    }
-  }, []);
-
-  const gravar = async (proximo: EstadoNoticia) => {
-    const titulo = title.trim() || (proximo === "rascunho" ? "Sem título" : "");
-    if (!titulo) {
-      onAction("Indique o título da notícia.");
-      return;
-    }
-    if (proximo !== "rascunho" && !excerpt.trim()) {
-      onAction("Escreva o resumo da notícia.");
-      return;
-    }
-    if (proximo !== "rascunho" && !textoDeHtml(body)) {
-      onAction("Escreva o texto da notícia.");
-      return;
-    }
-    setBusy(true);
-    try {
-      const slug = await guardarNoticia({
-        slug: slugAtual || undefined,
-        title: titulo,
-        excerpt: excerpt.trim() || textoDeHtml(body).slice(0, 180),
-        body: body.trim(),
-        image: imageUrl || null,
-        estado: proximo,
-      });
-      setSlugAtual(slug);
-      setEstado(proximo);
-      setTitle(titulo);
-      window.localStorage.setItem(
-        RASCUNHO_NOTICIA_KEY,
-        JSON.stringify({ title: titulo, excerpt, body, imageUrl, estado: proximo, slug })
-      );
-      setFiltro(proximo);
-      if (proximo === "publicado") {
-        window.localStorage.removeItem(RASCUNHO_NOTICIA_KEY);
-        onAction("A notícia foi publicada em /noticias.");
-      } else if (proximo === "revisao") {
-        onAction("A notícia ficou pendente para revisão.");
-      } else {
-        onAction("Rascunho guardado.");
-      }
-    } catch (error) {
-      if (proximo === "rascunho") {
-        try {
-          window.localStorage.setItem(
-            RASCUNHO_NOTICIA_KEY,
-            JSON.stringify({ title, excerpt, body, imageUrl, estado: "rascunho", slug: slugAtual })
-          );
-          onAction("Rascunho guardado neste dispositivo.");
-        } catch {
-          onAction(cmsError(error));
-        }
-      } else {
-        onAction(cmsError(error));
-      }
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const hoje = new Date().toLocaleDateString("pt-PT", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
-
-  const estadoLabel =
-    filtro === "publicado" ? "Publicado" : filtro === "revisao" ? "Pendente para revisão" : "Rascunho";
-
-  return (
-    <div className="text-[#2c3338]">
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void gravar(filtro);
-        }}
-        className="flex flex-col lg:flex-row gap-5 items-start"
-      >
-        <div className="flex-1 w-full space-y-5 min-w-0">
-          <input
-            required
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Adicionar título"
-            className={`${noticiaInputClass} h-[50px] px-3 text-[1.4rem]`}
-          />
-
-          <div className="bg-white border border-[#ccd0d4] overflow-hidden shadow-sm">
-            <div className="p-2.5 bg-[#f6f7f7] border-b border-[#dcdcde]">
-              <h2 className="font-semibold text-[14px] text-[#1d2327]">Resumo</h2>
-            </div>
-            <textarea
-              rows={2}
-              value={excerpt}
-              onChange={(e) => setExcerpt(e.target.value)}
-              placeholder="Duas linhas para a página inicial"
-              className="w-full bg-white text-[#2c3338] p-3 text-[14px] border-0 outline-none resize-y shadow-none"
-            />
-          </div>
-
-          <div className="bg-white border border-[#ccd0d4] overflow-hidden shadow-sm">
-            <NoticiaEditor value={body} onChange={setBody} placeholder="Comece a escrever…" />
-          </div>
-        </div>
-
-        <div className="w-full lg:w-[280px] space-y-5 shrink-0">
-          <div className="bg-white border border-[#ccd0d4] overflow-hidden shadow-sm">
-            <div className="p-2.5 bg-[#f6f7f7] border-b border-[#dcdcde]">
-              <h2 className="font-semibold text-[14px] text-[#1d2327]">Imagem em destaque</h2>
-            </div>
-            <div className="p-3">
-              {imageUrl ? (
-                <div className="space-y-3">
-                  <img src={imageUrl} className="w-full h-auto border border-[#ccd0d4]" alt="" />
-                  <button type="button" onClick={() => setIsImageSelectorOpen(true)} className="text-[#2271b1] text-[13px] hover:underline underline-offset-2">
-                    Substituir imagem
-                  </button>
-                  <br />
-                  <button type="button" onClick={() => setImageUrl("")} className="text-[#d63638] text-[13px] hover:underline underline-offset-2">
-                    Remover imagem
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setIsImageSelectorOpen(true)}
-                  className="w-full min-h-[160px] p-8 border-2 border-dashed border-[#ccd0d4] bg-white/50 flex flex-col items-center justify-center gap-3"
-                >
-                  <Upload className="w-12 h-12 text-[#ccd0d4]" />
-                  <span className="text-[14px] text-[#3c434a]">Imagem em destaque</span>
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div className="bg-white border border-[#ccd0d4] overflow-hidden shadow-sm">
-            <div className="p-2.5 bg-[#f6f7f7] border-b border-[#dcdcde] flex items-center justify-between">
-              <h2 className="font-semibold text-[14px] text-[#1d2327]">Publicar</h2>
-              <ChevronUp className="w-4 h-4 text-[#787c82]" />
-            </div>
-            <div className="p-3 space-y-2.5 text-[13px] text-[#1d2327]">
-              <div className="flex items-center gap-2">
-                <KeyRound className="w-4 h-4 text-[#787c82] shrink-0" />
-                <span>
-                  Estado: <strong>{estadoLabel}</strong>
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Eye className="w-4 h-4 text-[#787c82] shrink-0" />
-                <span>
-                  Visibilidade: <strong>{filtro === "publicado" ? "Público" : "Privado"}</strong>
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-[#787c82] shrink-0" />
-                <span className="border border-[#ccd0d4] px-2.5 py-1 text-[#1d2327]">{hoje}</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <select
-              value={filtro}
-              onChange={(e) => setFiltro(e.target.value as EstadoNoticia)}
-              className="w-full h-9 px-2 text-[13px] text-[#1d2327] bg-white border border-[#ccd0d4] outline-none focus:border-[#2271b1]"
-            >
-              <option value="rascunho">Rascunho</option>
-              <option value="revisao">Pendente para revisão</option>
-              <option value="publicado">Publicadas</option>
-            </select>
-            <button
-              type="submit"
-              disabled={busy}
-              className="w-full px-4 py-2 bg-[#2271b1] text-white text-[13px] font-medium hover:bg-[#135e96] disabled:opacity-50"
-            >
-              {busy ? "A gravar…" : "Publicar"}
-            </button>
-          </div>
-        </div>
-      </form>
-
-      {isImageSelectorOpen && (
-        <ImageSelector
-          onClose={() => setIsImageSelectorOpen(false)}
-          onSelect={(url) => setImageUrl(url)}
-        />
-      )}
     </div>
   );
 }
@@ -1846,7 +1693,7 @@ function Videos({ onAction }: { onAction: (m: string) => void }) {
               <button
                 type="submit"
                 disabled={busy}
-                className="bg-leaf hover:bg-crimson disabled:opacity-60 text-white font-semibold text-xs tracking-wide px-6 py-3.5 transition-colors"
+                className="bg-leaf hover:bg-crimson disabled:opacity-60 inline-flex h-9 items-center whitespace-nowrap text-white font-semibold text-xs tracking-wide px-4 transition-colors"
               >
                 {busy ? "A GRAVAR…" : editar ? "GUARDAR" : "PUBLICAR VÍDEO"}
               </button>
@@ -1900,14 +1747,28 @@ function LinhaNotas({
     setNotaHistoria(pauta ? String(pauta.nota_historia) : "");
   }, [pauta?.nota_portugues, pauta?.nota_historia]);
 
+  // Enter só tira o foco: a gravação é sempre a de «sair dos campos»
   const onEnter = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key !== "Enter") return;
     e.preventDefault();
-    if (!guardando) onGuardar(c, notaPortugues, notaHistoria);
+    e.currentTarget.blur();
+  };
+
+  const gravar = () => {
+    if (guardando || notaPortugues === "" || notaHistoria === "") return;
+    // Sem mudanças nunca grava: clicar e sair não pode criar contas
+    if (pauta && Number(notaPortugues) === Number(pauta.nota_portugues) && Number(notaHistoria) === Number(pauta.nota_historia)) return;
+    onGuardar(c, notaPortugues, notaHistoria);
   };
 
   return (
-    <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+    <div
+      className="flex items-center gap-1.5"
+      onClick={(e) => e.stopPropagation()}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) gravar();
+      }}
+    >
       <input
         type="number"
         min={0}
@@ -1917,7 +1778,7 @@ function LinhaNotas({
         onChange={(e) => setNotaPortugues(e.target.value)}
         onKeyDown={onEnter}
         placeholder="Port."
-        title="Nota de Português — Enter grava"
+        title="Nota de Português"
         className="w-14 border border-navy-100 px-1 py-1 text-xs text-center outline-none focus:border-sky"
       />
       <input
@@ -1929,17 +1790,10 @@ function LinhaNotas({
         onChange={(e) => setNotaHistoria(e.target.value)}
         onKeyDown={onEnter}
         placeholder="Hist."
-        title="Nota de História — Enter grava"
+        title="Nota de História"
         className="w-14 border border-navy-100 px-1 py-1 text-xs text-center outline-none focus:border-sky"
       />
-      <button
-        type="button"
-        disabled={guardando}
-        onClick={() => onGuardar(c, notaPortugues, notaHistoria)}
-        className="text-leaf hover:text-leaf/80 font-bold disabled:opacity-50"
-      >
-        {guardando ? "…" : "Guardar"}
-      </button>
+      {guardando && <span className="text-leaf font-bold">…</span>}
     </div>
   );
 }
@@ -1950,14 +1804,23 @@ function Candidaturas() {
   const [error, setError] = useState("");
   const [selecionados, setSelecionados] = useState<Set<string>>(new Set());
   const [eliminando, setEliminando] = useState(false);
+  const [lugar, setLugar] = useState<{ escola: string; juri: string; sala: string } | null>(null);
 
   // Ciclo de admissão em vista — "Candidatura {ano}". Cada candidatura fica
   // marcada com o ano em que entrou (candidaturas-ano-lectivo.sql); os anos
   // transactos ficam disponíveis no selector junto ao título, sem se
   // misturarem com o ciclo actual nem se perderem.
-  const [anoSelecionado, setAnoSelecionado] = useState(ANO_LECTIVO);
+  const [anoSelecionado, setAnoSelecionado] = useState(ANO_INSCRICOES);
+  // Enquanto não houver candidaturas do ano de inscrições, abre no ano que já tem lista
+  const temCandidaturas = items.length > 0;
+  useEffect(() => {
+    if (temCandidaturas && !items.some((c) => (c.ano_lectivo || ANO_LECTIVO) === ANO_INSCRICOES)) {
+      setAnoSelecionado(ANO_LECTIVO);
+    }
+    // Só na primeira carga: depois manda a escolha de quem está a ver
+  }, [temCandidaturas]);
   const anosDisponiveis = Array.from(
-    new Set([ANO_LECTIVO, ...items.map((c) => c.ano_lectivo || ANO_LECTIVO)])
+    new Set([ANO_INSCRICOES, ANO_LECTIVO, ...items.map((c) => c.ano_lectivo || ANO_LECTIVO)])
   ).sort((a, b) => b.localeCompare(a));
 
   // Filtro por curso — a mesma lista serve os 4 cursos, sem ter de os
@@ -2084,6 +1947,24 @@ function Candidaturas() {
     }
   };
 
+  const atribuirSala = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const res = await fetch("/api/exame-salas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ protocolos: Array.from(selecionados), ...lugar }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Não foi possível atribuir a sala");
+      setAviso({ texto: `Sala atribuída a ${json.atribuidos} candidatura(s)`, erro: false });
+      setSelecionados(new Set());
+      setLugar(null);
+    } catch (err) {
+      setAviso({ texto: err instanceof Error ? err.message : "Não foi possível atribuir a sala", erro: true });
+    }
+  };
+
   const guardarResultado = async (c: CandidaturaItem, notaPortuguesStr: string, notaHistoriaStr: string) => {
     const np = Number(notaPortuguesStr);
     const nh = Number(notaHistoriaStr);
@@ -2101,7 +1982,7 @@ function Candidaturas() {
     try {
       await savePautaLinha({
         id: pautaPorProtocolo[c.protocolo]?.id,
-        anoLectivo: ANO_LECTIVO,
+        anoLectivo: c.ano_lectivo || ANO_LECTIVO,
         nivel: c.nivel || "Licenciatura",
         curso: cursoInfo.nome,
         regime: c.turno || "Diurno",
@@ -2145,7 +2026,7 @@ function Candidaturas() {
           setAviso({
             texto: `Resultado de ${c.nome} gravado (Admitido), mas a conta não foi criada automaticamente: ${
               err instanceof Error ? err.message : "erro desconhecido"
-            }. Use o botão "Criar conta" para tentar de novo.`,
+            }. Para tentar de novo, use o botão "Criar conta" em Pautas.`,
             erro: true,
           });
         } finally {
@@ -2284,6 +2165,13 @@ function Candidaturas() {
             </span>
             <button
               type="button"
+              onClick={() => setLugar(lugar ? null : { escola: "", juri: "", sala: "" })}
+              className="text-navy-900 hover:text-sky font-bold"
+            >
+              Atribuir sala
+            </button>
+            <button
+              type="button"
               disabled={eliminando}
               onClick={() => void eliminarSelecionados()}
               className="inline-flex items-center gap-1 text-crimson hover:text-[#b32d2e] font-bold disabled:opacity-50"
@@ -2309,6 +2197,24 @@ function Candidaturas() {
       {aviso && (
         <p className={`px-4 py-2 text-xs font-semibold ${aviso.erro ? "text-crimson" : "text-leaf"}`}>{aviso.texto}</p>
       )}
+      {lugar && selecionados.size > 0 && (
+        <form onSubmit={atribuirSala} className="flex flex-wrap gap-2 px-4 py-2">
+          {(["escola", "juri", "sala"] as const).map((campo) => (
+            <input
+              key={campo}
+              required
+              value={lugar[campo]}
+              onChange={(e) => setLugar({ ...lugar, [campo]: e.target.value })}
+              placeholder={{ escola: "Escola", juri: "Júri", sala: "Sala" }[campo]}
+              aria-label={{ escola: "Escola", juri: "Júri", sala: "Sala" }[campo]}
+              className="esj-field w-auto flex-1"
+            />
+          ))}
+          <button type="submit" className="h-9 bg-sky hover:bg-crimson text-white font-bold text-xs px-4">
+            Gravar
+          </button>
+        </form>
+      )}
       {itemsFiltrados.length === 0 && !error && !missing ? (
         <p className="px-6 py-8 text-sm text-navy-900/55 italic">
           Ainda não há candidaturas em {anoSelecionado}
@@ -2316,51 +2222,8 @@ function Candidaturas() {
         </p>
       ) : itemsFiltrados.length === 0 ? null : (
         <>
-          {/* < lg: cartões — 1 coluna em telemóvel, 2 em tablet (md). */}
-          <div className="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-px bg-navy-100">
-            {itemsFiltrados.map((c, idx) => {
-              const selecionada = selecionados.has(c.protocolo);
-              return (
-                <div
-                  key={c.protocolo}
-                  className={`p-3 text-xs space-y-1.5 ${
-                    selecionada ? "bg-sky/10" : idx % 2 === 1 ? "bg-slate-100/70" : "bg-white"
-                  }`}
-                >
-                  <div className="flex items-start gap-2">
-                    <input
-                      type="checkbox"
-                      checked={selecionada}
-                      onChange={() => toggleSelecionar(c.protocolo)}
-                      className="mt-0.5 w-3.5 h-3.5 rounded-[2px] border-navy-300 accent-sky cursor-pointer shrink-0"
-                    />
-                    <div className="min-w-0 flex-1 space-y-1.5">
-                      <p>
-                        <span className="text-navy-900/40 font-normal">{idx + 1}.</span>{" "}
-                        <span className="font-mono font-bold text-sky">{c.protocolo}</span>
-                      </p>
-                      <p className="font-semibold text-navy-900">{c.nome}</p>
-                      <p className="text-navy-900/70">
-                        {codigoCurso(c.curso)}
-                        {c.delegacao ? ` · ${c.delegacao}` : ""}
-                      </p>
-                      {c.email && <p className="text-navy-900/50">{c.email}</p>}
-                      <div className="flex flex-wrap items-center gap-2 pt-1">
-                        {colunaNotas(c)}
-                        {colunaSituacao(c)}
-                      </div>
-                      <p className="text-navy-900/40 text-[11px]">
-                        {new Date(c.created_at).toLocaleDateString("pt-PT")}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="hidden lg:block overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+          <div className="overflow-x-auto">
+            <table className="pauta-tabela w-full min-w-[900px] text-left text-xs border-collapse">
               <thead>
                 <tr className="bg-cream/70 border-b border-navy-100 text-[11px] font-bold uppercase tracking-wider text-navy-900/70">
                   <th className="px-2 py-2.5 text-center w-8 border-r border-navy-100/60">
@@ -2375,11 +2238,9 @@ function Candidaturas() {
                   <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nº Candidatura</th>
                   <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nome</th>
                   <th className="px-3 py-2.5">Curso</th>
-                  <th className="px-3 py-2.5">Delegação</th>
                   <th className="px-3 py-2.5">E-mail</th>
                   <th className="px-3 py-2.5">Resultados</th>
                   <th className="px-3 py-2.5">Situação</th>
-                  <th className="px-3 py-2.5 text-right">Data</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-navy-100">
@@ -2416,13 +2277,11 @@ function Candidaturas() {
                       <td className="px-3 py-2 text-navy-900/70 font-mono font-bold" title={c.curso}>
                         {codigoCurso(c.curso)}
                       </td>
-                      <td className="px-3 py-2 text-navy-900/70">{c.delegacao || "—"}</td>
-                      <td className="px-3 py-2 text-navy-900/70">{c.email || "—"}</td>
+                      <td className="px-3 py-2 text-navy-900/70">
+                        {c.email || "—"}
+                      </td>
                       <td className="px-3 py-2 whitespace-nowrap">{colunaNotas(c)}</td>
                       <td className="px-3 py-2 whitespace-nowrap">{colunaSituacao(c)}</td>
-                      <td className="px-3 py-2 text-right text-navy-900/50 whitespace-nowrap">
-                        {new Date(c.created_at).toLocaleDateString("pt-PT")}
-                      </td>
                     </tr>
                   );
                 })}
@@ -2966,7 +2825,7 @@ function Anuncios({
         <button
           type="submit"
           disabled={busy || smsOk === false || numeros.length === 0 || !mensagem.trim()}
-          className="bg-leaf hover:bg-crimson disabled:opacity-60 text-white font-semibold text-xs tracking-wide px-6 py-3.5 transition-colors"
+          className="bg-leaf hover:bg-crimson disabled:opacity-60 inline-flex h-9 items-center whitespace-nowrap text-white font-semibold text-xs tracking-wide px-4 transition-colors"
         >
           {busy ? "A ENVIAR…" : "ENVIAR SMS"}
         </button>

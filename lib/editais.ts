@@ -1,4 +1,4 @@
-import { getSupabase } from "@/lib/supabase";
+import { getSupabaseCached } from "@/lib/supabase";
 import { EDITAL_PDF } from "@/lib/inscricao";
 
 export type EditalPublico = {
@@ -27,7 +27,7 @@ export function rotuloDescargaEdital(url: string) {
 }
 
 export async function loadEdital(): Promise<EditalPublico> {
-  const supabase = getSupabase();
+  const supabase = getSupabaseCached(60);
   if (supabase) {
     const { data } = await supabase
       .from("editais")

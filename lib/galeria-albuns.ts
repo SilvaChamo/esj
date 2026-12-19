@@ -2,7 +2,7 @@ import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { comprimirImagemUpload } from "@/lib/comprimir-imagem";
 import { gestorSessao } from "@/lib/gestao-auth";
 
-const BUCKET = "media";
+const BUCKET = "esj-media";
 const ALBUNS_ROOT = "galeria/albuns";
 const GALERIA_FOLDER = "galeria";
 

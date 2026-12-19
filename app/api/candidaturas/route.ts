@@ -1,5 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
+import { ETIQUETA_PAUTA } from "@/lib/pauta-cache";
 import { createServerClient } from "@supabase/ssr";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase-env";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
@@ -54,5 +56,6 @@ export async function DELETE(request: Request) {
     .in("protocolo", protocolos);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
+  revalidateTag(ETIQUETA_PAUTA);
   return NextResponse.json({ ok: true, eliminados: count ?? protocolos.length });
 }

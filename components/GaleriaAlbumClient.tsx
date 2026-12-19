@@ -42,7 +42,7 @@ export default function GaleriaAlbumClient({ slug }: { slug: string }) {
     ? undefined
     : album
       ? album.subtitle || undefined
-      : "Este álbum não existe ou foi removido.";
+      : "Este álbum não existe ou foi removido";
 
   return (
     <main className="bg-cream min-h-[70vh]">
@@ -50,7 +50,7 @@ export default function GaleriaAlbumClient({ slug }: { slug: string }) {
 
       {!loading && album && fotos.length > 0 && (
         <div className="mx-auto max-w-7xl px-4 py-6 md:py-8 md:py-12">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 gap-2">
             {fotos.map((foto, i) => (
               <EntradaHome key={foto.name} atraso={i * 0.03}>
                 <button
@@ -63,7 +63,7 @@ export default function GaleriaAlbumClient({ slug }: { slug: string }) {
                     src={foto.url}
                     alt=""
                     fill
-                    sizes="(min-width: 1024px) 25vw, 50vw"
+                    sizes="(min-width: 1280px) 180px, (min-width: 768px) 25vw, 50vw"
                     className="object-cover hover:scale-105 transition-transform duration-500"
                   />
                 </button>

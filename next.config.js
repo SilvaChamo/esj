@@ -6,20 +6,20 @@ const nextConfig = {
   env: {
     NEXT_PUBLIC_SUPABASE_URL:
       process.env.NEXT_PUBLIC_SUPABASE_URL ||
-      "https://tsozqadxoujocwxqxorg.supabase.co",
+      "https://supabase.visualdesignmoz.com",
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-      "sb_publishable_J5j1drDwSckQFZSdEPSbIQ_3yzT-8Tb",
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzg3OTAxMDgzLCJleHAiOjIxMDMyNjEwODN9.Tb-G_3LeHG0a7c9oY7gMcF_CeEgTH4fQTrtHMEtXitQ",
     NEXT_PUBLIC_SUPABASE_ANON_KEY:
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb3pxYWR4b3Vqb2N3eHF4b3JnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkyNTMwNTAsImV4cCI6MjEwNDgyOTA1MH0.RXebycS3ngNsbXxzNZuv8SbgKVNBm_1XnikWZiigp78",
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzg3OTAxMDgzLCJleHAiOjIxMDMyNjEwODN9.Tb-G_3LeHG0a7c9oY7gMcF_CeEgTH4fQTrtHMEtXitQ",
   },
   images: {
     unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "tsozqadxoujocwxqxorg.supabase.co",
+        hostname: "supabase.visualdesignmoz.com",
         pathname: "/storage/v1/object/public/**",
       },
       {

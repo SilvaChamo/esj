@@ -1,11 +1,14 @@
 "use client";
 
+import BaixarPdf from "@/components/BaixarPdf";
+import CampoNotaAdmissao from "@/components/docencia/CampoNotaAdmissao";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Trash2, UserPlus } from "lucide-react";
 import {
   ANO_LECTIVO,
   CURSOS_POR_NIVEL,
+  filtroQuery,
   NIVEIS,
   REGIME_LABEL,
   REGIMES,
@@ -16,6 +19,7 @@ import {
   type Nivel,
   type Regime,
 } from "@/lib/admissao";
+import { CACHE_PAUTA } from "@/lib/pauta-cache";
 import {
   cmsError,
   deletePautaLinha,
@@ -36,6 +40,7 @@ type Linha = {
   nota_historia: number | string;
   publicado: boolean;
   candidatura_protocolo?: string | null;
+  updated_at: string;
 };
 
 type LinhaCompleta = Linha & { ano_lectivo: string; nivel: string; curso: string; regime: string };
@@ -49,6 +54,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
   const [nivel, setNivel] = useState<Nivel | "todos">("todos");
   const [regime, setRegime] = useState<Regime | "todos">("todos");
   const [curso, setCurso] = useState("todos");
+  const [semestre, setSemestre] = useState("todos");
   const [items, setItems] = useState<LinhaCompleta[]>([]);
   const [missing, setMissing] = useState(false);
   const [pagina, setPagina] = useState(1);
@@ -63,14 +69,30 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
   // reprovados/suplentes geram-se e repescam-se em Candidaturas, não aqui.
   // A pauta pública (/resultados) é que mostra todos, tal como vêm da
   // candidatura.
-  const aprovados = items.filter(
+  // O exame de admissão é um só por ano, antes do 1.º semestre: no 2.º não há pauta
+  const aprovados = (semestre === "2" ? [] : items).filter(
     (row) => classificacao(mediaFinal(Number(row.nota_portugues), Number(row.nota_historia))) === "Admitido"
   );
+  // Com um curso escolhido vai directo à pauta dele; sem curso, à página de escolha
+  const cursoEscolhido = cursos.find((c) => c.nome === curso);
+  const nivelDoCurso = nivel !== "todos" ? nivel : NIVEIS.find((n) => CURSOS_POR_NIVEL[n].some((c) => c.nome === curso));
+  const ligacaoPublica =
+    cursoEscolhido && nivelDoCurso
+      ? `/resultados/${cursoEscolhido.slug}?${filtroQuery({ nivel: nivelDoCurso, regime: regime === "todos" ? "Diurno" : regime })}`
+      : "/resultados";
+  const dataPauta = items.reduce((m, r) => (r.updated_at > m ? r.updated_at : m), "");
   const totalPaginas = Math.max(1, Math.ceil(aprovados.length / porPagina));
   const paginaAtual = Math.min(pagina, totalPaginas);
   const itemsPagina = aprovados.slice((paginaAtual - 1) * porPagina, paginaAtual * porPagina);
 
+  // Mostra logo a cópia guardada neste computador (até 7 dias) enquanto o pedido actualizado não chega
+  const chaveCache = `esj:pauta:${nivel}|${curso}|${regime}`;
+
   const refresh = () => {
+    try {
+      const guardada = JSON.parse(localStorage.getItem(chaveCache) || "null");
+      if (guardada && Date.now() - guardada.em < CACHE_PAUTA * 1000) setItems((actuais) => (actuais.length ? actuais : guardada.linhas));
+    } catch {}
     listPautaGestao({
       anoLectivo: ANO_LECTIVO,
       nivel,
@@ -80,6 +102,9 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
       .then((rows) => {
         setItems(rows);
         setMissing(false);
+        try {
+          localStorage.setItem(chaveCache, JSON.stringify({ em: Date.now(), linhas: rows }));
+        } catch {}
       })
       .catch((err) => {
         if (isMissingTable(err)) setMissing(true);
@@ -152,6 +177,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
   }, [nivel]);
 
   useEffect(() => {
+    setItems([]);
     refresh();
     setPagina(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -221,15 +247,26 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
           <span>
             {aprovados.length} admitido{aprovados.length === 1 ? "" : "s"}
           </span>
+          {dataPauta && <span>Data da pauta: {new Date(dataPauta).toLocaleDateString("pt-PT")}</span>}
+          {aprovados.length > 0 && (
+            <BaixarPdf
+              titulo={`Pauta de resultados · Admitidos · ${new Date(dataPauta).toLocaleDateString("pt-PT")}`}
+              colunas={["Ord.", "Nº Estudante", "Apelido", "Nome", "Português", "História", "Média final", "Resultado"]}
+              linhas={aprovados.map((row, i) => {
+                const media = mediaFinal(Number(row.nota_portugues), Number(row.nota_historia));
+                return [i + 1, (row.candidatura_protocolo && numeroPorProtocolo[row.candidatura_protocolo]) || "-", row.apelido, row.nome, formatNota(Number(row.nota_portugues)), formatNota(Number(row.nota_historia)), formatNota(media), classificacao(media)];
+              })}
+            />
+          )}
         </div>
         <p className="px-4 py-2 text-xs text-navy-900/65 border-b border-navy-100">
-          Só consulta — os resultados lançam-se em Candidaturas.{" "}
-          <Link href="/resultados" className="text-sky hover:underline">
+          As notas gravam ao sair do campo.{" "}
+          <Link href={ligacaoPublica} className="text-sky hover:underline">
             Ver a pauta pública
           </Link>
         </p>
         {missing && <SchemaInstall />}
-        <div className="p-4 grid md:grid-cols-3 gap-3">
+        <div className="p-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <label className="block">
             <span className="block text-xs font-bold text-navy-900 mb-1">Nível</span>
             <select
@@ -241,6 +278,17 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
               {NIVEIS.map((n) => (
                 <option key={n} value={n}>
                   {n}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="block text-xs font-bold text-navy-900 mb-1">Curso</span>
+            <select className="esj-field" value={curso} onChange={(e) => setCurso(e.target.value)}>
+              <option value="todos">Todos os cursos</option>
+              {cursos.map((c) => (
+                <option key={c.slug} value={c.nome}>
+                  {c.nome}
                 </option>
               ))}
             </select>
@@ -261,14 +309,18 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
             </select>
           </label>
           <label className="block">
-            <span className="block text-xs font-bold text-navy-900 mb-1">Curso</span>
-            <select className="esj-field" value={curso} onChange={(e) => setCurso(e.target.value)}>
-              <option value="todos">Todos os cursos</option>
-              {cursos.map((c) => (
-                <option key={c.slug} value={c.nome}>
-                  {c.nome}
-                </option>
-              ))}
+            <span className="block text-xs font-bold text-navy-900 mb-1">Semestre</span>
+            <select
+              className="esj-field"
+              value={semestre}
+              onChange={(e) => {
+                setSemestre(e.target.value);
+                setPagina(1);
+              }}
+            >
+              <option value="todos">Todos os semestres</option>
+              <option value="1">1º Semestre</option>
+              <option value="2">2º Semestre</option>
             </select>
           </label>
         </div>
@@ -276,67 +328,14 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
 
       {aprovados.length === 0 ? (
         <div className="bg-white border border-navy-100 px-5 py-8 text-center text-navy-900/50 text-xs">
-          Ainda não há admitidos com este filtro — lance resultados em Candidaturas.
+          {semestre === "2"
+            ? "Não há exame de admissão no 2º semestre"
+            : "Ainda não há admitidos com este filtro — lance resultados em Candidaturas"}
         </div>
       ) : (
         <>
-          {/* < lg: cartões — 1 coluna em telemóvel, 2 em tablet (md), mesmo padrão da lista de candidaturas. */}
-          <div className="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-px bg-navy-100">
-            {itemsPagina.map((row, i) => {
-              const media = mediaFinal(Number(row.nota_portugues), Number(row.nota_historia));
-              const resultado = classificacao(media);
-              const ordem = (paginaAtual - 1) * porPagina + i + 1;
-              return (
-                <div key={row.id} className={`p-3 text-xs space-y-1.5 ${i % 2 === 1 ? "bg-slate-100/70" : "bg-white"}`}>
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="font-semibold text-navy-900">
-                      <span className="text-navy-900/40 font-normal">{ordem}.</span>{" "}
-                      <span className="uppercase">{row.apelido}</span> {row.nome}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => void remover(row.id)}
-                      title="Remover"
-                      className="shrink-0 text-crimson hover:text-navy-900 transition-colors"
-                    >
-                      <Trash2 size={15} />
-                    </button>
-                  </div>
-                  <p className="text-[11px]">{colunaNumero(row)}</p>
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <span className="px-2 py-0.5 rounded bg-cream text-navy-900/60">
-                      Português: {formatNota(Number(row.nota_portugues))}
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-cream text-navy-900/60">
-                      História: {formatNota(Number(row.nota_historia))}
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-cream text-navy-900 font-semibold">
-                      Média: {formatNota(media)}
-                    </span>
-                    <span
-                      className={`px-2 py-0.5 rounded font-semibold ${corResultado(resultado).texto} ${
-                        corResultado(resultado).fundo
-                      }`}
-                    >
-                      {resultado}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => void alternarPublicado(row)}
-                      className={`px-2 py-0.5 rounded font-semibold ${
-                        row.publicado ? "text-sky bg-sky/10" : "text-navy-900/50 bg-navy-100"
-                      }`}
-                    >
-                      {row.publicado ? "Publicado" : "Rascunho — clique para publicar"}
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="hidden lg:block overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+          <div className="overflow-x-auto">
+            <table className="pauta-tabela w-full min-w-[960px] text-left text-xs border-collapse">
               <thead>
                 <tr className="bg-cream/70 border-b border-navy-100 text-[11px] font-bold uppercase tracking-wider text-navy-900/70">
                   <th className="px-2 py-2.5 whitespace-nowrap w-10 text-center border-r border-navy-100/60">Ord.</th>
@@ -373,11 +372,25 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
                         {row.apelido}
                       </td>
                       <td className="px-2 py-2 text-navy-900 border-r border-navy-100/60">{row.nome}</td>
-                      <td className="px-3 py-2 text-center tabular-nums">
-                        {formatNota(Number(row.nota_portugues))}
+                      <td className="px-3 py-2 text-center">
+                        <CampoNotaAdmissao
+                          id={row.id}
+                          campo="nota_portugues"
+                          valor={row.nota_portugues}
+                          rotulo={`Português de ${row.nome} ${row.apelido}`}
+                          onGravado={refresh}
+                          onErro={onAction}
+                        />
                       </td>
-                      <td className="px-3 py-2 text-center tabular-nums">
-                        {formatNota(Number(row.nota_historia))}
+                      <td className="px-3 py-2 text-center">
+                        <CampoNotaAdmissao
+                          id={row.id}
+                          campo="nota_historia"
+                          valor={row.nota_historia}
+                          rotulo={`História de ${row.nome} ${row.apelido}`}
+                          onGravado={refresh}
+                          onErro={onAction}
+                        />
                       </td>
                       <td className="px-3 py-2 text-center tabular-nums font-semibold text-navy-900">
                         {formatNota(media)}

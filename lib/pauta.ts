@@ -1,4 +1,5 @@
 import { getSupabaseCached } from "@/lib/supabase";
+import { CACHE_PAUTA, ETIQUETA_PAUTA } from "@/lib/pauta-cache";
 import { ANO_LECTIVO, classificacao, mediaFinal, type Nivel, type Regime } from "@/lib/admissao";
 
 export type LinhaPauta = {
@@ -105,9 +106,7 @@ export async function loadPautaPublica(input: {
   anoLectivo?: string;
 }): Promise<PautaPublica> {
   const anoLectivo = input.anoLectivo ?? ANO_LECTIVO;
-  // 30s de cache — a pauta pública deixa de pagar o pedido completo à
-  // Supabase em cada visita, só continua "quase" em tempo real.
-  const supabase = getSupabaseCached(30);
+  const supabase = getSupabaseCached(CACHE_PAUTA, ETIQUETA_PAUTA);
   let linhas: LinhaPauta[] = [];
   if (supabase) {
     const { data } = await supabase

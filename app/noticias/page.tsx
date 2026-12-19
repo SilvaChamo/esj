@@ -10,7 +10,7 @@ export const metadata = {
     "Notícias da Escola Superior de Jornalismo: lançamentos, conferências, vida académica e comunicação institucional.",
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 const POR_PAGINA = 9;
 

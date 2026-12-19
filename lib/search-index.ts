@@ -67,10 +67,10 @@ export const searchIndex: SearchItem[] = [
     category: "Ensino",
   },
   {
-    title: "Admissões 2026",
+    title: "Admissões 2027",
     excerpt:
-      "O prazo de pré-inscrição para 2026 está encerrado. O próximo ciclo, ano lectivo 2027, deverá abrir em novembro.",
-    href: "/inscricoes",
+      "Pré-inscrição aberta para os exames de admissão de Português e História",
+    href: "/inscricao",
     category: "Admissões",
   },
   {
@@ -81,10 +81,10 @@ export const searchIndex: SearchItem[] = [
     category: "Admissões",
   },
   {
-    title: "Pré-inscrição 2026",
+    title: "Pré-inscrição 2027",
     excerpt:
-      "O prazo de pré-inscrição para 2026 está encerrado. Consulte as datas do ano lectivo 2027, previstas para novembro.",
-    href: "/inscricoes",
+      "Preencha o boletim para se candidatar aos exames de admissão",
+    href: "/inscricao",
     category: "Admissões",
   },
   {

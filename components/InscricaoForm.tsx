@@ -12,6 +12,7 @@ import {
   SEXOS,
 } from "@/lib/inscricao";
 import {
+  ANO_INSCRICOES,
   NIVEIS,
   REGIME_LABEL,
   REGIMES,
@@ -120,7 +121,7 @@ export default function InscricaoForm() {
         <p className="mt-6 font-serif text-2xl text-sky">{submitted}</p>
         <p className="mt-4 text-sm text-navy-900/70 leading-relaxed max-w-xl">
           A Secretaria Académica vai conferir os documentos. Use este número em
-          qualquer contacto sobre a candidatura ao ano lectivo 2026.
+          qualquer contacto sobre a candidatura ao ano lectivo {ANO_INSCRICOES}
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
@@ -266,11 +267,10 @@ export default function InscricaoForm() {
               </Field>
             )}
             <Field label="Ano lectivo">
-              <input className="esj-field bg-cream" value="2026" readOnly />
+              <input className="esj-field bg-cream" value={ANO_INSCRICOES} readOnly />
             </Field>
-            <Field label="Delegação" required className="md:col-span-2">
-              <select name="delegacao" required={step === 0} className="esj-field">
-                <option value="">Seleccione a delegação</option>
+            <Field label="Delegação" className="md:col-span-2">
+              <select name="delegacao" defaultValue={DELEGACOES[0]} className="esj-field">
                 {DELEGACOES.map((d) => (
                   <option key={d} value={d}>
                     {d}
@@ -403,7 +403,7 @@ export default function InscricaoForm() {
               />
             </Field>
             <p className="md:col-span-2 text-sm text-navy-900/65 leading-relaxed">
-              Os exames de admissão da ESJ são em Português e História, para todas as licenciaturas.
+              Os exames de admissão da ESJ são em Português e História, para todas as licenciaturas
             </p>
           </div>
           <Attachments ids={STEPS[3].docs} files={files} onFile={onFile} active={step === 3} />
@@ -414,7 +414,7 @@ export default function InscricaoForm() {
             <input type="checkbox" required={step === 4} className="mt-1 accent-leaf shrink-0" />
             <span>
               Declaro que os dados e documentos apresentados são verdadeiros e assumo as
-              consequências legais de qualquer falsidade, nos termos do edital de admissão da ESJ.
+              consequências legais de qualquer falsidade, nos termos do edital de admissão da ESJ
             </span>
           </label>
           <Attachments ids={STEPS[4].docs} files={files} onFile={onFile} active={step === 4} />
@@ -482,7 +482,7 @@ function Attachments({
   return (
     <div className="border-t border-navy-100 pt-6 min-w-0">
       <h3 className="font-serif text-lg font-bold text-navy-900 mb-1">Anexos desta página</h3>
-      <p className="text-sm text-navy-900/60 mb-4">PDF, JPG ou PNG até 5 MB.</p>
+      <p className="text-sm text-navy-900/60 mb-4">PDF, JPG ou PNG até 5 MB</p>
       <div className="space-y-4">
         {docs.map((doc) => (
           <label key={doc.id} className="block">

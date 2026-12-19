@@ -30,37 +30,37 @@ export const DOCUMENT_FIELDS = [
   {
     id: "bi",
     label: "Bilhete de Identidade ou Passaporte",
-    hint: "Cópia frente e verso, PDF, JPG ou PNG.",
+    hint: "Cópia frente e verso, PDF, JPG ou PNG",
     required: true,
   },
   {
     id: "certificado",
     label: "Certificado de habilitações da 12.ª classe",
-    hint: "Documento original digitalizado ou certidão equivalente.",
+    hint: "Documento original digitalizado ou certidão equivalente",
     required: true,
   },
   {
     id: "nascimento",
     label: "Certidão de nascimento",
-    hint: "Cópia legível do assento de nascimento.",
+    hint: "Cópia legível do assento de nascimento",
     required: true,
   },
   {
     id: "foto",
     label: "Fotografia tipo passe",
-    hint: "Fundo claro, recente, formato JPG ou PNG.",
+    hint: "Fundo claro, recente, formato JPG ou PNG",
     required: true,
   },
   {
     id: "pagamento",
     label: "Comprovativo de pagamento da taxa",
-    hint: "Recibo da taxa de pré-inscrição.",
+    hint: "Recibo da taxa de pré-inscrição",
     required: true,
   },
   {
     id: "equivalencia",
     label: "Declaração de equivalência",
-    hint: "Só se o ensino secundário foi concluído fora de Moçambique.",
+    hint: "Só se o ensino secundário foi concluído fora de Moçambique",
     required: false,
   },
 ] as const;

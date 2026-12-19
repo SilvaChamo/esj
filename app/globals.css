@@ -387,3 +387,45 @@ body {
     transform: translate3d(0, -2px, 0);
   }
 }
+
+/* Selectores: a seta nunca encosta à borda do campo (10px), com 40px de espaço à direita.
+   Os que já têm «appearance-none» trazem a sua própria seta. */
+select:not(.appearance-none):not([multiple]) {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 14px;
+}
+
+/* Nos painéis os campos têm a altura dos botões que o site já usa (36px) */
+.painel .esj-field {
+  height: 2.25rem;
+}
+.painel select.esj-field {
+  font-size: 13px;
+}
+
+/* Painel de notícias (igual ao dos jornais): cantos rectos e cores da ESJ */
+.ec-admin {
+  --cor-principal: #159bdb;
+  --cor-escura: #0c1d3b;
+}
+.ec-admin [class*="rounded"]:not([class*="rounded-full"]),
+.ec-admin button[class*="rounded-full"] {
+  border-radius: 0 !important;
+}
+
+/* Pautas: uma linha por célula, colunas aconchegadas; o scroll horizontal só aparece quando não cabem */
+table.pauta-tabela th,
+table.pauta-tabela td { white-space: nowrap; }
+@media (min-width: 1024px) {
+  table.pauta-tabela { min-width: 0; }
+  table.pauta-tabela th,
+  table.pauta-tabela td { padding-left: 4px; padding-right: 4px; }
+  table.pauta-tabela th { letter-spacing: normal; }
+}
+@media (max-width: 1023px) {
+  table.pauta-tabela thead th { font-size: 13px; }
+}

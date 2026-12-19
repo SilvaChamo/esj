@@ -12,7 +12,7 @@ export type Calendario = {
 
 export const DEFAULT_CALENDARIO: Calendario = {
   inscricoes:
-    "O prazo de pré-inscrição para o ano lectivo 2026 encontra-se encerrado. O próximo período, para o ano lectivo 2027, deverá abrir em Novembro.",
+    "Pré-inscrição aberta para os exames de admissão de Português e História",
   exames:
     "Provas de Português e História, para todas as licenciaturas, nos regimes diurno e pós-laboral, em data e local a anunciar no edital do próximo ciclo de admissão.",
   resultados:

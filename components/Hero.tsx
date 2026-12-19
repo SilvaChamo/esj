@@ -13,7 +13,7 @@ const slides = [
     titleLine1: "Formando Profissionais",
     titleLine2: "Para o Futuro da",
     titleLine3: "Comunicação",
-    text: "A ESJ forma profissionais críticos, éticos e competentes nas Ciências da Comunicação e da Informação, ao serviço de Moçambique.",
+    text: "A ESJ forma profissionais críticos, éticos e competentes nas Ciências da Comunicação e da Informação, ao serviço de Moçambique",
   },
   {
     image: "/JornalistaII.jpg",
@@ -22,7 +22,7 @@ const slides = [
     titleLine1: "Da Sala de Aula",
     titleLine2: "Para a",
     titleLine3: "Redação",
-    text: "Estúdios de televisão e laboratórios de rádio numa redação com aprendizagem verdadeiramente alinhada à prática do jornalismo contemporâneo.",
+    text: "Estúdios de televisão e laboratórios de rádio numa redação com aprendizagem verdadeiramente alinhada à prática do jornalismo contemporâneo",
   },
   {
     image: "/grupo-do-campo.jpg",
@@ -31,7 +31,7 @@ const slides = [
     titleLine1: "Extensão e Inovação",
     titleLine2: "ao Serviço da",
     titleLine3: "Sociedade",
-    text: "Da incubadora às políticas de extensão, a ESJ liga o conhecimento académico aos desafios reais da comunicação em Moçambique.",
+    text: "Da incubadora às políticas de extensão, a ESJ liga o conhecimento académico aos desafios reais da comunicação em Moçambique",
   },
 ];
 

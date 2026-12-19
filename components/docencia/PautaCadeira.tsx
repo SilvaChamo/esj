@@ -1,5 +1,6 @@
 "use client";
 
+import BaixarPdf from "@/components/BaixarPdf";
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import type { CursoDocenciaSlug } from "@/lib/docencia";
@@ -389,80 +390,19 @@ export default function PautaCadeira({
         <span className="text-navy-900/50 font-sans font-normal text-xs ml-auto">
           {linhas.length} estudante{linhas.length !== 1 ? "s" : ""}
         </span>
-      </div>
-
-      {/* Cartões (telemóvel/tablet) — mesmos campos e cálculo da tabela; 1
-          coluna em telemóvel, 2 em tablet (md). */}
-      <div className="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-px bg-navy-100">
-        {linhas.map((l, idx) => {
-          const calc = calcularResultadoPauta(l.teste1, l.teste2, l.trabalho, l.exame);
-          const campo = (
-            label: string,
-            valor: string,
-            campoNome: "teste1" | "teste2" | "trabalho" | "exame",
-            disabled = false
-          ) => (
-            <label className="block">
-              <span className="block text-[10px] font-bold uppercase tracking-wide text-navy-900/45 mb-1">
-                {label}
-              </span>
-              <input
-                type="number"
-                min={0}
-                max={20}
-                step={0.1}
-                disabled={disabled}
-                value={valor}
-                onChange={(e) => actualizarLinhaEGuardar(l.numeroEstudante, { [campoNome]: e.target.value })}
-                className={`w-full p-2 text-center rounded text-xs font-semibold focus:outline-none ${
-                  disabled
-                    ? "bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed"
-                    : "bg-white border border-navy-100 focus:border-sky"
-                }`}
-                placeholder={disabled ? "—" : "0-20"}
-              />
-            </label>
-          );
-          return (
-            <div
-              key={l.numeroEstudante}
-              className={`p-4 space-y-3 text-xs ${idx % 2 === 1 ? "bg-slate-100/70" : "bg-white"}`}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="font-mono font-bold text-sky text-[13px]">
-                    <span className="text-navy-900/40 font-normal">{idx + 1}.</span> {l.numeroEstudante}
-                  </p>
-                  <p className="font-bold text-navy-900 uppercase tracking-wide">
-                    {l.apelido} <span className="font-normal normal-case">{l.primeiroNome}</span>
-                  </p>
-                </div>
-                {badgeResultado(calc.resultado)}
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {campo("1º Teste", l.teste1, "teste1")}
-                {campo("2º Teste", l.teste2, "teste2")}
-                {campo("Trabalho", l.trabalho, "trabalho")}
-                {campo("Exame", l.exame, "exame", !calc.podeExame)}
-              </div>
-              <p className="font-mono font-bold">
-                Média:{" "}
-                {calc.mediaFinal !== null ? (
-                  <span className={calc.mediaFinal >= 10 ? "text-leaf" : "text-crimson"}>
-                    {calc.mediaFinal.toFixed(1)}
-                  </span>
-                ) : (
-                  <span className="text-navy-900/30">—</span>
-                )}
-              </p>
-            </div>
-          );
-        })}
+        <BaixarPdf
+          titulo={`Pauta · ${cadeiraNome} · ${tituloRegime}`}
+          colunas={["#", "Nº Estudante", "Apelido", "Nome", "1º Teste", "2º Teste", "Trabalho", "Exame", "Média", "Resultado"]}
+          linhas={linhas.map((l, i) => {
+            const calc = calcularResultadoPauta(l.teste1, l.teste2, l.trabalho, l.exame);
+            return [i + 1, l.numeroEstudante, l.apelido, l.primeiroNome, l.teste1 || "-", l.teste2 || "-", l.trabalho || "-", l.exame || "-", calc.mediaFinal?.toFixed(1) ?? "-", calc.resultado];
+          })}
+        />
       </div>
 
       {/* Tabela com cabeçalho fixo – scroll feito pela página */}
-      <div className="hidden lg:block overflow-x-auto">
-        <table className="w-full text-left text-xs border-collapse">
+      <div className="overflow-x-auto">
+        <table className="pauta-tabela w-full min-w-[960px] text-left text-xs border-collapse">
           <thead className="sticky top-0 z-20">
             <tr className="bg-cream border-b-2 border-navy-100 text-navy-900/70 text-[11px] font-bold uppercase tracking-wider">
               <th className="p-2.5 text-center w-10 whitespace-nowrap">#</th>

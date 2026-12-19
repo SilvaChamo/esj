@@ -133,7 +133,6 @@ export default function DocenciaPartilharClient() {
     <div className="space-y-8">
       {needsSchema && (
         <SchemaInstall
-          sqlPath="/docencia.sql"
           titulo="Criar a tabela da Docência"
           descricao="A secção Docência guarda os materiais partilhados pelos docentes. A tabela ainda não existe neste projecto Supabase."
           onVerificar={carregar}

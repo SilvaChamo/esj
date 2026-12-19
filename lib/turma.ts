@@ -10,6 +10,8 @@ export type EstudanteTurma = {
   curso?: CursoDocenciaSlug;
   regime?: RegimeCurso;
   ano?: number;
+  /** Candidatura que deu origem à conta: liga às notas do exame de admissão */
+  candidaturaProtocolo?: string | null;
 };
 
 /**
@@ -24,7 +26,7 @@ export async function obterMinhaTurma(
   const supabase = createBrowserSupabase();
   const { data, error } = await supabase
     .from("turma_estudantes")
-    .select("id, numero_estudante, nome, curso, regime, ano")
+    .select("id, numero_estudante, nome, curso, regime, ano, candidatura_protocolo")
     .ilike("numero_estudante", num)
     .maybeSingle();
   if (error) {
@@ -39,6 +41,7 @@ export async function obterMinhaTurma(
     curso: data.curso as CursoDocenciaSlug,
     regime: data.regime as RegimeCurso,
     ano: data.ano,
+    candidaturaProtocolo: data.candidatura_protocolo,
   };
 }
 
@@ -71,38 +74,40 @@ export async function listarTurma(
   }));
 }
 
+export type EstadoLigacao = "pendente" | "recusado" | "aprovado" | null;
+
 /**
- * Acrescenta o estudante à turma real (curso + regime + ano) no momento do
- * auto-registo público — para aparecer logo na pauta do docente sem a
- * secretaria ter de o adicionar à mão. Passa sempre por /api/registo-estudante
- * (chave de serviço): nunca escrita directa do cliente, porque a tabela não
- * tem RLS de escrita própria — ver comentário em supabase/turma-estudantes.sql.
- * Falha em silêncio (não bloqueia o registo): sem sessão ainda confirmada, ou
- * sem a tabela criada, o estudante fica sem aparecer na turma até alguém o
- * adicionar manualmente.
+ * Pede a ligação da conta a um número de estudante (o auto-registo), para a
+ * administração aprovar. Passa sempre por /api/registo-estudante (chave de
+ * serviço). Devolve null sem sessão ou sem número: não bloqueia o registo.
  */
-export async function adicionarEstudanteTurma(input: {
+export async function pedirLigacaoTurma(input: {
   numeroEstudante: string;
   nome: string;
   curso: CursoDocenciaSlug;
   regime: RegimeCurso;
   ano: number;
-}): Promise<boolean> {
-  if (!input.numeroEstudante.trim()) return false;
+}): Promise<EstadoLigacao> {
+  if (!input.numeroEstudante.trim()) return null;
   try {
     const res = await fetch("/api/registo-estudante", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        numeroEstudante: input.numeroEstudante.trim(),
-        nome: input.nome.trim(),
-        curso: input.curso,
-        regime: input.regime,
-        ano: input.ano,
-      }),
+      body: JSON.stringify(input),
     });
-    return res.ok;
+    return res.ok ? (await res.json()).estado : null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+/** O mesmo, a partir do que ficou gravado no registo da conta. */
+export async function pedirLigacaoDaConta(meta: Record<string, any>): Promise<EstadoLigacao> {
+  return pedirLigacaoTurma({
+    numeroEstudante: String(meta.numero_estudante || ""),
+    nome: String(meta.full_name || meta.nome || ""),
+    curso: meta.curso,
+    regime: meta.regime,
+    ano: Number(meta.ano) || 1,
+  });
 }

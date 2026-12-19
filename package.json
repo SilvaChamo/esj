@@ -12,6 +12,11 @@
     "@s8fy/emf2svg": "^1.0.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.116.0",
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/extension-image": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
     "docx-preview": "^0.4.0",
     "lucide-react": "^0.446.0",
     "mammoth": "^1.12.3",
@@ -19,12 +24,15 @@
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^4.4.168",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-cropper": "^2.3.3",
+    "react-dom": "^18.3.1",
+    "sanitize-html": "^2.19.0"
   },
   "devDependencies": {
     "@types/node": "^20.14.15",
     "@types/react": "^18.3.5",
     "@types/react-dom": "^18.3.0",
+    "@types/sanitize-html": "^2.16.2",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.41",
     "tailwindcss": "^3.4.10",

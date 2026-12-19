@@ -9,7 +9,8 @@ import {
   noticias,
   registarVisualizacaoNoticia,
 } from "@/lib/noticias";
-import { sanitizarHtmlNoticia } from "@/lib/html-noticia";
+import { sanitizarCorpo } from "@/lib/corpo-noticia";
+import "@/components/gestao/noticias/editor.css";
 
 export const dynamic = "force-dynamic";
 
@@ -52,12 +53,13 @@ export default async function NoticiaPage({ params }: { params: { slug: string }
               <span aria-hidden>·</span>
               <span>Redacção ESJ</span>
             </div>
+            {item.legenda ? <p className="mt-2 text-xs italic text-navy-900/55">Foto: {item.legenda}</p> : null}
             <div className="mt-8 space-y-4 text-navy-900/80 leading-relaxed noticia-corpo">
               {item.body.map((p, i) =>
                 /<[a-z][\s\S]*>/i.test(p) ? (
                   <div
                     key={`${i}-${p.slice(0, 24)}`}
-                    dangerouslySetInnerHTML={{ __html: sanitizarHtmlNoticia(p) }}
+                    dangerouslySetInnerHTML={{ __html: sanitizarCorpo(p) }}
                   />
                 ) : (
                   <p key={`${i}-${p.slice(0, 24)}`}>{p}</p>

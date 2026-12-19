@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase-env";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { eContaEsj } from "@/lib/contas-esj";
 import { eDocente, eSuperAdmin } from "@/lib/gestao-auth";
 
 export const dynamic = "force-dynamic";
@@ -50,12 +51,12 @@ export async function GET(request: Request) {
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   const estudantes = data.users
-    .filter((u) => String(u.user_metadata?.role || "").toLowerCase() === "estudante")
+    .filter((u) => eContaEsj(u, "estudante"))
     .map((u) => ({
       id: u.id,
       email: u.email,
       nome: u.user_metadata?.full_name || u.user_metadata?.nome || null,
-      numeroEstudante: u.user_metadata?.numero_estudante || u.user_metadata?.numeroEstudante || null,
+      numeroEstudante: (u.app_metadata?.esj_numero_estudante as string) || null,
       curso: u.user_metadata?.curso || null,
     }))
     .filter(

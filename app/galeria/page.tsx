@@ -16,7 +16,7 @@ export default function GaleriaPage() {
             Galeria da <span className="text-sky">ESJ</span>
           </>
         }
-        description="Álbuns e momentos da vida académica da Escola Superior de Jornalismo."
+        description="Álbuns e momentos da vida académica da Escola Superior de Jornalismo"
       />
       <GaleriaPageClient />
     </main>

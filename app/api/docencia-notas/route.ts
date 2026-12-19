@@ -103,9 +103,7 @@ export async function POST(request: Request) {
   if (!estudanteId) {
     const { data: lista } = await admin.auth.admin.listUsers({ perPage: 1000 });
     const existente = (lista?.users || []).find(
-      (u) =>
-        u.user_metadata?.numero_estudante === numeroEstudante ||
-        u.user_metadata?.numeroEstudante === numeroEstudante
+      (u) => u.app_metadata?.esj_numero_estudante === numeroEstudante
     );
     if (existente) estudanteId = existente.id;
   }

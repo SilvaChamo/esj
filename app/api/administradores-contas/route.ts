@@ -3,11 +3,11 @@ import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase-env";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { criadaPelaEsj, eContaEsj, eliminarContaEsj } from "@/lib/contas-esj";
 import { eSuperAdmin } from "@/lib/gestao-auth";
 
 export const dynamic = "force-dynamic";
 
-const PAPEIS_ADMIN = ["admin", "administrador", "super_admin", "superadmin"];
 
 /**
  * Devolve o utilizador autenticado se for super-admin, ou null. Esta rota
@@ -47,7 +47,7 @@ export async function GET() {
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   const administradores = data.users
-    .filter((u) => PAPEIS_ADMIN.includes(String(u.user_metadata?.role || "").toLowerCase()))
+    .filter((u) => eContaEsj(u, "administrador"))
     .map((u) => ({
       id: u.id,
       email: u.email,
@@ -90,6 +90,7 @@ export async function POST(request: Request) {
     email,
     password,
     email_confirm: true,
+    app_metadata: { esj_role: "administrador", esj_criada: true },
     user_metadata: { role: "administrador", full_name: nome || undefined },
   });
   if (!error) return NextResponse.json({ ok: true, id: data.user?.id });
@@ -105,16 +106,16 @@ export async function POST(request: Request) {
     );
     if (!existente) return NextResponse.json({ error: error.message }, { status: 400 });
 
-    const { data: actualizado, error: updErr } = await admin.auth.admin.updateUserById(
-      existente.id,
-      {
-        user_metadata: {
-          ...existente.user_metadata,
-          role: "administrador",
-          full_name: nome || existente.user_metadata?.full_name,
-        },
-      }
-    );
+    // Contas de outros sites não recebem papéis da ESJ.
+    if (!eContaEsj(existente)) {
+      return NextResponse.json(
+        { error: "Este correio já está em uso noutra conta, que não foi alterada" },
+        { status: 400 }
+      );
+    }
+    const { data: actualizado, error: updErr } = await admin.auth.admin.updateUserById(existente.id, {
+      app_metadata: { esj_role: "administrador" },
+    });
     if (updErr) return NextResponse.json({ error: updErr.message }, { status: 400 });
     return NextResponse.json({ ok: true, id: actualizado.user?.id, actualizado: true });
   }
@@ -157,13 +158,23 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: getErr?.message || "Conta não encontrada." }, { status: 400 });
   }
 
+  if (!eContaEsj(existente.user, "administrador")) {
+    return NextResponse.json({ error: "Conta não encontrada" }, { status: 404 });
+  }
+  if (!criadaPelaEsj(existente.user) && (password || email !== existente.user.email)) {
+    return NextResponse.json(
+      { error: "Esta conta é partilhada com outro site: o correio e a senha mudam-se lá" },
+      { status: 400 }
+    );
+  }
+
   const updatePayload: {
     user_metadata: Record<string, unknown>;
     email: string;
     email_confirm: boolean;
     password?: string;
   } = {
-    user_metadata: { ...existente.user.user_metadata, role: "administrador", full_name: nome || undefined },
+    user_metadata: { ...existente.user.user_metadata, full_name: nome || undefined },
     email,
     // Sem isto, o Supabase deixa o e-mail antigo activo à espera de
     // confirmação por link — uma correcção feita pela secretaria deve
@@ -204,7 +215,11 @@ export async function DELETE(request: Request) {
     );
   }
 
-  const { error } = await admin.auth.admin.deleteUser(id);
+  const { data: alvo } = await admin.auth.admin.getUserById(id);
+  if (!alvo.user || !eContaEsj(alvo.user, "administrador")) {
+    return NextResponse.json({ error: "Conta não encontrada" }, { status: 404 });
+  }
+  const { error } = await eliminarContaEsj(admin, alvo.user);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ ok: true });
 }

@@ -1,6 +1,7 @@
+import { DELEGACOES } from "@/lib/inscricao";
 import { comprimirImagemUpload } from "@/lib/comprimir-imagem";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
-import { ANO_LECTIVO } from "@/lib/admissao";
+import { ANO_INSCRICOES } from "@/lib/admissao";
 
 /**
  * Número de candidatura sequencial (ESJ-CA{ano}{sequência}), gerado no
@@ -9,7 +10,7 @@ import { ANO_LECTIVO } from "@/lib/admissao";
  * ficarem com o mesmo número.
  */
 async function protocolNumber(supabase: ReturnType<typeof createBrowserSupabase>) {
-  const { data, error } = await supabase.rpc("proximo_protocolo", { ano: ANO_LECTIVO });
+  const { data, error } = await supabase.rpc("proximo_protocolo", { ano: ANO_INSCRICOES });
   if (error || !data) throw error || new Error("Não foi possível gerar o número de candidatura.");
   return data as string;
 }
@@ -29,7 +30,7 @@ export async function submitInscricao(
       (comprimido.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "") ||
       "bin";
     const path = `${protocolo}/${id}.${ext}`;
-    const { error } = await supabase.storage.from("inscricoes").upload(path, comprimido, {
+    const { error } = await supabase.storage.from("esj-inscricoes").upload(path, comprimido, {
       upsert: false,
       contentType: comprimido.type || undefined,
     });
@@ -49,8 +50,8 @@ export async function submitInscricao(
     curso: String(form.get("curso1") || form.get("curso") || "").trim(),
     turno: String(form.get("turno") || "").trim(),
     nivel: String(form.get("nivel") || "Licenciatura").trim(),
-    delegacao: String(form.get("delegacao") || "").trim(),
-    ano_lectivo: ANO_LECTIVO,
+    delegacao: String(form.get("delegacao") || DELEGACOES[0]).trim(),
+    ano_lectivo: ANO_INSCRICOES,
     documentos,
     dados,
   });

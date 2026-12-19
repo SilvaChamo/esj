@@ -201,7 +201,7 @@ export default function EventosEsjGestao({
           </button>
         </div>
 
-        <div className="bg-white border border-navy-100 p-6 space-y-4 max-w-3xl">
+        <div className="bg-white border border-navy-100 p-6 space-y-4">
           <label className="block">
             <span className="text-xs font-bold text-navy-900/70">Título</span>
             <input
@@ -446,7 +446,7 @@ export default function EventosEsjGestao({
   return (
     <div className="space-y-4">
       <button type="button" id="eventos-esj-adicionar" className="hidden" onClick={abrirNovo} />
-      {missing && <SchemaInstall sqlPath="/eventos-esj.sql" />}
+      {missing && <SchemaInstall />}
 
       {loading ? (
         <p className="text-sm text-navy-900/50">A carregar…</p>

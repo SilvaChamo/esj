@@ -1,5 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr";
-import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase-env";
+import { supabaseAnonKey, supabaseUrl, ESQUEMA } from "@/lib/supabase-env";
 
 export function createBrowserSupabase() {
   const url = supabaseUrl();
@@ -7,5 +7,5 @@ export function createBrowserSupabase() {
   if (!url || !key) {
     throw new Error("Supabase não está configurado.");
   }
-  return createBrowserClient(url, key);
+  return createBrowserClient(url, key, { db: { schema: ESQUEMA } });
 }

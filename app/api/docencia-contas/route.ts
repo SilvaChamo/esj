@@ -3,11 +3,11 @@ import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase-env";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { eContaEsj, eliminarContaEsj } from "@/lib/contas-esj";
 import { eSuperAdmin } from "@/lib/gestao-auth";
 
 export const dynamic = "force-dynamic";
 
-const PAPEIS_ADMIN = ["admin", "administrador", "super_admin", "superadmin"];
 
 /**
  * Confirma que quem chamou a rota é super-admin. Esta rota usa a service
@@ -46,7 +46,7 @@ export async function GET() {
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   const docentes = data.users
-    .filter((u) => String(u.user_metadata?.role || "").toLowerCase() === "docente")
+    .filter((u) => eContaEsj(u, "docente"))
     .map((u) => ({
       id: u.id,
       email: u.email,
@@ -87,6 +87,7 @@ export async function POST(request: Request) {
     email,
     password,
     email_confirm: true,
+    app_metadata: { esj_role: "docente", esj_criada: true },
     user_metadata: { role: "docente", full_name: nome || undefined },
   });
   if (!error) return NextResponse.json({ ok: true, id: data.user?.id });
@@ -102,24 +103,17 @@ export async function POST(request: Request) {
     );
     if (!existente) return NextResponse.json({ error: error.message }, { status: 400 });
 
-    const papelActual = String(existente.user_metadata?.role || "").toLowerCase();
-    if (PAPEIS_ADMIN.includes(papelActual)) {
+    // Indicar o correio é a aprovação; só a administração não passa a docente.
+    if (eContaEsj(existente, "administrador")) {
       return NextResponse.json(
-        { error: "Este correio já pertence a uma conta de administração — não foi alterado." },
+        { error: "Este correio já está em uso noutra conta, que não foi alterada" },
         { status: 400 }
       );
     }
 
-    const { data: actualizado, error: updErr } = await admin.auth.admin.updateUserById(
-      existente.id,
-      {
-        user_metadata: {
-          ...existente.user_metadata,
-          role: "docente",
-          full_name: nome || existente.user_metadata?.full_name,
-        },
-      }
-    );
+    const { data: actualizado, error: updErr } = await admin.auth.admin.updateUserById(existente.id, {
+      app_metadata: { esj_role: "docente" },
+    });
     if (updErr) return NextResponse.json({ error: updErr.message }, { status: 400 });
     return NextResponse.json({ ok: true, id: actualizado.user?.id, actualizado: true });
   }
@@ -143,7 +137,11 @@ export async function DELETE(request: Request) {
   const id = searchParams.get("id") || "";
   if (!id) return NextResponse.json({ error: "Indique a conta a eliminar." }, { status: 400 });
 
-  const { error } = await admin.auth.admin.deleteUser(id);
+  const { data: alvo } = await admin.auth.admin.getUserById(id);
+  if (!alvo.user || !eContaEsj(alvo.user, "docente")) {
+    return NextResponse.json({ error: "Conta de docente não encontrada" }, { status: 404 });
+  }
+  const { error } = await eliminarContaEsj(admin, alvo.user);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ ok: true });
 }

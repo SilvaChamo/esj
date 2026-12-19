@@ -70,7 +70,8 @@ export function todasAsCadeirasPorCurso(): {
   }));
 }
 
-export type CadeiraCatalogo = { id: string; codigo: string; nome: string; ano: number; semestre: number };
+// codigoBase: a identidade de uma cadeira do plano, mesmo depois de o número mudar.
+export type CadeiraCatalogo = { id: string; codigo: string; codigoBase?: string; nome: string; ano: number; semestre: number };
 export type GrupoCadeiras = { curso: CursoDocenciaSlug; cursoNome: string; cadeiras: CadeiraCatalogo[] };
 
 /** Cadeira acrescentada pela secretaria via interface (tabela cadeiras_adicionais) — complementa o catálogo estático. */
@@ -89,7 +90,16 @@ export type CadeiraOverride = {
   ano: number | null;
   semestre: number | null;
   removida: boolean;
+  codigoNovo?: string | null;
 };
+
+/** Troca os códigos do plano fixo pelos números actuais. */
+export function comCodigosActuais<T extends { codigo: string }>(cadeiras: T[], overrides: CadeiraOverride[], curso: string): T[] {
+  return cadeiras.map((c) => {
+    const novo = overrides.find((o) => o.curso === curso && o.codigo === c.codigo)?.codigoNovo;
+    return novo ? { ...c, codigo: novo } : c;
+  });
+}
 
 const CATALOGO_BASE: GrupoCadeiras[] = todasAsCadeirasPorCurso().map((g) => ({
   curso: g.curso,
@@ -110,10 +120,11 @@ export function montarCatalogo(extras: CadeiraExtra[], overrides: CadeiraOverrid
         .filter((c) => !overrides.some((o) => o.curso === grupo.curso && o.codigo === c.codigo && o.removida))
         .map((c) => {
           const override = overrides.find((o) => o.curso === grupo.curso && o.codigo === c.codigo);
-          if (!override) return c;
+          if (!override) return { ...c, codigoBase: c.codigo };
           return {
             id: c.id,
-            codigo: c.codigo,
+            codigo: override.codigoNovo || c.codigo,
+            codigoBase: c.codigo,
             nome: override.nome ?? c.nome,
             ano: override.ano ?? c.ano,
             semestre: override.semestre ?? c.semestre,
@@ -130,6 +141,7 @@ export type CadeiraRemovida = {
   curso: CursoDocenciaSlug;
   cursoNome: string;
   codigo: string;
+  codigoActual: string;
   nome: string;
   ano: number;
   semestre: number;
@@ -147,6 +159,7 @@ export function cadeirasBaseRemovidas(overrides: CadeiraOverride[]): CadeiraRemo
       curso: o.curso,
       cursoNome: grupo.cursoNome,
       codigo: o.codigo,
+      codigoActual: o.codigoNovo || o.codigo,
       nome: o.nome ?? base.nome,
       ano: o.ano ?? base.ano,
       semestre: o.semestre ?? base.semestre,
@@ -197,6 +210,7 @@ export async function listarCadeirasOverrides(): Promise<{ overrides: CadeiraOve
     overrides: (data || []).map((r) => ({
       curso: r.curso,
       codigo: r.codigo,
+      codigoNovo: r.codigo_novo,
       nome: r.nome,
       ano: r.ano,
       semestre: r.semestre,

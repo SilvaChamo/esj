@@ -7,8 +7,6 @@ export const metadata = {
   description: "Datas do ano lectivo da Escola Superior de Jornalismo.",
 };
 
-export const dynamic = "force-dynamic";
-
 export default function CalendarioPage() {
   return (
     <main className="bg-cream min-h-[70vh]">

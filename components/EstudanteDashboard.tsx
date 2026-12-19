@@ -1,5 +1,6 @@
 "use client";
 
+import { classificacao, mediaFinal } from "@/lib/admissao";
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment, useEffect, useMemo, useState } from "react";
@@ -49,6 +50,7 @@ import {
   type CalendarioAcademicoAnual,
 } from "@/lib/calendario-detalhado";
 import { getCurriculoPorCurso, type RegimeCurso } from "@/lib/curriculo";
+import { comCodigosActuais, listarCadeirasOverrides, type CadeiraOverride } from "@/lib/docencia-cadeiras";
 import { exportarEpautaPDF, montarEpauta } from "@/lib/epauta";
 import {
   listarMinhasNotas,
@@ -56,7 +58,7 @@ import {
   resumoNotaParaEstudante,
   type NotaEstudante,
 } from "@/lib/notas";
-import { obterMinhaTurma } from "@/lib/turma";
+import { obterMinhaTurma, pedirLigacaoDaConta, type EstadoLigacao } from "@/lib/turma";
 import { getPerfilActual, savePerfilActual, clearPerfilActual, type PerfilUtilizador } from "@/lib/auth-perfil";
 import { getSituacaoEstudante } from "@/lib/cms";
 import LeitorDocumento from "@/components/LeitorDocumento";
@@ -82,6 +84,7 @@ export default function EstudanteDashboard({
 }) {
   const [section, setSection] = useState<Section>(initialSection);
   const [perfil, setPerfil] = useState<PerfilUtilizador | null>(null);
+  const [estadoLigacao, setEstadoLigacao] = useState<EstadoLigacao>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
@@ -106,6 +109,8 @@ export default function EstudanteDashboard({
 
   // Notas reais lançadas pelos docentes (substituem o histórico estático quando existem)
   const [minhasNotas, setMinhasNotas] = useState<NotaEstudante[] | null>(null);
+
+  const [admissao, setAdmissao] = useState<{ portugues: number; historia: number } | null>(null);
 
   // Pauta eletrónica: cadeira selecionada e respetivos resultados reais
   const [cadeiraPautaCodigo, setCadeiraPautaCodigo] = useState("");
@@ -177,6 +182,16 @@ export default function EstudanteDashboard({
       if (!user?.email || cancelled) return;
 
       const meta = user.user_metadata ?? {};
+      const numeroAprovado = user.app_metadata?.esj_numero_estudante;
+      if (!numeroAprovado) {
+        void pedirLigacaoDaConta(meta).then((estado) => !cancelled && setEstadoLigacao(estado));
+      } else {
+        // Aprovado depois de ter entrado: a sessão antiga ainda não o sabe.
+        const { data: actual } = await supabase.auth.getSession();
+        if (actual.session?.user.app_metadata?.esj_numero_estudante !== numeroAprovado) {
+          await supabase.auth.refreshSession();
+        }
+      }
       const nomeReal: string =
         meta.full_name ||
         meta.nome ||
@@ -184,6 +199,7 @@ export default function EstudanteDashboard({
         user.email.split("@")[0].replace(/[._-]/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase());
 
       const numEstudante: string =
+        numeroAprovado ||
         meta.numero_estudante ||
         meta.numeroEstudante ||
         perfilGuardado?.numeroEstudante ||
@@ -201,6 +217,17 @@ export default function EstudanteDashboard({
           if (turma?.ano && turma.ano >= 1 && turma.ano <= 4) {
             anoTurma = turma.ano as 1 | 2 | 3 | 4;
             setAnoSelecionado(anoTurma);
+          }
+          if (turma?.candidaturaProtocolo) {
+            const { data: exame } = await supabase
+              .from("pauta_admissao")
+              .select("nota_portugues, nota_historia")
+              .eq("candidatura_protocolo", turma.candidaturaProtocolo)
+              .eq("publicado", true)
+              .maybeSingle();
+            if (exame && !cancelled) {
+              setAdmissao({ portugues: Number(exame.nota_portugues), historia: Number(exame.nota_historia) });
+            }
           }
         } catch {
           /* tabela em falta — mantém metadata */
@@ -255,7 +282,7 @@ export default function EstudanteDashboard({
         "postgres_changes",
         {
           event: "*",
-          schema: "public",
+          schema: "esj",
           table: "estudantes_notas",
           filter: `estudante_id=eq.${user.id}`,
         },
@@ -438,9 +465,15 @@ export default function EstudanteDashboard({
     };
   }, [ler]);
 
+  // Os números das cadeiras podem ter mudado desde o plano fixo.
+  const [codigos, setCodigos] = useState<CadeiraOverride[]>([]);
+  useEffect(() => {
+    void listarCadeirasOverrides().then(({ overrides }) => setCodigos(overrides));
+  }, []);
+
   const cadeirasCurriculo = useMemo(
-    () => getCurriculoPorCurso(curso, regime),
-    [curso, regime]
+    () => comCodigosActuais(getCurriculoPorCurso(curso, regime), codigos, curso),
+    [curso, regime, codigos]
   );
 
   // Selecciona automaticamente a primeira cadeira do curso para a Pauta Eletrónica
@@ -460,8 +493,11 @@ export default function EstudanteDashboard({
     [cadeirasCurriculo, cadeiraPautaCodigo]
   );
 
+  // Pós-laboral com mensalidades por regularizar (situação marcada pela secretaria).
+  const bloqueioDivida = regime === "pos-laboral" && perfil?.regularizado === false;
+
   useEffect(() => {
-    if (!cadeiraPautaInfo) {
+    if (!cadeiraPautaInfo || bloqueioDivida) {
       setPautaCadeiraAtual(null);
       return;
     }
@@ -469,7 +505,7 @@ export default function EstudanteDashboard({
     listarPautaFinalPublica(curso, regime, cadeiraPautaInfo.codigo)
       .then(setPautaCadeiraAtual)
       .finally(() => setCarregandoPauta(false));
-  }, [curso, regime, cadeiraPautaInfo]);
+  }, [curso, regime, cadeiraPautaInfo, bloqueioDivida]);
 
   const materiaisFiltrados = useMemo(() => {
     let lista = (materiais ?? []).filter((m) => m.curso === curso);
@@ -509,7 +545,7 @@ export default function EstudanteDashboard({
   };
 
   return (
-    <div className="min-h-screen bg-cream flex flex-col lg:flex-row">
+    <div className="painel min-h-screen bg-cream flex flex-col lg:flex-row">
       {/* Cabeçalho Mobile */}
       <header className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-navy-900 border-b border-white/10 z-[80] flex items-center justify-between px-4">
         <span className="flex items-center gap-2.5 overflow-hidden">
@@ -907,6 +943,34 @@ export default function EstudanteDashboard({
             </div>
               );
             })()}
+
+            {admissao && (
+              <div className="bg-white border border-navy-100 rounded-lg shadow-sm overflow-hidden">
+                <div className="px-6 py-4 border-b border-navy-100 bg-cream/70">
+                  <h3 className="font-serif text-lg font-bold text-navy-900">Exame de Admissão</h3>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="pauta-tabela w-full min-w-[560px] text-left text-xs border-collapse">
+                    <thead>
+                      <tr className="bg-navy-900/5 border-b border-navy-100 text-navy-900 text-sm font-bold uppercase">
+                        <th className="p-4">Português</th>
+                        <th className="p-4">História</th>
+                        <th className="p-4">Média</th>
+                        <th className="p-4">Resultado</th>
+                      </tr>
+                    </thead>
+                    <tbody className="text-navy-900 font-medium">
+                      <tr>
+                        <td className="p-4">{admissao.portugues.toFixed(1)}</td>
+                        <td className="p-4">{admissao.historia.toFixed(1)}</td>
+                        <td className="p-4 font-bold">{mediaFinal(admissao.portugues, admissao.historia).toFixed(1)}</td>
+                        <td className="p-4 font-bold">{classificacao(mediaFinal(admissao.portugues, admissao.historia))}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
 
             {/* Tabela da Situação Académica por Disciplina com Tabs de Anos */}
             <div className="bg-white border border-navy-100 rounded-lg shadow-sm overflow-hidden">
@@ -1829,6 +1893,24 @@ export default function EstudanteDashboard({
 
               {carregandoPauta ? (
                 <div className="p-8 text-center text-sm text-navy-900/60">A carregar pauta…</div>
+              ) : estadoLigacao === "pendente" || estadoLigacao === "recusado" ? (
+                <div className="p-8 text-center border border-navy-100 rounded bg-cream/40">
+                  <p className="text-sm font-bold text-navy-900">
+                    {estadoLigacao === "pendente" ? "Aguarda aprovação da secretaria" : "O pedido foi recusado"}
+                  </p>
+                  <p className="text-xs text-navy-900/60 mt-1">
+                    {estadoLigacao === "pendente"
+                      ? "A pauta fica disponível depois de a secretaria confirmar o seu número de estudante"
+                      : "Contacte a Secretaria Académica para confirmar o seu número de estudante"}
+                  </p>
+                </div>
+              ) : bloqueioDivida ? (
+                <div className="p-8 text-center border border-crimson/40 rounded bg-crimson/5">
+                  <p className="text-sm font-bold text-crimson">Não pode ver a pauta</p>
+                  <p className="text-xs text-navy-900/70 mt-1">
+                    Tem mensalidades do curso pós-laboral por pagar. Regularize a situação na Secretaria Académica para voltar a ver a pauta
+                  </p>
+                </div>
               ) : !pautaCadeiraAtual || pautaCadeiraAtual.length === 0 ? (
                 <div className="p-8 text-center border border-navy-100 rounded bg-cream/40">
                   <ClipboardList size={28} className="mx-auto text-navy-900/30 mb-2" />
@@ -1839,50 +1921,8 @@ export default function EstudanteDashboard({
                 </div>
               ) : (
                 <>
-                <div className="lg:hidden border border-navy-100 rounded grid grid-cols-1 md:grid-cols-2 gap-px bg-navy-100">
-                  {pautaCadeiraAtual.map((e, idx) => {
-                    const eEu = perfil?.id === e.estudanteId;
-                    return (
-                      <div key={e.id} className={`p-3 text-xs space-y-1.5 ${eEu ? "bg-sky/15 font-bold" : "bg-white"}`}>
-                        <p>
-                          <span className="text-navy-900/40 font-normal">{idx + 1}.</span>{" "}
-                          <span className="font-mono font-bold text-sky">{e.numeroEstudante}</span>{" "}
-                          {e.nomeEstudante} {eEu && "(Você)"}
-                        </p>
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="px-2 py-0.5 rounded bg-cream text-navy-900/70">
-                            T1: {e.teste1?.toFixed(1) ?? "-"}
-                          </span>
-                          <span className="px-2 py-0.5 rounded bg-cream text-navy-900/70">
-                            T2: {e.teste2?.toFixed(1) ?? "-"}
-                          </span>
-                          <span className="px-2 py-0.5 rounded bg-cream text-navy-900/70">
-                            Trab.: {e.trabalho?.toFixed(1) ?? "-"}
-                          </span>
-                          <span className="px-2 py-0.5 rounded bg-cream text-navy-900/70">
-                            Exame: {e.exameNormal?.toFixed(1) ?? "-"}
-                          </span>
-                          <span className="px-2 py-0.5 rounded bg-navy-900/10 text-navy-900 font-bold">
-                            MF: {e.mediaFinal?.toFixed(1) ?? "-"}
-                          </span>
-                          <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-bold ${e.resultado === "Aprovado"
-                              ? "bg-leaf/20 text-leaf"
-                              : e.resultado === "Reprovado" || e.resultado === "Excluído"
-                                ? "bg-crimson/20 text-crimson"
-                                : "bg-amber-100 text-amber-800"
-                              }`}
-                          >
-                            {e.resultado}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <div className="hidden lg:block overflow-x-auto border border-navy-100 rounded">
-                  <table className="w-full text-left text-xs text-navy-900 border-collapse">
+                <div className="overflow-x-auto border border-navy-100 rounded">
+                  <table className="pauta-tabela w-full min-w-[900px] text-left text-xs text-navy-900 border-collapse">
                     <thead>
                       <tr className="bg-navy-900 text-white border-b border-navy-900">
                         <th className="p-3 text-center w-12">#</th>

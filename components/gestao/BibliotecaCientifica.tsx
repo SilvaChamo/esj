@@ -301,7 +301,6 @@ export default function BibliotecaCientificaGestao({
       <button id={`biblioteca-adicionar-${curso}`} type="button" className="hidden" onClick={abrirNovo} />
       {missing && (
         <SchemaInstall
-          sqlPath="/biblioteca-cientifica.sql"
           titulo="Falta a tabela no Supabase"
           descricao="Corra o SQL no SQL Editor do Supabase. Depois clique em «Já corri o SQL — verificar». Não cole este texto no campo Resumo do projecto."
           onVerificar={() => {
@@ -639,7 +638,7 @@ export default function BibliotecaCientificaGestao({
                   <button
                     type="button"
                     onClick={() => setSelector(true)}
-                    className="inline-flex items-center gap-2 h-11 px-4 border border-navy-200 text-sm font-bold text-navy-900/70 hover:border-sky hover:text-sky whitespace-nowrap"
+                    className="inline-flex items-center gap-2 h-9 px-4 border border-navy-200 text-sm font-bold text-navy-900/70 hover:border-sky hover:text-sky whitespace-nowrap"
                   >
                     <Upload size={15} />
                     {form.ficheiro ? "Substituir ficheiro" : "Escolher ficheiro"}
@@ -675,14 +674,14 @@ export default function BibliotecaCientificaGestao({
               <button
                 type="button"
                 onClick={fechar}
-                className="h-11 px-5 border border-navy-200 text-sm font-bold text-navy-900/70 whitespace-nowrap"
+                className="h-9 px-4 border border-navy-200 text-sm font-bold text-navy-900/70 whitespace-nowrap"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="h-11 px-5 bg-navy-900 text-white text-sm font-bold hover:bg-crimson disabled:opacity-60 whitespace-nowrap"
+                className="h-9 px-4 bg-navy-900 text-white text-sm font-bold hover:bg-crimson disabled:opacity-60 whitespace-nowrap"
               >
                 {busy ? "A GUARDAR…" : editar ? "Guardar" : "Publicar"}
               </button>

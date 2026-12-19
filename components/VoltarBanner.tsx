@@ -68,13 +68,12 @@ function destinoHierarquico(pathname: string) {
     return { href: "/#ensino", label: voltar("ao", "Ensino") };
   }
 
-  if (p === "/edital" || p === "/inscricao") {
+  if (p === "/inscricao") {
+    return { href: "/edital", label: voltar("ao", "edital") };
+  }
+  if (p === "/edital") {
     return { href: "/inscricoes", label: voltar("às", "admissões") };
   }
-  if (p === "/inscricoes") {
-    return { href: "/", label: voltar("à", "Home") };
-  }
-
   if (p === "/docencia/partilhar") {
     return { href: "/docencia", label: voltar("à", "docência") };
   }

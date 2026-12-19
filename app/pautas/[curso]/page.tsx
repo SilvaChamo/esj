@@ -29,7 +29,7 @@ export default function PautaCursoFinalPage({ params, searchParams }: Props) {
       <BannerInterior
         kicker="REGISTO ACADÉMICO"
         title={curso.titulo}
-        description="Seleccione o regime e a cadeira na barra lateral. Sem cadeira seleccionada, mostra a pauta geral com todas as cadeiras já publicadas."
+        description="Escolha o regime e o curso na barra lateral. Dentro da pauta pode seleccionar a cadeira"
         compact
       />
       <PautasFinais curso={curso.slug} regimeInicial={regime} />

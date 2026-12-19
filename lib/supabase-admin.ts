@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { supabaseUrl } from "@/lib/supabase-env";
+import { supabaseUrl, ESQUEMA } from "@/lib/supabase-env";
 
 /**
  * Cliente com a service role key — só corre no servidor (API routes).
@@ -10,6 +10,7 @@ export function getSupabaseAdmin() {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || "";
   if (!url || !key) return null;
   return createClient(url, key, {
+    db: { schema: ESQUEMA },
     auth: { autoRefreshToken: false, persistSession: false },
   });
 }

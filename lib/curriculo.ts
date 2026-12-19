@@ -40,7 +40,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       // 1º ANO — 1º SEMESTRE
       {
         id: "jor-111",
-        codigo: "JOR111",
+        codigo: "JJ111",
         nome: "História de África Contemporânea",
         ano: 1,
         semestre: 1,
@@ -52,7 +52,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-112",
-        codigo: "JOR112",
+        codigo: "JJ112",
         nome: "História da Comunicação",
         ano: 1,
         semestre: 1,
@@ -64,7 +64,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-113",
-        codigo: "JOR113",
+        codigo: "JJ113",
         nome: "Língua Portuguesa I",
         ano: 1,
         semestre: 1,
@@ -76,7 +76,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-114",
-        codigo: "JOR114",
+        codigo: "JJ114",
         nome: "Língua Inglesa I",
         ano: 1,
         semestre: 1,
@@ -88,7 +88,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-115",
-        codigo: "JOR115",
+        codigo: "JJ115",
         nome: "Introdução ao Jornalismo",
         ano: 1,
         semestre: 1,
@@ -100,7 +100,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-116",
-        codigo: "JOR116",
+        codigo: "JJ116",
         nome: "Filosofia da Comunicação",
         ano: 1,
         semestre: 1,
@@ -112,7 +112,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-117",
-        codigo: "JOR117",
+        codigo: "JJ117",
         nome: "Método de Estudo",
         ano: 1,
         semestre: 1,
@@ -126,7 +126,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       // 1º ANO — 2º SEMESTRE
       {
         id: "jor-121",
-        codigo: "JOR121",
+        codigo: "JJ121",
         nome: "Técnicas de Jornalismo",
         ano: 1,
         semestre: 2,
@@ -138,7 +138,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-122",
-        codigo: "JOR122",
+        codigo: "JJ122",
         nome: "Introdução a Ciências Políticas",
         ano: 1,
         semestre: 2,
@@ -150,7 +150,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-123",
-        codigo: "JOR123",
+        codigo: "JJ123",
         nome: "Língua Portuguesa II",
         ano: 1,
         semestre: 2,
@@ -162,7 +162,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-124",
-        codigo: "JOR124",
+        codigo: "JJ124",
         nome: "Língua Inglesa II",
         ano: 1,
         semestre: 2,
@@ -174,7 +174,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-125",
-        codigo: "JOR125",
+        codigo: "JJ125",
         nome: "Teoria da Comunicação",
         ano: 1,
         semestre: 2,
@@ -187,7 +187,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-126",
-        codigo: "JOR126",
+        codigo: "JJ126",
         nome: "Introdução a Informática",
         ano: 1,
         semestre: 2,
@@ -199,7 +199,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-127",
-        codigo: "JOR127",
+        codigo: "JJ127",
         nome: "Antropologia Cultural",
         ano: 1,
         semestre: 2,
@@ -213,7 +213,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       // 2º ANO — 1º SEMESTRE
       {
         id: "jor-211",
-        codigo: "JOR211",
+        codigo: "JJ211",
         nome: "Metodologia de Investigação Científica I",
         ano: 2,
         semestre: 1,
@@ -225,7 +225,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-212",
-        codigo: "JOR212",
+        codigo: "JJ212",
         nome: "Sociologia da Comunicação",
         ano: 2,
         semestre: 1,
@@ -237,7 +237,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-213",
-        codigo: "JOR213",
+        codigo: "JJ213",
         nome: "Técnicas de Jornalismo II",
         ano: 2,
         semestre: 1,
@@ -249,7 +249,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-214",
-        codigo: "JOR214",
+        codigo: "JJ214",
         nome: "Noções de Estatística",
         ano: 2,
         semestre: 1,
@@ -261,7 +261,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-215",
-        codigo: "JOR215",
+        codigo: "JJ215",
         nome: "Fotojornalismo",
         ano: 2,
         semestre: 1,
@@ -273,7 +273,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-216",
-        codigo: "JOR216",
+        codigo: "JJ216",
         nome: "Técnicas de Comunicação e Expressão",
         ano: 2,
         semestre: 1,
@@ -285,7 +285,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-217",
-        codigo: "JOR217",
+        codigo: "JJ217",
         nome: "Teorias de Jornalismo",
         ano: 2,
         semestre: 1,
@@ -299,7 +299,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       // 2º ANO — 2º SEMESTRE
       {
         id: "jor-221",
-        codigo: "JOR221",
+        codigo: "JJ221",
         nome: "Metodologia de Investigação Científica II",
         ano: 2,
         semestre: 2,
@@ -311,7 +311,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-222",
-        codigo: "JOR222",
+        codigo: "JJ222",
         nome: "Semiótica da Comunicação",
         ano: 2,
         semestre: 2,
@@ -323,7 +323,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-223",
-        codigo: "JOR223",
+        codigo: "JJ223",
         nome: "Jornalismo Investigativo",
         ano: 2,
         semestre: 2,
@@ -335,7 +335,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-224",
-        codigo: "JOR224",
+        codigo: "JJ224",
         nome: "Técnicas de Produção Gráfica",
         ano: 2,
         semestre: 2,
@@ -347,7 +347,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-225",
-        codigo: "JOR225",
+        codigo: "JJ225",
         nome: "Fundamentos de Economia",
         ano: 2,
         semestre: 2,
@@ -359,7 +359,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-226",
-        codigo: "JOR226",
+        codigo: "JJ226",
         nome: "Noções de Direito",
         ano: 2,
         semestre: 2,
@@ -371,7 +371,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-227",
-        codigo: "JOR227",
+        codigo: "JJ227",
         nome: "Psicologia Geral e da Comunicação",
         ano: 2,
         semestre: 2,
@@ -385,7 +385,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       // 3º ANO — 1º SEMESTRE
       {
         id: "jor-311",
-        codigo: "JOR311",
+        codigo: "JJ311",
         nome: "Laboratório de Jornalismo Impresso I",
         ano: 3,
         semestre: 1,
@@ -397,7 +397,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-312",
-        codigo: "JOR312",
+        codigo: "JJ312",
         nome: "Laboratório de Telejornalismo I",
         ano: 3,
         semestre: 1,
@@ -409,7 +409,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-313",
-        codigo: "JOR313",
+        codigo: "JJ313",
         nome: "Laboratório de Radiojornalismo I",
         ano: 3,
         semestre: 1,
@@ -421,7 +421,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-314",
-        codigo: "JOR314",
+        codigo: "JJ314",
         nome: "Leitura e Crítica dos Meios de Comunicação",
         ano: 3,
         semestre: 1,
@@ -433,7 +433,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-315",
-        codigo: "JOR315",
+        codigo: "JJ315",
         nome: "Assessoria de Imprensa",
         ano: 3,
         semestre: 1,
@@ -447,7 +447,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       // 3º ANO — 2º SEMESTRE
       {
         id: "jor-321",
-        codigo: "JOR321",
+        codigo: "JJ321",
         nome: "Laboratório de Jornalismo Impresso II",
         ano: 3,
         semestre: 2,
@@ -459,7 +459,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-322",
-        codigo: "JOR322",
+        codigo: "JJ322",
         nome: "Laboratório de Telejornalismo II",
         ano: 3,
         semestre: 2,
@@ -471,7 +471,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-323",
-        codigo: "JOR323",
+        codigo: "JJ323",
         nome: "Laboratório de Rádio jornalismo II",
         ano: 3,
         semestre: 2,
@@ -483,7 +483,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-324",
-        codigo: "JOR324",
+        codigo: "JJ324",
         nome: "Comunicação para Desenvolvimento",
         ano: 3,
         semestre: 2,
@@ -495,7 +495,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-325",
-        codigo: "JOR325",
+        codigo: "JJ325",
         nome: "Direitos Humanos e Cidadania",
         ano: 3,
         semestre: 2,
@@ -507,7 +507,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-326",
-        codigo: "JOR326",
+        codigo: "JJ326",
         nome: "Comunicação Política",
         ano: 3,
         semestre: 2,
@@ -521,7 +521,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       // 4º ANO — 1º SEMESTRE
       {
         id: "jor-411",
-        codigo: "JOR411",
+        codigo: "JJ411",
         nome: "Web Jornalismo",
         ano: 4,
         semestre: 1,
@@ -533,7 +533,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-412",
-        codigo: "JOR412",
+        codigo: "JJ412",
         nome: "Projecto de Investigação Jornalística",
         ano: 4,
         semestre: 1,
@@ -545,7 +545,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-413",
-        codigo: "JOR413",
+        codigo: "JJ413",
         nome: "Jornalismo Especializado",
         ano: 4,
         semestre: 1,
@@ -557,7 +557,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-414",
-        codigo: "JOR414",
+        codigo: "JJ414",
         nome: "Legislação e Ética da Comunicação",
         ano: 4,
         semestre: 1,
@@ -569,7 +569,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "jor-415",
-        codigo: "JOR415",
+        codigo: "JJ415",
         nome: "Direitos Humanos e Cidadania",
         ano: 4,
         semestre: 1,
@@ -587,7 +587,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
     cadeiras: [
       {
         id: "pm-101",
-        codigo: "PM101",
+        codigo: "MP101",
         nome: "Introdução ao Marketing",
         ano: 1,
         semestre: 1,
@@ -602,7 +602,7 @@ export const CURRICULOS_ESJ: Record<CursoDocenciaSlug, CurriculoCurso> = {
       },
       {
         id: "pm-102",
-        codigo: "PM102",
+        codigo: "MP102",
         nome: "Criação e Redação Publicitária",
         ano: 1,
         semestre: 2,

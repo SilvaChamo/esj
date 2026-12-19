@@ -322,7 +322,7 @@ export default function AlbunsGaleria() {
                   setTitle(limitarTexto(e.target.value, TITULO_MAX_PALAVRAS, TITULO_MAX_CHARS))
                 }
                 maxLength={TITULO_MAX_CHARS}
-                className="w-full border border-navy-100 px-3 h-11 text-sm outline-none focus:border-sky"
+                className="w-full border border-navy-100 px-3 h-9 text-sm outline-none focus:border-sky"
                 placeholder="Título do álbum"
               />
               <p className="mt-1 text-[11px] text-navy-900/45">
@@ -337,7 +337,7 @@ export default function AlbunsGaleria() {
                   setSubtitle(limitarTexto(e.target.value, DESC_MAX_PALAVRAS, DESC_MAX_CHARS))
                 }
                 maxLength={DESC_MAX_CHARS}
-                className="w-full border border-navy-100 px-3 h-11 text-sm outline-none focus:border-sky"
+                className="w-full border border-navy-100 px-3 h-9 text-sm outline-none focus:border-sky"
                 placeholder="Descrição do álbum"
               />
               <p className="mt-1 text-[11px] text-navy-900/45">

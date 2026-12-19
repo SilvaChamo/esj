@@ -239,7 +239,8 @@ export default function EventosHubClient() {
     }, 2500);
   };
 
-  const eventoPrincipal = lista[0] || null;
+  // O destaque anual é a próxima conferência; sem ela, o evento mais recente
+  const eventoPrincipal = lista.find((e) => e.tipo === "conferencia" && e.estado === "proximo") || lista[0] || null;
 
   // Filter upcoming events based on selected category tab
   const upcomingEventsFiltered = activeCategory === "todos"

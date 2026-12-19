@@ -3,21 +3,21 @@
 import { useEffect, useState } from "react";
 
 const SQL_EDITOR =
-  "https://supabase.com/dashboard/project/tsozqadxoujocwxqxorg/sql/new";
+  "https://supabase.visualdesignmoz.com/project/default/sql/new";
 
 export default function SchemaInstall({
   onCopied,
   onVerificar,
-  sqlPath = "/esj-schema.sql",
   titulo = "Criar as tabelas do painel",
   descricao = "Edital, publicações, notícias, vídeos, biblioteca científica, candidaturas e anúncios usam a mesma base. Ainda não existem neste projecto Supabase.",
 }: {
   onCopied?: () => void;
   onVerificar?: () => void;
-  sqlPath?: string;
   titulo?: string;
   descricao?: string;
 }) {
+  // Só há um guião, o do esquema «esj»: nunca toca nas tabelas de outros sites.
+  const sqlPath = "/api/esj-schema";
   const [status, setStatus] = useState("");
   const [sql, setSql] = useState("");
   const [erroSql, setErroSql] = useState("");
@@ -40,7 +40,7 @@ export default function SchemaInstall({
     return () => {
       cancelado = true;
     };
-  }, [sqlPath]);
+  }, []);
 
   const copy = async () => {
     setStatus("A copiar…");

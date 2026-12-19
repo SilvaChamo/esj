@@ -140,7 +140,7 @@ export default function FolhaAcademica({ onAction }: { onAction: (m: string) => 
         <button
           type="button"
           onClick={abrirNovo}
-          className="bg-leaf hover:bg-crimson text-white font-semibold text-xs tracking-wide px-5 py-3 transition-colors"
+          className="bg-leaf hover:bg-crimson inline-flex h-9 items-center whitespace-nowrap text-white font-semibold text-xs tracking-wide px-4 transition-colors"
         >
           NOVA EDIÇÃO
         </button>

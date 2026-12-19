@@ -51,12 +51,12 @@ export async function uploadMedia(file: File, folder: string) {
   const ext =
     (comprimido.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
   const path = `${folder}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await supabase.storage.from("media").upload(path, comprimido, {
+  const { error } = await supabase.storage.from("esj-media").upload(path, comprimido, {
     upsert: false,
     contentType: comprimido.type || undefined,
   });
   if (error) throw error;
-  const { data } = supabase.storage.from("media").getPublicUrl(path);
+  const { data } = supabase.storage.from("esj-media").getPublicUrl(path);
   return data.publicUrl;
 }
 
@@ -547,6 +547,8 @@ export async function listPautaGestao(input: {
   return data ?? [];
 }
 
+const limparCachePauta = () => fetch("/api/revalidar", { method: "POST" }).catch(() => {});
+
 export async function savePautaLinha(input: {
   id?: string;
   anoLectivo: string;
@@ -577,6 +579,7 @@ export async function savePautaLinha(input: {
   if (input.id) {
     const { error } = await supabase.from("pauta_admissao").update(row).eq("id", input.id);
     if (error) throw error;
+    await limparCachePauta();
     return;
   }
   const { error, data } = await supabase.from("pauta_admissao").insert(row).select("id").maybeSingle();
@@ -586,9 +589,11 @@ export async function savePautaLinha(input: {
     delete row.candidatura_protocolo;
     const retry = await supabase.from("pauta_admissao").insert(row);
     if (retry.error) throw retry.error;
+    await limparCachePauta();
     return;
   }
   if (error) throw error;
+  await limparCachePauta();
   return data?.id as string | undefined;
 }
 
@@ -596,6 +601,7 @@ export async function deletePautaLinha(id: string) {
   const supabase = createBrowserSupabase();
   const { error } = await supabase.from("pauta_admissao").delete().eq("id", id);
   if (error) throw error;
+  await limparCachePauta();
 }
 
 export type MatriculaEstado = "activo" | "trancado" | "desistiu";
@@ -672,7 +678,7 @@ export async function getSituacaoEstudante(numeroEstudante: string) {
   return data;
 }
 
-const GALERIA_BUCKET = "media";
+const GALERIA_BUCKET = "esj-media";
 const GALERIA_FOLDER = "galeria";
 const LIXEIRA_FOLDER = "galeria/lixeira";
 const ALBUNS_PREFIX = "galeria/albuns";

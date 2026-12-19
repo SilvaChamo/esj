@@ -13,36 +13,24 @@ function emailsSuperAdmin(): string[] {
     .filter(Boolean);
 }
 
-function localEmail(user: User): string {
-  return (user.email || "").split("@")[0]?.trim().toLowerCase() || "";
-}
-
+/**
+ * Só app_metadata conta: user_metadata pode ser editado pelo próprio
+ * utilizador (supabase.auth.updateUser), por isso nunca serve para dar
+ * poderes. O papel é gravado por /api/administradores-contas (chave de
+ * serviço) ou pela lista de e-mails confirmados em SUPER_ADMIN_EMAILS.
+ */
 export function eSuperAdmin(user: User | null | undefined): boolean {
   if (!user) return false;
-  const role = String(user.user_metadata?.role || "").toLowerCase();
-  if (
-    role === "super_admin" ||
-    role === "super-admin" ||
-    role === "superadmin" ||
-    role === "admin" ||
-    role === "administrador"
-  ) {
-    return true;
-  }
-  const local = localEmail(user);
-  if (local === "admin" || local === "administrador" || local.startsWith("admin")) {
-    return true;
-  }
+  // «esj_role» e não «role»: as contas são partilhadas com outros sites.
+  if (user.app_metadata?.esj_role === "administrador") return true;
   const email = (user.email || "").trim().toLowerCase();
-  if (!email) return false;
-  return emailsSuperAdmin().includes(email);
+  return Boolean(email && user.email_confirmed_at && emailsSuperAdmin().includes(email));
 }
 
 /** Conta de docente: acesso restrito à secção Docência (não ao painel de gestão). */
 export function eDocente(user: User | null | undefined): boolean {
   if (!user) return false;
-  const role = String(user.user_metadata?.role || "").toLowerCase();
-  return role === "docente" || role === "professor";
+  return user.app_metadata?.esj_role === "docente";
 }
 
 /** Nome e apelido (nunca o rótulo Administrador). */

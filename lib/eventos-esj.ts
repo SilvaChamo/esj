@@ -46,19 +46,19 @@ export const EVENTO_TIPOS: { id: EventoTipo; label: string; href: string; descri
     id: "conferencia",
     label: "Conferência Internacional",
     href: "/eventos/conferencia-internacional",
-    descricao: "Edições académicas de prestígio, oradores e programa.",
+    descricao: "Edições académicas de prestígio, oradores e programa",
   },
   {
     id: "semana",
     label: "Semana da Comunicação e Informação",
     href: "/eventos/semana-da-comunicacao",
-    descricao: "Vários dias de actividades, participação estudantil e galeria.",
+    descricao: "Vários dias de actividades, participação estudantil e galeria",
   },
   {
     id: "coloquio",
     label: "Colóquios",
     href: "/eventos/coloquios",
-    descricao: "Debates frequentes, cartazes A4 e memória dos temas.",
+    descricao: "Debates frequentes, cartazes A4 e memória dos temas",
   },
 ];
 

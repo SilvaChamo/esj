@@ -10,7 +10,7 @@ import { eDocente, eSuperAdmin } from "@/lib/gestao-auth";
 import { savePerfilActual, type PerfilUtilizador } from "@/lib/auth-perfil";
 import { CURSOS_DOCENCIA, type CursoDocenciaSlug } from "@/lib/docencia";
 import type { RegimeCurso } from "@/lib/curriculo";
-import { adicionarEstudanteTurma } from "@/lib/turma";
+import { pedirLigacaoDaConta, pedirLigacaoTurma } from "@/lib/turma";
 
 const floatingLabelClass =
   "absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-navy-900/55 transition-all duration-150 pointer-events-none" +
@@ -104,7 +104,13 @@ export default function EntrarPage() {
       } else if (eDocente(data.user)) {
         router.push("/docencia");
       } else {
-        router.push("/estudantes");
+        // Quem confirmou o e-mail depois do registo ainda não tem pedido feito.
+        if (!data.user.app_metadata?.esj_numero_estudante) {
+          await pedirLigacaoDaConta(data.user.user_metadata ?? {});
+        }
+        // Só caminhos das pautas: um «next» livre permitiria enviar o estudante para outro site.
+        const next = new URLSearchParams(window.location.search).get("next");
+        router.push(next?.startsWith("/pautas/") ? next : "/estudantes");
       }
       router.refresh();
     } catch (err) {
@@ -164,7 +170,9 @@ export default function EntrarPage() {
             curso: cursoRegisto,
             regime: regimeRegisto,
             numero_estudante: numeroEstudante.trim(),
+            ano: anoRegisto,
           },
+          emailRedirectTo: `${window.location.origin}/entrar`,
         },
       });
 
@@ -172,11 +180,9 @@ export default function EntrarPage() {
         // Continuar em modo demonstrativo se auth do Supabase requerer aprovação
       }
 
-      // Estudante: entra logo na turma real do curso/regime/ano, para o
-      // docente já o encontrar na pauta sem a secretaria o adicionar à mão.
-      // (adicionarEstudanteTurma passa pela chave de serviço, ver lib/turma.ts)
+      // Estudante: fica um pedido para a administração aprovar (lib/turma.ts).
       if (tipoConta === "estudante" && numeroEstudante.trim()) {
-        void adicionarEstudanteTurma({
+        void pedirLigacaoTurma({
           numeroEstudante: numeroEstudante.trim(),
           nome: nome.trim(),
           curso: cursoRegisto,

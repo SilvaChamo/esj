@@ -1,4 +1,4 @@
-import { getSupabase } from "@/lib/supabase";
+import { getSupabaseCached } from "@/lib/supabase";
 
 export type VideoItem = {
   id: string;
@@ -55,8 +55,49 @@ export function videoThumb(url: string) {
   return yt ? `https://img.youtube.com/vi/${yt}/hqdefault.jpg` : "";
 }
 
+// Canal da escola: https://www.youtube.com/@EscolaSuperiordeJornalismo
+const CANAL_YOUTUBE = "UCxG3jLOmV5b1k6H1G0NqcYw";
+
+const semEntidades = (t: string) =>
+  t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+
+/** Últimos vídeos do canal da escola (feed público, sem chave). Se o YouTube não responder, devolve vazio. */
+async function videosDoCanal(): Promise<VideoItem[]> {
+  try {
+    const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${CANAL_YOUTUBE}`, {
+      next: { revalidate: 900 },
+      // A página inicial espera por isto: o YouTube não a pode prender
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) return [];
+    return (await res.text())
+      .split("<entry>")
+      .slice(1)
+      .flatMap((entrada) => {
+        const id = /<yt:videoId>([A-Za-z0-9_-]{11})</.exec(entrada)?.[1];
+        const titulo = /<title>([^<]*)</.exec(entrada)?.[1];
+        return id && titulo
+          ? [{ id: `yt-${id}`, title: semEntidades(titulo), url: `https://www.youtube.com/watch?v=${id}` }]
+          : [];
+      });
+  } catch {
+    return [];
+  }
+}
+
+/** O destaque escolhido na gestão, depois o canal da escola e por fim os restantes juntados à mão. */
 export async function listVideos(): Promise<VideoItem[]> {
-  const supabase = getSupabase();
+  const [daGestao, doCanal] = await Promise.all([videosDaGestao(), videosDoCanal()]);
+  const escolhidos = new Set(daGestao.map((v) => youtubeId(v.url)).filter(Boolean));
+  return [
+    ...daGestao.filter((v) => v.principal),
+    ...doCanal.filter((v) => !escolhidos.has(youtubeId(v.url))),
+    ...daGestao.filter((v) => !v.principal),
+  ].slice(0, 40);
+}
+
+async function videosDaGestao(): Promise<VideoItem[]> {
+  const supabase = getSupabaseCached(60);
   if (!supabase) return [];
   const comPrincipal = await supabase
     .from("videos")

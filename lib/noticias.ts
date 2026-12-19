@@ -1,4 +1,4 @@
-import { getSupabase } from "@/lib/supabase";
+import { getSupabase, getSupabaseCached } from "@/lib/supabase";
 
 export type Noticia = {
   slug: string;
@@ -8,6 +8,9 @@ export type Noticia = {
   image: string;
   body: string[];
   views?: number;
+  categorias?: string[];
+  legenda?: string;
+  destaque?: boolean;
 };
 
 export const noticias: Noticia[] = [
@@ -120,6 +123,9 @@ type NoticiaRow = {
   body: string[] | null;
   estado?: string | null;
   views?: number | null;
+  categorias?: string[] | null;
+  legenda?: string | null;
+  destaque?: boolean | null;
 };
 
 function fromRow(row: NoticiaRow): Noticia {
@@ -131,6 +137,9 @@ function fromRow(row: NoticiaRow): Noticia {
     image: row.image,
     body: row.body ?? [],
     views: row.views ?? 0,
+    categorias: row.categorias ?? [],
+    legenda: row.legenda ?? "",
+    destaque: row.destaque ?? true,
   };
 }
 
@@ -139,13 +148,14 @@ function visivel(row: NoticiaRow) {
 }
 
 export async function listNoticias(): Promise<Noticia[]> {
-  const supabase = getSupabase();
+  const supabase = getSupabaseCached(60);
   if (!supabase) return noticias;
   const comEstado = await supabase
     .from("noticias")
-    .select("slug, date_label, title, excerpt, image, body, estado")
+    .select("slug, date_label, title, excerpt, image, body, estado, destaque")
     .order("published_at", { ascending: false });
-  if (!comEstado.error && comEstado.data?.length) {
+  // A base de dados manda: uma notícia retirada no painel não volta pela lista fixa
+  if (!comEstado.error && comEstado.data) {
     return comEstado.data.filter(visivel).map(fromRow);
   }
   const { data, error } = await supabase
@@ -158,7 +168,7 @@ export async function listNoticias(): Promise<Noticia[]> {
 
 export async function listNoticiasDestaque(): Promise<Noticia[]> {
   const all = await listNoticias();
-  return all.slice(0, 4);
+  return all.filter((n) => n.destaque !== false).slice(0, 4);
 }
 
 /**
@@ -167,7 +177,7 @@ export async function listNoticiasDestaque(): Promise<Noticia[]> {
  * real disponível, por isso cai para a ordem por data (listNoticias).
  */
 export async function listNoticiasMaisLidas(excluirSlug?: string, limite = 5): Promise<Noticia[]> {
-  const supabase = getSupabase();
+  const supabase = getSupabaseCached(60);
   if (!supabase) {
     return noticias.filter((n) => n.slug !== excluirSlug).slice(0, limite);
   }
@@ -204,15 +214,15 @@ export function getNoticia(slug: string) {
 }
 
 export async function findNoticia(slug: string): Promise<Noticia | undefined> {
-  const supabase = getSupabase();
+  const supabase = getSupabaseCached(60);
   if (!supabase) return getNoticia(slug);
   const comEstado = await supabase
     .from("noticias")
-    .select("slug, date_label, title, excerpt, image, body, estado")
+    .select("slug, date_label, title, excerpt, image, body, estado, categorias, legenda")
     .eq("slug", slug)
     .maybeSingle();
-  if (!comEstado.error && comEstado.data) {
-    return visivel(comEstado.data) ? fromRow(comEstado.data) : undefined;
+  if (!comEstado.error) {
+    return comEstado.data && visivel(comEstado.data) ? fromRow(comEstado.data) : undefined;
   }
   const { data, error } = await supabase
     .from("noticias")

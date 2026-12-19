@@ -48,13 +48,16 @@ export async function enviarUmEmail(para: string, assunto: string, html: string)
 
 export function htmlNewsletter(params: {
   origem: string;
-  pecas: { title: string; resumo: string; slug: string }[];
+  pecas: { title: string; resumo: string; slug: string; image?: string }[];
+  /** Ligação para cancelar a subscrição */
+  cancelar?: string;
 }) {
   const pecas = params.pecas
     .map(
       (p) => `
         <tr>
           <td style="padding:0 0 28px;">
+            ${p.image ? `<img src="${escaparHtml(new URL(p.image, `${params.origem}/`).href)}" alt="" width="504" style="display:block;width:100%;height:auto;margin:0 0 12px;" />` : ""}
             <p style="margin:0 0 8px;font-family:Georgia,serif;font-size:20px;line-height:1.3;color:#0C1D3B;">
               ${escaparHtml(p.title)}
             </p>
@@ -75,6 +78,7 @@ export function htmlNewsletter(params: {
       NEWSLETTER ESJ
     </p>
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0">${pecas}</table>
+    ${params.cancelar ? `<p style="margin:0;font-family:Georgia,serif;font-size:12px;color:#122A55;">Recebe este e-mail porque subscreveu a newsletter. <a href="${escaparHtml(params.cancelar)}" style="color:#159BDB;">Cancelar subscrição</a></p>` : ""}
   `);
 }
 

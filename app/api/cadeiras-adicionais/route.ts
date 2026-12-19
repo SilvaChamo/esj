@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { pedirSuperAdmin } from "@/lib/gestao-api-auth";
 import { CURRICULOS_ESJ } from "@/lib/curriculo";
+import { empurrar, iniciaisDoCodigo } from "@/lib/codigos-cadeiras";
 import type { CursoDocenciaSlug } from "@/lib/docencia";
 
 export const dynamic = "force-dynamic";
@@ -13,14 +14,29 @@ const CURSOS_VALIDOS = [
   "biblioteconomia-e-documentacao",
 ];
 
-/**
- * Impede criar/editar uma cadeira "extra" com um código já usado por uma
- * cadeira do plano curricular estático (lib/curriculo.ts) nesse curso — caso
- * contrário o catálogo (montarCatalogo) mostraria a mesma cadeira duas
- * vezes no selector, com um único checkbox a marcar as duas em simultâneo.
- */
-function existeNoCurriculoBase(curso: CursoDocenciaSlug, codigo: string): boolean {
-  return CURRICULOS_ESJ[curso].cadeiras.some((c) => c.codigo.toLowerCase() === codigo.toLowerCase());
+/** As cadeiras de um curso com o código actual (base: o código no plano, se vier dele). */
+async function cadeirasDoCurso(admin: NonNullable<ReturnType<typeof getSupabaseAdmin>>, curso: CursoDocenciaSlug) {
+  const [plano, extras] = await Promise.all([
+    admin.from("cadeiras_overrides").select("codigo, codigo_novo").eq("curso", curso),
+    admin.from("cadeiras_adicionais").select("id, codigo").eq("curso", curso),
+  ]);
+  if (plano.error) throw plano.error;
+  if (extras.error) throw extras.error;
+  const novos = new Map((plano.data ?? []).map((o) => [o.codigo, o.codigo_novo]));
+  return [
+    ...CURRICULOS_ESJ[curso].cadeiras.map((c) => ({
+      id: null as string | null,
+      codigo: (novos.get(c.codigo) || c.codigo) as string,
+      base: c.codigo as string | null,
+    })),
+    ...(extras.data ?? []).map((e) => ({ id: e.id as string | null, codigo: e.codigo as string, base: null })),
+  ];
+}
+
+/** Erro a mostrar se o código não tiver as iniciais do curso. */
+function iniciaisErradas(curso: CursoDocenciaSlug, codigo: string): string | null {
+  const iniciais = iniciaisDoCodigo(CURRICULOS_ESJ[curso].cadeiras[0].codigo);
+  return iniciaisDoCodigo(codigo) === iniciais ? null : `O código deste curso é ${iniciais} seguido do número`;
 }
 
 export async function POST(request: Request) {
@@ -37,7 +53,7 @@ export async function POST(request: Request) {
 
   const body = await request.json().catch(() => null);
   const curso = String(body?.curso || "");
-  const codigo = String(body?.codigo || "").trim();
+  const codigo = String(body?.codigo || "").trim().toUpperCase();
   const nome = String(body?.nome || "").trim();
   const ano = Number(body?.ano);
   const semestre = Number(body?.semestre);
@@ -54,28 +70,32 @@ export async function POST(request: Request) {
   if (semestre !== 1 && semestre !== 2) {
     return NextResponse.json({ error: "Semestre inválido." }, { status: 400 });
   }
-  if (existeNoCurriculoBase(curso as CursoDocenciaSlug, codigo)) {
-    return NextResponse.json(
-      { error: "Já existe uma cadeira com este código no plano curricular deste curso." },
-      { status: 400 }
-    );
+  const erroIniciais = iniciaisErradas(curso as CursoDocenciaSlug, codigo);
+  if (erroIniciais) {
+    return NextResponse.json({ error: erroIniciais }, { status: 400 });
   }
-
-  const { data, error } = await admin
-    .from("cadeiras_adicionais")
-    .insert({ curso, codigo, nome, ano, semestre })
-    .select()
-    .single();
+  // Se o código já estiver ocupado, essa cadeira e as seguidas avançam um.
+  const doCurso = await cadeirasDoCurso(admin, curso as CursoDocenciaSlug);
+  const mapa = empurrar(doCurso.map((c) => c.codigo), codigo).map((m) => ({
+    ...m,
+    curso,
+    base: doCurso.find((c) => c.codigo === m.antigo)!.base,
+  }));
+  const { data, error } = await admin.rpc("inserir_cadeira", {
+    p_curso: curso,
+    p_codigo: codigo,
+    p_nome: nome,
+    p_ano: ano,
+    p_semestre: semestre,
+    p_mapa: mapa,
+  });
 
   if (error) {
-    if (/Could not find the table|PGRST205|schema cache/i.test(error.message)) {
+    if (/Could not find the|PGRST20[25]|schema cache/i.test(error.message)) {
       return NextResponse.json(
         { error: "A tabela cadeiras_adicionais ainda não existe.", needsSchema: true },
         { status: 400 }
       );
-    }
-    if (/duplicate key|unique/i.test(error.message)) {
-      return NextResponse.json({ error: "Já existe uma cadeira com este código neste curso." }, { status: 400 });
     }
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
@@ -98,7 +118,7 @@ export async function PUT(request: Request) {
   const body = await request.json().catch(() => null);
   const id = String(body?.id || "");
   const curso = String(body?.curso || "");
-  const codigo = String(body?.codigo || "").trim();
+  const codigo = String(body?.codigo || "").trim().toUpperCase();
   const nome = String(body?.nome || "").trim();
   const ano = Number(body?.ano);
   const semestre = Number(body?.semestre);
@@ -118,11 +138,13 @@ export async function PUT(request: Request) {
   if (semestre !== 1 && semestre !== 2) {
     return NextResponse.json({ error: "Semestre inválido." }, { status: 400 });
   }
-  if (existeNoCurriculoBase(curso as CursoDocenciaSlug, codigo)) {
-    return NextResponse.json(
-      { error: "Já existe uma cadeira com este código no plano curricular deste curso." },
-      { status: 400 }
-    );
+  const erroIniciais = iniciaisErradas(curso as CursoDocenciaSlug, codigo);
+  if (erroIniciais) {
+    return NextResponse.json({ error: erroIniciais }, { status: 400 });
+  }
+  const usado = (await cadeirasDoCurso(admin, curso as CursoDocenciaSlug)).some((c) => c.id !== id && c.codigo === codigo);
+  if (usado) {
+    return NextResponse.json({ error: "Este código já pertence a outra cadeira" }, { status: 400 });
   }
 
   const { data, error } = await admin

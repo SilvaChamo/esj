@@ -1,4 +1,7 @@
+// Ciclo da pauta/resultados publicados. Passa a 2027 quando houver notas dos exames de 2027.
 export const ANO_LECTIVO = "2026";
+// Ciclo para o qual o boletim está aberto.
+export const ANO_INSCRICOES = "2027";
 
 export const NIVEIS = ["Licenciatura", "Pós-Graduação"] as const;
 export const REGIMES = ["Diurno", "Pós-laboral"] as const;

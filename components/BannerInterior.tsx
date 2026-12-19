@@ -29,9 +29,9 @@ export default function BannerInterior({
   secao?: string;
 }) {
   const conteudo = (
-    <div>
+    <div className="text-center">
       {kicker ? (
-        <p className="flex items-center gap-3 text-leaf font-bold tracking-widest text-sm mb-3 uppercase">
+        <p className="flex items-center justify-center gap-3 text-leaf font-bold tracking-widest text-sm mb-3 uppercase">
           <span className="h-px w-[40px] shrink-0 bg-leaf" aria-hidden />
           {kicker}
         </p>
@@ -47,7 +47,7 @@ export default function BannerInterior({
       ) : null}
       {description ? (
         <div
-          className={`mt-3 text-white/70 text-sm leading-relaxed ${
+          className={`mx-auto mt-3 text-white/70 text-sm leading-relaxed ${
             compact ? "max-w-lg" : "max-w-2xl"
           }`}
         >

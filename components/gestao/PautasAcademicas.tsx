@@ -51,16 +51,16 @@ export default function PautasAcademicas({ onAction }: { onAction: (m: string) =
   };
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="space-y-6">
       <div>
         <h2 className="font-semibold text-[15px] text-[#1d2327]">Pautas académicas (aprovação DP)</h2>
         <p className="mt-1 text-sm text-navy-900/60">
           O docente lança as notas em tempo real. As pautas só aparecem no painel do
-          estudante e em /pautas depois de aprovar aqui.
+          estudante e em /pautas depois de aprovar aqui
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="grid sm:grid-cols-3 gap-3">
         <select
           value={curso}
           onChange={(e) => setCurso(e.target.value as CursoDocenciaSlug)}
