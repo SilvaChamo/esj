@@ -228,7 +228,7 @@ export default function ContasAdministradores() {
     <>
     <div className="space-y-4">
       {/* Botão oculto para acionamento a partir do cabeçalho do painel */}
-      <button id="btn-criar-administrador-modal" type="button" onClick={abrirModalCriar} className="hidden" />
+      <button id="btn-criar-administrador-modal" type="button" onClick={abrirModalCriar} hidden />
 
       {erroConfig && (
         <div className="border border-amber-300 bg-amber-50 p-5 text-sm text-navy-900/80 leading-relaxed rounded-lg">

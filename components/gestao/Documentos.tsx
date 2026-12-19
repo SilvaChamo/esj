@@ -251,7 +251,7 @@ export default function Documentos() {
         id="documentos-upload"
         type="file"
         multiple
-        className="hidden"
+        hidden
         disabled={uploading}
         onChange={(e) => {
           handleUpload(e.target.files);

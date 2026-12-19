@@ -93,7 +93,7 @@ export default function NoticiasPainel({ onAction }: { onAction: (m: string) => 
     if (guardado !== null && POR_PAGINA.includes(Number(guardado))) setPorPagina(Number(guardado));
   }, []);
 
-  const botaoNova = <button id="btn-criar-noticia" type="button" className="hidden" onClick={() => setAEditar(null)} />;
+  const botaoNova = <button id="btn-criar-noticia" type="button" hidden onClick={() => setAEditar(null)} />;
 
   if (aEditar !== undefined) {
     return (

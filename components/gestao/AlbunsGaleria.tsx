@@ -227,7 +227,7 @@ export default function AlbunsGaleria() {
   if (modo === "ver" && verAlbum) {
     return (
       <div className="bg-white border border-navy-100 p-6 md:p-8 space-y-5">
-        <button id="albuns-novo" type="button" className="hidden" onClick={abrirNovo} />
+        <button id="albuns-novo" type="button" hidden onClick={abrirNovo} />
 
         <button
           type="button"
@@ -284,7 +284,7 @@ export default function AlbunsGaleria() {
   if (modo === "novo" || modo === "editar") {
     return (
       <div className="bg-white border border-navy-100 p-6 md:p-8 space-y-5">
-        <button id="albuns-novo" type="button" className="hidden" onClick={abrirNovo} />
+        <button id="albuns-novo" type="button" hidden onClick={abrirNovo} />
 
         <div className="flex items-stretch gap-4 flex-col sm:flex-row">
           <button
@@ -456,7 +456,7 @@ export default function AlbunsGaleria() {
 
   return (
     <div className="space-y-4">
-      <button id="albuns-novo" type="button" className="hidden" onClick={abrirNovo} />
+      <button id="albuns-novo" type="button" hidden onClick={abrirNovo} />
 
       {toast && (
         <p className="text-sm text-navy-900 bg-cream border border-navy-100 px-4 py-2">{toast}</p>

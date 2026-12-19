@@ -301,7 +301,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
     <>
     <div className="space-y-4">
       {/* Botões ocultos para acionamento do cabeçalho */}
-      <button id="btn-criar-estudante-modal" type="button" onClick={abrirCriarModal} className="hidden" />
+      <button id="btn-criar-estudante-modal" type="button" onClick={abrirCriarModal} hidden />
 
       {/* Barra de Filtros */}
       <div className="bg-white p-4 border border-navy-100 rounded-lg shadow-sm">

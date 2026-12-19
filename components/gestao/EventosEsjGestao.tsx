@@ -191,7 +191,7 @@ export default function EventosEsjGestao({
         <button
           type="button"
           id="eventos-esj-adicionar"
-          className="hidden"
+          hidden
           onClick={abrirNovo}
         />
         <div className="flex items-center justify-between gap-4 flex-wrap">
@@ -451,7 +451,7 @@ export default function EventosEsjGestao({
 
   return (
     <div className="space-y-4">
-      <button type="button" id="eventos-esj-adicionar" className="hidden" onClick={abrirNovo} />
+      <button type="button" id="eventos-esj-adicionar" hidden onClick={abrirNovo} />
       {missing && <SchemaInstall />}
 
       {loading ? (

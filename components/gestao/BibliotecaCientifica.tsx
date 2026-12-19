@@ -298,7 +298,7 @@ export default function BibliotecaCientificaGestao({
 
   return (
     <div>
-      <button id={`biblioteca-adicionar-${curso}`} type="button" className="hidden" onClick={abrirNovo} />
+      <button id={`biblioteca-adicionar-${curso}`} type="button" hidden onClick={abrirNovo} />
       {missing && (
         <SchemaInstall
           titulo="Falta a tabela no Supabase"

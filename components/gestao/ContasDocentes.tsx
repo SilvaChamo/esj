@@ -778,7 +778,7 @@ export default function ContasDocentes({
     <>
     <div className="space-y-6">
       {/* Botão oculto para acionamento a partir do cabeçalho do painel */}
-      <button id="btn-criar-docente-modal" type="button" onClick={abrirModalCriar} className="hidden" />
+      <button id="btn-criar-docente-modal" type="button" onClick={abrirModalCriar} hidden />
 
       {erroConfig && (
         <div className="border border-amber-300 bg-amber-50 p-5 text-sm text-navy-900/80 leading-relaxed">

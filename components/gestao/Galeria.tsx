@@ -370,7 +370,7 @@ export default function Galeria() {
         type="file"
         accept="image/*"
         multiple
-        className="hidden"
+        hidden
         disabled={uploading}
         onChange={(e) => {
           handleUpload(e.target.files);
@@ -380,7 +380,7 @@ export default function Galeria() {
       <button
         id="galeria-importar-site-btn"
         type="button"
-        className="hidden"
+        hidden
         disabled={importando}
         onClick={() => void handleImportarSite()}
       />

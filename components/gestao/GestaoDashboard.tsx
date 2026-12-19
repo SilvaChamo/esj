@@ -1179,7 +1179,7 @@ function Edital({ onAction }: { onAction: (m: string) => void }) {
 
   return (
     <div>
-      <button id="edital-adicionar" type="button" className="hidden" onClick={abrirNovo} />
+      <button id="edital-adicionar" type="button" hidden onClick={abrirNovo} />
 
       {items.length === 0 ? (
         <p className="text-sm text-navy-900/50">Ainda sem editais na base.</p>
@@ -1427,7 +1427,7 @@ function Publicacoes({
 
   return (
     <>
-      <button id={botaoId} type="button" className="hidden" onClick={abrirNovo} />
+      <button id={botaoId} type="button" hidden onClick={abrirNovo} />
       {missing && <SchemaInstall />}
       {items.length === 0 ? (
         <p className="text-sm text-navy-900/50">
@@ -1639,7 +1639,7 @@ function Videos({ onAction }: { onAction: (m: string) => void }) {
 
   return (
     <div>
-      <button id="videos-adicionar" type="button" className="hidden" onClick={abrirNovo} />
+      <button id="videos-adicionar" type="button" hidden onClick={abrirNovo} />
 
       {items.length === 0 ? (
         <p className="text-sm text-navy-900/50">Ainda sem vídeos na base.</p>
@@ -2593,7 +2593,7 @@ function Subscritores({
 
   return (
     <div className="gestao-list-card">
-      <button type="button" id="subscritores-baixar-pdf" className="hidden" onClick={baixarPdf} />
+      <button type="button" id="subscritores-baixar-pdf" hidden onClick={baixarPdf} />
       {missing && <SchemaInstall />}
       {error && <p className="text-sm text-crimson">{error}</p>}
       <ul>

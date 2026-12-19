@@ -462,7 +462,7 @@ export default function Cadeiras() {
     <>
     <div className="space-y-6">
       {/* Accionado por «Adicionar Cadeira», na barra do topo da gestão */}
-      <button id="btn-criar-cadeira-modal" type="button" onClick={abrirModal} className="hidden" />
+      <button id="btn-criar-cadeira-modal" type="button" onClick={abrirModal} hidden />
       <div className="bg-white border border-navy-100">
         <div className="px-6 py-4 border-b border-navy-100 flex items-center gap-3 justify-between overflow-x-auto">
           {/* Título faz sempre parte da estrutura — ao seleccionar, as acções
