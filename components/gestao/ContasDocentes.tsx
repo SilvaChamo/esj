@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, type FormEvent, useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronUp, Pencil, Plus, Search, Trash2, UserPlus, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Pencil, Plus, Trash2, UserPlus, X } from "lucide-react";
 import {
   montarCatalogo,
   nomeCadeira,
@@ -43,8 +43,6 @@ function SeletorCadeiras({
   catalogo,
   selecionadas,
   onAlternar,
-  busca,
-  setBusca,
   cursoFiltro,
   setCursoFiltro,
   onCadeiraAdicionada,
@@ -53,8 +51,6 @@ function SeletorCadeiras({
   catalogo: GrupoCadeiras[];
   selecionadas: Set<string>;
   onAlternar: (curso: string, codigo: string) => void;
-  busca: string;
-  setBusca: (v: string) => void;
   cursoFiltro: string;
   setCursoFiltro: (v: string) => void;
   onCadeiraAdicionada: (extra: CadeiraExtra) => void;
@@ -124,28 +120,23 @@ function SeletorCadeiras({
     }
   };
 
-  const q = busca.trim().toLowerCase();
+  // Selectores: escolher uma cadeira acrescenta-a à lista das atribuídas
+  const grupos = catalogo.filter((g) => cursoFiltro === "todos" || g.curso === cursoFiltro);
+  const escolhidas = catalogo.flatMap((g) =>
+    g.cadeiras.filter((c) => selecionadas.has(chave(g.curso, c.codigo))).map((c) => ({ ...c, curso: g.curso, cursoNome: g.cursoNome }))
+  );
 
   return (
     <div className="space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-        <div className="relative w-full sm:max-w-sm">
-          <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-navy-900/40" />
-          <input
-            type="text"
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-            placeholder="Pesquisar cadeira por nome ou código…"
-            className="w-full border border-navy-100 pl-8 pr-3 h-10 text-xs outline-none focus:border-sky bg-white"
-          />
-        </div>
         <select
+          aria-label="Curso"
           value={cursoFiltro}
           onChange={(e) => {
             setCursoFiltro(e.target.value);
             setMostrarForm(false);
           }}
-          className="border border-navy-100 px-3 h-10 text-xs outline-none focus:border-sky bg-white sm:w-56"
+          className="esj-field sm:!w-48 shrink-0"
         >
           <option value="todos">Todos os cursos</option>
           {CURSOS_DOCENCIA.map((c) => (
@@ -154,11 +145,33 @@ function SeletorCadeiras({
             </option>
           ))}
         </select>
+        <select
+          aria-label="Cadeira"
+          value=""
+          onChange={(e) => {
+            const [curso, codigo] = e.target.value.split("::");
+            if (codigo) onAlternar(curso, codigo);
+          }}
+          className="esj-field sm:flex-1"
+        >
+          <option value="">Escolher cadeira…</option>
+          {grupos.map((g) => (
+            <optgroup key={g.curso} label={g.cursoNome}>
+              {g.cadeiras
+                .filter((c) => !selecionadas.has(chave(g.curso, c.codigo)))
+                .map((c) => (
+                  <option key={c.id} value={chave(g.curso, c.codigo)}>
+                    {c.codigo} · {c.nome}
+                  </option>
+                ))}
+            </optgroup>
+          ))}
+        </select>
         {cursoFiltro !== "todos" && (
           <button
             type="button"
             onClick={() => setMostrarForm((v) => !v)}
-            className="shrink-0 inline-flex items-center justify-center gap-1.5 h-10 px-3 bg-sky/10 text-sky text-xs font-bold hover:bg-sky/20 transition-colors"
+            className="shrink-0 inline-flex items-center justify-center gap-1.5 h-9 px-3 whitespace-nowrap bg-sky/10 text-sky text-xs font-bold hover:bg-sky/20 transition-colors"
           >
             <Plus size={14} /> Nova cadeira
           </button>
@@ -166,7 +179,7 @@ function SeletorCadeiras({
       </div>
       {cursoFiltro === "todos" && (
         <p className="text-[11px] text-navy-900/45">
-          Selecione um curso no filtro acima para poder acrescentar-lhe uma cadeira nova.
+          Selecione um curso no filtro acima para poder acrescentar-lhe uma cadeira nova
         </p>
       )}
 
@@ -249,43 +262,25 @@ function SeletorCadeiras({
         </div>
       )}
 
-      <div
-        className={`max-h-[480px] overflow-y-auto bg-white border border-navy-100 p-4 ${
-          cursoFiltro === "todos" ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" : "space-y-4"
-        }`}
-      >
-        {catalogo
-          .filter((grupo) => cursoFiltro === "todos" || grupo.curso === cursoFiltro)
-          .map((grupo) => {
-            const cadeiras = grupo.cadeiras.filter(
-              (c) => !q || c.nome.toLowerCase().includes(q) || c.codigo.toLowerCase().includes(q)
-            );
-            if (cadeiras.length === 0) return null;
-            return (
-              <div key={grupo.curso}>
-                <p className="text-[11px] font-bold uppercase tracking-widest text-sky mb-2">
-                  {grupo.cursoNome}
-                </p>
-                <div className={cursoFiltro === "todos" ? "space-y-1" : "grid sm:grid-cols-2 gap-1.5"}>
-                  {cadeiras.map((cad) => (
-                    <label
-                      key={cad.id}
-                      className="flex items-center gap-2 text-xs text-navy-900 px-2 py-1.5 hover:bg-cream/60 cursor-pointer"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={selecionadas.has(chave(grupo.curso, cad.codigo))}
-                        onChange={() => onAlternar(grupo.curso, cad.codigo)}
-                      />
-                      <span className="font-mono text-[10px] text-navy-900/50">{cad.codigo}</span>
-                      <span className="truncate">{cad.nome}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-      </div>
+      {escolhidas.length > 0 && (
+        <ul className="max-h-60 overflow-y-auto border border-navy-100 text-xs">
+          {escolhidas.map((c) => (
+            <li key={chave(c.curso, c.codigo)} className="flex items-center gap-2 px-2 py-1 whitespace-nowrap odd:bg-white even:bg-cream">
+              <span className="font-mono text-[10px] text-navy-900/50">{c.codigo}</span>
+              <span className="min-w-0 flex-1 truncate text-navy-900" title={c.nome}>{c.nome}</span>
+              <span className="hidden sm:inline text-navy-900/50">{c.cursoNome}</span>
+              <button
+                type="button"
+                onClick={() => onAlternar(c.curso, c.codigo)}
+                aria-label={`Retirar ${c.nome}`}
+                className="shrink-0 p-1 text-crimson hover:bg-crimson/10"
+              >
+                <Trash2 size={13} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {selecionadas.size > 0 && (
         <p className="text-[11px] font-semibold text-navy-900/60">
@@ -316,7 +311,6 @@ function CadeirasDocente({
 }) {
   const [carregando, setCarregando] = useState(true);
   const [selecionadas, setSelecionadas] = useState<Set<string>>(new Set());
-  const [busca, setBusca] = useState("");
   const [cursoFiltro, setCursoFiltro] = useState<string>("todos");
   const [guardando, setGuardando] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -388,7 +382,7 @@ function CadeirasDocente({
             Cadeiras leccionadas por {docente.nome || docente.email}
           </p>
           <p className="text-xs text-navy-900/55 mt-0.5">
-            Marque as cadeiras que este docente lecciona. Só verá e poderá lançar notas nestas.
+            Escolha as cadeiras que este docente lecciona. Só verá e poderá lançar notas nestas
           </p>
         </div>
         <button
@@ -407,8 +401,6 @@ function CadeirasDocente({
           catalogo={catalogo}
           selecionadas={selecionadas}
           onAlternar={alternar}
-          busca={busca}
-          setBusca={setBusca}
           cursoFiltro={cursoFiltro}
           setCursoFiltro={setCursoFiltro}
           onCadeiraAdicionada={onCadeiraAdicionada}
@@ -453,7 +445,6 @@ export default function ContasDocentes({
   // Popup "Criar conta de docente" — inclui já a escolha das cadeiras.
   const [modalCriarAberto, setModalCriarAberto] = useState(false);
   const [cadeirasSelCriar, setCadeirasSelCriar] = useState<Set<string>>(new Set());
-  const [buscaCriar, setBuscaCriar] = useState("");
   const [cursoFiltroCriar, setCursoFiltroCriar] = useState("todos");
   const [cadeirasPorConta, setCadeirasPorConta] = useState<Record<string, CadeiraAtribuidaRow[]>>({});
   // Contas cuja lista de cadeiras (quando > 3) está aberta na coluna da tabela.
@@ -650,7 +641,6 @@ export default function ContasDocentes({
     setEmail("");
     setPassword("");
     setCadeirasSelCriar(new Set());
-    setBuscaCriar("");
     setCursoFiltroCriar("todos");
     setToast(null);
     setModalCriarAberto(true);
@@ -1087,8 +1077,6 @@ export default function ContasDocentes({
                   catalogo={catalogo}
                   selecionadas={cadeirasSelCriar}
                   onAlternar={alternarCadeiraCriar}
-                  busca={buscaCriar}
-                  setBusca={setBuscaCriar}
                   cursoFiltro={cursoFiltroCriar}
                   setCursoFiltro={setCursoFiltroCriar}
                   onCadeiraAdicionada={(extra) => setExtras((prev) => [...prev, extra])}
