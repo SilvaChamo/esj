@@ -364,7 +364,7 @@ export default function Header() {
             <button
               aria-label="Abrir menu"
               aria-expanded={mobileOpen}
-              className="esj-btn-hover lg:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center border border-navy-900/30 text-navy-900"
+              className="lg:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center border border-navy-900/30 text-navy-900"
               onClick={() => {
                 setMobileOpen((v) => !v);
                 setOpenMobileItem(null);

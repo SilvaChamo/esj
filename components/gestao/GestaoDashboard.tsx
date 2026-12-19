@@ -594,7 +594,7 @@ export default function GestaoDashboard() {
               <button
                 type="button"
                 onClick={() => document.getElementById("edital-adicionar")?.click()}
-                className="esj-btn-hover flex items-center px-3 py-2 bg-white border border-[#2271b1] text-[#2271b1] text-sm font-semibold whitespace-nowrap"
+                className="flex items-center px-3 py-2 bg-white border border-[#2271b1] text-[#2271b1] text-sm font-semibold hover:bg-[#f6f7f7] whitespace-nowrap"
               >
                 Adicionar edital
               </button>
@@ -605,7 +605,7 @@ export default function GestaoDashboard() {
                   type="button"
                   id="galeria-importar-site"
                   onClick={() => document.getElementById("galeria-importar-site-btn")?.click()}
-                  className="esj-btn-hover flex items-center px-3 py-2 bg-white border border-[#2271b1] text-[#2271b1] text-sm font-semibold whitespace-nowrap"
+                  className="flex items-center px-3 py-2 bg-white border border-[#2271b1] text-[#2271b1] text-sm font-semibold hover:bg-[#f6f7f7] whitespace-nowrap"
                 >
                   Importar fotos do site
                 </button>
@@ -616,7 +616,7 @@ export default function GestaoDashboard() {
                 type="button"
                 id="albuns-adicionar"
                 onClick={() => document.getElementById("albuns-novo")?.click()}
-                className="esj-btn-hover flex items-center px-3 py-2 bg-white border border-[#2271b1] text-[#2271b1] text-sm font-semibold whitespace-nowrap"
+                className="flex items-center px-3 py-2 bg-white border border-[#2271b1] text-[#2271b1] text-sm font-semibold hover:bg-[#f6f7f7] whitespace-nowrap"
               >
                 Adicionar álbum
               </button>
@@ -631,7 +631,7 @@ export default function GestaoDashboard() {
                     )
                     ?.click()
                 }
-                className="esj-btn-hover flex items-center px-3 py-2 bg-white border border-[#2271b1] text-[#2271b1] text-sm font-semibold whitespace-nowrap"
+                className="flex items-center px-3 py-2 bg-white border border-[#2271b1] text-[#2271b1] text-sm font-semibold hover:bg-[#f6f7f7] whitespace-nowrap"
               >
                 {eventosTab === "livro" ? "Adicionar livro" : "Adicionar evento"}
               </button>
@@ -642,7 +642,7 @@ export default function GestaoDashboard() {
                 onClick={() =>
                   document.getElementById(`biblioteca-adicionar-${BIB_SECTION[section]}`)?.click()
                 }
-                className="esj-btn-hover flex items-center px-3 py-2 bg-white border border-[#2271b1] text-[#2271b1] text-sm font-semibold whitespace-nowrap"
+                className="flex items-center px-3 py-2 bg-white border border-[#2271b1] text-[#2271b1] text-sm font-semibold hover:bg-[#f6f7f7] whitespace-nowrap"
               >
                 Adicionar projecto
               </button>
@@ -651,7 +651,7 @@ export default function GestaoDashboard() {
               <button
                 type="button"
                 onClick={() => document.getElementById("videos-adicionar")?.click()}
-                className="esj-btn-hover flex items-center px-3 py-2 bg-white border border-[#2271b1] text-[#2271b1] text-sm font-semibold whitespace-nowrap"
+                className="flex items-center px-3 py-2 bg-white border border-[#2271b1] text-[#2271b1] text-sm font-semibold hover:bg-[#f6f7f7] whitespace-nowrap"
               >
                 Adicionar vídeos
               </button>
@@ -669,7 +669,7 @@ export default function GestaoDashboard() {
               <button
                 type="button"
                 onClick={() => document.getElementById("subscritores-baixar-pdf")?.click()}
-                className="esj-btn-hover flex items-center px-3 py-2 bg-white border border-[#2271b1] text-[#2271b1] text-sm font-semibold whitespace-nowrap"
+                className="flex items-center px-3 py-2 bg-white border border-[#2271b1] text-[#2271b1] text-sm font-semibold hover:bg-[#f6f7f7] whitespace-nowrap"
               >
                 Baixar PDF
               </button>
@@ -678,7 +678,7 @@ export default function GestaoDashboard() {
               <button
                 type="button"
                 onClick={() => document.getElementById("btn-criar-estudante-modal")?.click()}
-                className="esj-btn-hover inline-flex items-center gap-1.5 bg-sky text-white font-bold text-xs px-3.5 py-2 rounded shadow-sm transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 bg-sky hover:bg-sky/90 text-white font-bold text-xs px-3.5 py-2 rounded shadow-sm transition-colors whitespace-nowrap"
               >
                 <UserPlus size={14} />
                 Criar Conta
@@ -688,7 +688,7 @@ export default function GestaoDashboard() {
               <button
                 type="button"
                 onClick={() => document.getElementById("btn-criar-docente-modal")?.click()}
-                className="esj-btn-hover inline-flex items-center gap-1.5 bg-sky text-white font-bold text-xs px-3.5 py-2 rounded shadow-sm transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 bg-sky hover:bg-sky/90 text-white font-bold text-xs px-3.5 py-2 rounded shadow-sm transition-colors whitespace-nowrap"
               >
                 <UserPlus size={14} />
                 Adicionar Docente
@@ -698,7 +698,7 @@ export default function GestaoDashboard() {
               <button
                 type="button"
                 onClick={() => document.getElementById("btn-criar-administrador-modal")?.click()}
-                className="esj-btn-hover inline-flex items-center gap-1.5 bg-sky text-white font-bold text-xs px-3.5 py-2 rounded shadow-sm transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 bg-sky hover:bg-sky/90 text-white font-bold text-xs px-3.5 py-2 rounded shadow-sm transition-colors whitespace-nowrap"
               >
                 <UserPlus size={14} />
                 Adicionar Administrador
@@ -708,7 +708,7 @@ export default function GestaoDashboard() {
               <button
                 type="button"
                 onClick={() => document.getElementById("btn-criar-cadeira-modal")?.click()}
-                className="esj-btn-hover inline-flex items-center gap-1.5 bg-sky text-white font-bold text-xs px-3.5 py-2 rounded shadow-sm transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 bg-sky hover:bg-sky/90 text-white font-bold text-xs px-3.5 py-2 rounded shadow-sm transition-colors whitespace-nowrap"
               >
                 <BookPlus size={14} />
                 Adicionar Cadeira
@@ -926,7 +926,7 @@ function Painel({ onGo, userEmail }: { onGo: (s: Section) => void; userEmail: st
                 // Abre já uma notícia nova, depois de o painel das notícias montar
                 setTimeout(() => document.getElementById("btn-criar-noticia")?.click(), 0);
               }}
-              className="esj-btn-hover mt-3 inline-flex h-9 items-center whitespace-nowrap bg-leaf px-4 text-[11px] font-semibold tracking-wide text-white transition-colors"
+              className="mt-3 inline-flex h-9 items-center whitespace-nowrap bg-leaf hover:bg-crimson px-4 text-[11px] font-semibold tracking-wide text-white transition-colors"
             >
               ADICIONAR NOVA NOTÍCIA
             </button>
@@ -1259,14 +1259,14 @@ function Edital({ onAction }: { onAction: (m: string) => void }) {
                   setSelectorTab("galeria");
                   setSelectorAberto(true);
                 }}
-                className="esj-btn-hover bg-sky inline-flex h-9 items-center whitespace-nowrap text-white font-semibold text-xs tracking-wide px-4 transition-colors"
+                className="bg-sky hover:bg-crimson inline-flex h-9 items-center whitespace-nowrap text-white font-semibold text-xs tracking-wide px-4 transition-colors"
               >
                 BUSCAR DA GALERIA
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="esj-btn-hover bg-leaf disabled:opacity-60 inline-flex h-9 items-center whitespace-nowrap text-white font-semibold text-xs tracking-wide px-4 transition-colors"
+                className="bg-leaf hover:bg-crimson disabled:opacity-60 inline-flex h-9 items-center whitespace-nowrap text-white font-semibold text-xs tracking-wide px-4 transition-colors"
               >
                 {busy ? "A GRAVAR…" : editar ? "GUARDAR" : "ADICIONAR"}
               </button>
@@ -1485,7 +1485,7 @@ function CalendarioAcademico({ onAction }: { onAction: (m: string) => void }) {
         type="button"
         disabled={busy}
         onClick={publish}
-        className="esj-btn-hover bg-leaf disabled:opacity-60 mx-auto flex h-9 w-fit items-center whitespace-nowrap text-white font-semibold text-xs tracking-wide px-4 transition-colors"
+        className="bg-leaf hover:bg-crimson disabled:opacity-60 mx-auto flex h-9 w-fit items-center whitespace-nowrap text-white font-semibold text-xs tracking-wide px-4 transition-colors"
       >
         {busy ? "A GRAVAR…" : "GUARDAR CALENDÁRIO"}
       </button>
@@ -1688,7 +1688,7 @@ function Videos({ onAction }: { onAction: (m: string) => void }) {
               <button
                 type="submit"
                 disabled={busy}
-                className="esj-btn-hover bg-leaf disabled:opacity-60 inline-flex h-9 items-center whitespace-nowrap text-white font-semibold text-xs tracking-wide px-4 transition-colors"
+                className="bg-leaf hover:bg-crimson disabled:opacity-60 inline-flex h-9 items-center whitespace-nowrap text-white font-semibold text-xs tracking-wide px-4 transition-colors"
               >
                 {busy ? "A GRAVAR…" : editar ? "GUARDAR" : "PUBLICAR VÍDEO"}
               </button>
@@ -2213,7 +2213,7 @@ function Candidaturas() {
               className="esj-field w-auto flex-1"
             />
           ))}
-          <button type="submit" className="esj-btn-hover h-9 bg-sky text-white font-bold text-xs px-4">
+          <button type="submit" className="h-9 bg-sky hover:bg-crimson text-white font-bold text-xs px-4">
             Gravar
           </button>
         </form>
@@ -2366,7 +2366,7 @@ function Candidaturas() {
             <button
               type="button"
               onClick={() => setModalFalhasAberto(false)}
-              className="esj-btn-hover px-3 py-2 border border-navy-100 text-xs font-semibold rounded text-navy-900/70 "
+              className="px-3 py-2 border border-navy-100 text-xs font-semibold rounded text-navy-900/70 hover:bg-cream"
             >
               Fechar
             </button>
@@ -2828,7 +2828,7 @@ function Anuncios({
         <button
           type="submit"
           disabled={busy || smsOk === false || numeros.length === 0 || !mensagem.trim()}
-          className="esj-btn-hover bg-leaf disabled:opacity-60 inline-flex h-9 items-center whitespace-nowrap text-white font-semibold text-xs tracking-wide px-4 transition-colors"
+          className="bg-leaf hover:bg-crimson disabled:opacity-60 inline-flex h-9 items-center whitespace-nowrap text-white font-semibold text-xs tracking-wide px-4 transition-colors"
         >
           {busy ? "A ENVIAR…" : "ENVIAR SMS"}
         </button>

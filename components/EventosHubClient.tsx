@@ -500,9 +500,9 @@ export default function EventosHubClient() {
             <button
               type="button"
               onClick={() => setActiveCategory("todos")}
-              className={`esj-btn-hover px-4 py-2 text-xs font-bold uppercase tracking-wider transition border ${activeCategory === "todos"
+              className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition border ${activeCategory === "todos"
                   ? "bg-navy-900 text-white border-navy-900"
-                  : "bg-cream text-navy-900 border-navy-100 "
+                  : "bg-cream text-navy-900 border-navy-100 hover:bg-navy-50"
                 }`}
             >
               Todas as Áreas
@@ -510,9 +510,9 @@ export default function EventosHubClient() {
             <button
               type="button"
               onClick={() => setActiveCategory("conferencia")}
-              className={`esj-btn-hover px-4 py-2 text-xs font-bold uppercase tracking-wider transition border ${activeCategory === "conferencia"
+              className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition border ${activeCategory === "conferencia"
                   ? "bg-navy-900 text-white border-navy-900"
-                  : "bg-cream text-navy-900 border-navy-100 "
+                  : "bg-cream text-navy-900 border-navy-100 hover:bg-navy-50"
                 }`}
             >
               Conferências Internacionais
@@ -520,9 +520,9 @@ export default function EventosHubClient() {
             <button
               type="button"
               onClick={() => setActiveCategory("semana")}
-              className={`esj-btn-hover px-4 py-2 text-xs font-bold uppercase tracking-wider transition border ${activeCategory === "semana"
+              className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition border ${activeCategory === "semana"
                   ? "bg-navy-900 text-white border-navy-900"
-                  : "bg-cream text-navy-900 border-navy-100 "
+                  : "bg-cream text-navy-900 border-navy-100 hover:bg-navy-50"
                 }`}
             >
               Semana da Comunicação
@@ -530,9 +530,9 @@ export default function EventosHubClient() {
             <button
               type="button"
               onClick={() => setActiveCategory("coloquio")}
-              className={`esj-btn-hover px-4 py-2 text-xs font-bold uppercase tracking-wider transition border ${activeCategory === "coloquio"
+              className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition border ${activeCategory === "coloquio"
                   ? "bg-navy-900 text-white border-navy-900"
-                  : "bg-cream text-navy-900 border-navy-100 "
+                  : "bg-cream text-navy-900 border-navy-100 hover:bg-navy-50"
                 }`}
             >
               Colóquios & Seminários
@@ -697,9 +697,9 @@ export default function EventosHubClient() {
                     key={item.year}
                     type="button"
                     onClick={() => setSelectedYear(item.year)}
-                    className={`esj-btn-hover flex-1 py-1.5 text-xs font-bold transition ${selectedYear === item.year
+                    className={`flex-1 py-1.5 text-xs font-bold transition ${selectedYear === item.year
                         ? "bg-navy-900 text-white shadow-sm"
-                        : "bg-white text-navy-900 border border-navy-100 "
+                        : "bg-white text-navy-900 border border-navy-100 hover:bg-navy-50"
                       }`}
                   >
                     {item.year}
@@ -927,7 +927,7 @@ export default function EventosHubClient() {
               <button
                 type="button"
                 onClick={() => setShowScheduleModal(false)}
-                className="esj-btn-hover px-5 py-2 text-xs font-bold text-navy-900 bg-white border border-navy-100 uppercase "
+                className="px-5 py-2 text-xs font-bold text-navy-900 bg-white border border-navy-100 uppercase hover:bg-navy-50"
               >
                 Fechar
               </button>

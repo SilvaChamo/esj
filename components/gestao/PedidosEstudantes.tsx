@@ -57,7 +57,7 @@ export default function PedidosEstudantes({ onAprovado }: { onAprovado: () => vo
     setEmCurso("");
   };
 
-  const botao = "esj-btn-hover h-9 px-4 text-xs font-bold rounded disabled:opacity-50";
+  const botao = "h-9 px-4 text-xs font-bold rounded disabled:opacity-50";
 
   return (
     <div className="bg-white border border-navy-100 rounded-lg shadow-sm overflow-hidden">
@@ -103,7 +103,7 @@ export default function PedidosEstudantes({ onAprovado }: { onAprovado: () => vo
                           type="button"
                           disabled={p.ocupado || emCurso === p.userId}
                           onClick={() => void decidir(p, "aprovar")}
-                          className={`${botao} bg-navy-800 text-white`}
+                          className={`${botao} bg-navy-800 hover:bg-crimson text-white`}
                         >
                           Aprovar
                         </button>
@@ -112,7 +112,7 @@ export default function PedidosEstudantes({ onAprovado }: { onAprovado: () => vo
                             type="button"
                             disabled={emCurso === p.userId}
                             onClick={() => void decidir(p, "recusar")}
-                            className={`${botao} border border-crimson text-crimson hover:text-white`}
+                            className={`${botao} border border-crimson text-crimson hover:bg-crimson hover:text-white`}
                           >
                             Recusar
                           </button>

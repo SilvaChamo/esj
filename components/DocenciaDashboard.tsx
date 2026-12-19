@@ -728,7 +728,7 @@ export default function DocenciaDashboard({
               <button
                 type="button"
                 onClick={() => setSection("partilhar")}
-                className="esj-btn-hover inline-flex items-center gap-2 bg-leaf text-white text-xs font-bold px-4 py-2.5 rounded transition-colors shadow-sm"
+                className="inline-flex items-center gap-2 bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 py-2.5 rounded transition-colors shadow-sm"
               >
                 <Plus size={16} />
                 <span>Publicar Material</span>
@@ -737,7 +737,7 @@ export default function DocenciaDashboard({
             <button
               type="button"
               onClick={sair}
-              className="esj-btn-hover inline-flex items-center gap-1.5 border border-red-200 hover:border-red-400 text-red-700 text-xs font-bold px-3 py-2.5 rounded transition-colors"
+              className="inline-flex items-center gap-1.5 border border-red-200 hover:border-red-400 hover:bg-red-50 text-red-700 text-xs font-bold px-3 py-2.5 rounded transition-colors"
             >
               <LogOut size={14} />
               <span>Sair</span>
@@ -827,7 +827,7 @@ export default function DocenciaDashboard({
                 <button
                   type="button"
                   onClick={() => setSection("partilhar")}
-                  className="esj-btn-hover mt-4 inline-flex items-center gap-2 bg-leaf text-white text-xs font-bold px-4 py-2.5 rounded transition-colors"
+                  className="mt-4 inline-flex items-center gap-2 bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 py-2.5 rounded transition-colors"
                 >
                   <Plus size={16} />
                   <span>Publicar o Primeiro Ficheiro</span>
@@ -883,7 +883,7 @@ export default function DocenciaDashboard({
                             <button
                               type="button"
                               onClick={() => setLer(m)}
-                              className="esj-btn-hover inline-flex items-center gap-1.5 bg-navy-900 text-white text-xs font-bold px-3.5 py-2 rounded transition-colors"
+                              className="inline-flex items-center gap-1.5 bg-navy-900 hover:bg-sky text-white text-xs font-bold px-3.5 py-2 rounded transition-colors"
                             >
                               <Eye size={14} />
                               <span>Visualizar</span>
@@ -892,7 +892,7 @@ export default function DocenciaDashboard({
                               href={m.ficheiro}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="esj-btn-hover inline-flex items-center gap-1.5 border border-navy-100 hover:border-sky text-navy-900 text-xs font-semibold px-3.5 py-2 rounded transition-colors"
+                              className="inline-flex items-center gap-1.5 border border-navy-100 hover:border-sky text-navy-900 text-xs font-semibold px-3.5 py-2 rounded transition-colors"
                             >
                               <span>Baixar</span>
                             </a>
@@ -956,7 +956,7 @@ export default function DocenciaDashboard({
                           type="button"
                           onClick={() => abrirModalPlano(c)}
                           title="Editar Plano Analítico"
-                          className="esj-btn-hover inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky/10 text-sky text-[11px] font-bold rounded border border-sky/30 transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky/10 text-sky text-[11px] font-bold rounded border border-sky/30 hover:bg-sky/20 transition-colors"
                         >
                           <Pencil size={12} />
                           <span>Plano Analítico</span>
@@ -1158,7 +1158,7 @@ export default function DocenciaDashboard({
                   <button
                     type="submit"
                     disabled={busy}
-                    className="esj-btn-hover inline-flex items-center gap-2 bg-leaf text-white text-xs font-bold px-6 py-3 rounded transition-colors disabled:opacity-50"
+                    className="inline-flex items-center gap-2 bg-leaf hover:bg-crimson text-white text-xs font-bold px-6 py-3 rounded transition-colors disabled:opacity-50"
                   >
                     <Upload size={16} />
                     <span>{busy ? "A guardar…" : "Publicar Material"}</span>
@@ -1166,7 +1166,7 @@ export default function DocenciaDashboard({
                   <button
                     type="button"
                     onClick={() => setSection("materiais")}
-                    className="esj-btn-hover border border-navy-100 text-navy-900 text-xs font-semibold px-4 py-3 rounded transition-colors"
+                    className="border border-navy-100 text-navy-900 text-xs font-semibold px-4 py-3 rounded hover:bg-cream transition-colors"
                   >
                     Cancelar
                   </button>
@@ -1342,7 +1342,7 @@ export default function DocenciaDashboard({
                   <button
                     type="button"
                     onClick={() => setModalPlanoAberto(false)}
-                    className="esj-btn-hover px-3 py-2 border border-navy-100 text-xs font-semibold rounded text-navy-900/70 "
+                    className="px-3 py-2 border border-navy-100 text-xs font-semibold rounded text-navy-900/70 hover:bg-cream"
                   >
                     Cancelar
                   </button>
@@ -1350,7 +1350,7 @@ export default function DocenciaDashboard({
                     type="button"
                     disabled={guardandoPlano}
                     onClick={() => void guardarPlanoAnalitico()}
-                    className="esj-btn-hover inline-flex items-center gap-2 px-4 py-2 bg-navy-900 text-white text-xs font-bold rounded shadow-sm disabled:opacity-60 transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-navy-900 hover:bg-sky text-white text-xs font-bold rounded shadow-sm disabled:opacity-60 transition-colors"
                   >
                     {guardandoPlano ? "A guardar…" : "Guardar Plano"}
                   </button>

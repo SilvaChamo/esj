@@ -84,7 +84,7 @@ export default function EnsinoHistoria({ embedded = false }: { embedded?: boolea
               <button
                 type="button"
                 onClick={() => setActive("livro")}
-                className={`esj-btn-hover px-6 py-3.5 text-xs font-bold tracking-wide transition-colors ${
+                className={`px-6 py-3.5 text-xs font-bold tracking-wide transition-colors ${
                   active === "livro"
                     ? "bg-navy-800 text-white"
                     : "bg-white text-navy-800 border border-navy-100 hover:border-sky"
@@ -95,7 +95,7 @@ export default function EnsinoHistoria({ embedded = false }: { embedded?: boolea
               <button
                 type="button"
                 onClick={() => setActive("evento")}
-                className={`esj-btn-hover px-6 py-3.5 text-xs font-bold tracking-wide transition-colors ${
+                className={`px-6 py-3.5 text-xs font-bold tracking-wide transition-colors ${
                   active === "evento"
                     ? "bg-navy-800 text-white"
                     : "bg-white text-navy-800 border border-navy-100 hover:border-sky"

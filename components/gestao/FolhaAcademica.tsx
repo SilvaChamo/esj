@@ -140,7 +140,7 @@ export default function FolhaAcademica({ onAction }: { onAction: (m: string) => 
         <button
           type="button"
           onClick={abrirNovo}
-          className="esj-btn-hover bg-leaf inline-flex h-9 items-center whitespace-nowrap text-white font-semibold text-xs tracking-wide px-4 transition-colors"
+          className="bg-leaf hover:bg-crimson inline-flex h-9 items-center whitespace-nowrap text-white font-semibold text-xs tracking-wide px-4 transition-colors"
         >
           NOVA EDIÇÃO
         </button>
@@ -247,7 +247,7 @@ export default function FolhaAcademica({ onAction }: { onAction: (m: string) => 
               <button
                 type="submit"
                 disabled={busy}
-                className="esj-btn-hover bg-leaf disabled:opacity-60 text-white font-semibold text-xs tracking-wide px-6 py-3.5 transition-colors"
+                className="bg-leaf hover:bg-crimson disabled:opacity-60 text-white font-semibold text-xs tracking-wide px-6 py-3.5 transition-colors"
               >
                 {busy ? "A GRAVAR…" : editar ? "GUARDAR" : "PUBLICAR EDIÇÃO"}
               </button>

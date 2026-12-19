@@ -120,7 +120,7 @@ export default function PautasAcademicas({ onAction }: { onAction: (m: string) =
                       type="button"
                       disabled={busy === c.cadeiraCodigo}
                       onClick={() => void publicar(c.cadeiraCodigo, true)}
-                      className="esj-btn-hover px-3 py-1.5 text-xs font-bold bg-navy-900 text-white disabled:opacity-50"
+                      className="px-3 py-1.5 text-xs font-bold bg-navy-900 text-white disabled:opacity-50"
                     >
                       Aprovar pauta final
                     </button>
@@ -129,7 +129,7 @@ export default function PautasAcademicas({ onAction }: { onAction: (m: string) =
                       type="button"
                       disabled={busy === c.cadeiraCodigo}
                       onClick={() => void publicar(c.cadeiraCodigo, false)}
-                      className="esj-btn-hover px-3 py-1.5 text-xs font-bold border border-navy-100 text-navy-900 disabled:opacity-50"
+                      className="px-3 py-1.5 text-xs font-bold border border-navy-100 text-navy-900 disabled:opacity-50"
                     >
                       Retirar aprovação
                     </button>

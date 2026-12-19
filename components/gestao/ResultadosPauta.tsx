@@ -1,9 +1,7 @@
 "use client";
 
-import BaixarPdf from "@/components/BaixarPdf";
 import CampoNotaAdmissao from "@/components/docencia/CampoNotaAdmissao";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { ChevronLeft, ChevronRight, Trash2, UserPlus } from "lucide-react";
 import {
   ANO_LECTIVO,
@@ -76,11 +74,6 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
   // Com um curso escolhido vai directo à pauta dele; sem curso, à página de escolha
   const cursoEscolhido = cursos.find((c) => c.nome === curso);
   const nivelDoCurso = nivel !== "todos" ? nivel : NIVEIS.find((n) => CURSOS_POR_NIVEL[n].some((c) => c.nome === curso));
-  const ligacaoPublica =
-    cursoEscolhido && nivelDoCurso
-      ? `/resultados/${cursoEscolhido.slug}?${filtroQuery({ nivel: nivelDoCurso, regime: regime === "todos" ? "Diurno" : regime })}`
-      : "/resultados";
-  const dataPauta = items.reduce((m, r) => (r.updated_at > m ? r.updated_at : m), "");
   const totalPaginas = Math.max(1, Math.ceil(aprovados.length / porPagina));
   const paginaAtual = Math.min(pagina, totalPaginas);
   const itemsPagina = aprovados.slice((paginaAtual - 1) * porPagina, paginaAtual * porPagina);
@@ -236,31 +229,6 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
   return (
     <div className="w-full space-y-6">
       <div className="gestao-list-card">
-        <div className="gestao-list-header flex flex-wrap items-center justify-between gap-3">
-          <h2 className="flex flex-wrap items-center gap-3">
-            Pauta de resultados — admitidos
-          </h2>
-          <span>
-            {aprovados.length} admitido{aprovados.length === 1 ? "" : "s"}
-          </span>
-          {dataPauta && <span>Data da pauta: {new Date(dataPauta).toLocaleDateString("pt-PT")}</span>}
-          {aprovados.length > 0 && (
-            <BaixarPdf
-              titulo={`Pauta de resultados · Admitidos · ${new Date(dataPauta).toLocaleDateString("pt-PT")}`}
-              colunas={["Ord.", "Nº Estudante", "Apelido", "Nome", "Português", "História", "Média final", "Resultado"]}
-              linhas={aprovados.map((row, i) => {
-                const media = mediaFinal(Number(row.nota_portugues), Number(row.nota_historia));
-                return [i + 1, (row.candidatura_protocolo && numeroPorProtocolo[row.candidatura_protocolo]) || "-", row.apelido, row.nome, formatNota(Number(row.nota_portugues)), formatNota(Number(row.nota_historia)), formatNota(media), classificacao(media)];
-              })}
-            />
-          )}
-        </div>
-        <p className="px-4 py-2 text-xs text-navy-900/65 border-b border-navy-100">
-          As notas gravam ao sair do campo.{" "}
-          <Link href={ligacaoPublica} className="text-sky hover:underline">
-            Ver a pauta pública
-          </Link>
-        </p>
         {missing && <SchemaInstall />}
         <div className="p-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <label className="block">
@@ -438,7 +406,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
                 type="button"
                 disabled={paginaAtual === 1}
                 onClick={() => setPagina((p) => Math.max(1, p - 1))}
-                className="esj-btn-hover flex h-8 w-8 items-center justify-center border border-navy-100 text-navy-900 disabled:opacity-30 hover:border-sky"
+                className="flex h-8 w-8 items-center justify-center border border-navy-100 text-navy-900 disabled:opacity-30 hover:border-sky"
                 aria-label="Página anterior"
               >
                 <ChevronLeft size={14} />
@@ -449,7 +417,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
                   type="button"
                   onClick={() => setPagina(n)}
                   aria-current={n === paginaAtual ? "page" : undefined}
-                  className={`esj-btn-hover flex h-8 w-8 items-center justify-center text-xs font-bold ${
+                  className={`flex h-8 w-8 items-center justify-center text-xs font-bold ${
                     n === paginaAtual
                       ? "bg-navy-800 text-white"
                       : "border border-navy-100 text-navy-900 hover:border-sky"
@@ -462,7 +430,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
                 type="button"
                 disabled={paginaAtual === totalPaginas}
                 onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}
-                className="esj-btn-hover flex h-8 w-8 items-center justify-center border border-navy-100 text-navy-900 disabled:opacity-30 hover:border-sky"
+                className="flex h-8 w-8 items-center justify-center border border-navy-100 text-navy-900 disabled:opacity-30 hover:border-sky"
                 aria-label="Página seguinte"
               >
                 <ChevronRight size={14} />

@@ -85,7 +85,7 @@ export default function SchemaInstall({
           type="button"
           onClick={() => void copy()}
           disabled={!sql}
-          className="esj-btn-hover bg-navy-800 disabled:opacity-50 text-white font-semibold text-xs tracking-wide px-5 py-3 transition-colors"
+          className="bg-navy-800 hover:bg-crimson disabled:opacity-50 text-white font-semibold text-xs tracking-wide px-5 py-3 transition-colors"
         >
           COPIAR SQL
         </button>
@@ -93,7 +93,7 @@ export default function SchemaInstall({
           href={SQL_EDITOR}
           target="_blank"
           rel="noopener noreferrer"
-          className="esj-btn-hover inline-flex items-center justify-center border border-navy-800 text-navy-800 hover:text-white font-semibold text-xs tracking-wide px-5 py-3 transition-colors"
+          className="inline-flex items-center justify-center border border-navy-800 text-navy-800 hover:bg-navy-800 hover:text-white font-semibold text-xs tracking-wide px-5 py-3 transition-colors"
         >
           ABRIR SQL EDITOR
         </a>
@@ -104,7 +104,7 @@ export default function SchemaInstall({
               setStatus("A verificar a tabela…");
               onVerificar();
             }}
-            className="esj-btn-hover inline-flex items-center justify-center border border-sky text-sky hover:text-white font-semibold text-xs tracking-wide px-5 py-3 transition-colors"
+            className="inline-flex items-center justify-center border border-sky text-sky hover:bg-sky hover:text-white font-semibold text-xs tracking-wide px-5 py-3 transition-colors"
           >
             JÁ CORRI O SQL — VERIFICAR
           </button>
@@ -112,7 +112,7 @@ export default function SchemaInstall({
         <button
           type="button"
           onClick={() => setMostrarSql((v) => !v)}
-          className="esj-btn-hover inline-flex items-center justify-center border border-navy-200 text-navy-900/70 font-semibold text-xs tracking-wide px-5 py-3"
+          className="inline-flex items-center justify-center border border-navy-200 text-navy-900/70 font-semibold text-xs tracking-wide px-5 py-3"
         >
           {mostrarSql ? "Esconder SQL" : "Ver SQL"}
         </button>

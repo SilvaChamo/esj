@@ -113,7 +113,7 @@ export default function CalendarioAnual() {
           <button
             type="button"
             onClick={irParaHoje}
-            className="esj-btn-hover text-xs font-semibold text-navy-900/60 hover:text-crimson hover:border-crimson/40 border border-navy-200 rounded px-3 py-1.5 transition-colors bg-white shrink-0"
+            className="text-xs font-semibold text-navy-900/60 hover:text-crimson hover:border-crimson/40 border border-navy-200 rounded px-3 py-1.5 transition-colors bg-white shrink-0"
           >
             Hoje
           </button>

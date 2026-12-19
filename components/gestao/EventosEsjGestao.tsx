@@ -345,7 +345,7 @@ export default function EventosEsjGestao({
               <button
                 type="button"
                 onClick={() => setSelector("galeria")}
-                className="esj-btn-hover h-16 px-3 border border-dashed border-navy-200 text-xs font-semibold text-sky"
+                className="h-16 px-3 border border-dashed border-navy-200 text-xs font-semibold text-sky"
               >
                 + Fotos
               </button>
@@ -407,7 +407,7 @@ export default function EventosEsjGestao({
             type="button"
             disabled={busy}
             onClick={() => void guardar()}
-            className="esj-btn-hover bg-leaf disabled:opacity-60 text-white font-semibold text-xs tracking-wide px-6 py-3.5 transition-colors"
+            className="bg-leaf hover:bg-crimson disabled:opacity-60 text-white font-semibold text-xs tracking-wide px-6 py-3.5 transition-colors"
           >
             {busy ? "A GUARDAR…" : "Guardar evento"}
           </button>

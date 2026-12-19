@@ -44,7 +44,7 @@ export default function EventosArquivoClient() {
         <button
           type="button"
           onClick={() => setFiltro("todos")}
-          className={`esj-btn-hover px-4 py-2 text-xs font-bold tracking-wide uppercase border ${
+          className={`px-4 py-2 text-xs font-bold tracking-wide uppercase border ${
             filtro === "todos"
               ? "bg-navy-900 text-white border-navy-900"
               : "bg-white text-navy-900 border-navy-100 hover:border-sky"
@@ -57,7 +57,7 @@ export default function EventosArquivoClient() {
             key={t.id}
             type="button"
             onClick={() => setFiltro(t.id)}
-            className={`esj-btn-hover px-4 py-2 text-xs font-bold tracking-wide uppercase border ${
+            className={`px-4 py-2 text-xs font-bold tracking-wide uppercase border ${
               filtro === t.id
                 ? "bg-navy-900 text-white border-navy-900"
                 : "bg-white text-navy-900 border-navy-100 hover:border-sky"

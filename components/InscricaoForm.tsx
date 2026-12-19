@@ -164,7 +164,7 @@ export default function InscricaoForm() {
                 }}
                 aria-current={i === step ? "step" : undefined}
                 aria-label={item.tab}
-                className={`esj-btn-hover w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-sm font-bold border-2 transition-colors ${
+                className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-sm font-bold border-2 transition-colors ${
                   i === step
                     ? "bg-leaf border-leaf text-white"
                     : i < step

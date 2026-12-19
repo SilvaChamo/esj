@@ -27,10 +27,10 @@ const estadoDe = (n: NoticiaGestao): EstadoNoticia => n.estado ?? "publicado";
 const temFoto = (n: NoticiaGestao) => !!n.image && n.image !== "/studentes.jpg";
 
 // Medidas do painel dos jornais
-const botaoTopo = "esj-btn-hover flex h-9 items-center justify-center gap-1.5 whitespace-nowrap px-4 text-sm font-normal md:h-8 md:px-2.5 md:text-[12px] min-[1500px]:h-9 min-[1500px]:px-4 min-[1500px]:text-sm";
+const botaoTopo = "flex h-9 items-center justify-center gap-1.5 whitespace-nowrap px-4 text-sm font-normal md:h-8 md:px-2.5 md:text-[12px] min-[1500px]:h-9 min-[1500px]:px-4 min-[1500px]:text-sm";
 const select = "h-9 md:h-8 md:min-w-0 md:text-[12px] min-[1500px]:h-9 min-[1500px]:text-sm border border-[#ccd0d4] text-sm bg-white px-2 outline-none focus:border-[color:var(--cor-principal)]";
-const icone = "esj-btn-hover inline-flex h-9 w-9 shrink-0 items-center justify-center border md:h-8 md:w-8 min-[1500px]:h-9 min-[1500px]:w-9";
-const botaoFiltro = "esj-btn-hover h-9 md:h-8 md:px-2 md:text-[12px] md:whitespace-nowrap min-[1500px]:h-9 min-[1500px]:px-4 min-[1500px]:text-sm px-4 text-sm font-semibold border";
+const icone = "inline-flex h-9 w-9 shrink-0 items-center justify-center border md:h-8 md:w-8 min-[1500px]:h-9 min-[1500px]:w-9";
+const botaoFiltro = "h-9 md:h-8 md:px-2 md:text-[12px] md:whitespace-nowrap min-[1500px]:h-9 min-[1500px]:px-4 min-[1500px]:text-sm px-4 text-sm font-semibold border";
 const campo = "w-full h-8 px-2 border border-[#ccd0d4] bg-white text-[12px] min-[1500px]:text-sm";
 const etiqueta = "block text-[11px] min-[1500px]:text-[12px] font-bold mb-1";
 // Os títulos das colunas são sempre maiores do que o texto das linhas
@@ -137,7 +137,7 @@ export default function NoticiasPainel({ onAction }: { onAction: (m: string) => 
       aria-label={rotulo}
       disabled={parada}
       onClick={() => setPagina(destino)}
-      className="esj-btn-hover h-9 min-w-9 border border-[#ccd0d4] bg-white px-2 hover:border-[color:var(--cor-principal)] disabled:opacity-40 md:h-8 md:min-w-8 min-[1500px]:h-9 min-[1500px]:min-w-9"
+      className="h-9 min-w-9 border border-[#ccd0d4] bg-white px-2 hover:border-[color:var(--cor-principal)] disabled:opacity-40 md:h-8 md:min-w-8 min-[1500px]:h-9 min-[1500px]:min-w-9"
     >
       {sinal}
     </button>
@@ -240,12 +240,12 @@ export default function NoticiasPainel({ onAction }: { onAction: (m: string) => 
             type="button"
             aria-pressed={!!partidas}
             onClick={() => void repararImagens()}
-            className={`${botaoTopo} ${partidas ? "bg-amber-600" : "bg-amber-500"} text-white`}
+            className={`${botaoTopo} ${partidas ? "bg-amber-600" : "bg-amber-500 hover:bg-amber-600"} text-white`}
           >
             <Wrench className="h-4 w-4" />
             Reparar Imagens
           </button>
-          <button type="button" onClick={() => setAEditar(null)} className={`${botaoTopo} border border-[color:var(--cor-principal)] bg-white text-[color:var(--cor-principal)]`}>
+          <button type="button" onClick={() => setAEditar(null)} className={`${botaoTopo} border border-[color:var(--cor-principal)] bg-white text-[color:var(--cor-principal)] hover:bg-[#f6f7f7]`}>
             <Plus className="h-4 w-4" />
             Adicionar nova
           </button>
@@ -296,7 +296,7 @@ export default function NoticiasPainel({ onAction }: { onAction: (m: string) => 
           </button>
         )}
         {marcadas.length > 0 && (
-          <button type="button" onClick={limparSeleccao} className={`${botaoFiltro} border-[#ccd0d4] bg-white text-[#50575e]`}>
+          <button type="button" onClick={limparSeleccao} className={`${botaoFiltro} border-[#ccd0d4] bg-white text-[#50575e] hover:bg-[#f6f7f7]`}>
             Cancelar
           </button>
         )}
@@ -340,7 +340,7 @@ export default function NoticiasPainel({ onAction }: { onAction: (m: string) => 
             setSemImagem((v) => !v);
             setPagina(1);
           }}
-          className={`esj-btn-hover h-9 whitespace-nowrap border px-3 text-sm font-normal md:h-8 md:px-2 md:text-[12px] min-[1500px]:h-9 min-[1500px]:px-3 min-[1500px]:text-sm ${semImagem ? "border-amber-500 bg-amber-50 text-amber-700 shadow-inner" : "border-[#ccd0d4] bg-white text-[#2c3338] "}`}
+          className={`h-9 whitespace-nowrap border px-3 text-sm font-normal md:h-8 md:px-2 md:text-[12px] min-[1500px]:h-9 min-[1500px]:px-3 min-[1500px]:text-sm ${semImagem ? "border-amber-500 bg-amber-50 text-amber-700 shadow-inner" : "border-[#ccd0d4] bg-white text-[#2c3338] hover:bg-[#f6f7f7]"}`}
         >
           {semImagem ? "A mostrar sem imagem" : "Filtrar sem imagem"}
         </button>
@@ -494,7 +494,7 @@ export default function NoticiasPainel({ onAction }: { onAction: (m: string) => 
                           type="button"
                           title="Ver os detalhes de SEO"
                           onClick={() => setSeo(n)}
-                          className={`esj-btn-hover inline-flex h-6 items-center border bg-white px-2 text-[11px] font-bold ${pontos >= 3 ? "border-[#2E9E4F] text-[#1f6b36]" : pontos === 2 ? "border-[#dba617] text-[#996800]" : "border-[#d63638] text-[#d63638]"}`}
+                          className={`inline-flex h-6 items-center border bg-white px-2 text-[11px] font-bold ${pontos >= 3 ? "border-[#2E9E4F] text-[#1f6b36]" : pontos === 2 ? "border-[#dba617] text-[#996800]" : "border-[#d63638] text-[#d63638]"}`}
                         >
                           {pontos >= 3 ? "Bom" : pontos === 2 ? "Razoável" : "Fraco"}
                         </button>
@@ -553,7 +553,7 @@ export default function NoticiasPainel({ onAction }: { onAction: (m: string) => 
                                   type="button"
                                   onClick={juntarCategoria}
                                   disabled={!novaCat.trim()}
-                                  className="esj-btn-hover h-8 shrink-0 border border-[color:var(--cor-principal)] px-3 text-[12px] font-bold text-[color:var(--cor-principal)] disabled:opacity-50 min-[1500px]:text-sm"
+                                  className="h-8 shrink-0 border border-[color:var(--cor-principal)] px-3 text-[12px] font-bold text-[color:var(--cor-principal)] hover:bg-[#f6f7f7] disabled:opacity-50 min-[1500px]:text-sm"
                                 >
                                   + Adicionar
                                 </button>
@@ -590,10 +590,10 @@ export default function NoticiasPainel({ onAction }: { onAction: (m: string) => 
                                 />
                               </label>
                               <div className="mt-2 flex justify-end gap-2">
-                                <button type="button" onClick={gravarRapida} className="esj-btn-hover h-8 bg-[var(--cor-principal)] px-6 text-[12px] font-bold text-white min-[1500px]:text-sm">
+                                <button type="button" onClick={gravarRapida} className="h-8 bg-[var(--cor-principal)] px-6 text-[12px] font-bold text-white hover:bg-[var(--cor-escura)] min-[1500px]:text-sm">
                                   Actualizar Notícia
                                 </button>
-                                <button type="button" onClick={() => setRapida(null)} className="esj-btn-hover h-8 border border-[#ccd0d4] px-6 text-[12px] font-bold text-[#1d2327] min-[1500px]:text-sm">
+                                <button type="button" onClick={() => setRapida(null)} className="h-8 border border-[#ccd0d4] px-6 text-[12px] font-bold text-[#1d2327] hover:bg-white min-[1500px]:text-sm">
                                   Cancelar
                                 </button>
                               </div>
@@ -654,7 +654,7 @@ export default function NoticiasPainel({ onAction }: { onAction: (m: string) => 
               ))}
             </ul>
             <div className="mt-5 flex justify-end gap-2">
-              <button type="button" onClick={() => setSeo(null)} className="esj-btn-hover border border-[#ccd0d4] bg-white px-4 py-1.5 text-sm font-semibold text-[#50575e] ">
+              <button type="button" onClick={() => setSeo(null)} className="border border-[#ccd0d4] bg-white px-4 py-1.5 text-sm font-semibold text-[#50575e] hover:bg-[#f6f7f7]">
                 Fechar
               </button>
               <button
@@ -663,7 +663,7 @@ export default function NoticiasPainel({ onAction }: { onAction: (m: string) => 
                   setAEditar(seo);
                   setSeo(null);
                 }}
-                className="esj-btn-hover bg-[var(--cor-principal)] px-4 py-1.5 text-sm font-semibold text-white "
+                className="bg-[var(--cor-principal)] px-4 py-1.5 text-sm font-semibold text-white hover:bg-[var(--cor-escura)]"
               >
                 Editar
               </button>
@@ -679,7 +679,7 @@ export default function NoticiasPainel({ onAction }: { onAction: (m: string) => 
               Apagar de vez {aApagar.length === 1 ? "esta notícia" : `estas ${aApagar.length} notícias`}? Não é possível recuperar
             </p>
             <div className="mt-5 flex justify-center gap-2">
-              <button type="button" onClick={() => setAApagar(null)} className="esj-btn-hover border border-[#ccd0d4] bg-white px-4 py-1.5 text-sm font-semibold text-[#50575e] ">
+              <button type="button" onClick={() => setAApagar(null)} className="border border-[#ccd0d4] bg-white px-4 py-1.5 text-sm font-semibold text-[#50575e] hover:bg-[#f6f7f7]">
                 Cancelar
               </button>
               <button
@@ -689,7 +689,7 @@ export default function NoticiasPainel({ onAction }: { onAction: (m: string) => 
                   setAApagar(null);
                   void executar(() => apagarNoticias(slugs), "Apagado");
                 }}
-                className="esj-btn-hover bg-[#d63638] px-5 py-1.5 text-sm font-semibold text-white "
+                className="bg-[#d63638] px-5 py-1.5 text-sm font-semibold text-white hover:bg-[#b32d2e]"
               >
                 Apagar
               </button>

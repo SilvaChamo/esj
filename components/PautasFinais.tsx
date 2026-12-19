@@ -111,7 +111,7 @@ export default function PautasFinais({
                   key={r.valor}
                   type="button"
                   onClick={() => setRegime(r.valor)}
-                  className={`esj-btn-hover flex-1 px-3 py-2 rounded text-sm font-semibold transition-colors border ${
+                  className={`flex-1 px-3 py-2 rounded text-sm font-semibold transition-colors border ${
                     regime === r.valor
                       ? "bg-leaf text-white border-leaf"
                       : "text-navy-900/70 border-navy-100 hover:border-sky"

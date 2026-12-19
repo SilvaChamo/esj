@@ -425,14 +425,14 @@ export default function Galeria() {
               <button
                 type="button"
                 onClick={() => setViewMode("list")}
-                className={`esj-btn-hover p-1.5 ${viewMode === "list" ? "bg-[#f0f0f1] text-[#2271b1]" : "text-[#50575e] hover:text-[#2271b1]"}`}
+                className={`p-1.5 ${viewMode === "list" ? "bg-[#f0f0f1] text-[#2271b1]" : "text-[#50575e] hover:text-[#2271b1]"}`}
               >
                 <ListIcon className="w-5 h-5" />
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode("grid")}
-                className={`esj-btn-hover p-1.5 ${viewMode === "grid" ? "bg-[#f0f0f1] text-[#2271b1]" : "text-[#50575e] hover:text-[#2271b1]"}`}
+                className={`p-1.5 ${viewMode === "grid" ? "bg-[#f0f0f1] text-[#2271b1]" : "text-[#50575e] hover:text-[#2271b1]"}`}
               >
                 <LayoutGrid className="w-5 h-5" />
               </button>
@@ -462,7 +462,7 @@ export default function Galeria() {
               </span>
               <button
                 onClick={() => setSelectedIds(new Set())}
-                className="esj-btn-hover h-8 px-4 text-sm font-semibold border border-[#ccd0d4] bg-white whitespace-nowrap"
+                className="h-8 px-4 text-sm font-semibold border border-[#ccd0d4] bg-white hover:bg-[#f6f7f7] whitespace-nowrap"
               >
                 Cancelar
               </button>
@@ -486,7 +486,7 @@ export default function Galeria() {
               </span>
               <button
                 onClick={() => setSelectedIds(new Set())}
-                className="esj-btn-hover h-8 px-4 text-sm font-semibold border border-[#ccd0d4] bg-white whitespace-nowrap"
+                className="h-8 px-4 text-sm font-semibold border border-[#ccd0d4] bg-white hover:bg-[#f6f7f7] whitespace-nowrap"
               >
                 Cancelar
               </button>
@@ -515,7 +515,7 @@ export default function Galeria() {
                 setSelectedIds(new Set());
                 setVista("galeria");
               }}
-              className="esj-btn-hover inline-flex h-8 items-center px-3 text-sm font-semibold border border-[#ccd0d4] bg-white whitespace-nowrap"
+              className="inline-flex h-8 items-center px-3 text-sm font-semibold border border-[#ccd0d4] bg-white hover:bg-[#f6f7f7] whitespace-nowrap"
             >
               Voltar à galeria
             </button>
@@ -525,7 +525,7 @@ export default function Galeria() {
               title="Lixeira"
               aria-label="Lixeira"
               onClick={() => setVista("lixeira")}
-              className="esj-btn-hover inline-flex h-8 w-8 shrink-0 items-center justify-center border border-[#ccd0d4] bg-white text-[#50575e] hover:text-[#d63638]"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center border border-[#ccd0d4] bg-white text-[#50575e] hover:bg-[#f6f7f7] hover:text-[#d63638]"
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -560,7 +560,7 @@ export default function Galeria() {
                   type="button"
                   onClick={() => toggleSelect(item.id)}
                   title="Seleccionar"
-                  className={`esj-btn-hover absolute top-1 right-1 w-5 h-5 rounded-sm border flex items-center justify-center transition-opacity ${
+                  className={`absolute top-1 right-1 w-5 h-5 rounded-sm border flex items-center justify-center transition-opacity ${
                     selectedIds.has(item.id)
                       ? "bg-[#2271b1] border-[#2271b1] opacity-100"
                       : "bg-white/90 border-[#ccd0d4] opacity-0 group-hover:opacity-100"
@@ -649,7 +649,7 @@ export default function Galeria() {
                   toggleSelect(file.name);
                 }}
                 title="Seleccionar"
-                className={`esj-btn-hover absolute top-1 right-1 w-5 h-5 rounded-sm border flex items-center justify-center transition-opacity ${
+                className={`absolute top-1 right-1 w-5 h-5 rounded-sm border flex items-center justify-center transition-opacity ${
                   selectedIds.has(file.name)
                     ? "bg-[#2271b1] border-[#2271b1] opacity-100"
                     : "bg-white/90 border-[#ccd0d4] opacity-0 group-hover:opacity-100"
@@ -795,7 +795,7 @@ export default function Galeria() {
                 <button
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  className="esj-btn-hover p-1 border border-[#ccd0d4] bg-white disabled:opacity-30"
+                  className="p-1 border border-[#ccd0d4] bg-white disabled:opacity-30"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -805,7 +805,7 @@ export default function Galeria() {
                 <button
                   disabled={currentPage === totalPages}
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  className="esj-btn-hover p-1 border border-[#ccd0d4] bg-white disabled:opacity-30"
+                  className="p-1 border border-[#ccd0d4] bg-white disabled:opacity-30"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -839,13 +839,13 @@ export default function Galeria() {
                           setIsEditingImage(true);
                         };
                       }}
-                      className="esj-btn-hover px-4 py-1.5 bg-[#2271b1] text-white text-sm font-semibold rounded-[3px] "
+                      className="px-4 py-1.5 bg-[#2271b1] text-white text-sm font-semibold rounded-[3px] hover:bg-[#135e96]"
                     >
                       Editar imagem
                     </button>
                     <button
                       onClick={() => window.open(selectedFile.url, "_blank")}
-                      className="esj-btn-hover px-4 py-1.5 border border-[#2271b1] text-[#2271b1] bg-white text-sm font-semibold rounded-[3px] "
+                      className="px-4 py-1.5 border border-[#2271b1] text-[#2271b1] bg-white text-sm font-semibold rounded-[3px] hover:bg-[#f6f7f7]"
                     >
                       Ver ficheiro completo
                     </button>
@@ -943,13 +943,13 @@ export default function Galeria() {
                         <button
                           onClick={applyImageEdits}
                           disabled={processingImage}
-                          className="esj-btn-hover px-6 py-2 bg-[#2271b1] text-white text-sm font-semibold rounded-[3px] disabled:opacity-50"
+                          className="px-6 py-2 bg-[#2271b1] text-white text-sm font-semibold rounded-[3px] hover:bg-[#135e96] disabled:opacity-50"
                         >
                           {processingImage ? "A processar…" : "Guardar alterações"}
                         </button>
                         <button
                           onClick={() => setIsEditingImage(false)}
-                          className="esj-btn-hover px-6 py-2 border border-[#ccd0d4] text-sm font-semibold rounded-[3px] "
+                          className="px-6 py-2 border border-[#ccd0d4] text-sm font-semibold rounded-[3px] hover:bg-[#f6f7f7]"
                         >
                           Cancelar
                         </button>
@@ -1034,7 +1034,7 @@ export default function Galeria() {
                 <button
                   onClick={saveMetadata}
                   disabled={savingMetadata}
-                  className="esj-btn-hover px-4 py-1.5 bg-[#2271b1] text-white text-sm font-semibold rounded-[3px] disabled:opacity-50"
+                  className="px-4 py-1.5 bg-[#2271b1] text-white text-sm font-semibold rounded-[3px] hover:bg-[#135e96] disabled:opacity-50"
                 >
                   {savingMetadata ? "A gravar…" : "Gravar"}
                 </button>

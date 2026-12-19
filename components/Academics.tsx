@@ -166,7 +166,7 @@ export default function Academics() {
               key={n.id}
               type="button"
               onClick={() => setNivelCurso(n.id)}
-              className={`esj-btn-hover px-2.5 py-4 text-xs font-bold tracking-wide transition-colors [writing-mode:vertical-rl] rotate-180 ${
+              className={`px-2.5 py-4 text-xs font-bold tracking-wide transition-colors [writing-mode:vertical-rl] rotate-180 ${
                 nivelCurso === n.id
                   ? "bg-navy-800 text-white"
                   : "bg-white text-navy-800 border border-navy-100 hover:border-sky"
@@ -309,7 +309,7 @@ export default function Academics() {
                     key={n.id}
                     type="button"
                     onClick={() => setNivelCurso(n.id)}
-                    className={`esj-btn-hover px-3 sm:px-4 py-2.5 text-xs whitespace-nowrap font-bold tracking-wide transition-colors ${
+                    className={`px-3 sm:px-4 py-2.5 text-xs whitespace-nowrap font-bold tracking-wide transition-colors ${
                       nivelCurso === n.id
                         ? "bg-navy-800 text-white"
                         : "bg-white text-navy-800 border border-navy-100 hover:border-sky"

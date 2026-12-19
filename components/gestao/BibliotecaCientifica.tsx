@@ -638,7 +638,7 @@ export default function BibliotecaCientificaGestao({
                   <button
                     type="button"
                     onClick={() => setSelector(true)}
-                    className="esj-btn-hover inline-flex items-center gap-2 h-9 px-4 border border-navy-200 text-sm font-bold text-navy-900/70 hover:border-sky hover:text-sky whitespace-nowrap"
+                    className="inline-flex items-center gap-2 h-9 px-4 border border-navy-200 text-sm font-bold text-navy-900/70 hover:border-sky hover:text-sky whitespace-nowrap"
                   >
                     <Upload size={15} />
                     {form.ficheiro ? "Substituir ficheiro" : "Escolher ficheiro"}
@@ -674,14 +674,14 @@ export default function BibliotecaCientificaGestao({
               <button
                 type="button"
                 onClick={fechar}
-                className="esj-btn-hover h-9 px-4 border border-navy-200 text-sm font-bold text-navy-900/70 whitespace-nowrap"
+                className="h-9 px-4 border border-navy-200 text-sm font-bold text-navy-900/70 whitespace-nowrap"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="esj-btn-hover h-9 px-4 bg-navy-900 text-white text-sm font-bold disabled:opacity-60 whitespace-nowrap"
+                className="h-9 px-4 bg-navy-900 text-white text-sm font-bold hover:bg-crimson disabled:opacity-60 whitespace-nowrap"
               >
                 {busy ? "A GUARDAR…" : editar ? "Guardar" : "Publicar"}
               </button>

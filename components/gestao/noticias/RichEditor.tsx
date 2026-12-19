@@ -443,7 +443,7 @@ function Btn({
       aria-label={title}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
-      className={`esj-btn-hover flex h-8 min-w-8 items-center justify-center rounded px-1.5 text-[13px] ${
+      className={`flex h-8 min-w-8 items-center justify-center rounded px-1.5 text-[13px] hover:bg-gray-100 ${
         active ? 'bg-gray-200 text-[#1d2327]' : 'text-[#50575e]'
       }`}
     >

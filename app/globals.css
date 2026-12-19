@@ -294,13 +294,10 @@ body {
   background-repeat: no-repeat;
   background-position: left center;
   background-size: 5px 100%;
+  /* A linha encosta à margem, mesmo nos botões com contorno */
+  background-origin: border-box;
   transition: background-size 0.55s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s ease,
     border-color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
-}
-
-/* A linha encosta à margem, mesmo nos botões com contorno */
-.esj-btn-hover {
-  background-origin: border-box;
 }
 
 /* Vale por cima das classes transition-* do Tailwind, para o enchimento deslizar */
@@ -316,25 +313,11 @@ label.esj-btn-hover {
   background-image: linear-gradient(#0c1d3b, #0c1d3b);
 }
 
-/* Botões só com ícone não levam a linha */
-.esj-btn-hover:is(.w-5, .w-6, .w-7, .w-8, .w-9, .min-w-8, .min-w-9, .p-1, .p-1\.5, .p-2, .rounded-full) {
-  background-size: 0 100%;
-}
-
+/* O de descarregar o edital é só ícone no telemóvel: sem a linha */
 @media (max-width: 639px) {
   .esj-btn-hover.max-sm\:w-8 {
     background-size: 0 100%;
   }
-}
-
-/* Quadrado dentro de um botão (voltar, busca): enche ao passar no botão */
-.esj-btn-icone {
-  background-image: linear-gradient(#d42a3a, #d42a3a);
-  background-repeat: no-repeat;
-  background-position: left center;
-  background-size: 0 100%;
-  transition: background-size 0.55s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s ease,
-    transform 0.5s ease-out;
 }
 
 @media (hover: hover) {
@@ -342,16 +325,8 @@ label.esj-btn-hover {
     background-size: 100% 100%;
     color: #fff !important;
     border-color: #d42a3a;
-  }
-
-  /* Sobe ligeiramente, como os outros botões do site (os só com ícone ficam no lugar) */
-  .esj-btn-hover:not(:disabled):not(.w-5, .w-6, .w-7, .w-8, .w-9, .min-w-8, .min-w-9, .p-1, .p-1\.5, .p-2, .rounded-full):hover {
+    /* Sobe ligeiramente, como os outros botões do site */
     transform: translate3d(0, -2px, 0);
-  }
-
-  .group:hover > .esj-btn-icone {
-    background-size: 100% 100%;
-    border-color: #d42a3a;
   }
 }
 

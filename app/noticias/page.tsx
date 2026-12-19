@@ -71,7 +71,7 @@ export default async function NoticiasPage({
             <Link
               href={`/noticias?pagina=${paginaAtual - 1}`}
               aria-disabled={paginaAtual === 1}
-              className={`esj-btn-hover flex items-center justify-center w-9 h-9 border border-navy-100 text-navy-900 hover:border-sky hover:text-sky transition-colors ${
+              className={`flex items-center justify-center w-9 h-9 border border-navy-100 text-navy-900 hover:border-sky hover:text-sky transition-colors ${
                 paginaAtual === 1 ? "pointer-events-none opacity-40" : ""
               }`}
             >
@@ -81,7 +81,7 @@ export default async function NoticiasPage({
               <Link
                 key={n}
                 href={`/noticias?pagina=${n}`}
-                className={`esj-btn-hover flex items-center justify-center w-9 h-9 text-sm font-bold transition-colors ${
+                className={`flex items-center justify-center w-9 h-9 text-sm font-bold transition-colors ${
                   n === paginaAtual
                     ? "bg-sky text-white"
                     : "border border-navy-100 text-navy-900 hover:border-sky hover:text-sky"
@@ -93,7 +93,7 @@ export default async function NoticiasPage({
             <Link
               href={`/noticias?pagina=${paginaAtual + 1}`}
               aria-disabled={paginaAtual === totalPaginas}
-              className={`esj-btn-hover flex items-center justify-center w-9 h-9 border border-navy-100 text-navy-900 hover:border-sky hover:text-sky transition-colors ${
+              className={`flex items-center justify-center w-9 h-9 border border-navy-100 text-navy-900 hover:border-sky hover:text-sky transition-colors ${
                 paginaAtual === totalPaginas ? "pointer-events-none opacity-40" : ""
               }`}
             >

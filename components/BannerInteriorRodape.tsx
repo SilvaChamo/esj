@@ -128,13 +128,13 @@ export default function BannerInteriorRodape({
                     setAberto(!aberto);
                   }}
                   style={{ transform: `translateX(${aberto ? lupa.desvio : 0}px)` }}
-                  className={`group relative flex h-8 w-8 shrink-0 items-center justify-center text-white transition-[transform,color] duration-500 ease-out motion-reduce:transition-none motion-reduce:delay-0 ${
+                  className={`group relative flex h-8 w-8 shrink-0 items-center justify-center text-white hover:text-crimson transition-[transform,color] duration-500 ease-out motion-reduce:transition-none motion-reduce:delay-0 ${
                     aberto ? "" : "delay-1000"
                   }`}
                 >
                   <span
                     aria-hidden
-                    className={`esj-btn-icone pointer-events-none absolute inset-0 border will-change-transform ${
+                    className={`pointer-events-none absolute inset-0 border transition-transform duration-500 ease-out will-change-transform group-hover:border-crimson ${
                       aberto
                         ? "-rotate-90 border-crimson"
                         : "rotate-0 border-white/40"

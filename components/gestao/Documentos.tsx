@@ -278,7 +278,7 @@ export default function Documentos() {
                 <button
                   type="button"
                   onClick={() => void baixarSelected()}
-                  className="esj-btn-hover h-8 px-3 text-sm font-semibold border border-[#ccd0d4] rounded-md bg-white inline-flex items-center gap-1.5"
+                  className="h-8 px-3 text-sm font-semibold border border-[#ccd0d4] rounded-md bg-white hover:bg-[#f6f7f7] inline-flex items-center gap-1.5"
                 >
                   <Download className="w-4 h-4" />
                   Baixar
@@ -286,7 +286,7 @@ export default function Documentos() {
                 <button
                   type="button"
                   onClick={() => void deleteSelected()}
-                  className="esj-btn-hover h-8 px-3 text-sm font-semibold border border-[#d63638]/40 text-[#d63638] rounded-md bg-white inline-flex items-center gap-1.5"
+                  className="h-8 px-3 text-sm font-semibold border border-[#d63638]/40 text-[#d63638] rounded-md bg-white hover:bg-[#fcf0f1] inline-flex items-center gap-1.5"
                 >
                   <Trash2 className="w-4 h-4" />
                   Eliminar
@@ -294,7 +294,7 @@ export default function Documentos() {
                 <button
                   type="button"
                   onClick={() => setSelectedIds(new Set())}
-                  className="esj-btn-hover h-8 px-3 text-sm font-semibold border border-[#ccd0d4] rounded-md bg-white "
+                  className="h-8 px-3 text-sm font-semibold border border-[#ccd0d4] rounded-md bg-white hover:bg-[#f6f7f7]"
                 >
                   Cancelar
                 </button>

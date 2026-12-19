@@ -831,7 +831,7 @@ export default function EstudanteDashboard({
             <button
               type="button"
               onClick={sair}
-              className="esj-btn-hover inline-flex items-center gap-1.5 bg-crimson/10 text-crimson hover:text-white text-xs font-bold px-3.5 py-1.5 rounded transition-colors"
+              className="inline-flex items-center gap-1.5 bg-crimson/10 hover:bg-crimson text-crimson hover:text-white text-xs font-bold px-3.5 py-1.5 rounded transition-colors"
             >
               <LogOut size={14} />
               <span>Sair</span>
@@ -1009,9 +1009,9 @@ export default function EstudanteDashboard({
                         key={ano}
                         type="button"
                         onClick={() => setAnoSelecionado(ano)}
-                        className={`esj-btn-hover px-3 py-1.5 text-xs font-bold rounded transition-colors ${anoSelecionado === ano
+                        className={`px-3 py-1.5 text-xs font-bold rounded transition-colors ${anoSelecionado === ano
                           ? "bg-navy-900 text-white shadow-sm"
-                          : "text-navy-900/60 hover:text-navy-900 "
+                          : "text-navy-900/60 hover:text-navy-900 hover:bg-cream"
                           }`}
                       >
                         {ano}º Ano
@@ -1524,7 +1524,7 @@ export default function EstudanteDashboard({
                     <button
                       type="submit"
                       disabled={loadingConfig}
-                      className="esj-btn-hover bg-navy-800 text-white font-bold text-xs px-6 py-3.5 rounded-lg transition-colors shadow-sm flex items-center gap-2"
+                      className="bg-navy-800 hover:bg-sky text-white font-bold text-xs px-6 py-3.5 rounded-lg transition-colors shadow-sm flex items-center gap-2"
                     >
                       <Save size={16} />
                       <span>{loadingConfig ? "A GUARDAR..." : "GUARDAR ALTERAÇÕES DO PERFIL"}</span>
@@ -1590,7 +1590,7 @@ export default function EstudanteDashboard({
                     <button
                       type="submit"
                       disabled={loadingConfig}
-                      className="esj-btn-hover w-full bg-leaf text-white font-bold text-xs py-3.5 rounded-lg transition-colors shadow-sm flex items-center justify-center gap-2 mt-2"
+                      className="w-full bg-leaf hover:bg-leaf/90 text-white font-bold text-xs py-3.5 rounded-lg transition-colors shadow-sm flex items-center justify-center gap-2 mt-2"
                     >
                       <KeyRound size={16} />
                       <span>{loadingConfig ? "A ATUALIZAR..." : "ATUALIZAR PALAVRA-PASSE"}</span>
@@ -1636,7 +1636,7 @@ export default function EstudanteDashboard({
                 <button
                   type="button"
                   onClick={() => setFiltroTipo("todos")}
-                  className={`esj-btn-hover px-3 py-1.5 text-xs font-bold rounded transition-colors ${filtroTipo === "todos"
+                  className={`px-3 py-1.5 text-xs font-bold rounded transition-colors ${filtroTipo === "todos"
                     ? "bg-sky/20 text-navy-900"
                     : "text-navy-900/60 hover:text-navy-900"
                     }`}
@@ -1646,7 +1646,7 @@ export default function EstudanteDashboard({
                 <button
                   type="button"
                   onClick={() => setFiltroTipo("pauta")}
-                  className={`esj-btn-hover px-3 py-1.5 text-xs font-bold rounded transition-colors ${filtroTipo === "pauta"
+                  className={`px-3 py-1.5 text-xs font-bold rounded transition-colors ${filtroTipo === "pauta"
                     ? "bg-sky/20 text-navy-900"
                     : "text-navy-900/60 hover:text-navy-900"
                     }`}
@@ -1656,7 +1656,7 @@ export default function EstudanteDashboard({
                 <button
                   type="button"
                   onClick={() => setFiltroTipo("livro")}
-                  className={`esj-btn-hover px-3 py-1.5 text-xs font-bold rounded transition-colors ${filtroTipo === "livro"
+                  className={`px-3 py-1.5 text-xs font-bold rounded transition-colors ${filtroTipo === "livro"
                     ? "bg-sky/20 text-navy-900"
                     : "text-navy-900/60 hover:text-navy-900"
                     }`}
@@ -1726,7 +1726,7 @@ export default function EstudanteDashboard({
                             <button
                               type="button"
                               onClick={() => setLer(m)}
-                              className="esj-btn-hover inline-flex items-center gap-1.5 bg-navy-900 text-white text-xs font-bold px-4 py-2.5 rounded transition-colors shadow-sm"
+                              className="inline-flex items-center gap-1.5 bg-navy-900 hover:bg-sky text-white text-xs font-bold px-4 py-2.5 rounded transition-colors shadow-sm"
                             >
                               <Eye size={15} />
                               <span>Ler Documento</span>
@@ -1735,7 +1735,7 @@ export default function EstudanteDashboard({
                               href={m.ficheiro}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="esj-btn-hover inline-flex items-center gap-1.5 border border-navy-100 hover:border-sky text-navy-900 text-xs font-semibold px-3.5 py-2.5 rounded transition-colors"
+                              className="inline-flex items-center gap-1.5 border border-navy-100 hover:border-sky text-navy-900 text-xs font-semibold px-3.5 py-2.5 rounded transition-colors"
                             >
                               <Download size={14} />
                               <span>Baixar</span>
@@ -1770,7 +1770,7 @@ export default function EstudanteDashboard({
                   <button
                     type="button"
                     onClick={() => setRegime("diurno")}
-                    className={`esj-btn-hover px-3 py-1.5 text-xs font-bold rounded transition-colors ${regime === "diurno" ? "bg-navy-900 text-white" : "text-navy-900/60"
+                    className={`px-3 py-1.5 text-xs font-bold rounded transition-colors ${regime === "diurno" ? "bg-navy-900 text-white" : "text-navy-900/60"
                       }`}
                   >
                     Diurno
@@ -1778,7 +1778,7 @@ export default function EstudanteDashboard({
                   <button
                     type="button"
                     onClick={() => setRegime("pos-laboral")}
-                    className={`esj-btn-hover px-3 py-1.5 text-xs font-bold rounded transition-colors ${regime === "pos-laboral" ? "bg-navy-900 text-white" : "text-navy-900/60"
+                    className={`px-3 py-1.5 text-xs font-bold rounded transition-colors ${regime === "pos-laboral" ? "bg-navy-900 text-white" : "text-navy-900/60"
                       }`}
                   >
                     Pós-Laboral
@@ -1818,7 +1818,7 @@ export default function EstudanteDashboard({
                             href={cad.planoAnaliticoUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="esj-btn-hover inline-flex items-center gap-1.5 bg-leaf text-white text-xs font-bold px-4 py-2.5 rounded transition-colors shadow-sm"
+                            className="inline-flex items-center gap-1.5 bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 py-2.5 rounded transition-colors shadow-sm"
                           >
                             <FileText size={15} />
                             <span>Plano Analítico (PDF)</span>
@@ -1876,7 +1876,7 @@ export default function EstudanteDashboard({
                         )
                       )
                     }
-                    className="esj-btn-hover inline-flex items-center gap-2 bg-navy-900 text-white text-xs font-bold px-4 py-2.5 rounded transition-colors shadow-sm disabled:opacity-40"
+                    className="inline-flex items-center gap-2 bg-navy-900 hover:bg-sky text-white text-xs font-bold px-4 py-2.5 rounded transition-colors shadow-sm disabled:opacity-40"
                   >
                     <Printer size={16} />
                     <span>Descarregar Pauta (PDF)</span>

@@ -158,7 +158,7 @@ function SeletorCadeiras({
           <button
             type="button"
             onClick={() => setMostrarForm((v) => !v)}
-            className="esj-btn-hover shrink-0 inline-flex items-center justify-center gap-1.5 h-10 px-3 bg-sky/10 text-sky text-xs font-bold transition-colors"
+            className="shrink-0 inline-flex items-center justify-center gap-1.5 h-10 px-3 bg-sky/10 text-sky text-xs font-bold hover:bg-sky/20 transition-colors"
           >
             <Plus size={14} /> Nova cadeira
           </button>
@@ -234,7 +234,7 @@ function SeletorCadeiras({
               type="button"
               disabled={adicionando}
               onClick={() => void adicionarCadeiraNova()}
-              className="esj-btn-hover inline-flex items-center gap-1.5 h-9 px-3 bg-sky text-white text-xs font-bold disabled:opacity-60 transition-colors"
+              className="inline-flex items-center gap-1.5 h-9 px-3 bg-sky text-white text-xs font-bold hover:bg-sky/90 disabled:opacity-60 transition-colors"
             >
               {adicionando ? "A acrescentar…" : "Guardar cadeira"}
             </button>
@@ -424,7 +424,7 @@ function CadeirasDocente({
         type="button"
         disabled={guardando || carregando}
         onClick={() => void guardar()}
-        className="esj-btn-hover inline-flex items-center gap-2 h-10 px-5 bg-navy-900 text-white text-xs font-bold disabled:opacity-60 transition-colors"
+        className="inline-flex items-center gap-2 h-10 px-5 bg-navy-900 text-white text-xs font-bold hover:bg-crimson disabled:opacity-60 transition-colors"
       >
         {guardando ? "A GUARDAR…" : "GUARDAR CADEIRAS"}
       </button>
@@ -553,7 +553,7 @@ export default function ContasDocentes({
           title={`${cad.cadeira_codigo} — ver estudantes desta cadeira`}
           onClick={() => ano !== null && onVerEstudantesCadeira?.(cad.curso, ano)}
           disabled={ano === null || !onVerEstudantesCadeira}
-          className="esj-btn-hover shrink-0 whitespace-nowrap inline-block px-2 py-0.5 bg-leaf/10 text-leaf text-[11px] font-semibold rounded border border-leaf/30 hover:underline disabled:hover:no-underline disabled:cursor-default transition-colors"
+          className="shrink-0 whitespace-nowrap inline-block px-2 py-0.5 bg-leaf/10 text-leaf text-[11px] font-semibold rounded border border-leaf/30 hover:bg-leaf/20 hover:underline disabled:hover:no-underline disabled:cursor-default transition-colors"
         >
           {nomeCadeira(catalogo, cad.curso, cad.cadeira_codigo)}
         </button>
@@ -1104,14 +1104,14 @@ export default function ContasDocentes({
                 <button
                   type="button"
                   onClick={() => setModalCriarAberto(false)}
-                  className="esj-btn-hover px-3 py-2 border border-navy-100 text-xs font-semibold rounded text-navy-900/70 "
+                  className="px-3 py-2 border border-navy-100 text-xs font-semibold rounded text-navy-900/70 hover:bg-cream"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="esj-btn-hover inline-flex items-center gap-2 px-4 py-2 bg-navy-900 text-white text-xs font-bold rounded shadow-sm disabled:opacity-60 transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-navy-900 hover:bg-crimson text-white text-xs font-bold rounded shadow-sm disabled:opacity-60 transition-colors"
                 >
                   <UserPlus size={14} />
                   {busy ? "A criar…" : "Criar Conta"}

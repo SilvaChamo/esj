@@ -221,7 +221,7 @@ export default function DocenciaPartilharClient() {
             type="button"
             disabled={busy}
             onClick={() => void submeter()}
-            className="esj-btn-hover inline-flex items-center gap-2 h-11 px-5 bg-navy-900 text-white text-sm font-bold disabled:opacity-60 transition-colors"
+            className="inline-flex items-center gap-2 h-11 px-5 bg-navy-900 text-white text-sm font-bold hover:bg-crimson disabled:opacity-60 transition-colors"
           >
             <Upload size={16} />
             {busy ? "A PARTILHAR…" : "PARTILHAR MATERIAL"}

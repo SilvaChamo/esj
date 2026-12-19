@@ -105,8 +105,8 @@ export default function VoltarBanner({ className }: { className?: string }) {
         className ?? "mt-4"
       }`}
     >
-      <span className="esj-btn-icone flex h-8 w-8 shrink-0 items-center justify-center border border-white/40">
-        <ArrowLeft size={16} className="text-sky group-hover:text-white transition-colors" />
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center border border-white/40 group-hover:border-crimson transition-colors">
+        <ArrowLeft size={16} className="text-sky group-hover:text-crimson transition-colors" />
       </span>
       {/* Se a barra não der para o texto, fica só o quadrado */}
       <span className="truncate [@container(max-width:149px)]:sr-only">{dest.label}</span>
