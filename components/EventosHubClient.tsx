@@ -197,7 +197,6 @@ export default function EventosHubClient() {
   const [loading, setLoading] = useState(true);
 
   // Active Category Filter: 'todos' | 'conferencia' | 'semana' | 'coloquio'
-  const [activeCategory, setActiveCategory] = useState<"todos" | EventoTipo>("todos");
 
   // Modals state
   const [showRegisterModal, setShowRegisterModal] = useState(false);
@@ -247,11 +246,6 @@ export default function EventosHubClient() {
 
   // O destaque anual é a próxima conferência; sem ela, o evento mais recente
   const eventoPrincipal = lista.find((e) => e.tipo === "conferencia" && e.estado === "proximo") || lista[0] || null;
-
-  // Filter upcoming events based on selected category tab
-  const upcomingEventsFiltered = activeCategory === "todos"
-    ? DEFAULT_EVENTS_DATA.upcoming
-    : DEFAULT_EVENTS_DATA.upcoming.filter((e) => e.tipo === activeCategory);
 
   return (
     <>
@@ -461,54 +455,8 @@ export default function EventosHubClient() {
             </p>
           </div>
 
-          {/* Tab Filter Controls */}
-          <div className="flex flex-wrap justify-center gap-2 mb-10 border-b border-navy-100 pb-4">
-            <button
-              type="button"
-              onClick={() => setActiveCategory("todos")}
-              className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition border ${activeCategory === "todos"
-                  ? "bg-navy-900 text-white border-navy-900"
-                  : "bg-cream text-navy-900 border-navy-100 hover:bg-navy-50"
-                }`}
-            >
-              Todas as Áreas
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveCategory("conferencia")}
-              className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition border ${activeCategory === "conferencia"
-                  ? "bg-navy-900 text-white border-navy-900"
-                  : "bg-cream text-navy-900 border-navy-100 hover:bg-navy-50"
-                }`}
-            >
-              Conferências Internacionais
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveCategory("semana")}
-              className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition border ${activeCategory === "semana"
-                  ? "bg-navy-900 text-white border-navy-900"
-                  : "bg-cream text-navy-900 border-navy-100 hover:bg-navy-50"
-                }`}
-            >
-              Semana da Comunicação
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveCategory("coloquio")}
-              className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition border ${activeCategory === "coloquio"
-                  ? "bg-navy-900 text-white border-navy-900"
-                  : "bg-cream text-navy-900 border-navy-100 hover:bg-navy-50"
-                }`}
-            >
-              Colóquios & Seminários
-            </button>
-          </div>
-
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {DEFAULT_EVENTS_DATA.categories
-              .filter((cat) => activeCategory === "todos" || cat.id === activeCategory)
-              .map((cat) => (
+            {DEFAULT_EVENTS_DATA.categories.map((cat) => (
                 <div
                   key={cat.id}
                   className={`bg-cream border border-navy-100 p-6 md:p-8 flex flex-col justify-between esj-card-move group relative border-t-4 ${cat.color}`}
@@ -532,13 +480,13 @@ export default function EventosHubClient() {
                         </li>
                       ))}
                     </ul>
+                    <p className="mb-4 text-xs font-semibold text-leaf">{cat.count}</p>
                   </div>
 
-                  <div className="pt-4 border-t border-navy-100 flex items-center justify-between mt-auto">
-                    <span className="text-xs font-semibold text-leaf">{cat.count}</span>
+                  <div className="pt-4 border-t border-navy-100 flex justify-end mt-auto">
                     <Link
                       href={cat.href}
-                      className="text-xs font-bold text-navy-900 hover:text-crimson uppercase tracking-wide flex items-center gap-1 transition"
+                      className="text-xs font-bold text-navy-900 hover:text-crimson uppercase tracking-wide flex items-center gap-1 whitespace-nowrap transition"
                     >
                       Ver Página Completa <ChevronRight size={16} />
                     </Link>
@@ -557,14 +505,7 @@ export default function EventosHubClient() {
               CALENDÁRIO ACTIVO
             </p>
             <h2 className="font-serif text-2xl md:text-3xl font-bold text-navy-900">
-              {activeCategory === "todos"
-                ? "Próximos Eventos da ESJ"
-                : `Próximos Eventos: ${activeCategory === "conferencia"
-                  ? "Conferências Internacionais"
-                  : activeCategory === "semana"
-                    ? "Semana da Comunicação"
-                    : "Colóquios & Seminários"
-                }`}
+              Próximos Eventos da ESJ
             </h2>
           </div>
           <p className="text-navy-900/60 text-xs sm:text-sm mt-2 md:mt-0">
@@ -576,7 +517,7 @@ export default function EventosHubClient() {
           <p className="text-sm text-navy-900/50 py-6">A carregar próximos eventos…</p>
         ) : (
           <div className="space-y-4">
-            {upcomingEventsFiltered.map((evt) => (
+            {DEFAULT_EVENTS_DATA.upcoming.map((evt) => (
               <div
                 key={evt.id}
                 className="bg-white border border-navy-100 p-5 sm:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6 hover:border-sky transition"

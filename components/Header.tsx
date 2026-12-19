@@ -507,7 +507,32 @@ export default function Header() {
           <div className="lg:hidden border-t border-navy-100 bg-white max-h-[calc(100vh-124px)] overflow-y-auto">
             {menu.map((item) => (
               <div key={item.label} className="border-b border-navy-100">
-                {item.children ? (
+                {item.children && item.href ? (
+                  <div className="flex items-center justify-between">
+                    <a
+                      href={item.href}
+                      className="flex-1 px-5 py-3 text-sm font-semibold text-navy-900"
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      {item.label}
+                    </a>
+                    <button
+                      type="button"
+                      aria-label={`Abrir o submenu de ${item.label}`}
+                      onClick={() =>
+                        setOpenMobileItem((v) => (v === item.label ? null : item.label))
+                      }
+                      className="px-5 py-3 text-navy-900"
+                    >
+                      <ChevronDown
+                        size={16}
+                        className={`transition-transform ${
+                          openMobileItem === item.label ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+                  </div>
+                ) : item.children ? (
                   <button
                     type="button"
                     onClick={() =>
