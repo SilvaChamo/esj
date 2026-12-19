@@ -1,6 +1,6 @@
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import type { MatriculaEstado } from "@/lib/cms";
-import { cadeirasEmFalta, type CadeiraEmFalta } from "@/lib/em-falta";
+import { cadeirasConcluidas, cadeirasEmFalta, type CadeiraEmFalta } from "@/lib/em-falta";
 
 export type EstudanteSituacao = {
   numero: string;
@@ -14,9 +14,10 @@ export type EstudanteSituacao = {
   /** Registo da secretaria em situacao_estudante, se houver. */
   registoId: string | null;
   emFalta: CadeiraEmFalta[];
+  concluidas: CadeiraEmFalta[];
 };
 
-/** Todos os estudantes das turmas, com a situação da secretaria e as cadeiras reprovadas. */
+/** Todos os estudantes das turmas, com a situação da secretaria e as cadeiras concluídas e em falta. */
 export async function listarSituacaoCompleta(): Promise<EstudanteSituacao[]> {
   const supabase = createBrowserSupabase();
   // O Supabase devolve no máximo 1000 linhas por pedido
@@ -37,6 +38,7 @@ export async function listarSituacaoCompleta(): Promise<EstudanteSituacao[]> {
 
   const chave = (n: string) => n.trim().toUpperCase();
   const emFalta = cadeirasEmFalta(notas);
+  const concluidas = cadeirasConcluidas(notas);
   const lista = new Map<string, EstudanteSituacao>();
   const base = (r: any): EstudanteSituacao => ({
     numero: r.numero_estudante,
@@ -49,6 +51,7 @@ export async function listarSituacaoCompleta(): Promise<EstudanteSituacao[]> {
     observacao: "",
     registoId: null,
     emFalta: emFalta.get(chave(r.numero_estudante)) ?? [],
+    concluidas: concluidas.get(chave(r.numero_estudante)) ?? [],
   });
   for (const t of turma) lista.set(chave(t.numero_estudante), base(t));
   for (const s of situacao) {

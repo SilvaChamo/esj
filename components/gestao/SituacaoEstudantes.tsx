@@ -1,8 +1,9 @@
 "use client";
 
 import { Fragment, FormEvent, useEffect, useState } from "react";
-import { Search, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
+import { NIVEIS, separarNome } from "@/lib/admissao";
 import { listarSituacaoCompleta, type EstudanteSituacao } from "@/lib/situacao";
 import {
   cmsError,
@@ -25,16 +26,11 @@ const ESTADOS_MATRICULA: { valor: MatriculaEstado; label: string }[] = [
   { valor: "desistiu", label: "Desistiu" },
 ];
 
-/** Cor do estado de matrícula — activo fica neutro (é o normal), trancado/desistiu chamam a atenção. */
-function corMatricula(estado: MatriculaEstado) {
-  if (estado === "trancado") return "text-amber-600";
-  if (estado === "desistiu") return "text-crimson";
-  return "text-leaf";
-}
-
 /** Uma só lista com tudo sobre cada estudante; ao clicar numa linha, a secretaria actualiza a situação dele. */
-export default function SituacaoEstudantes({ onAction }: { onAction: (m: string) => void }) {
-  const [pesquisa, setPesquisa] = useState("");
+export default function SituacaoEstudantes({ onAction, pesquisa }: { onAction: (m: string) => void; pesquisa: string }) {
+  const [nivel, setNivel] = useState("");
+  const [curso, setCurso] = useState("");
+  const [regimeFiltro, setRegimeFiltro] = useState("");
   const [items, setItems] = useState<EstudanteSituacao[] | null>(null);
   const [missing, setMissing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -108,20 +104,37 @@ export default function SituacaoEstudantes({ onAction }: { onAction: (m: string)
   };
 
   const termo = pesquisa.trim().toLowerCase();
-  const visiveis = (items ?? []).filter((r) => !termo || `${r.numero} ${r.nome}`.toLowerCase().includes(termo));
+  // Como nas pautas: apelido à frente e ordem alfabética por ele
+  const visiveis = (items ?? [])
+    // Os estudantes das turmas são todos de Licenciatura: as turmas não guardam o nível
+    .filter((r) => !nivel || nivel === "Licenciatura")
+    .filter((r) => (!curso || r.curso === curso) && (!regimeFiltro || r.regime === regimeFiltro))
+    .filter((r) => !termo || `${r.numero} ${r.nome}`.toLowerCase().includes(termo))
+    .map((r) => ({ ...r, ...separarNome(r.nome), primeiros: separarNome(r.nome).nome, nome: r.nome }))
+    .sort((a, b) => a.apelido.localeCompare(b.apelido, "pt", { sensitivity: "base" }));
 
   return (
     <div className="w-full space-y-6">
       {missing && <SchemaInstall />}
 
-      <div className="bg-white border border-navy-100 p-4 flex items-center gap-2">
-        <Search size={16} className="text-navy-900/40" />
-        <input
-          value={pesquisa}
-          onChange={(e) => setPesquisa(e.target.value)}
-          placeholder="Pesquisar por número de estudante ou nome…"
-          className="flex-1 min-w-0 border-none outline-none text-sm text-navy-900 placeholder:text-navy-900/40"
-        />
+      <div className="bg-white border border-navy-100 p-4 grid sm:grid-cols-3 gap-3">
+        {[
+          { rotulo: "Nível", valor: nivel, mudar: setNivel, todos: "Todos os níveis", opcoes: NIVEIS.map((n) => ({ valor: n as string, label: n as string })) },
+          { rotulo: "Curso", valor: curso, mudar: setCurso, todos: "Todos os cursos", opcoes: CURSOS_DOCENCIA.map((c) => ({ valor: c.slug as string, label: c.titulo })) },
+          { rotulo: "Regime", valor: regimeFiltro, mudar: setRegimeFiltro, todos: "Todos os regimes", opcoes: REGIMES },
+        ].map((f) => (
+          <label key={f.rotulo} className="block">
+            <span className="block text-xs font-bold text-navy-900 mb-1">{f.rotulo}</span>
+            <select className="esj-field" value={f.valor} onChange={(e) => f.mudar(e.target.value)}>
+              <option value="">{f.todos}</option>
+              {f.opcoes.map((o) => (
+                <option key={o.valor} value={o.valor}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
       </div>
 
       {!items || visiveis.length === 0 ? (
@@ -129,11 +142,11 @@ export default function SituacaoEstudantes({ onAction }: { onAction: (m: string)
           {!items ? "A carregar…" : "Nenhum estudante encontrado"}
         </div>
       ) : (
-        <div className="gestao-list-card overflow-x-auto">
-          <table className="w-full min-w-[880px] text-[13px]">
+        <div className="gestao-list-card overflow-x-auto [container-type:inline-size]">
+          <table className="pauta-tabela w-full min-w-[880px] text-[13px]">
             <thead>
               <tr className="gestao-list-header text-left">
-                {["Estudante", "Curso / Regime", "Situação", "Cadeiras em falta", "Observação", ""].map((c) => (
+                {["#", "Nº", "Apelido", "Nome", "Curso", "Regime", "Ano", "Situação", "Cadeiras", ""].map((c) => (
                   <th key={c} className="px-2 py-2 text-[14px] whitespace-nowrap">
                     {c}
                   </th>
@@ -141,44 +154,42 @@ export default function SituacaoEstudantes({ onAction }: { onAction: (m: string)
               </tr>
             </thead>
             <tbody>
-              {visiveis.map((row) => {
+              {visiveis.map((row, indice) => {
                 const cursoLabel = CURSOS_DOCENCIA.find((c) => c.slug === row.curso)?.titulo || row.curso;
                 const regimeLabel = REGIMES.find((r) => r.valor === row.regime)?.label || row.regime;
                 const registoId = row.registoId;
                 return (
                   <Fragment key={row.numero}>
-                    <tr onClick={() => abrir(row)} className="gestao-list-row cursor-pointer">
-                      <td className="px-2 py-2 text-navy-900 whitespace-nowrap">
-                        {row.nome}
-                        <span className="block font-mono font-semibold text-sky">{row.numero}</span>
-                      </td>
-                      <td className="px-2 py-2 text-navy-900/70 whitespace-nowrap">
-                        {cursoLabel || "—"}
-                        <span className="block">{[regimeLabel, row.ano ? `${row.ano}º ano` : ""].filter(Boolean).join(" · ")}</span>
+                    <tr onClick={() => abrir(row)} className={`gestao-list-row cursor-pointer [&.gestao-list-row:hover]:bg-[#edf6fb] ${
+                        indice % 2 ? "[&.gestao-list-row]:bg-[#f6f9fc]" : "[&.gestao-list-row]:bg-white"
+                      }`}>
+                      <td className="px-2 py-2 text-center font-mono text-navy-900/40">{indice + 1}</td>
+                      <td className="px-2 py-2 font-mono font-bold text-sky whitespace-nowrap">{row.numero}</td>
+                      <td className="px-2 py-2 font-bold uppercase tracking-wide text-navy-900 whitespace-nowrap">{row.apelido}</td>
+                      <td className="px-2 py-2 text-navy-900/80 whitespace-nowrap">{row.primeiros}</td>
+                      <td className="px-2 py-2 text-navy-900/70 whitespace-nowrap">{cursoLabel || "—"}</td>
+                      <td className="px-2 py-2 text-navy-900/70 whitespace-nowrap">{regimeLabel || "—"}</td>
+                      <td className="px-2 py-2 text-navy-900/70 whitespace-nowrap">{row.ano ? `${row.ano}º` : "—"}</td>
+                      <td className={`px-2 py-2 whitespace-nowrap font-semibold ${row.regularizado ? "text-leaf" : "text-crimson"}`}>
+                        {row.regularizado ? "Regularizado" : "Não regularizado"}
                       </td>
                       <td className="px-2 py-2 whitespace-nowrap font-semibold">
-                        <span className={`block ${row.regularizado ? "text-leaf" : "text-crimson"}`}>
-                          {row.regularizado ? "Regularizado" : "Não regularizado"}
-                        </span>
-                        <span className={`block ${corMatricula(row.matricula)}`}>
-                          Matrícula: {ESTADOS_MATRICULA.find((e) => e.valor === row.matricula)?.label.toLowerCase()}
-                        </span>
-                      </td>
-                      <td className="px-2 py-2 text-crimson">
-                        <div className="w-[200px]">
-                        {row.emFalta.length
-                          ? [1, 2].map((sem) => {
-                              const doSemestre = row.emFalta.filter((c) => c.semestre === sem);
-                              return doSemestre.length ? (
-                                <span key={sem} className="block">
-                                  <b>{sem}º sem:</b> {doSemestre.map((c) => c.nome).join(", ")}
+                        {row.emFalta.length || row.concluidas.length ? (
+                          <div className="flex items-center justify-between gap-3">
+                            <span>
+                              {row.emFalta.length > 0 && <span className="mr-2 text-crimson">{row.emFalta.length} em falta</span>}
+                              {row.concluidas.length > 0 && (
+                                <span className="text-leaf">
+                                  {row.concluidas.length} aprovada{row.concluidas.length === 1 ? "" : "s"}
                                 </span>
-                              ) : null;
-                            })
-                          : <span className="text-navy-900/40">—</span>}
-                        </div>
+                              )}
+                            </span>
+                            <span className="text-xs font-bold text-sky">{aberto === row.numero ? "Fechar" : "Ver"}</span>
+                          </div>
+                        ) : (
+                          <span className="text-navy-900/40">—</span>
+                        )}
                       </td>
-                      <td className="px-2 py-2 text-navy-900/60">{row.observacao || "—"}</td>
                       <td className="px-2 py-2 text-right">
                         {registoId && (
                           <button
@@ -197,7 +208,43 @@ export default function SituacaoEstudantes({ onAction }: { onAction: (m: string)
                     </tr>
                     {aberto === row.numero && (
                       <tr>
-                        <td colSpan={6} className="px-2 py-3">
+                        <td colSpan={10} className="px-2 py-3">
+                          <div className="sticky left-2 w-[calc(100cqw-1rem)]">
+                            {(row.emFalta.length > 0 || row.concluidas.length > 0) && (
+                              <div className="mb-4 grid gap-3 md:grid-cols-2">
+                                {[1, 2].map((sem) => {
+                                  const doSemestre = [
+                                    ...row.emFalta.map((c) => ({ ...c, feita: false })),
+                                    ...row.concluidas.map((c) => ({ ...c, feita: true })),
+                                  ]
+                                    .filter((c) => c.semestre === sem)
+                                    .sort((a, b) => a.nome.localeCompare(b.nome, "pt"));
+                                  // O cartão de um semestre só aparece quando já há notas publicadas dele
+                                  return doSemestre.length ? (
+                                    <div key={sem} className={`border border-navy-100 ${sem === 2 ? "md:col-start-2" : ""}`}>
+                                      <p className="border-b border-navy-100 bg-cream px-3 py-2 text-xs lg:text-[13px] font-bold text-navy-900/70">
+                                        {sem}º semestre
+                                      </p>
+                                      <ul className="divide-y divide-white text-xs">
+                                        {doSemestre.map((c) => (
+                                          <li
+                                            key={c.codigo}
+                                            className={`flex items-center justify-between gap-3 px-3 py-1.5 ${
+                                              c.feita ? "odd:bg-leaf/10 even:bg-leaf/5" : "odd:bg-crimson/10 even:bg-crimson/5"
+                                            }`}
+                                          >
+                                            <span className="text-navy-900">{c.nome}</span>
+                                            <span className={`whitespace-nowrap text-xs font-bold ${c.feita ? "text-leaf" : "text-crimson"}`}>
+                                              {c.feita ? "Aprovada" : "Em falta"}
+                                            </span>
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                  ) : null;
+                                })}
+                              </div>
+                            )}
                           <form onSubmit={(e) => void gravar(e, row)} className="flex flex-wrap items-center gap-3">
                             <label className="flex items-center gap-2 h-9 font-semibold text-navy-900 whitespace-nowrap">
                               <input type="checkbox" checked={regularizado} onChange={(e) => setRegularizado(e.target.checked)} className="accent-leaf" />
@@ -226,6 +273,7 @@ export default function SituacaoEstudantes({ onAction }: { onAction: (m: string)
                               {busy ? "A GRAVAR…" : "GRAVAR"}
                             </button>
                           </form>
+                          </div>
                         </td>
                       </tr>
                     )}

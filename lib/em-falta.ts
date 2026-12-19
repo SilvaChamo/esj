@@ -14,7 +14,12 @@ type Nota = {
 const PESO: Record<string, number> = { frequencia: 1, semestral: 2, exame_final: 3 };
 
 /** Cadeiras reprovadas por estudante (número em maiúsculas), só com pautas já aprovadas. */
-export function cadeirasEmFalta(notas: Nota[]) {
+export const cadeirasEmFalta = (notas: Nota[]) => porResultado(notas, ["Reprovado", "Excluído"]);
+
+/** Cadeiras já feitas, pela mesma regra. */
+export const cadeirasConcluidas = (notas: Nota[]) => porResultado(notas, ["Aprovado", "Dispensado"]);
+
+function porResultado(notas: Nota[], resultados: string[]) {
   const ultima = new Map<string, Nota>();
   for (const n of notas) {
     if (!n.publicado || !PESO[n.tipo_pauta]) continue;
@@ -24,7 +29,7 @@ export function cadeirasEmFalta(notas: Nota[]) {
   }
   const porEstudante = new Map<string, CadeiraEmFalta[]>();
   for (const [k, n] of Array.from(ultima)) {
-    if (n.resultado !== "Reprovado" && n.resultado !== "Excluído") continue;
+    if (!resultados.includes(n.resultado)) continue;
     const numero = k.split("|")[0];
     porEstudante.set(numero, [...(porEstudante.get(numero) ?? []), { codigo: n.cadeira_codigo, nome: n.cadeira_nome, semestre: n.semestre }]);
   }

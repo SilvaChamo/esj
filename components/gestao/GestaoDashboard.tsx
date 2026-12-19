@@ -45,6 +45,7 @@ import {
   LogOut,
   X,
 } from "lucide-react";
+  Search,
 import {
   DEFAULT_CALENDARIO,
   loadCalendario,
@@ -272,6 +273,7 @@ export default function GestaoDashboard() {
   const [note, setNote] = useState("");
   const [needsSchema, setNeedsSchema] = useState(false);
   const [userEmail, setUserEmail] = useState("");
+  const [pesquisaSituacao, setPesquisaSituacao] = useState("");
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [isCollapsed, setIsCollapsed] = useState(false);
   // Largura da barra lateral: arrasta-se pela borda direita e fica guardada.
@@ -763,7 +765,7 @@ export default function GestaoDashboard() {
         )}
 
         {!director && (section === "resultados" || section === "situacao") && (
-          <div className="bg-white border-b border-navy-100 px-4 sm:px-8 pt-4">
+          <div className="bg-white border-b border-navy-100 px-4 sm:px-5 pt-4 flex flex-wrap items-end justify-between gap-x-4">
             <div className="flex flex-nowrap sm:gap-2 overflow-x-auto -mb-px">
               {(section === "resultados"
                 ? [
@@ -786,6 +788,18 @@ export default function GestaoDashboard() {
                       ? "border-navy-100 bg-cream text-navy-900"
                       : "border-transparent text-navy-900/55 hover:text-navy-900"
                   }`}
+            {section === "situacao" && estudantesTab === "situacao" && (
+              <label className="order-first sm:order-none mb-2 flex h-[35px] w-full sm:w-96 items-center gap-2 border border-navy-100 bg-white px-3">
+                <Search size={16} className="shrink-0 text-navy-900/40" />
+                <input
+                  value={pesquisaSituacao}
+                  onChange={(e) => setPesquisaSituacao(e.target.value)}
+                  placeholder="Pesquisar por número ou nome…"
+                  aria-label="Pesquisar estudante por número ou nome"
+                  className="min-w-0 flex-1 border-none outline-none text-sm text-navy-900 placeholder:text-navy-900/40"
+                />
+              </label>
+            )}
                 >
                   {t.label}
                 </button>
@@ -853,7 +867,7 @@ export default function GestaoDashboard() {
           {section === "administradores" && <ContasAdministradores />}
           {section === "situacao" && estudantesTab === "pedidos" && <PedidosEstudantes />}
           {section === "situacao" && estudantesTab === "minutas" && <MinutasGestao onAction={showNote} />}
-          {section === "situacao" && estudantesTab === "situacao" && <SituacaoEstudantes onAction={showNote} />}
+          {section === "situacao" && estudantesTab === "situacao" && <SituacaoEstudantes onAction={showNote} pesquisa={pesquisaSituacao} />}
           {section === "anuncios" && (
             <Anuncios
               key={smsBloqueado ? "sms-subscritores" : "sms"}
