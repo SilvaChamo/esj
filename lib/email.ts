@@ -197,3 +197,10 @@ function escaparHtml(valor: string) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 }
+
+/** Confirmação de inscrição num evento (só texto fixo, nada escrito pelo visitante) */
+export function htmlInscricaoEvento(tipo: string) {
+  return envelope(
+    `<p style="margin:0;font-family:Arial,sans-serif;font-size:14px;line-height:1.6;color:#0C1D3B;">A sua inscrição em «${tipo}» foi registada pela Escola Superior de Jornalismo</p>`
+  );
+}

@@ -13,6 +13,8 @@ import {
   formatDataEvento,
   labelTipoEvento,
   listEventosGestao,
+  listInscricoesEvento,
+  type InscricaoEvento,
   type EventoDocumento,
   type EventoEsj,
   type EventoEstado,
@@ -51,6 +53,7 @@ export default function EventosEsjGestao({
   onAction: (m: string) => void;
 }) {
   const [lista, setLista] = useState<EventoEsj[]>([]);
+  const [inscricoes, setInscricoes] = useState<InscricaoEvento[] | null>([]);
   const [loading, setLoading] = useState(true);
   const [missing, setMissing] = useState(false);
   const [modo, setModo] = useState<Modo>("lista");
@@ -63,6 +66,9 @@ export default function EventosEsjGestao({
 
   const carregar = () => {
     setLoading(true);
+    listInscricoesEvento(tipo)
+      .then(setInscricoes)
+      .catch(() => setInscricoes(null));
     listEventosGestao(tipo)
       .then((rows) => {
         setLista(rows);
@@ -189,7 +195,7 @@ export default function EventosEsjGestao({
           onClick={abrirNovo}
         />
         <div className="flex items-center justify-between gap-4 flex-wrap">
-          <h2 className="font-serif text-xl font-bold text-navy-900">
+          <h2 className="font-serif text-lg lg:text-xl font-bold text-navy-900">
             {editarId ? "Editar evento" : `Novo — ${labelTipoEvento(tipo)}`}
           </h2>
           <button
@@ -339,7 +345,7 @@ export default function EventosEsjGestao({
               <button
                 type="button"
                 onClick={() => setSelector("galeria")}
-                className="h-16 px-3 border border-dashed border-navy-200 text-xs font-semibold text-sky"
+                className="esj-btn-hover h-16 px-3 border border-dashed border-navy-200 text-xs font-semibold text-sky"
               >
                 + Fotos
               </button>
@@ -401,7 +407,7 @@ export default function EventosEsjGestao({
             type="button"
             disabled={busy}
             onClick={() => void guardar()}
-            className="bg-leaf hover:bg-crimson disabled:opacity-60 text-white font-semibold text-xs tracking-wide px-6 py-3.5 transition-colors"
+            className="esj-btn-hover bg-leaf disabled:opacity-60 text-white font-semibold text-xs tracking-wide px-6 py-3.5 transition-colors"
           >
             {busy ? "A GUARDAR…" : "Guardar evento"}
           </button>
@@ -493,6 +499,46 @@ export default function EventosEsjGestao({
               </div>
             </article>
           ))}
+        </div>
+      )}
+
+      <h3 className="pt-4 font-serif text-lg md:text-xl lg:text-2xl font-bold text-navy-900">Inscrições</h3>
+      {!inscricoes?.length ? (
+        <div className="bg-white border border-navy-100 px-6 py-8 text-center text-sm text-navy-900/55">
+          {inscricoes ? "Ainda sem inscrições" : "Não foi possível ler as inscrições"}
+        </div>
+      ) : (
+        <div className="overflow-x-auto bg-white border border-navy-100">
+          <table className="pauta-tabela w-full text-left text-xs">
+            <thead>
+              <tr className="bg-cream border-b border-navy-100 text-navy-900">
+                {["Data", "Evento", "Nome", "E-mail", "Contacto", "Categoria", "Modalidade"].map((t) => (
+                  <th key={t} className="px-3 py-2.5 text-sm font-bold">
+                    {t}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {inscricoes.map((i) => (
+                <tr key={i.id} className="odd:bg-white even:bg-cream border-b border-navy-100">
+                  {[
+                    new Date(i.created_at).toLocaleDateString("pt-PT"),
+                    i.evento,
+                    i.nome,
+                    i.email,
+                    i.telefone,
+                    i.categoria,
+                    i.modalidade,
+                  ].map((v, n) => (
+                    <td key={n} className="px-3 py-2.5">
+                      {v}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </div>

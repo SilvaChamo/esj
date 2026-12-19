@@ -1957,3 +1957,23 @@ alter table esj.definicoes enable row level security;
 revoke all on esj.definicoes from anon, authenticated;
 grant all on esj.definicoes to service_role;
 notify pgrst, 'reload schema';
+
+-- Inscrições em eventos: grava só a rota /api/eventos-inscricao (chave de serviço); lê a administração
+create table if not exists esj.inscricoes_eventos (
+  id uuid primary key default gen_random_uuid(),
+  tipo text not null check (tipo in ('conferencia', 'semana', 'coloquio')),
+  evento text not null,
+  nome text not null,
+  email text not null,
+  telefone text not null,
+  categoria text not null,
+  modalidade text not null,
+  created_at timestamptz not null default now(),
+  unique (evento, email)
+);
+alter table esj.inscricoes_eventos enable row level security;
+drop policy if exists gerir on esj.inscricoes_eventos;
+create policy gerir on esj.inscricoes_eventos for all to authenticated using (esj.e_admin()) with check (esj.e_admin());
+revoke all on esj.inscricoes_eventos from anon;
+grant all on esj.inscricoes_eventos to authenticated, service_role;
+notify pgrst, 'reload schema';

@@ -303,3 +303,25 @@ export function agruparPorAno(lista: EventoEsj[]) {
   }
   return [...map.entries()].sort((a, b) => b[0] - a[0]);
 }
+
+export type InscricaoEvento = {
+  id: string;
+  evento: string;
+  nome: string;
+  email: string;
+  telefone: string;
+  categoria: string;
+  modalidade: string;
+  created_at: string;
+};
+
+export async function listInscricoesEvento(tipo: EventoTipo) {
+  // shortcut: a base de dados devolve no máximo 1000; paginar se um tipo de evento passar disso
+  const { data, error } = await createBrowserSupabase()
+    .from("inscricoes_eventos")
+    .select("*")
+    .eq("tipo", tipo)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as InscricaoEvento[];
+}

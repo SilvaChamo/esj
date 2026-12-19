@@ -48,7 +48,7 @@ const DEFAULT_EVENTS_DATA = {
     badge: "Destaque Anual",
     image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80",
     description:
-      "O maior encontro académico e profissional de comunicação em Moçambique. Reunindo especialistas internacionais, investigadores, estudantes e profissionais dos media para debater os desafios da era digital.",
+      "O maior encontro académico e profissional de comunicação em Moçambique. Reunindo especialistas internacionais, investigadores, estudantes e profissionais dos media para debater os desafios da era digital",
   },
   categories: [
     {
@@ -56,7 +56,7 @@ const DEFAULT_EVENTS_DATA = {
       title: "Conferências Internacionais",
       tag: "Académico & Científico",
       description:
-        "Debates globais com oradores internacionais sobre tendências, inovação e o futuro do jornalismo e ciência da informação.",
+        "Debates globais com oradores internacionais sobre tendências, inovação e o futuro do jornalismo e ciência da informação",
       count: "Edição de Outubro 2026",
       href: "/eventos/conferencia-internacional",
       color: "border-sky",
@@ -67,7 +67,7 @@ const DEFAULT_EVENTS_DATA = {
       title: "Semana da Comunicação e Informação",
       tag: "Prático & Universitário",
       description:
-        "Workshops práticos, feira de projetos académicos, masterclasses com profissionais da indústria e mostra de talentos da ESJ.",
+        "Workshops práticos, feira de projetos académicos, masterclasses com profissionais da indústria e mostra de talentos da ESJ",
       count: "Edição de Novembro 2026",
       href: "/eventos/semana-da-comunicacao",
       color: "border-leaf",
@@ -78,7 +78,7 @@ const DEFAULT_EVENTS_DATA = {
       title: "Colóquios e Seminários Académicos",
       tag: "Investigação & Debates",
       description:
-        "Sessões periódicas de apresentação de pesquisas de docentes, defesa de teses de licenciatura e debates sobre ética e sociedade.",
+        "Sessões periódicas de apresentação de pesquisas de docentes, defesa de teses de licenciatura e debates sobre ética e sociedade",
       count: "3 Próximas Sessões",
       href: "/eventos/coloquios",
       color: "border-crimson",
@@ -95,7 +95,7 @@ const DEFAULT_EVENTS_DATA = {
       location: "Auditório ESJ, Maputo",
       type: "Conferência Internacional",
       status: "Inscrições Abertas",
-      description: "Debate central sobre Inteligência Artificial, Ética e o Futuro das Redacções em Moçambique e África.",
+      description: "Debate central sobre Inteligência Artificial, Ética e o Futuro das Redacções em Moçambique e África",
     },
     {
       id: "workshop-factcheck",
@@ -106,7 +106,7 @@ const DEFAULT_EVENTS_DATA = {
       location: "Laboratório Digital 2",
       type: "Semana da Comunicação",
       status: "Brevemente",
-      description: "Capacitação prática com ferramentas avançadas de verificação de factos para estudantes e jornalistas.",
+      description: "Capacitação prática com ferramentas avançadas de verificação de factos para estudantes e jornalistas",
     },
     {
       id: "seminario-radio",
@@ -117,7 +117,7 @@ const DEFAULT_EVENTS_DATA = {
       location: "Estúdio de Rádio ESJ",
       type: "Colóquios & Seminários",
       status: "Brevemente",
-      description: "Discussão científica sobre a sustentabilidade e convergência digital das rádios comunitárias.",
+      description: "Discussão científica sobre a sustentabilidade e convergência digital das rádios comunitárias",
     },
   ],
   pastEditions: [
@@ -162,32 +162,32 @@ const DEFAULT_EVENTS_DATA = {
     {
       time: "08:30 - 09:30",
       title: "Credenciamento e Café de Boas-Vindas",
-      detail: "Acreditação dos participantes e entrega do kit da conferência no átrio principal.",
+      detail: "Acreditação dos participantes e entrega do kit da conferência no átrio principal",
     },
     {
       time: "09:30 - 10:30",
       title: "Cerimónia Oficial de Abertura",
-      detail: "Discurso de abertura pela Direcção da ESJ e Entidades Convidadas.",
+      detail: "Discurso de abertura pela Direcção da ESJ e Entidades Convidadas",
     },
     {
       time: "10:30 - 12:00",
       title: "Painel 1: IA e o Futuro das Redacções em África",
-      detail: "Moderação: Prof. Dr. Armando Nhantumbo | Oradores convidados internacionais e nacionais.",
+      detail: "Moderação: Prof. Dr. Armando Nhantumbo | Oradores convidados internacionais e nacionais",
     },
     {
       time: "12:00 - 13:30",
       title: "Almoço Livre & Sessão de Posters Científicos",
-      detail: "Exposição dos trabalhos de investigação no átrio central.",
+      detail: "Exposição dos trabalhos de investigação no átrio central",
     },
     {
       time: "13:30 - 15:30",
       title: "Painel 2: Ética, Desinformação e Literacia Mediática",
-      detail: "Debate interativo com estudos de caso do ecossistema informativo regional.",
+      detail: "Debate interativo com estudos de caso do ecossistema informativo regional",
     },
     {
       time: "15:30 - 16:30",
       title: "Apresentação da Declaração Final e Encerramento",
-      detail: "Síntese das conclusões da conferência e entrega dos certificados digitais.",
+      detail: "Síntese das conclusões da conferência e entrega dos certificados digitais",
     },
   ],
 };
@@ -197,9 +197,13 @@ export default function EventosHubClient() {
   const [loading, setLoading] = useState(true);
 
   // Active Category Filter: 'todos' | 'conferencia' | 'semana' | 'coloquio'
+  const [activeCategory, setActiveCategory] = useState<"todos" | EventoTipo>("todos");
 
   // Modals state
-  const [showRegisterModal, setShowRegisterModal] = useState(false);
+  const [eventoInscricao, setEventoInscricao] = useState<{ titulo: string; tipo: EventoTipo } | null>(null);
+  const [aEnviar, setAEnviar] = useState(false);
+  const [erroInscricao, setErroInscricao] = useState("");
+  const [emailEnviado, setEmailEnviado] = useState(false);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
   const [selectedYear, setSelectedYear] = useState("2025");
   const [registerSuccess, setRegisterSuccess] = useState(false);
@@ -227,12 +231,41 @@ export default function EventosHubClient() {
       .finally(() => setLoading(false));
   }, []);
 
-  const handleRegisterSubmit = (e: React.FormEvent) => {
+  const abrirInscricao = (titulo: string, tipo: EventoTipo) => {
+    setErroInscricao("");
+    setRegisterSuccess(false);
+    setEventoInscricao({ titulo, tipo });
+  };
+
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!eventoInscricao || aEnviar) return;
+    setAEnviar(true);
+    setErroInscricao("");
+    const res = await fetch("/api/eventos-inscricao", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        evento: eventoInscricao.titulo,
+        tipo: eventoInscricao.tipo,
+        nome: formData.fullName,
+        email: formData.email,
+        telefone: formData.phone,
+        categoria: formData.category,
+        modalidade: formData.modality,
+      }),
+    }).catch(() => null);
+    const json = await res?.json().catch(() => null);
+    setAEnviar(false);
+    if (!res?.ok) {
+      setErroInscricao(json?.error || "Não foi possível enviar a inscrição");
+      return;
+    }
+    setEmailEnviado(Boolean(json?.emailEnviado));
     setRegisterSuccess(true);
     setTimeout(() => {
       setRegisterSuccess(false);
-      setShowRegisterModal(false);
+      setEventoInscricao(null);
       setFormData({
         fullName: "",
         email: "",
@@ -246,6 +279,13 @@ export default function EventosHubClient() {
 
   // O destaque anual é a próxima conferência; sem ela, o evento mais recente
   const eventoPrincipal = lista.find((e) => e.tipo === "conferencia" && e.estado === "proximo") || lista[0] || null;
+  const inscreverNoDestaque = () =>
+    abrirInscricao(eventoPrincipal?.titulo || DEFAULT_EVENTS_DATA.featured.title, eventoPrincipal?.tipo || "conferencia");
+
+  // Filter upcoming events based on selected category tab
+  const upcomingEventsFiltered = activeCategory === "todos"
+    ? DEFAULT_EVENTS_DATA.upcoming
+    : DEFAULT_EVENTS_DATA.upcoming.filter((e) => e.tipo === activeCategory);
 
   return (
     <>
@@ -267,7 +307,7 @@ export default function EventosHubClient() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-7 space-y-4">
-              <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight">
+              <h1 className="font-serif text-[clamp(18px,6vw,24px)] sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight">
                 {eventoPrincipal ? eventoPrincipal.titulo : DEFAULT_EVENTS_DATA.featured.title}
               </h1>
               <p className="text-base sm:text-lg text-white/80 leading-relaxed font-sans">
@@ -305,15 +345,15 @@ export default function EventosHubClient() {
                 <button
                   type="button"
                   onClick={() => setShowDetailView((v) => !v)}
-                  className="bg-crimson hover:bg-navy-900 text-white font-bold px-6 py-3 text-xs tracking-widest uppercase transition border border-crimson inline-flex items-center gap-2 shadow-md"
+                  className="esj-btn-hover bg-crimson text-white font-bold px-6 py-3 text-xs tracking-widest uppercase transition border border-crimson inline-flex items-center gap-2 shadow-md"
                 >
                   <span className="text-white">{showDetailView ? "Ocultar Detalhes" : "Ver Detalhes do Evento"}</span>
                   <ChevronRight size={16} className="text-white" />
                 </button>
                 <button
                   type="button"
-                  onClick={() => setShowRegisterModal(true)}
-                  className="bg-sky hover:bg-sky-600 text-white font-bold px-6 py-3 text-xs tracking-widest uppercase transition inline-flex items-center gap-2 shadow-md"
+                  onClick={inscreverNoDestaque}
+                  className="esj-btn-hover bg-sky text-white font-bold px-6 py-3 text-xs tracking-widest uppercase transition inline-flex items-center gap-2 shadow-md"
                 >
                   <User size={16} />
                   Garantir Vaga / Inscrição
@@ -348,7 +388,7 @@ export default function EventosHubClient() {
                 <span className="text-xs font-bold text-sky uppercase tracking-widest">
                   Ficha do Evento
                 </span>
-                <h2 className="font-serif text-2xl font-bold text-navy-900 mt-1">
+                <h2 className="font-serif text-lg md:text-xl lg:text-2xl font-bold text-navy-900 mt-1">
                   Sobre a Conferência Internacional
                 </h2>
               </div>
@@ -364,10 +404,10 @@ export default function EventosHubClient() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               <div className="lg:col-span-8 space-y-6 text-navy-900/80 leading-relaxed text-sm">
                 <p>
-                  A <strong>Conferência Internacional da Escola Superior de Jornalismo (ESJ)</strong> afirma-se como um espaço privilegiado para reflexão crítica, intercâmbio científico e consolidação de boas práticas no domínio da comunicação social em Moçambique e na região da SADC.
+                  A <strong>Conferência Internacional da Escola Superior de Jornalismo (ESJ)</strong> afirma-se como um espaço privilegiado para reflexão crítica, intercâmbio científico e consolidação de boas práticas no domínio da comunicação social em Moçambique e na região da SADC
                 </p>
                 <p>
-                  Num ecossistema caracterizado pela rápida expansão da Inteligência Artificial e proliferação de plataformas digitais, surgem novos desafios éticos e deontológicos. Esta edição junta académicos, jornalistas, investigadores e estudantes para discutir o papel social do jornalismo na salvaguarda da democracia.
+                  Num ecossistema caracterizado pela rápida expansão da Inteligência Artificial e proliferação de plataformas digitais, surgem novos desafios éticos e deontológicos. Esta edição junta académicos, jornalistas, investigadores e estudantes para discutir o papel social do jornalismo na salvaguarda da democracia
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
@@ -376,7 +416,7 @@ export default function EventosHubClient() {
                       Objetivos Académicos
                     </h4>
                     <p className="text-xs text-navy-900/70">
-                      Fomentar a produção científica nacional e partilha de investigações empíricas sobre os media.
+                      Fomentar a produção científica nacional e partilha de investigações empíricas sobre os media
                     </p>
                   </div>
                   <div className="p-4 bg-cream border border-navy-100 rounded-sm">
@@ -384,14 +424,14 @@ export default function EventosHubClient() {
                       Impacto Profissional
                     </h4>
                     <p className="text-xs text-navy-900/70">
-                      Capacitar profissionais com ferramentas modernas e diretrizes éticas para o ambiente digital.
+                      Capacitar profissionais com ferramentas modernas e diretrizes éticas para o ambiente digital
                     </p>
                   </div>
                 </div>
               </div>
 
               <div className="lg:col-span-4 bg-cream p-6 border border-navy-100 space-y-4">
-                <h3 className="font-serif font-bold text-navy-900 text-base border-b border-navy-100 pb-2">
+                <h3 className="font-serif font-bold text-navy-900 text-sm sm:text-base border-b border-navy-100 pb-2">
                   Informações Rápidas
                 </h3>
                 <div className="space-y-3 text-xs text-navy-900/80">
@@ -421,15 +461,15 @@ export default function EventosHubClient() {
                 <div className="pt-3 space-y-2">
                   <button
                     type="button"
-                    onClick={() => setShowRegisterModal(true)}
-                    className="w-full bg-crimson hover:bg-navy-900 text-white font-bold py-2.5 px-4 text-xs tracking-widest uppercase transition"
+                    onClick={inscreverNoDestaque}
+                    className="esj-btn-hover w-full bg-crimson text-white font-bold py-2.5 px-4 text-xs tracking-widest uppercase transition"
                   >
                     Inscrever-se Agora
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowScheduleModal(true)}
-                    className="w-full bg-white hover:bg-navy-100 text-navy-900 border border-navy-100 font-bold py-2.5 px-4 text-xs tracking-widest uppercase transition flex items-center justify-center gap-1.5"
+                    className="esj-btn-hover w-full bg-white text-navy-900 border border-navy-100 font-bold py-2.5 px-4 text-xs tracking-widest uppercase transition flex items-center justify-center gap-1.5"
                   >
                     <FileText size={14} /> Ver Programa Completo
                   </button>
@@ -447,16 +487,62 @@ export default function EventosHubClient() {
             <p className="text-xs font-bold text-sky uppercase tracking-widest mb-2">
               AGENDA ACADÉMICA ESJ
             </p>
-            <h2 className="font-serif text-3xl font-bold text-navy-900 sm:text-4xl">
+            <h2 className="font-serif text-[clamp(14px,4.5vw,24px)] font-bold text-navy-900 sm:text-4xl">
               As 3 Grandes Áreas de <span className="text-sky">Eventos</span> da ESJ
             </h2>
             <p className="mt-3 text-navy-900/65 text-sm leading-relaxed">
-              Conferências Internacionais, Semana da Comunicação e Colóquios Académicos reunidos numa única plataforma editorial.
+              Conferências Internacionais, Semana da Comunicação e Colóquios Académicos reunidos numa única plataforma editorial
             </p>
           </div>
 
+          {/* Tab Filter Controls */}
+          <div className="flex flex-wrap justify-center gap-2 mb-10 border-b border-navy-100 pb-4">
+            <button
+              type="button"
+              onClick={() => setActiveCategory("todos")}
+              className={`esj-btn-hover px-4 py-2 text-xs font-bold uppercase tracking-wider transition border ${activeCategory === "todos"
+                  ? "bg-navy-900 text-white border-navy-900"
+                  : "bg-cream text-navy-900 border-navy-100 "
+                }`}
+            >
+              Todas as Áreas
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveCategory("conferencia")}
+              className={`esj-btn-hover px-4 py-2 text-xs font-bold uppercase tracking-wider transition border ${activeCategory === "conferencia"
+                  ? "bg-navy-900 text-white border-navy-900"
+                  : "bg-cream text-navy-900 border-navy-100 "
+                }`}
+            >
+              Conferências Internacionais
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveCategory("semana")}
+              className={`esj-btn-hover px-4 py-2 text-xs font-bold uppercase tracking-wider transition border ${activeCategory === "semana"
+                  ? "bg-navy-900 text-white border-navy-900"
+                  : "bg-cream text-navy-900 border-navy-100 "
+                }`}
+            >
+              Semana da Comunicação
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveCategory("coloquio")}
+              className={`esj-btn-hover px-4 py-2 text-xs font-bold uppercase tracking-wider transition border ${activeCategory === "coloquio"
+                  ? "bg-navy-900 text-white border-navy-900"
+                  : "bg-cream text-navy-900 border-navy-100 "
+                }`}
+            >
+              Colóquios & Seminários
+            </button>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {DEFAULT_EVENTS_DATA.categories.map((cat) => (
+            {DEFAULT_EVENTS_DATA.categories
+              .filter((cat) => activeCategory === "todos" || cat.id === activeCategory)
+              .map((cat) => (
                 <div
                   key={cat.id}
                   className={`bg-cream border border-navy-100 p-6 md:p-8 flex flex-col justify-between esj-card-move group relative border-t-4 ${cat.color}`}
@@ -465,7 +551,7 @@ export default function EventosHubClient() {
                     <span className="text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-sm bg-navy-900/10 text-navy-900">
                       {cat.tag}
                     </span>
-                    <h3 className="font-serif text-xl font-bold text-navy-900 mt-4 mb-2 group-hover:text-sky transition-colors">
+                    <h3 className="font-serif text-[15px] sm:text-lg lg:text-xl font-bold text-navy-900 mt-4 mb-2 group-hover:text-sky transition-colors">
                       {cat.title}
                     </h3>
                     <p className="text-navy-900/70 text-xs sm:text-sm leading-relaxed mb-4">
@@ -480,13 +566,13 @@ export default function EventosHubClient() {
                         </li>
                       ))}
                     </ul>
-                    <p className="mb-4 text-xs font-semibold text-leaf">{cat.count}</p>
                   </div>
 
-                  <div className="pt-4 border-t border-navy-100 flex justify-end mt-auto">
+                  <div className="pt-4 border-t border-navy-100 flex items-center justify-between mt-auto">
+                    <span className="text-xs font-semibold text-leaf">{cat.count}</span>
                     <Link
                       href={cat.href}
-                      className="text-xs font-bold text-navy-900 hover:text-crimson uppercase tracking-wide flex items-center gap-1 whitespace-nowrap transition"
+                      className="text-xs font-bold text-navy-900 hover:text-crimson uppercase tracking-wide flex items-center gap-1 transition"
                     >
                       Ver Página Completa <ChevronRight size={16} />
                     </Link>
@@ -504,12 +590,19 @@ export default function EventosHubClient() {
             <p className="text-xs font-bold text-sky uppercase tracking-widest mb-1">
               CALENDÁRIO ACTIVO
             </p>
-            <h2 className="font-serif text-2xl md:text-3xl font-bold text-navy-900">
-              Próximos Eventos da ESJ
+            <h2 className="font-serif text-[clamp(18px,4.8vw,24px)] md:text-3xl font-bold text-navy-900">
+              {activeCategory === "todos"
+                ? "Próximos Eventos da ESJ"
+                : `Próximos Eventos: ${activeCategory === "conferencia"
+                  ? "Conferências Internacionais"
+                  : activeCategory === "semana"
+                    ? "Semana da Comunicação"
+                    : "Colóquios & Seminários"
+                }`}
             </h2>
           </div>
           <p className="text-navy-900/60 text-xs sm:text-sm mt-2 md:mt-0">
-            Inscreva-se antecipadamente para garantir lugar e certificado de participação.
+            Inscreva-se antecipadamente para garantir lugar e certificado de participação
           </p>
         </div>
 
@@ -517,7 +610,7 @@ export default function EventosHubClient() {
           <p className="text-sm text-navy-900/50 py-6">A carregar próximos eventos…</p>
         ) : (
           <div className="space-y-4">
-            {DEFAULT_EVENTS_DATA.upcoming.map((evt) => (
+            {upcomingEventsFiltered.map((evt) => (
               <div
                 key={evt.id}
                 className="bg-white border border-navy-100 p-5 sm:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6 hover:border-sky transition"
@@ -540,7 +633,7 @@ export default function EventosHubClient() {
                         {evt.status}
                       </span>
                     </div>
-                    <h3 className="font-serif text-lg sm:text-xl font-bold text-navy-900 leading-snug">
+                    <h3 className="font-serif text-[15px] sm:text-xl font-bold text-navy-900 leading-snug">
                       {evt.title}
                     </h3>
                     <p className="text-xs text-navy-900/70 mt-1">{evt.description}</p>
@@ -559,14 +652,14 @@ export default function EventosHubClient() {
                   <button
                     type="button"
                     onClick={() => setShowScheduleModal(true)}
-                    className="px-4 py-2 text-xs font-bold text-navy-900 bg-cream hover:bg-navy-100 border border-navy-100 uppercase tracking-wider transition"
+                    className="esj-btn-hover px-4 py-2 text-xs font-bold text-navy-900 bg-cream border border-navy-100 uppercase tracking-wider transition"
                   >
                     Ver Programa
                   </button>
                   <button
                     type="button"
-                    onClick={() => setShowRegisterModal(true)}
-                    className="px-4 py-2 text-xs font-bold text-white bg-crimson hover:bg-navy-900 uppercase tracking-wider transition shadow-sm"
+                    onClick={() => abrirInscricao(evt.title, evt.tipo)}
+                    className="esj-btn-hover px-4 py-2 text-xs font-bold text-white bg-crimson uppercase tracking-wider transition shadow-sm"
                   >
                     Inscrever-se
                   </button>
@@ -585,11 +678,11 @@ export default function EventosHubClient() {
               <p className="text-xs font-bold text-sky uppercase tracking-widest mb-1">
                 MEMÓRIA INSTITUCIONAL
               </p>
-              <h2 className="font-serif text-2xl md:text-3xl font-bold text-navy-900">
+              <h2 className="font-serif text-[clamp(12px,4vw,24px)] md:text-3xl font-bold text-navy-900">
                 Edições Anteriores e Galeria de Momentos
               </h2>
               <p className="text-navy-900/65 text-xs sm:text-sm mt-1">
-                Registo fotográfico e indicadores científicos das edições anteriores das Conferências, Semana da Comunicação e Colóquios da ESJ.
+                Registo fotográfico e indicadores científicos das edições anteriores das Conferências, Semana da Comunicação e Colóquios da ESJ
               </p>
             </div>
 
@@ -604,9 +697,9 @@ export default function EventosHubClient() {
                     key={item.year}
                     type="button"
                     onClick={() => setSelectedYear(item.year)}
-                    className={`flex-1 py-1.5 text-xs font-bold transition ${selectedYear === item.year
+                    className={`esj-btn-hover flex-1 py-1.5 text-xs font-bold transition ${selectedYear === item.year
                         ? "bg-navy-900 text-white shadow-sm"
-                        : "bg-white text-navy-900 border border-navy-100 hover:bg-navy-50"
+                        : "bg-white text-navy-900 border border-navy-100 "
                       }`}
                   >
                     {item.year}
@@ -664,20 +757,20 @@ export default function EventosHubClient() {
       </section>
 
       {/* Modal de Inscrição */}
-      {showRegisterModal && (
+      {eventoInscricao && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-900/80 backdrop-blur-sm animate-fadeIn">
           <div className="bg-white rounded-sm shadow-2xl max-w-md w-full overflow-hidden border border-navy-100">
             <div className="bg-navy-900 text-white p-5 relative">
               <button
                 type="button"
-                onClick={() => setShowRegisterModal(false)}
+                onClick={() => setEventoInscricao(null)}
                 className="absolute top-4 right-4 text-white/70 hover:text-white"
               >
                 <X size={20} />
               </button>
               <h3 className="font-serif text-lg font-bold">Inscrição na Conferência / Evento</h3>
               <p className="text-xs text-white/70 mt-0.5">
-                Preencha os seus dados para garantir a sua vaga e certificado.
+                Preencha os seus dados para garantir a sua vaga e certificado
               </p>
             </div>
 
@@ -690,7 +783,7 @@ export default function EventosHubClient() {
                   Inscrição Submetida com Sucesso!
                 </h4>
                 <p className="text-xs text-navy-900/70">
-                  Enviámos uma mensagem de confirmação para o seu e-mail com as instruções de acesso ao evento.
+                  {emailEnviado ? "Enviámos uma mensagem de confirmação para o seu e-mail" : "A sua inscrição ficou registada"}
                 </p>
               </div>
             ) : (
@@ -779,11 +872,17 @@ export default function EventosHubClient() {
                 </div>
 
                 <div className="pt-2">
+                  {erroInscricao && (
+                    <p role="alert" className="mb-2 text-xs font-semibold text-crimson">
+                      {erroInscricao}
+                    </p>
+                  )}
                   <button
                     type="submit"
-                    className="w-full bg-crimson hover:bg-navy-900 text-white font-bold py-3 text-xs tracking-widest uppercase transition shadow-md"
+                    disabled={aEnviar}
+                    className="esj-btn-hover w-full bg-crimson text-white font-bold py-3 text-xs tracking-widest uppercase transition shadow-md"
                   >
-                    Confirmar Inscrição
+                    {aEnviar ? "A enviar…" : "Confirmar Inscrição"}
                   </button>
                 </div>
               </form>
@@ -799,7 +898,7 @@ export default function EventosHubClient() {
             <div className="bg-navy-900 text-white p-5 flex justify-between items-center shrink-0">
               <div>
                 <h3 className="font-serif text-lg font-bold">Programa Completo do Evento</h3>
-                <p className="text-xs text-white/70">Cronograma oficial de palestras e mesas-redondas.</p>
+                <p className="text-xs text-white/70">Cronograma oficial de palestras e mesas-redondas</p>
               </div>
               <button
                 type="button"
@@ -828,7 +927,7 @@ export default function EventosHubClient() {
               <button
                 type="button"
                 onClick={() => setShowScheduleModal(false)}
-                className="px-5 py-2 text-xs font-bold text-navy-900 bg-white border border-navy-100 uppercase hover:bg-navy-50"
+                className="esj-btn-hover px-5 py-2 text-xs font-bold text-navy-900 bg-white border border-navy-100 uppercase "
               >
                 Fechar
               </button>
