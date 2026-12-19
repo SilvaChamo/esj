@@ -8,13 +8,16 @@ export const dynamic = "force-dynamic";
 const recusa = (error: string, status: number) => NextResponse.json({ error }, { status });
 
 /**
- * Pauta final de um curso/regime, só para estudantes dessa turma. No
- * pós-laboral, quem a secretaria marcou como não regularizado não vê a pauta.
+ * Pauta de um curso/regime, só para estudantes dessa turma. No pós-laboral,
+ * quem a secretaria marcou como não regularizado não vê a pauta, e as notas
+ * dele aparecem «Bloqueado» aos colegas. Sem «frequencia», só o já aprovado;
+ * com ela, vem também o que espera aprovação, sem exame, média final nem resultado.
  */
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const curso = String(body?.curso || "");
   const regime = String(body?.regime || "");
+  const frequencia = body?.frequencia === true;
   if (!curso || !regime) return recusa("Indique o curso e o regime", 400);
 
   const sessao = createServerSupabase();
@@ -46,14 +49,12 @@ export async function POST(request: Request) {
   if (turma.error) return falha();
   if (!turma.data.length) return recusa("Só pode ver a pauta do seu curso e regime", 403);
 
+  const devedores = new Set<string>();
   if (regime === "pos-laboral") {
-    const situacao = await admin
-      .from("situacao_estudante")
-      .select("regularizado")
-      .eq("numero_estudante", numero)
-      .maybeSingle();
+    const situacao = await admin.from("situacao_estudante").select("numero_estudante").eq("regularizado", false);
     if (situacao.error) return falha();
-    if (situacao.data && !situacao.data.regularizado) {
+    for (const d of situacao.data) devedores.add(String(d.numero_estudante).toUpperCase());
+    if (devedores.has(numero)) {
       return recusa(
         "Não pode ver a pauta porque tem mensalidades do curso pós-laboral por pagar. Regularize a situação na Secretaria Académica",
         403
@@ -61,14 +62,27 @@ export async function POST(request: Request) {
     }
   }
 
-  const { data, error } = await admin
-    .from("estudantes_notas")
-    .select("*")
-    .eq("curso", curso)
-    .eq("regime", regime)
-    .eq("publicado", true)
-    .order("cadeira_nome", { ascending: true })
-    .order("nome_estudante", { ascending: true });
-  if (error) return falha();
-  return NextResponse.json({ linhas: data.map(deLinha) });
+  const linhas = [];
+  // O Supabase devolve no máximo 1000 linhas por pedido
+  for (let de = 0; ; de += 1000) {
+    let consulta = admin.from("estudantes_notas").select("*").eq("curso", curso).eq("regime", regime);
+    if (!frequencia) consulta = consulta.eq("publicado", true);
+    const { data, error } = await consulta
+      .order("cadeira_nome", { ascending: true })
+      .order("nome_estudante", { ascending: true })
+      .order("id")
+      .range(de, de + 999);
+    if (error) return falha();
+    linhas.push(...data);
+    if (data.length < 1000) break;
+  }
+
+  const semNotas = { teste1: null, teste2: null, trabalho: null, trabalho2: null, participacao: null, notaFrequencia: null, estadoFrequencia: null };
+  const semFinal = { exameNormal: null, exameRecorrencia: null, mediaFinal: null };
+  return NextResponse.json({
+    linhas: linhas.map(deLinha).map((l) => {
+      if (devedores.has(l.numeroEstudante.toUpperCase())) return { ...l, ...semNotas, ...semFinal, resultado: "Bloqueado", bloqueado: true };
+      return l.publicado ? l : { ...l, ...semFinal, resultado: "Em Frequência" };
+    }),
+  });
 }

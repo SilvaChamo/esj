@@ -1,0 +1,106 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { listarTodasAsPautas, type PautaResumo } from "@/lib/notas";
+import { listarCadeirasExtras, listarCadeirasOverrides, montarCatalogo, type GrupoCadeiras } from "@/lib/docencia-cadeiras";
+import { CURSOS_DOCENCIA } from "@/lib/docencia";
+import { CURSOS_POR_NIVEL, NIVEIS } from "@/lib/admissao";
+
+/** Todas as cadeiras e as notas de frequência já lançadas; quem preenche é o docente, no painel dele. */
+export default function PautasFrequencia() {
+  const [nivel, setNivel] = useState("");
+  const [curso, setCurso] = useState("");
+  const [regime, setRegime] = useState("diurno");
+  const [ano, setAno] = useState("");
+  const [semestre, setSemestre] = useState("");
+  const [catalogo, setCatalogo] = useState<GrupoCadeiras[] | null>(null);
+  const [notas, setNotas] = useState<PautaResumo[]>([]);
+
+  useEffect(() => {
+    void Promise.all([listarCadeirasExtras(), listarCadeirasOverrides()]).then(([e, o]) => setCatalogo(montarCatalogo(e.extras, o.overrides)));
+    listarTodasAsPautas()
+      .then((r) => setNotas((r ?? []).filter((p) => p.tipoPauta === "frequencia")))
+      .catch(() => setNotas([]));
+  }, []);
+
+  const linhas = catalogo
+    // As cadeiras registadas são todas de licenciatura
+    ?.filter((g) => nivel !== "Pós-Graduação" && (!curso || g.curso === curso))
+    .flatMap((g) =>
+      g.cadeiras
+        .filter((c) => (!ano || String(c.ano) === ano) && (!semestre || String(c.semestre) === semestre))
+        .sort((a, b) => a.ano - b.ano || a.semestre - b.semestre || a.nome.localeCompare(b.nome, "pt"))
+        .map((c) => ({
+          ...c,
+          chave: `${g.curso}|${c.id}`,
+          cursoNome: g.cursoNome,
+          estudantes: notas
+            .filter((p) => p.curso === g.curso && p.regime === regime && (p.cadeiraCodigo === c.codigo || p.cadeiraCodigo === c.codigoBase))
+            .reduce((t, p) => t + p.total, 0),
+        }))
+    );
+
+  return (
+    <div className="space-y-6">
+      <div className="grid sm:grid-cols-3 xl:grid-cols-5 gap-3">
+        <select value={nivel} onChange={(e) => { setNivel(e.target.value); setCurso(""); }} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+          <option value="">Todos os níveis</option>
+          {NIVEIS.map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
+        <select value={curso} onChange={(e) => setCurso(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+          <option value="">Todos os cursos</option>
+          {(nivel === "Pós-Graduação" ? CURSOS_POR_NIVEL[nivel] : CURSOS_DOCENCIA).map((c) => (
+            <option key={c.slug} value={c.slug}>
+              {c.titulo}
+            </option>
+          ))}
+        </select>
+        <select value={regime} onChange={(e) => setRegime(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+          <option value="diurno">Diurno</option>
+          <option value="pos-laboral">Pós-laboral</option>
+        </select>
+        <select value={ano} onChange={(e) => setAno(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+          <option value="">Todos os anos</option>
+          {[1, 2, 3, 4].map((n) => (
+            <option key={n} value={n}>
+              {n}º ano
+            </option>
+          ))}
+        </select>
+        <select value={semestre} onChange={(e) => setSemestre(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+          <option value="">Todos os semestres</option>
+          <option value="1">1º semestre</option>
+          <option value="2">2º semestre</option>
+        </select>
+      </div>
+
+      {!linhas ? (
+        <p className="text-sm text-navy-900/50">A carregar…</p>
+      ) : linhas.length === 0 ? (
+        <p className="text-sm text-navy-900/50">Nenhuma cadeira com este filtro</p>
+      ) : (
+        <ul className="divide-y divide-navy-100 border border-navy-100">
+          {linhas.map((c) => (
+            <li key={c.chave} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 odd:bg-white even:bg-[#f6f7f7]">
+              <div>
+                <p className="font-semibold text-sm text-navy-900">
+                  {c.nome} <span className="font-mono text-xs text-navy-900/45">({c.codigo})</span>
+                </p>
+                <p className="text-xs text-navy-900/55 mt-0.5">
+                  {c.cursoNome} · {c.ano}º ano · {c.semestre}º sem
+                </p>
+              </div>
+              <span className="text-xs text-navy-900/55 whitespace-nowrap">
+                {c.estudantes ? `${c.estudantes} com notas` : "Sem notas"}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { MINUTAS_ELECTRONICAS } from "@/lib/minutas";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Download, FileText, X } from "lucide-react";
 import BannerInterior from "@/components/BannerInterior";
@@ -93,13 +94,15 @@ export default function DocumentosEnsino() {
             <p className="mt-1 text-sm text-navy-900/60">{secao.description}</p>
 
             <ul className="mt-6 bg-white border border-navy-100 divide-y divide-navy-100">
-              {secao.items.map((item) => (
-                <li key={item.label}>
+              {secao.items.map((item) => {
+                const minuta = MINUTAS_ELECTRONICAS.find((m) => m.titulo === item.label);
+                return (
+                <li key={item.label} className="flex flex-col sm:flex-row sm:items-center">
                   {item.href ? (
                     <button
                       type="button"
                       onClick={() => setLer(item)}
-                      className="w-full flex items-center gap-4 px-5 py-4 text-sm text-navy-900 hover:bg-cream transition-colors text-left"
+                      className="w-full sm:flex-1 min-w-0 flex items-center gap-4 px-5 py-4 text-sm text-navy-900 hover:bg-cream transition-colors text-left"
                     >
                       <FileText className="w-5 h-5 text-sky shrink-0" />
                       <span className="flex-1 font-medium min-w-0">{item.label}</span>
@@ -112,8 +115,18 @@ export default function DocumentosEnsino() {
                       <span className="text-xs tracking-wide shrink-0">Em breve</span>
                     </div>
                   )}
+                  {minuta && (
+                    <Link
+                      href={`/estudantes?minuta=${minuta.slug}`}
+                      prefetch={false}
+                      className="shrink-0 whitespace-nowrap pl-14 sm:pl-3 pr-5 pb-4 sm:pb-0 text-xs text-sky font-semibold hover:underline"
+                    >
+                      Enviar pelo painel
+                    </Link>
+                  )}
                 </li>
-              ))}
+                );
+              })}
             </ul>
 
             <p className="mt-6 text-sm text-navy-900/55">
@@ -121,7 +134,6 @@ export default function DocumentosEnsino() {
               <Link href="/#contacto" className="text-sky hover:underline">
                 Contacte a Secretaria Académica
               </Link>
-              .
             </p>
           </div>
         </div>

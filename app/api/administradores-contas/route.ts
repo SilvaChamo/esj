@@ -31,6 +31,13 @@ async function pedirSuperAdmin() {
   return eSuperAdmin(data.user) ? data.user : null;
 }
 
+/** Director Pedagógico: administrador com «esj_dp». É o único que aprova pautas. */
+const eDirector = (u: { app_metadata?: Record<string, unknown> } | null | undefined) => u?.app_metadata?.esj_dp === true;
+
+/** Só o Director dá ou tira o cargo: ninguém se marca a si próprio. O primeiro é marcado no servidor. */
+const soDirector = () =>
+  NextResponse.json({ error: "Só o Director Pedagógico pode alterar este cargo ou esta conta" }, { status: 403 });
+
 export async function GET() {
   const user = await pedirSuperAdmin();
   if (!user) {
@@ -54,8 +61,9 @@ export async function GET() {
       nome: u.user_metadata?.full_name || null,
       createdAt: u.created_at,
       souEu: u.id === user.id,
+      director: eDirector(u),
     }));
-  return NextResponse.json({ administradores });
+  return NextResponse.json({ administradores, podeDarCargo: eDirector(user) });
 }
 
 export async function POST(request: Request) {
@@ -75,6 +83,8 @@ export async function POST(request: Request) {
   const email = String(body?.email || "").trim();
   const password = String(body?.password || "");
   const nome = String(body?.nome || "").trim();
+  const director = body?.director === true;
+  if (director && !eDirector(user)) return soDirector();
 
   if (!email || !email.includes("@")) {
     return NextResponse.json({ error: "Indique um correio válido." }, { status: 400 });
@@ -90,7 +100,7 @@ export async function POST(request: Request) {
     email,
     password,
     email_confirm: true,
-    app_metadata: { esj_role: "administrador", esj_criada: true },
+    app_metadata: { esj_role: "administrador", esj_criada: true, ...(director && { esj_dp: true }) },
     user_metadata: { role: "administrador", full_name: nome || undefined },
   });
   if (!error) return NextResponse.json({ ok: true, id: data.user?.id });
@@ -113,8 +123,9 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+    if (eDirector(existente) && !eDirector(user)) return soDirector();
     const { data: actualizado, error: updErr } = await admin.auth.admin.updateUserById(existente.id, {
-      app_metadata: { esj_role: "administrador" },
+      app_metadata: { esj_role: "administrador", ...(director && { esj_dp: true }) },
     });
     if (updErr) return NextResponse.json({ error: updErr.message }, { status: 400 });
     return NextResponse.json({ ok: true, id: actualizado.user?.id, actualizado: true });
@@ -161,6 +172,11 @@ export async function PUT(request: Request) {
   if (!eContaEsj(existente.user, "administrador")) {
     return NextResponse.json({ error: "Conta não encontrada" }, { status: 404 });
   }
+  if (eDirector(existente.user) && !eDirector(user)) return soDirector();
+  const mudaCargo = typeof body?.director === "boolean" && body.director !== eDirector(existente.user);
+  if (mudaCargo && !eDirector(user)) return soDirector();
+  // Sem director ninguém aprova pautas: ele não tira o cargo a si próprio.
+  if (mudaCargo && !body.director && id === user.id) return NextResponse.json({ error: "Não pode tirar o cargo a si próprio" }, { status: 400 });
   if (!criadaPelaEsj(existente.user) && (password || email !== existente.user.email)) {
     return NextResponse.json(
       { error: "Esta conta é partilhada com outro site: o correio e a senha mudam-se lá" },
@@ -173,6 +189,7 @@ export async function PUT(request: Request) {
     email: string;
     email_confirm: boolean;
     password?: string;
+    app_metadata?: Record<string, unknown>;
   } = {
     user_metadata: { ...existente.user.user_metadata, full_name: nome || undefined },
     email,
@@ -182,6 +199,7 @@ export async function PUT(request: Request) {
     email_confirm: true,
   };
   if (password) updatePayload.password = password;
+  if (mudaCargo) updatePayload.app_metadata = { esj_dp: body.director ? true : null };
 
   const { error } = await admin.auth.admin.updateUserById(id, updatePayload);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
@@ -219,6 +237,7 @@ export async function DELETE(request: Request) {
   if (!alvo.user || !eContaEsj(alvo.user, "administrador")) {
     return NextResponse.json({ error: "Conta não encontrada" }, { status: 404 });
   }
+  if (eDirector(alvo.user) && !eDirector(user)) return soDirector();
   const { error } = await eliminarContaEsj(admin, alvo.user);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ ok: true });

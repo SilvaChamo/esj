@@ -65,6 +65,8 @@ export type GestorSessao = {
   autor: string | null;
   superAdmin: boolean;
   docente: boolean;
+  /** Único que aprova pautas. */
+  directorPedagogico: boolean;
 };
 
 export async function gestorSessao(): Promise<GestorSessao | null> {
@@ -79,5 +81,6 @@ export async function gestorSessao(): Promise<GestorSessao | null> {
     autor: rotuloAutorConta(user),
     superAdmin: eSuperAdmin(user),
     docente: eDocente(user),
+    directorPedagogico: user.app_metadata?.esj_dp === true,
   };
 }

@@ -1,47 +1,57 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  listarCadeirasComNotas,
-  type CadeiraComNotas,
-} from "@/lib/notas";
-import { CURSOS_DOCENCIA, type CursoDocenciaSlug } from "@/lib/docencia";
-import type { RegimeCurso } from "@/lib/curriculo";
-import type { TipoPauta } from "@/lib/notas";
+import { listarTodasAsPautas, type PautaResumo, type TipoPauta } from "@/lib/notas";
+import { CURSOS_DOCENCIA } from "@/lib/docencia";
+import { gestorSessao } from "@/lib/gestao-auth";
 
+export const TIPOS: Record<TipoPauta, string> = {
+  admissao: "Pauta de Admissão",
+  frequencia: "Pauta de Frequência",
+  semestral: "Pauta Semestral",
+  exame_final: "Pauta de Exame Final",
+};
+
+export const tituloDoCurso = (slug: string) => CURSOS_DOCENCIA.find((c) => c.slug === slug)?.titulo ?? slug;
+
+/** Todas as pautas com notas, para aprovação. Só o Director Pedagógico vê os botões. */
 export default function PautasAcademicas({ onAction }: { onAction: (m: string) => void }) {
-  const [curso, setCurso] = useState<CursoDocenciaSlug>("jornalismo");
-  const [regime, setRegime] = useState<RegimeCurso>("diurno");
-  const [tipoPauta, setTipoPauta] = useState<TipoPauta>("frequencia");
-  const [lista, setLista] = useState<CadeiraComNotas[] | null>(null);
+  const [curso, setCurso] = useState("");
+  const [regime, setRegime] = useState("");
+  const [tipo, setTipo] = useState("");
+  const [ano, setAno] = useState("");
+  const [semestre, setSemestre] = useState("");
+  const [todas, setTodas] = useState<PautaResumo[] | null>(null);
+  const [director, setDirector] = useState(false);
   const [busy, setBusy] = useState("");
 
   const carregar = () => {
-    listarCadeirasComNotas(curso, regime, tipoPauta)
-      .then(setLista)
-      .catch(() => setLista([]));
+    listarTodasAsPautas()
+      .then((r) => setTodas(r ?? []))
+      .catch(() => setTodas([]));
   };
 
   useEffect(() => {
     carregar();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [curso, regime, tipoPauta]);
+    void gestorSessao().then((s) => setDirector(Boolean(s?.directorPedagogico)));
+  }, []);
 
-  const publicar = async (cadeiraCodigo: string, publicado: boolean) => {
-    setBusy(cadeiraCodigo);
+  const lista = todas?.filter(
+    (p) => (!curso || p.curso === curso) && (!regime || p.regime === regime) && (!tipo || p.tipoPauta === tipo) && (!ano || String(p.ano) === ano) && (!semestre || String(p.semestre) === semestre)
+  );
+  const chave = (p: PautaResumo) => [p.curso, p.regime, p.tipoPauta, p.cadeiraCodigo].join("|");
+
+  const publicar = async (p: PautaResumo, publicado: boolean) => {
+    setBusy(chave(p));
     try {
       const res = await fetch("/api/gestao-notas-publicar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ curso, cadeiraCodigo, regime, tipoPauta, publicado }),
+        body: JSON.stringify({ curso: p.curso, cadeiraCodigo: p.cadeiraCodigo, regime: p.regime, tipoPauta: p.tipoPauta, publicado }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Falha ao actualizar.");
-      onAction(
-        publicado
-          ? `Pauta de ${tipoPauta === "admissao" ? "Admissão" : tipoPauta === "frequencia" ? "Frequência" : tipoPauta === "semestral" ? "Semestral" : "Exame Final"} de ${cadeiraCodigo} aprovada — visível aos estudantes.`
-          : `Pauta de ${tipoPauta === "admissao" ? "Admissão" : tipoPauta === "frequencia" ? "Frequência" : tipoPauta === "semestral" ? "Semestral" : "Exame Final"} de ${cadeiraCodigo} retirada.`
-      );
+      onAction(`${TIPOS[p.tipoPauta]} de ${p.cadeiraCodigo} ${publicado ? "aprovada — visível aos estudantes." : "retirada."}`);
       carregar();
     } catch (e) {
       onAction(e instanceof Error ? e.message : "Erro ao publicar pauta.");
@@ -52,89 +62,77 @@ export default function PautasAcademicas({ onAction }: { onAction: (m: string) =
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="font-semibold text-[15px] text-[#1d2327]">Pautas académicas (aprovação DP)</h2>
-        <p className="mt-1 text-sm text-navy-900/60">
-          O docente lança as notas em tempo real. As pautas só aparecem no painel do
-          estudante e em /pautas depois de aprovar aqui
-        </p>
-      </div>
-
-      <div className="grid sm:grid-cols-3 gap-3">
-        <select
-          value={curso}
-          onChange={(e) => setCurso(e.target.value as CursoDocenciaSlug)}
-          className="border border-navy-100 bg-white px-3 py-2 text-sm"
-        >
+      <div className="grid sm:grid-cols-3 xl:grid-cols-5 gap-3">
+        <select value={curso} onChange={(e) => setCurso(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+          <option value="">Todos os cursos</option>
           {CURSOS_DOCENCIA.map((c) => (
             <option key={c.slug} value={c.slug}>
               {c.titulo}
             </option>
           ))}
         </select>
-        <select
-          value={regime}
-          onChange={(e) => setRegime(e.target.value as RegimeCurso)}
-          className="border border-navy-100 bg-white px-3 py-2 text-sm"
-        >
+        <select value={regime} onChange={(e) => setRegime(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+          <option value="">Todos os regimes</option>
           <option value="diurno">Diurno</option>
           <option value="pos-laboral">Pós-laboral</option>
         </select>
-        <select
-          value={tipoPauta}
-          onChange={(e) => setTipoPauta(e.target.value as TipoPauta)}
-          className="border border-navy-100 bg-white px-3 py-2 text-sm"
-        >
-          <option value="admissao">Pauta de Admissão</option>
-          <option value="frequencia">Pauta de Frequência</option>
-          <option value="semestral">Pauta Semestral</option>
-          <option value="exame_final">Pauta de Exame Final</option>
+        <select value={ano} onChange={(e) => setAno(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+          <option value="">Todos os anos</option>
+          {[1, 2, 3, 4].map((n) => (
+            <option key={n} value={n}>
+              {n}º ano
+            </option>
+          ))}
+        </select>
+        <select value={semestre} onChange={(e) => setSemestre(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+          <option value="">Todos os semestres</option>
+          <option value="1">1º semestre</option>
+          <option value="2">2º semestre</option>
+        </select>
+        <select value={tipo} onChange={(e) => setTipo(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+          <option value="">Todas as pautas</option>
+          {Object.entries(TIPOS).map(([id, nome]) => (
+            <option key={id} value={id}>
+              {nome}
+            </option>
+          ))}
         </select>
       </div>
 
-      {lista === null ? (
+      {!lista ? (
         <p className="text-sm text-navy-900/50">A carregar…</p>
       ) : lista.length === 0 ? (
-        <p className="text-sm text-navy-900/50">Ainda sem notas lançadas neste curso/regime.</p>
+        <p className="text-sm text-navy-900/50">Ainda não há pautas com notas lançadas</p>
       ) : (
-        <ul className="divide-y divide-navy-100 border border-navy-100 bg-white">
-          {lista.map((c) => {
-            const pendente = c.publicadas < c.total;
+        <ul className="divide-y divide-navy-100 border border-navy-100">
+          {lista.map((p) => {
+            const pendente = p.publicadas < p.total;
             return (
-              <li
-                key={c.cadeiraCodigo}
-                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
-              >
+              <li key={chave(p)} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 odd:bg-white even:bg-[#f6f7f7]">
                 <div>
                   <p className="font-semibold text-sm text-navy-900">
-                    {c.cadeiraNome}{" "}
-                    <span className="font-mono text-xs text-navy-900/45">({c.cadeiraCodigo})</span>
+                    {p.cadeiraNome} <span className="font-mono text-xs text-navy-900/45">({p.cadeiraCodigo})</span>
                   </p>
                   <p className="text-xs text-navy-900/55 mt-0.5">
-                    {c.ano}º ano · {c.semestre}º sem · {c.publicadas}/{c.total} aprovadas
+                    {TIPOS[p.tipoPauta]} · {tituloDoCurso(p.curso)} · {p.regime === "diurno" ? "Diurno" : "Pós-laboral"} · {p.ano}º ano · {p.semestre}º sem · {p.publicadas}/{p.total} aprovadas
                   </p>
                 </div>
-                <div className="flex gap-2">
-                  {pendente ? (
-                    <button
-                      type="button"
-                      disabled={busy === c.cadeiraCodigo}
-                      onClick={() => void publicar(c.cadeiraCodigo, true)}
-                      className="px-3 py-1.5 text-xs font-bold bg-navy-900 text-white disabled:opacity-50"
-                    >
-                      Aprovar pauta final
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={busy === c.cadeiraCodigo}
-                      onClick={() => void publicar(c.cadeiraCodigo, false)}
-                      className="px-3 py-1.5 text-xs font-bold border border-navy-100 text-navy-900 disabled:opacity-50"
-                    >
-                      Retirar aprovação
-                    </button>
-                  )}
-                </div>
+                {!director ? (
+                  <span className={`text-xs font-bold ${pendente ? "text-navy-900/55" : "text-leaf"}`}>
+                    {pendente ? "Por aprovar" : "Aprovada"}
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={busy === chave(p)}
+                    onClick={() => void publicar(p, pendente)}
+                    className={`px-3 py-1.5 text-xs font-bold whitespace-nowrap disabled:opacity-50 ${
+                      pendente ? "bg-navy-900 text-white" : "border border-navy-100 text-navy-900"
+                    }`}
+                  >
+                    {pendente ? "Aprovar pauta final" : "Retirar aprovação"}
+                  </button>
+                )}
               </li>
             );
           })}

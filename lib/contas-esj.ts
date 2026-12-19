@@ -18,6 +18,6 @@ export function criadaPelaEsj(u: User) {
 export async function eliminarContaEsj(admin: SupabaseClient<any, any, any>, u: User) {
   if (criadaPelaEsj(u)) return admin.auth.admin.deleteUser(u.id);
   return admin.auth.admin.updateUserById(u.id, {
-    app_metadata: { esj_role: null, esj_numero_estudante: null },
+    app_metadata: { esj_role: null, esj_numero_estudante: null, esj_dp: null },
   });
 }

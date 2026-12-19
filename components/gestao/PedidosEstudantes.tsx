@@ -25,7 +25,7 @@ function verificacao(p: Pedido) {
 }
 
 /** Quem se registou como estudante e espera pela secretaria. */
-export default function PedidosEstudantes({ onAprovado }: { onAprovado: () => void }) {
+export default function PedidosEstudantes() {
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [aviso, setAviso] = useState("");
   const [emCurso, setEmCurso] = useState("");
@@ -52,7 +52,6 @@ export default function PedidosEstudantes({ onAprovado }: { onAprovado: () => vo
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) setAviso(json.error || "Não foi possível gravar a decisão");
-    else if (acao === "aprovar") onAprovado();
     await carregar();
     setEmCurso("");
   };

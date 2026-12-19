@@ -33,6 +33,8 @@ export type NotaEstudante = {
   resultado: ResultadoNota;
   docenteNome: string | null;
   publicado: boolean;
+  /** Devedor: a secretaria não o tem como regularizado, a turma não vê as notas dele. */
+  bloqueado?: boolean;
   updatedAt: string;
 };
 
@@ -203,7 +205,10 @@ export async function listarPautaFinalPublica(
   return (data ?? []).map(deLinha);
 }
 
-export type CadeiraComNotas = {
+export type PautaResumo = {
+  curso: string;
+  regime: RegimeCurso;
+  tipoPauta: TipoPauta;
   cadeiraCodigo: string;
   cadeiraNome: string;
   ano: number;
@@ -212,40 +217,55 @@ export type CadeiraComNotas = {
   publicadas: number;
 };
 
-/**
- * Resumo por cadeira (quantas notas lançadas / quantas já publicadas) para
- * o registo académico escolher o que publicar. Exige sessão (RLS). Devolve
- * null se a tabela ainda não existir.
- */
-export async function listarCadeirasComNotas(
-  curso: CursoDocenciaSlug,
-  regime: RegimeCurso,
-  tipoPauta: TipoPauta = "frequencia"
-): Promise<CadeiraComNotas[] | null> {
+/** Uma linha por curso, regime, tipo e cadeira, com o número de notas e de aprovadas. */
+export async function listarTodasAsPautas(): Promise<PautaResumo[] | null> {
   const supabase = createBrowserSupabase();
-  const { data, error } = await supabase
+  const porPauta = new Map<string, PautaResumo>();
+  // O Supabase devolve no máximo 1000 linhas por pedido
+  for (let de = 0; ; de += 1000) {
+    const { data, error } = await supabase
+      .from("estudantes_notas")
+      .select("curso, regime, tipo_pauta, cadeira_codigo, cadeira_nome, ano, semestre, publicado")
+      .order("id")
+      .range(de, de + 999);
+    if (error) {
+      if (isMissingTable(error)) return null;
+      throw error;
+    }
+    for (const row of data ?? []) {
+      const chave = [row.curso, row.regime, row.tipo_pauta, row.cadeira_codigo].join("|");
+      const pauta = porPauta.get(chave) ?? {
+        curso: row.curso,
+        regime: row.regime,
+        tipoPauta: row.tipo_pauta,
+        cadeiraCodigo: row.cadeira_codigo,
+        cadeiraNome: row.cadeira_nome,
+        ano: row.ano,
+        semestre: row.semestre,
+        total: 0,
+        publicadas: 0,
+      };
+      pauta.total += 1;
+      if (row.publicado) pauta.publicadas += 1;
+      porPauta.set(chave, pauta);
+    }
+    if (!data || data.length < 1000) break;
+  }
+  return Array.from(porPauta.values()).sort(
+    (a, b) => a.curso.localeCompare(b.curso) || a.cadeiraNome.localeCompare(b.cadeiraNome, "pt")
+  );
+}
+
+/** As linhas de uma pauta (curso, regime, cadeira e tipo), por ordem de nome. */
+export async function listarNotasDaPauta(p: PautaResumo): Promise<NotaEstudante[]> {
+  const { data, error } = await createBrowserSupabase()
     .from("estudantes_notas")
-    .select("cadeira_codigo, cadeira_nome, ano, semestre, publicado")
-    .eq("curso", curso)
-    .eq("regime", regime)
-    .eq("tipo_pauta", tipoPauta);
-  if (error) {
-    if (isMissingTable(error)) return null;
-    throw error;
-  }
-  const porCadeira = new Map<string, CadeiraComNotas>();
-  for (const row of data ?? []) {
-    const atual = porCadeira.get(row.cadeira_codigo) ?? {
-      cadeiraCodigo: row.cadeira_codigo,
-      cadeiraNome: row.cadeira_nome,
-      ano: row.ano,
-      semestre: row.semestre,
-      total: 0,
-      publicadas: 0,
-    };
-    atual.total += 1;
-    if (row.publicado) atual.publicadas += 1;
-    porCadeira.set(row.cadeira_codigo, atual);
-  }
-  return Array.from(porCadeira.values()).sort((a, b) => a.cadeiraNome.localeCompare(b.cadeiraNome, "pt"));
+    .select("*")
+    .eq("curso", p.curso)
+    .eq("regime", p.regime)
+    .eq("tipo_pauta", p.tipoPauta)
+    .eq("cadeira_codigo", p.cadeiraCodigo)
+    .order("nome_estudante", { ascending: true });
+  if (error) throw error;
+  return (data ?? []).map(deLinha);
 }

@@ -109,8 +109,10 @@ export default function EntrarPage() {
           await pedirLigacaoDaConta(data.user.user_metadata ?? {});
         }
         // Só caminhos das pautas: um «next» livre permitiria enviar o estudante para outro site.
-        const next = new URLSearchParams(window.location.search).get("next");
-        router.push(next?.startsWith("/pautas/") ? next : "/estudantes");
+        const params = new URLSearchParams(window.location.search);
+        const next = params.get("next");
+        const minuta = params.get("minuta");
+        router.push(next?.startsWith("/pautas/") ? next : minuta ? `/estudantes?minuta=${encodeURIComponent(minuta)}` : "/estudantes");
       }
       router.refresh();
     } catch (err) {

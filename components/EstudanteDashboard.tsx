@@ -52,9 +52,9 @@ import {
 import { getCurriculoPorCurso, type RegimeCurso } from "@/lib/curriculo";
 import { comCodigosActuais, listarCadeirasOverrides, type CadeiraOverride } from "@/lib/docencia-cadeiras";
 import { exportarEpautaPDF, montarEpauta } from "@/lib/epauta";
+import MinutasEstudante from "@/components/MinutasEstudante";
 import {
   listarMinhasNotas,
-  listarPautaFinalPublica,
   resumoNotaParaEstudante,
   type NotaEstudante,
 } from "@/lib/notas";
@@ -83,6 +83,14 @@ export default function EstudanteDashboard({
   initialSection?: Section;
 }) {
   const [section, setSection] = useState<Section>(initialSection);
+  // «?minuta=…» vem do botão «Enviar pelo painel» da página pública
+  const [minutaPedida, setMinutaPedida] = useState("");
+  useEffect(() => {
+    const m = new URLSearchParams(window.location.search).get("minuta");
+    if (!m) return;
+    setMinutaPedida(m);
+    setSection("doc-minutas");
+  }, []);
   const [perfil, setPerfil] = useState<PerfilUtilizador | null>(null);
   const [estadoLigacao, setEstadoLigacao] = useState<EstadoLigacao>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -502,8 +510,15 @@ export default function EstudanteDashboard({
       return;
     }
     setCarregandoPauta(true);
-    listarPautaFinalPublica(curso, regime, cadeiraPautaInfo.codigo)
-      .then(setPautaCadeiraAtual)
+    // Pela rota: traz a frequência antes da aprovação e esconde as notas dos devedores
+    fetch("/api/pauta-final", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ curso, regime, frequencia: true }),
+    })
+      .then(async (res) => (res.ok ? ((await res.json()).linhas as NotaEstudante[]) : []))
+      .then((linhas) => setPautaCadeiraAtual(linhas.filter((l) => l.cadeiraCodigo === cadeiraPautaInfo.codigo)))
+      .catch(() => setPautaCadeiraAtual([]))
       .finally(() => setCarregandoPauta(false));
   }, [curso, regime, cadeiraPautaInfo, bloqueioDivida]);
 
@@ -1845,7 +1860,7 @@ export default function EstudanteDashboard({
                     Pauta Eletrónica de Avaliação
                   </h3>
                   <p className="text-xs text-navy-900/60 mt-1">
-                    Pauta final da turma — só após aprovação do Director Pedagógico (DP).
+                    Frequência da turma; a pauta final só depois da aprovação do Director Pedagógico
                   </p>
                 </div>
 
@@ -1864,7 +1879,7 @@ export default function EstudanteDashboard({
                 {cadeiraPautaInfo && (
                   <button
                     type="button"
-                    disabled={!pautaCadeiraAtual || pautaCadeiraAtual.length === 0}
+                    disabled={!pautaCadeiraAtual?.some((l) => l.publicado)}
                     onClick={() =>
                       exportarEpautaPDF(
                         montarEpauta(
@@ -1914,13 +1929,16 @@ export default function EstudanteDashboard({
               ) : !pautaCadeiraAtual || pautaCadeiraAtual.length === 0 ? (
                 <div className="p-8 text-center border border-navy-100 rounded bg-cream/40">
                   <ClipboardList size={28} className="mx-auto text-navy-900/30 mb-2" />
-                  <p className="text-sm font-bold text-navy-900">Pauta final ainda não aprovada</p>
+                  <p className="text-sm font-bold text-navy-900">Ainda não há notas lançadas</p>
                   <p className="text-xs text-navy-900/60 mt-1">
-                    As notas de frequência aparecem no Dashboard assim que o docente as lança. A pauta final só fica disponível aqui depois da aprovação do DP.
+                    A frequência aparece aqui assim que o docente a lança
                   </p>
                 </div>
               ) : (
                 <>
+                {!pautaCadeiraAtual.some((l) => l.publicado) && (
+                  <p className="text-sm font-bold text-navy-900">Pauta de frequência. A pauta final aparece depois da aprovação do Director Pedagógico</p>
+                )}
                 <div className="overflow-x-auto border border-navy-100 rounded">
                   <table className="pauta-tabela w-full min-w-[900px] text-left text-xs text-navy-900 border-collapse">
                     <thead>
@@ -2024,41 +2042,38 @@ export default function EstudanteDashboard({
         {/* SECÇÃO: DOCUMENTOS — MINUTAS & REQUERIMENTOS */}
         {(section === "doc-minutas" || section === "doc-requerimentos") && (
           <div className="p-6 md:p-8 space-y-6 max-w-4xl">
+            {section === "doc-minutas" && <MinutasEstudante key={minutaPedida} inicial={minutaPedida} />}
             <div className="bg-white border border-navy-100 rounded-lg p-6 shadow-sm">
               <h3 className="font-serif font-bold text-lg lg:text-xl text-navy-900 mb-2">
                 Documentos Académicos — {section === "doc-minutas" ? "Minutas" : "Requerimentos"}
               </h3>
               <p className="text-xs text-navy-900/60 mb-6">
-                Modelos de cartas e formulários oficiais para submissão na Secretaria Académica.
+                Modelos de cartas e formulários oficiais para submissão na Secretaria Académica
               </p>
 
               <div className="space-y-4">
                 <Link
                   href="/minutas"
-                  className="p-5 border border-navy-100 rounded hover:border-sky transition-colors bg-cream/30 flex items-center justify-between gap-4 block"
+                  className="block p-5 border border-navy-100 rounded hover:border-sky transition-colors bg-cream/30"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-start justify-between gap-3 mb-3">
                     <FileText size={24} className="text-sky shrink-0" />
-                    <div>
-                      <h4 className="font-serif font-bold text-navy-900 text-base">Minutas de Requerimento Geral</h4>
-                      <p className="text-xs text-navy-900/60 mt-0.5">Modelos de declaração de frequência, pedido de revisão de provas e anulação.</p>
-                    </div>
+                    <ExternalLink size={16} className="text-sky shrink-0" />
                   </div>
-                  <ExternalLink size={16} className="text-sky shrink-0" />
+                  <h4 className="font-serif font-bold text-navy-900 text-base">Minutas de Requerimento Geral</h4>
+                  <p className="text-xs text-navy-900/60 mt-0.5">Modelos de declaração de frequência, pedido de revisão de provas e anulação</p>
                 </Link>
 
                 <Link
                   href="/regulamentos"
-                  className="p-5 border border-navy-100 rounded hover:border-sky transition-colors bg-cream/30 flex items-center justify-between gap-4 block"
+                  className="block p-5 border border-navy-100 rounded hover:border-sky transition-colors bg-cream/30"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-start justify-between gap-3 mb-3">
                     <BookOpen size={24} className="text-leaf shrink-0" />
-                    <div>
-                      <h4 className="font-serif font-bold text-navy-900 text-base">Regulamentos Académicos e Normas</h4>
-                      <p className="text-xs text-navy-900/60 mt-0.5">Estatuto do estudante, avaliação pedagógica e regime disciplinar.</p>
-                    </div>
+                    <ExternalLink size={16} className="text-leaf shrink-0" />
                   </div>
-                  <ExternalLink size={16} className="text-leaf shrink-0" />
+                  <h4 className="font-serif font-bold text-navy-900 text-base">Regulamentos Académicos e Normas</h4>
+                  <p className="text-xs text-navy-900/60 mt-0.5">Estatuto do estudante, avaliação pedagógica e regime disciplinar</p>
                 </Link>
               </div>
             </div>

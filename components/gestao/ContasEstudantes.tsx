@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
 import { separarNome } from "@/lib/admissao";
-import PedidosEstudantes from "@/components/gestao/PedidosEstudantes";
 
 type ItemEstudante = {
   id: string;
@@ -395,8 +394,6 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
           </div>
         </form>
       </div>
-
-      <PedidosEstudantes onAprovado={() => void carregarEstudantes()} />
 
       {/* Tabela de Estudantes */}
       <div className="bg-white border border-navy-100 rounded-lg shadow-sm overflow-hidden">

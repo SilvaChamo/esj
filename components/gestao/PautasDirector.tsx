@@ -1,0 +1,130 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { X } from "lucide-react";
+import { listarNotasDaPauta, listarTodasAsPautas, type PautaResumo } from "@/lib/notas";
+import { pdfDaPauta } from "@/lib/pauta-pdf";
+import { ANO_LECTIVO } from "@/lib/admissao";
+import { TIPOS, tituloDoCurso } from "@/components/gestao/PautasAcademicas";
+
+const chave = (p: PautaResumo) => [p.curso, p.regime, p.tipoPauta, p.cadeiraCodigo].join("|");
+const detalhe = (p: PautaResumo) =>
+  `${tituloDoCurso(p.curso)} · ${p.regime === "diurno" ? "Diurno" : "Pós-laboral"} · ${p.ano}º ano · ${p.semestre}º sem · ${p.total} estudantes`;
+
+/** O que o Director Pedagógico vê: as pautas (por aprovar primeiro); ao abrir, o PDF. */
+export default function PautasDirector({ onAction }: { onAction: (m: string) => void }) {
+  const [pautas, setPautas] = useState<PautaResumo[] | null>(null);
+  const [aberta, setAberta] = useState<{ pauta: PautaResumo; url: string } | null>(null);
+  const [busy, setBusy] = useState("");
+
+  const carregar = () => {
+    listarTodasAsPautas()
+      .then((r) => setPautas((r ?? []).sort((a, b) => Number(a.publicadas >= a.total) - Number(b.publicadas >= b.total))))
+      .catch(() => {
+        setPautas([]);
+        onAction("Não foi possível carregar as pautas");
+      });
+  };
+
+  useEffect(carregar, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const fechar = () => {
+    if (aberta) URL.revokeObjectURL(aberta.url);
+    setAberta(null);
+  };
+
+  const abrir = async (p: PautaResumo) => {
+    setBusy(chave(p));
+    try {
+      const logo = await fetch("/esj-logo-mark.png").then((r) => r.arrayBuffer());
+      const blob = await pdfDaPauta(
+        { titulo: TIPOS[p.tipoPauta], curso: tituloDoCurso(p.curso), cadeira: p.cadeiraNome, ano: p.ano, semestre: p.semestre, regime: p.regime, anoLectivo: ANO_LECTIVO },
+        await listarNotasDaPauta(p),
+        logo
+      );
+      setAberta({ pauta: p, url: URL.createObjectURL(blob) });
+    } catch {
+      onAction("Não foi possível abrir a pauta");
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const aprovar = async (p: PautaResumo) => {
+    setBusy(chave(p));
+    try {
+      const res = await fetch("/api/gestao-notas-publicar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ curso: p.curso, cadeiraCodigo: p.cadeiraCodigo, regime: p.regime, tipoPauta: p.tipoPauta, publicado: true }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Falha ao aprovar");
+      onAction(`${TIPOS[p.tipoPauta]} de ${p.cadeiraCodigo} aprovada`);
+      fechar();
+      carregar();
+    } catch (e) {
+      onAction(e instanceof Error ? e.message : "Falha ao aprovar");
+    } finally {
+      setBusy("");
+    }
+  };
+
+  return (
+    <div>
+      {!pautas ? (
+        <p className="text-sm text-navy-900/50">A carregar…</p>
+      ) : pautas.length === 0 ? (
+        <p className="text-sm text-navy-900/50">Ainda não há pautas com notas lançadas</p>
+      ) : (
+        <ul className="divide-y divide-navy-100 border border-navy-100">
+          {pautas.map((p) => (
+            <li key={chave(p)} className="odd:bg-white even:bg-[#f6f7f7]">
+              <button type="button" disabled={Boolean(busy)} onClick={() => void abrir(p)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left disabled:opacity-60">
+                <span className="min-w-0">
+                <span className="block font-semibold text-sm text-navy-900">
+                  {p.cadeiraNome} <span className="font-mono text-xs text-navy-900/45">({p.cadeiraCodigo})</span>
+                </span>
+                <span className="block text-xs text-navy-900/55 mt-0.5">
+                  {TIPOS[p.tipoPauta]} · {detalhe(p)}
+                </span>
+                </span>
+                <span className={`shrink-0 whitespace-nowrap text-xs font-bold ${p.publicadas < p.total ? "text-amber-600" : "text-leaf"}`}>
+                  {p.publicadas < p.total ? "Por aprovar" : "Aprovada"}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {aberta && (
+        <div className="fixed inset-0 z-[200] bg-black/50 flex items-center justify-center p-2 sm:p-4">
+          <div className="w-full max-w-5xl h-[92vh] bg-white flex flex-col" role="dialog" aria-modal="true" aria-label={aberta.pauta.cadeiraNome}>
+            <div className="flex items-center justify-between gap-3 border-b border-navy-100 px-3 py-2">
+              <a href={aberta.url} target="_blank" rel="noreferrer" className="text-xs font-bold text-sky hover:underline whitespace-nowrap">
+                Abrir PDF
+              </a>
+              <div className="flex items-center gap-2">
+                {aberta.pauta.publicadas < aberta.pauta.total && (
+                <button
+                  type="button"
+                  disabled={Boolean(busy)}
+                  onClick={() => void aprovar(aberta.pauta)}
+                  className="h-9 whitespace-nowrap bg-navy-900 px-4 text-xs font-bold text-white disabled:opacity-50"
+                >
+                  Aprovar pauta
+                </button>
+                )}
+                <button type="button" onClick={fechar} aria-label="Fechar" className="h-9 w-9 flex items-center justify-center border border-navy-100 text-navy-900">
+                  <X size={16} />
+                </button>
+              </div>
+            </div>
+            <iframe src={aberta.url} title={aberta.pauta.cadeiraNome} className="flex-1 w-full" />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -168,6 +168,8 @@ export default function PautaCadeira({
 }) {
   const [linhas, setLinhas] = useState<LinhaPauta[] | null>(null);
   const [carregando, setCarregando] = useState(true);
+  // «Por aprovar» ou «Aprovada», conforme o Director Pedagógico
+  const [estadoPauta, setEstadoPauta] = useState("");
   const [erroCarregar, setErroCarregar] = useState<string | null>(null);
 
   const debounceTimers = useRef<Record<string, NodeJS.Timeout>>({});
@@ -217,6 +219,8 @@ export default function PautaCadeira({
         );
 
         setLinhas(linhasIniciais);
+        const daTurma = linhasIniciais.flatMap((l) => porNumero.get(l.numeroEstudante) ?? []);
+        setEstadoPauta(daTurma.length ? (daTurma.every((n) => n.publicado) ? "Aprovada" : "Por aprovar") : "");
       })
       .catch((err) => {
         if (cancelado) return;
@@ -306,6 +310,7 @@ export default function PautaCadeira({
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || "Não foi possível gravar.");
+      setEstadoPauta("Por aprovar");
 
       setLinhas((prev) =>
         (prev ?? []).map((l) =>
@@ -387,6 +392,9 @@ export default function PautaCadeira({
         <span className="px-2 py-0.5 bg-sky/10 text-sky text-[11px] font-bold rounded border border-sky/20 uppercase tracking-wide">
           {tituloRegime}
         </span>
+        {estadoPauta && (
+          <span className={`whitespace-nowrap text-xs font-bold ${estadoPauta === "Aprovada" ? "text-leaf" : "text-amber-600"}`}>{estadoPauta}</span>
+        )}
         <span className="text-navy-900/50 font-sans font-normal text-xs ml-auto">
           {linhas.length} estudante{linhas.length !== 1 ? "s" : ""}
         </span>

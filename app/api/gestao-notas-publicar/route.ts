@@ -8,7 +8,7 @@ import { eSuperAdmin } from "@/lib/gestao-auth";
 export const dynamic = "force-dynamic";
 
 /**
- * Aprova (ou retira) a pauta final de uma cadeira — só super-admin / DP.
+ * Aprova (ou retira) a pauta final de uma cadeira — só o Director Pedagógico.
  * Enquanto publicado=false, o estudante vê só a frequência em tempo real.
  */
 export async function POST(request: Request) {
@@ -22,8 +22,8 @@ export async function POST(request: Request) {
     },
   });
   const { data: sessao } = await supabase.auth.getUser();
-  if (!eSuperAdmin(sessao.user)) {
-    return NextResponse.json({ error: "Sem permissão." }, { status: 403 });
+  if (!eSuperAdmin(sessao.user) || sessao.user?.app_metadata?.esj_dp !== true) {
+    return NextResponse.json({ error: "Só o Director Pedagógico pode aprovar pautas" }, { status: 403 });
   }
 
   const body = await request.json().catch(() => null);

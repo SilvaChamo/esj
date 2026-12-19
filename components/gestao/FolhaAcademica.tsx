@@ -155,38 +155,27 @@ export default function FolhaAcademica({ onAction }: { onAction: (m: string) => 
         </div>
       )}
       {items.length === 0 && !missing ? (
-        <p className="text-sm text-navy-900/50">Ainda sem edições.</p>
+        <p className="text-sm text-navy-900/50">Ainda sem edições</p>
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {items.map((item) => (
-            <div key={item.id} className="bg-white border border-navy-100 p-5">
-              <FileText size={22} className="text-sky mb-3" />
-              <p className="font-serif font-bold text-navy-900">{item.title}</p>
-              <div className="mt-4 flex flex-wrap gap-3">
-                <a
-                  href={item.file_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[12px] text-sky hover:underline"
-                >
-                  PDF
-                </a>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => abrirEditar(item)}
-                  className="text-[12px] text-navy-900/70 hover:underline disabled:opacity-50"
-                >
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void eliminar(item)}
-                  className="text-[12px] text-crimson hover:underline disabled:opacity-50"
-                >
-                  Eliminar
-                </button>
+            <div key={item.id} className="bg-white border border-navy-100">
+              <div className="relative aspect-[210/297] bg-cream overflow-hidden">
+                <iframe src={item.file_url} title={item.title} className="absolute inset-0 w-full h-full" />
+              </div>
+              <div className="p-2.5">
+                <p className="text-[13px] font-semibold text-navy-900 leading-snug line-clamp-2">{item.title}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-3">
+                  <a href={item.file_url} target="_blank" rel="noreferrer" className="text-[12px] text-sky hover:underline">
+                    PDF
+                  </a>
+                  <button type="button" disabled={busy} onClick={() => abrirEditar(item)} className="text-[12px] text-sky hover:underline disabled:opacity-50">
+                    Editar
+                  </button>
+                  <button type="button" disabled={busy} onClick={() => void eliminar(item)} className="text-[12px] text-crimson hover:underline disabled:opacity-50">
+                    Eliminar
+                  </button>
+                </div>
               </div>
             </div>
           ))}

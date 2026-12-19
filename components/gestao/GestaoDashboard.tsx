@@ -100,7 +100,6 @@ import { destEhSubscritores, segmentosSms, telemoveisDeContactos, telemoveisUnic
 import { videoEmbedSrc } from "@/lib/videos";
 import { tipoFicheiroEdital } from "@/lib/editais";
 import SchemaInstall from "@/components/gestao/SchemaInstall";
-import ResultadosPauta from "@/components/gestao/ResultadosPauta";
 import Galeria from "@/components/gestao/Galeria";
 import AlbunsGaleria from "@/components/gestao/AlbunsGaleria";
 import ImageSelector from "@/components/gestao/ImageSelector";
@@ -113,8 +112,12 @@ import ContasEstudantes from "@/components/gestao/ContasEstudantes";
 import ContasAdministradores from "@/components/gestao/ContasAdministradores";
 import Cadeiras from "@/components/gestao/Cadeiras";
 import SituacaoEstudantes from "@/components/gestao/SituacaoEstudantes";
+import PautasDirector from "@/components/gestao/PautasDirector";
+import MinutasGestao from "@/components/gestao/MinutasGestao";
+import PedidosEstudantes from "@/components/gestao/PedidosEstudantes";
 import CalendarioAcademicoGestao from "@/components/gestao/CalendarioAcademicoGestao";
 import PautasAcademicas from "@/components/gestao/PautasAcademicas";
+import PautasFrequencia from "@/components/gestao/PautasFrequencia";
 import NewsletterEnvio from "@/components/gestao/NewsletterEnvio";
 import FolhaAcademica from "@/components/gestao/FolhaAcademica";
 import BibliotecaCientificaGestao from "@/components/gestao/BibliotecaCientifica";
@@ -126,7 +129,6 @@ type Section =
   | "resultados"
   | "calendario"
   | "calendario-datas"
-  | "pautas-academicas"
   | "edital"
   | "noticias"
   | "anuncios"
@@ -183,14 +185,21 @@ const NAV: NavEntry[] = [
     label: "Ano lectivo",
     icon: GraduationCap,
     children: [
-      { id: "candidaturas", label: "Candidaturas", icon: Users },
       { id: "resultados", label: "Pautas", icon: ClipboardList },
-      { id: "pautas-academicas", label: "Pautas académicas", icon: ClipboardList },
       { id: "calendario", label: "Resumo do Calendário", icon: Calendar },
       { id: "calendario-datas", label: "Calendário Académico", icon: CalendarCheck },
       { id: "edital", label: "Edital", icon: FileText },
     ],
   },
+  {
+    label: "Docente",
+    icon: GraduationCap,
+    children: [
+      { id: "docentes", label: "Docentes", icon: GraduationCap },
+      { id: "cadeiras", label: "Cadeiras", icon: BookPlus },
+    ],
+  },
+  { id: "situacao", label: "Estudante", icon: UserCheck },
   {
     label: "Publicações",
     icon: BookOpen,
@@ -223,19 +232,18 @@ const NAV: NavEntry[] = [
       { id: "documentos", label: "Documentos", icon: FileText },
     ],
   },
-  { id: "cadeiras", label: "Cadeiras", icon: BookPlus },
-  { id: "situacao", label: "Situação dos estudantes", icon: UserCheck },
   {
     label: "Contas",
     icon: Users,
     children: [
-      { id: "docentes", label: "Docentes", icon: GraduationCap },
       { id: "estudantes", label: "Estudantes", icon: Users },
       { id: "administradores", label: "Administradores", icon: ShieldCheck },
       { id: "subscritores", label: "Subscritores", icon: Mail },
     ],
   },
 ];
+
+const NAV_DIRECTOR: NavEntry[] = [{ id: "resultados", label: "Pautas", icon: ClipboardList }];
 
 function sectionLabel(section: Section): string {
   for (const entry of NAV) {
@@ -257,6 +265,10 @@ function groupOf(section: Section): NavGroup | undefined {
 
 export default function GestaoDashboard() {
   const [section, setSection] = useState<Section>("painel");
+  const [pautasTab, setPautasTab] = useState<"pautas" | "frequencia" | "candidatura">("pautas");
+  // O Director Pedagógico só tem as pautas por aprovar
+  const [director, setDirector] = useState(false);
+  const [estudantesTab, setEstudantesTab] = useState<"pedidos" | "minutas" | "situacao">("pedidos");
   const [note, setNote] = useState("");
   const [needsSchema, setNeedsSchema] = useState(false);
   const [userEmail, setUserEmail] = useState("");
@@ -336,6 +348,10 @@ export default function GestaoDashboard() {
         });
       void supabase.auth.getUser().then(({ data }) => {
         if (data.user?.email) setUserEmail(data.user.email);
+        if (data.user?.app_metadata?.esj_dp === true) {
+          setDirector(true);
+          setSection("resultados");
+        }
       });
     } catch {
       /* env em falta */
@@ -415,7 +431,7 @@ export default function GestaoDashboard() {
         </div>
 
         <nav className="flex-1 pb-4 overflow-y-auto">
-          {NAV.map((entry) => {
+          {(director ? NAV_DIRECTOR : NAV).map((entry) => {
             if (!isNavGroup(entry)) {
               const { id, label, icon: Icon } = entry;
               return (
@@ -576,7 +592,7 @@ export default function GestaoDashboard() {
               <p className="mt-0.5 text-xs text-white/60 font-medium">
                 Gestão de Contas de Estudantes · Visualize e garanta o acesso dos estudantes por curso/regime
               </p>
-            ) : section === "situacao" ? (
+            ) : section === "situacao" && estudantesTab === "situacao" ? (
               <p className="mt-0.5 text-xs text-white/60 font-medium">
                 Regularização e matrícula (Activo/Trancado/Desistiu) · o n.º nunca é reatribuído
               </p>
@@ -746,6 +762,38 @@ export default function GestaoDashboard() {
           </div>
         )}
 
+        {!director && (section === "resultados" || section === "situacao") && (
+          <div className="bg-white border-b border-navy-100 px-4 sm:px-8 pt-4">
+            <div className="flex flex-nowrap sm:gap-2 overflow-x-auto -mb-px">
+              {(section === "resultados"
+                ? [
+                    { id: "pautas", label: "Pautas", activo: pautasTab === "pautas", abrir: () => setPautasTab("pautas") },
+                    { id: "frequencia", label: "Pautas de frequência", activo: pautasTab === "frequencia", abrir: () => setPautasTab("frequencia") },
+                    { id: "candidatura", label: "Pautas de candidatura", activo: pautasTab === "candidatura", abrir: () => setPautasTab("candidatura") },
+                  ]
+                : [
+                    { id: "pedidos", label: "Pedidos", activo: estudantesTab === "pedidos", abrir: () => setEstudantesTab("pedidos") },
+                    { id: "minutas", label: "Minutas", activo: estudantesTab === "minutas", abrir: () => setEstudantesTab("minutas") },
+                    { id: "situacao", label: "Situação", activo: estudantesTab === "situacao", abrir: () => setEstudantesTab("situacao") },
+                  ]
+              ).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={t.abrir}
+                  className={`whitespace-nowrap border border-b-0 px-1 py-[5px] sm:px-5 sm:py-[7px] text-[9.5px] min-[375px]:text-[11px] sm:text-sm font-bold tracking-wide transition-colors ${
+                    t.activo
+                      ? "border-navy-100 bg-cream text-navy-900"
+                      : "border-transparent text-navy-900/55 hover:text-navy-900"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <main className={`flex-1 ${section === "painel" ? "p-4" : "px-4 sm:px-8 py-4 sm:py-5"}`}>
           {needsSchema && <SchemaInstall />}
           {section === "painel" && (
@@ -753,7 +801,10 @@ export default function GestaoDashboard() {
               onGo={(id) => {
                 setSmsBloqueado(null);
                 setFiltroEstudantesInicial(null);
-                setSection(id);
+                if (id === "candidaturas") {
+                  setPautasTab("candidatura");
+                  setSection("resultados");
+                } else setSection(id);
               }}
               userEmail={userEmail}
             />
@@ -776,8 +827,10 @@ export default function GestaoDashboard() {
           {section === "albuns" && <AlbunsGaleria />}
           {section === "calendario" && <CalendarioAcademico onAction={showNote} />}
           {section === "calendario-datas" && <CalendarioAcademicoGestao onAction={showNote} />}
-          {section === "resultados" && <ResultadosPauta onAction={showNote} />}
-          {section === "pautas-academicas" && <PautasAcademicas onAction={showNote} />}
+          {director && section === "resultados" && <PautasDirector onAction={showNote} />}
+          {!director && section === "resultados" && pautasTab === "pautas" && <PautasAcademicas onAction={showNote} />}
+          {!director && section === "resultados" && pautasTab === "frequencia" && <PautasFrequencia />}
+          {!director && section === "resultados" && pautasTab === "candidatura" && <Candidaturas />}
           {section === "noticias" && <NoticiasPainel onAction={showNote} />}
           {section === "redes" && <RedesSociais />}
           {section === "newsletter" && <NewsletterEnvio
@@ -798,8 +851,9 @@ export default function GestaoDashboard() {
           {section === "docentes" && <ContasDocentes onVerEstudantesCadeira={verEstudantesCadeira} />}
           {section === "estudantes" && <ContasEstudantes filtroInicial={filtroEstudantesInicial} />}
           {section === "administradores" && <ContasAdministradores />}
-          {section === "situacao" && <SituacaoEstudantes onAction={showNote} />}
-          {section === "candidaturas" && <Candidaturas />}
+          {section === "situacao" && estudantesTab === "pedidos" && <PedidosEstudantes />}
+          {section === "situacao" && estudantesTab === "minutas" && <MinutasGestao onAction={showNote} />}
+          {section === "situacao" && estudantesTab === "situacao" && <SituacaoEstudantes onAction={showNote} />}
           {section === "anuncios" && (
             <Anuncios
               key={smsBloqueado ? "sms-subscritores" : "sms"}
@@ -926,7 +980,7 @@ function Painel({ onGo, userEmail }: { onGo: (s: Section) => void; userEmail: st
                 // Abre já uma notícia nova, depois de o painel das notícias montar
                 setTimeout(() => document.getElementById("btn-criar-noticia")?.click(), 0);
               }}
-              className="mt-3 inline-flex h-9 items-center whitespace-nowrap bg-leaf hover:bg-crimson px-4 text-[11px] font-semibold tracking-wide text-white transition-colors"
+              className="mt-3 inline-flex h-9 items-center whitespace-nowrap bg-leaf hover:bg-crimson px-4 text-[10px] font-semibold tracking-wide text-white transition-colors"
             >
               ADICIONAR NOVA NOTÍCIA
             </button>

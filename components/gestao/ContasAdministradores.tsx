@@ -19,6 +19,7 @@ type ContaAdministrador = {
   nome: string | null;
   createdAt: string;
   souEu?: boolean;
+  director?: boolean;
 };
 
 /** Mesma regra de separarNome (lib/admissao.ts) em toda a parte — só maiusculiza o apelido para exibição aqui. */
@@ -56,6 +57,8 @@ export default function ContasAdministradores() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [processando, setProcessando] = useState(false);
+  const [director, setDirector] = useState(false);
+  const [podeDarCargo, setPodeDarCargo] = useState(false);
 
   // Formulário de edição
   const [editNome, setEditNome] = useState("");
@@ -70,15 +73,16 @@ export default function ContasAdministradores() {
   const carregar = () => {
     setCarregando(true);
     setErroConfig(false);
-    pedir<{ administradores: ContaAdministrador[] }>("/api/administradores-contas")
-      .then((r) =>
+    pedir<{ administradores: ContaAdministrador[]; podeDarCargo: boolean }>("/api/administradores-contas")
+      .then((r) => {
+        setPodeDarCargo(r.podeDarCargo);
         // Ordem alfabética (A → Z) pelo nome — igual em todas as listas do painel.
         setContas(
           [...r.administradores].sort((a, b) =>
             (a.nome || a.email || "").localeCompare(b.nome || b.email || "", "pt")
           )
-        )
-      )
+        );
+      })
       .catch((err) => {
         setContas([]);
         if (String(err.message).includes("serviço")) setErroConfig(true);
@@ -115,6 +119,7 @@ export default function ContasAdministradores() {
     setNome("");
     setEmail("");
     setPassword("");
+    setDirector(false);
     setModalCriarAberto(true);
   };
 
@@ -125,7 +130,7 @@ export default function ContasAdministradores() {
       const r = await pedir<{ actualizado?: boolean }>("/api/administradores-contas", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nome, email, password }),
+        body: JSON.stringify({ nome, email, password, director }),
       });
       setModalCriarAberto(false);
       mostrarToast(
@@ -146,6 +151,7 @@ export default function ContasAdministradores() {
     setEditNome(conta.nome || "");
     setEditEmail(conta.email || "");
     setEditPassword("");
+    setDirector(Boolean(conta.director));
   };
 
   const submeterEditar = async (e: FormEvent) => {
@@ -161,6 +167,7 @@ export default function ContasAdministradores() {
           nome: editNome,
           email: editEmail,
           password: editPassword.trim() || undefined,
+          director: podeDarCargo ? director : undefined,
         }),
       });
       mostrarToast(`Conta de ${editNome || editEmail} atualizada.`);
@@ -334,6 +341,7 @@ export default function ContasAdministradores() {
                       <UserCheck size={11} /> Ativa
                     </span>
                   )}
+                  {c.director && <span className="block mt-1 text-[11px] font-bold text-navy-900 whitespace-nowrap">Director Pedagógico</span>}
                 </div>
               );
             })}
@@ -412,6 +420,7 @@ export default function ContasAdministradores() {
                             <UserCheck size={11} /> Ativa
                           </span>
                         )}
+                        {c.director && <span className="block mt-1 text-[11px] font-bold text-navy-900 whitespace-nowrap">Director Pedagógico</span>}
                       </td>
 
                       <td className="p-2 text-left whitespace-nowrap">
@@ -520,6 +529,20 @@ export default function ContasAdministradores() {
                 />
               </div>
 
+              {podeDarCargo && (
+                <div>
+                  <label className="block text-xs font-bold text-navy-900 mb-1">Cargo</label>
+                  <select
+                    value={director ? "director" : "secretaria"}
+                    onChange={(e) => setDirector(e.target.value === "director")}
+                    className="w-full p-2 bg-cream/40 border border-navy-100 rounded text-xs text-navy-900 focus:outline-none focus:border-sky"
+                  >
+                    <option value="secretaria">Secretaria</option>
+                    <option value="director">Director Pedagógico</option>
+                  </select>
+                </div>
+              )}
+
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-navy-100">
                 <button
                   type="button"
@@ -591,6 +614,20 @@ export default function ContasAdministradores() {
                   className="w-full p-2 bg-cream/40 border border-navy-100 rounded text-xs font-mono text-navy-900 focus:outline-none focus:border-sky"
                 />
               </div>
+
+              {podeDarCargo && (
+                <div>
+                  <label className="block text-xs font-bold text-navy-900 mb-1">Cargo</label>
+                  <select
+                    value={director ? "director" : "secretaria"}
+                    onChange={(e) => setDirector(e.target.value === "director")}
+                    className="w-full p-2 bg-cream/40 border border-navy-100 rounded text-xs text-navy-900 focus:outline-none focus:border-sky"
+                  >
+                    <option value="secretaria">Secretaria</option>
+                    <option value="director">Director Pedagógico</option>
+                  </select>
+                </div>
+              )}
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-navy-100">
                 <button

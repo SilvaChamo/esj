@@ -52,7 +52,6 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
   const [nivel, setNivel] = useState<Nivel | "todos">("todos");
   const [regime, setRegime] = useState<Regime | "todos">("todos");
   const [curso, setCurso] = useState("todos");
-  const [semestre, setSemestre] = useState("todos");
   const [items, setItems] = useState<LinhaCompleta[]>([]);
   const [missing, setMissing] = useState(false);
   const [pagina, setPagina] = useState(1);
@@ -67,8 +66,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
   // reprovados/suplentes geram-se e repescam-se em Candidaturas, não aqui.
   // A pauta pública (/resultados) é que mostra todos, tal como vêm da
   // candidatura.
-  // O exame de admissão é um só por ano, antes do 1.º semestre: no 2.º não há pauta
-  const aprovados = (semestre === "2" ? [] : items).filter(
+  const aprovados = items.filter(
     (row) => classificacao(mediaFinal(Number(row.nota_portugues), Number(row.nota_historia))) === "Admitido"
   );
   // Com um curso escolhido vai directo à pauta dele; sem curso, à página de escolha
@@ -230,7 +228,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
     <div className="w-full space-y-6">
       <div className="gestao-list-card">
         {missing && <SchemaInstall />}
-        <div className="p-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="p-4 grid sm:grid-cols-3 gap-3">
           <label className="block">
             <span className="block text-xs font-bold text-navy-900 mb-1">Nível</span>
             <select
@@ -272,29 +270,12 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
               ))}
             </select>
           </label>
-          <label className="block">
-            <span className="block text-xs font-bold text-navy-900 mb-1">Semestre</span>
-            <select
-              className="esj-field"
-              value={semestre}
-              onChange={(e) => {
-                setSemestre(e.target.value);
-                setPagina(1);
-              }}
-            >
-              <option value="todos">Todos os semestres</option>
-              <option value="1">1º Semestre</option>
-              <option value="2">2º Semestre</option>
-            </select>
-          </label>
         </div>
       </div>
 
       {aprovados.length === 0 ? (
         <div className="bg-white border border-navy-100 px-5 py-8 text-center text-navy-900/50 text-xs">
-          {semestre === "2"
-            ? "Não há exame de admissão no 2º semestre"
-            : "Ainda não há admitidos com este filtro — lance resultados em Candidaturas"}
+          Ainda não há admitidos com este filtro — lance resultados em Candidaturas
         </div>
       ) : (
         <>
