@@ -62,6 +62,7 @@ import {
   codigoCurso,
   corResultado,
   cursoPorTitulo,
+  CURSOS_POR_NIVEL,
   mediaFinal,
   separarNome,
 } from "@/lib/admissao";
@@ -1830,7 +1831,9 @@ function Candidaturas() {
   // (o que vem na candidatura), mas o selector mostra o nome por extenso
   // ("Publicidade e Marketing"), sem o prefixo "Licenciatura em".
   const [cursoSelecionado, setCursoSelecionado] = useState("todos");
-  const cursosDisponiveis = Array.from(new Set(items.map((c) => c.curso).filter(Boolean)))
+  const cursosDisponiveis = Array.from(
+    new Set([...CURSOS_POR_NIVEL.Licenciatura.map((c) => c.titulo), ...items.map((c) => c.curso).filter(Boolean)])
+  )
     .map((titulo) => ({ titulo, nome: cursoPorTitulo(titulo)?.nome || titulo }))
     .sort((a, b) => a.nome.localeCompare(b.nome, "pt"));
   const cursoSelecionadoLabel =
