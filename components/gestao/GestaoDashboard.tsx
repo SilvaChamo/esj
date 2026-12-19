@@ -1,6 +1,7 @@
 "use client";
 
 import CalendarioPublico, { contarPalavras } from "@/components/CalendarioPublico";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { CSSProperties, FormEvent, KeyboardEvent, useEffect, useState } from "react";
@@ -44,8 +45,8 @@ import {
   Video,
   LogOut,
   X,
-} from "lucide-react";
   Search,
+} from "lucide-react";
 import {
   DEFAULT_CALENDARIO,
   loadCalendario,
@@ -100,29 +101,31 @@ import {
 import { destEhSubscritores, segmentosSms, telemoveisDeContactos, telemoveisUnicos } from "@/lib/sms";
 import { videoEmbedSrc } from "@/lib/videos";
 import { tipoFicheiroEdital } from "@/lib/editais";
-import SchemaInstall from "@/components/gestao/SchemaInstall";
-import Galeria from "@/components/gestao/Galeria";
-import AlbunsGaleria from "@/components/gestao/AlbunsGaleria";
-import ImageSelector from "@/components/gestao/ImageSelector";
-import RedesSociais from "@/components/gestao/noticias/RedesSociais";
-import NoticiasPainel from "@/components/gestao/noticias/NoticiasPainel";
-import Documentos from "@/components/gestao/Documentos";
-import EventosEsjGestao from "@/components/gestao/EventosEsjGestao";
-import ContasDocentes from "@/components/gestao/ContasDocentes";
-import ContasEstudantes from "@/components/gestao/ContasEstudantes";
-import ContasAdministradores from "@/components/gestao/ContasAdministradores";
-import Cadeiras from "@/components/gestao/Cadeiras";
-import SituacaoEstudantes from "@/components/gestao/SituacaoEstudantes";
-import PautasDirector from "@/components/gestao/PautasDirector";
-import MinutasGestao from "@/components/gestao/MinutasGestao";
-import PedidosEstudantes from "@/components/gestao/PedidosEstudantes";
-import CalendarioAcademicoGestao from "@/components/gestao/CalendarioAcademicoGestao";
-import PautasAcademicas from "@/components/gestao/PautasAcademicas";
-import PautasFrequencia from "@/components/gestao/PautasFrequencia";
-import NewsletterEnvio from "@/components/gestao/NewsletterEnvio";
-import FolhaAcademica from "@/components/gestao/FolhaAcademica";
-import BibliotecaCientificaGestao from "@/components/gestao/BibliotecaCientifica";
 import type { CursoBibliotecaCodigo } from "@/lib/producao-cientifica";
+
+// Cada secção do painel só é descarregada quando se abre
+const SchemaInstall = dynamic(() => import("@/components/gestao/SchemaInstall"));
+const Galeria = dynamic(() => import("@/components/gestao/Galeria"));
+const AlbunsGaleria = dynamic(() => import("@/components/gestao/AlbunsGaleria"));
+const ImageSelector = dynamic(() => import("@/components/gestao/ImageSelector"));
+const RedesSociais = dynamic(() => import("@/components/gestao/noticias/RedesSociais"));
+const NoticiasPainel = dynamic(() => import("@/components/gestao/noticias/NoticiasPainel"));
+const Documentos = dynamic(() => import("@/components/gestao/Documentos"));
+const EventosEsjGestao = dynamic(() => import("@/components/gestao/EventosEsjGestao"));
+const ContasDocentes = dynamic(() => import("@/components/gestao/ContasDocentes"));
+const ContasEstudantes = dynamic(() => import("@/components/gestao/ContasEstudantes"));
+const ContasAdministradores = dynamic(() => import("@/components/gestao/ContasAdministradores"));
+const Cadeiras = dynamic(() => import("@/components/gestao/Cadeiras"));
+const SituacaoEstudantes = dynamic(() => import("@/components/gestao/SituacaoEstudantes"));
+const PautasDirector = dynamic(() => import("@/components/gestao/PautasDirector"));
+const MinutasGestao = dynamic(() => import("@/components/gestao/MinutasGestao"));
+const PedidosEstudantes = dynamic(() => import("@/components/gestao/PedidosEstudantes"));
+const CalendarioAcademicoGestao = dynamic(() => import("@/components/gestao/CalendarioAcademicoGestao"));
+const PautasAcademicas = dynamic(() => import("@/components/gestao/PautasAcademicas"));
+const PautasFrequencia = dynamic(() => import("@/components/gestao/PautasFrequencia"));
+const NewsletterEnvio = dynamic(() => import("@/components/gestao/NewsletterEnvio"));
+const FolhaAcademica = dynamic(() => import("@/components/gestao/FolhaAcademica"));
+const BibliotecaCientificaGestao = dynamic(() => import("@/components/gestao/BibliotecaCientifica"));
 
 type Section =
   | "painel"
@@ -270,10 +273,10 @@ export default function GestaoDashboard() {
   // O Director Pedagógico só tem as pautas por aprovar
   const [director, setDirector] = useState(false);
   const [estudantesTab, setEstudantesTab] = useState<"pedidos" | "minutas" | "situacao">("pedidos");
+  const [pesquisaSituacao, setPesquisaSituacao] = useState("");
   const [note, setNote] = useState("");
   const [needsSchema, setNeedsSchema] = useState(false);
   const [userEmail, setUserEmail] = useState("");
-  const [pesquisaSituacao, setPesquisaSituacao] = useState("");
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [isCollapsed, setIsCollapsed] = useState(false);
   // Largura da barra lateral: arrasta-se pela borda direita e fica guardada.
@@ -585,7 +588,7 @@ export default function GestaoDashboard() {
           isCollapsed ? "lg:ml-20" : "lg:ml-[var(--lateral)]"
         }`}
       >
-        <header className="sticky top-0 z-30 min-h-[64px] lg:h-16 bg-navy-900 text-white border-b border-white/10 px-4 sm:px-8 py-2 flex items-center justify-between gap-4 shadow-sm">
+        <header className="sticky top-0 z-30 min-h-[64px] lg:h-16 bg-navy-900 text-white border-b border-white/10 px-4 sm:px-5 py-2 flex items-center justify-between gap-4 shadow-sm">
           <div>
             <h1 className="font-serif text-lg lg:text-xl font-bold text-white">
               {sectionLabel(section)}
@@ -737,8 +740,8 @@ export default function GestaoDashboard() {
         </header>
 
         {section === "eventos" && (
-          <div className="bg-white border-b border-navy-100 px-4 sm:px-8">
-            <div className="flex flex-wrap">
+          <div className="bg-white border-b border-navy-100 px-4 sm:px-5 pt-4">
+            <div className="flex flex-nowrap sm:gap-2 overflow-x-auto -mb-px">
               {(
                 [
                   { id: "conferencia" as const, label: "Conferência" },
@@ -751,11 +754,7 @@ export default function GestaoDashboard() {
                   key={t.id}
                   type="button"
                   onClick={() => setEventosTab(t.id)}
-                  className={`relative -mb-px px-4 py-2.5 text-sm font-bold tracking-wide transition-colors ${
-                    eventosTab === t.id
-                      ? "z-10 text-navy-900 border-b-2 border-sky"
-                      : "text-navy-900/55 hover:text-navy-900"
-                  }`}
+                  className={`esj-separador ${eventosTab === t.id ? "esj-separador-activo" : ""}`}
                 >
                   {t.label}
                 </button>
@@ -783,11 +782,12 @@ export default function GestaoDashboard() {
                   key={t.id}
                   type="button"
                   onClick={t.abrir}
-                  className={`whitespace-nowrap border border-b-0 px-1 py-[5px] sm:px-5 sm:py-[7px] text-[9.5px] min-[375px]:text-[11px] sm:text-sm font-bold tracking-wide transition-colors ${
-                    t.activo
-                      ? "border-navy-100 bg-cream text-navy-900"
-                      : "border-transparent text-navy-900/55 hover:text-navy-900"
-                  }`}
+                  className={`esj-separador ${t.activo ? "esj-separador-activo" : ""}`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
             {section === "situacao" && estudantesTab === "situacao" && (
               <label className="order-first sm:order-none mb-2 flex h-[35px] w-full sm:w-96 items-center gap-2 border border-navy-100 bg-white px-3">
                 <Search size={16} className="shrink-0 text-navy-900/40" />
@@ -800,15 +800,10 @@ export default function GestaoDashboard() {
                 />
               </label>
             )}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
           </div>
         )}
 
-        <main className={`flex-1 ${section === "painel" ? "p-4" : "px-4 sm:px-8 py-4 sm:py-5"}`}>
+        <main className="flex-1 p-4 sm:p-5">
           {needsSchema && <SchemaInstall />}
           {section === "painel" && (
             <Painel

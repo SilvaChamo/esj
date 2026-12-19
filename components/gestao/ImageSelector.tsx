@@ -163,14 +163,12 @@ export default function ImageSelector({
         </button>
       </div>
 
-      <div className="flex border-b border-[#ccd0d4] bg-white shrink-0">
+      <div className="flex border-b border-navy-100 bg-white px-4 pt-2 shrink-0">
         <button
           type="button"
           disabled={uploading}
           onClick={() => setTab("upload")}
-          className={`px-6 py-3 text-[13px] font-medium transition-all disabled:opacity-50 ${
-            tab === "upload" ? "border-b-2 border-[#2271b1] text-[#2271b1]" : "text-[#50575e] hover:text-[#2271b1]"
-          }`}
+          className={`esj-separador disabled:opacity-50 ${tab === "upload" ? "esj-separador-activo" : ""}`}
         >
           Carregar do computador
         </button>
@@ -178,9 +176,7 @@ export default function ImageSelector({
           type="button"
           disabled={uploading}
           onClick={() => setTab("galeria")}
-          className={`px-6 py-3 text-[13px] font-medium transition-all disabled:opacity-50 ${
-            tab === "galeria" ? "border-b-2 border-[#2271b1] text-[#2271b1]" : "text-[#50575e] hover:text-[#2271b1]"
-          }`}
+          className={`esj-separador disabled:opacity-50 ${tab === "galeria" ? "esj-separador-activo" : ""}`}
         >
           {rotuloBiblioteca}
         </button>

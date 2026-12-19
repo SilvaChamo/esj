@@ -472,11 +472,11 @@ export default function AlbunsGaleria() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-5">
           {albuns.map((album) => (
             <AlbumCard
+              tituloPainel
               key={album.slug}
               album={album}
               onClick={() => void abrirVer(album)}
               imagemNativa
-              tituloPainel
               actions={
                 <>
                   <button

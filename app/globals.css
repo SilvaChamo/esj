@@ -454,12 +454,12 @@ select:not(.appearance-none):not([multiple]) {
   font-size: 13px;
 }
 
-/* Painel de notícias (igual ao dos jornais): cantos rectos e cores da ESJ */
+/* Cantos rectos em todo o site (só os círculos ficam); o painel de notícias tem ainda as cores da ESJ */
 .ec-admin {
   --cor-principal: #159bdb;
   --cor-escura: #0c1d3b;
 }
-.ec-admin [class*="rounded"]:not([class*="rounded-full"]),
+[class*="rounded"]:not([class*="rounded-full"]),
 .ec-admin button[class*="rounded-full"] {
   border-radius: 0 !important;
 }
@@ -476,3 +476,29 @@ table.pauta-tabela td { white-space: nowrap; }
 @media (max-width: 1023px) {
   table.pauta-tabela thead th { font-size: 13px; }
 }
+
+/* Portal do estudante no computador: a composição do ecrã grande (1600px) encolhe com a janela; telemóvel e tablet ficam como estão */
+@media (min-width: 1024px) {
+  .lateral-portal h1 { font-size: clamp(12px, 1vw, 16px); }
+  .lateral-portal h1 + p { font-size: clamp(9px, 0.6875vw, 11px); }
+  .lateral-portal nav button { font-size: clamp(11px, 0.875vw, 14px); padding-top: clamp(5px, 0.45vw, 8px); padding-bottom: clamp(5px, 0.45vw, 8px); }
+  .lateral-portal nav button.text-xs,
+  .lateral-portal nav div div button { font-size: clamp(10px, 0.75vw, 12px); }
+  .lateral-portal nav svg { width: clamp(16px, 1.25vw, 20px); height: auto; }
+
+  .indicadores > div { font-size: clamp(12px, 1vw, 16px); padding: 1.25em; gap: 1em; }
+  .indicadores > div > div:first-child { padding: 0.75em; }
+  .indicadores svg { width: 1.5em; height: 1.5em; }
+  .indicadores > div p { font-size: 0.6875em; line-height: 1.45; }
+  .indicadores > div p:first-child { font-size: 0.6875em; letter-spacing: normal; }
+  .indicadores > div p:nth-child(2) { font-size: 1.5em; line-height: 1.35; }
+  .indicadores > div p:nth-child(2) span { font-size: 0.5em; }
+}
+
+/* Separadores: um só modelo em todo o site (o das Pautas). O activo leva a cor do fundo que está por baixo */
+.esj-separador {
+  @apply -mb-px whitespace-nowrap border border-b-0 border-transparent px-1 py-[5px] sm:px-5 sm:py-[7px] text-[9.5px] min-[375px]:text-[11px] sm:text-sm font-bold tracking-wide text-navy-900/55 transition-colors;
+}
+.esj-separador:hover { @apply text-navy-900; }
+.esj-separador-activo { @apply border-navy-100 bg-cream text-navy-900; }
+.esj-separador-activo.sobre-branco { @apply bg-white; }

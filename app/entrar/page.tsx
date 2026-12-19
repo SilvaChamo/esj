@@ -247,7 +247,7 @@ export default function EntrarPage() {
           </p>
 
           {/* Abas Entrar / Inscrever-se */}
-          <div className="mt-6 flex border-b border-navy-100">
+          <div className="mt-6 flex border-b border-navy-100 pt-1">
             <button
               type="button"
               onClick={() => {
@@ -255,11 +255,7 @@ export default function EntrarPage() {
                 setError("");
                 setInfo("");
               }}
-              className={`flex-1 py-3 text-xs font-bold tracking-wide transition-colors ${
-                modo === "entrar"
-                  ? "border-b-2 border-sky text-navy-900"
-                  : "text-navy-900/50 hover:text-navy-900"
-              }`}
+              className={`esj-separador flex-1 ${modo === "entrar" ? "esj-separador-activo" : ""}`}
             >
               ENTRAR
             </button>
@@ -270,11 +266,7 @@ export default function EntrarPage() {
                 setError("");
                 setInfo("");
               }}
-              className={`flex-1 py-3 text-xs font-bold tracking-wide transition-colors ${
-                modo === "registo"
-                  ? "border-b-2 border-sky text-navy-900"
-                  : "text-navy-900/50 hover:text-navy-900"
-              }`}
+              className={`esj-separador flex-1 ${modo === "registo" ? "esj-separador-activo" : ""}`}
             >
               REGISTE-SE
             </button>

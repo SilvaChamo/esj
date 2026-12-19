@@ -16,7 +16,7 @@ type Props = {
   actions?: ReactNode;
   /** Imagem via <img> no painel (sem next/image). */
   imagemNativa?: boolean;
-  /** Título maior no painel; nas páginas públicas fica mais pequeno. */
+  /** No painel o título encolhe com a janela, para caber numa linha. */
   tituloPainel?: boolean;
 };
 
@@ -74,7 +74,7 @@ export default function AlbumCard({
       <div className="absolute inset-0 flex flex-col justify-end p-5 md:p-6 transition-opacity duration-500 ease-out group-hover:opacity-0 group-hover:pointer-events-none">
         <h2
           className={`font-serif font-bold text-white leading-snug line-clamp-2 ${
-            tituloPainel ? "text-xl md:text-2xl" : "text-base md:text-lg"
+            tituloPainel ? "text-[clamp(16px,1.25vw,18px)]" : "text-base md:text-lg"
           }`}
         >
           {album.title}

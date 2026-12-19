@@ -84,13 +84,13 @@ export const DOC_SECOES: DocSecao[] = [
   {
     id: "minutas",
     label: "Minutas",
-    description: "Formulários para pedidos à Secretaria Académica.",
+    description: "Formulários para pedidos à Secretaria Académica",
     items: MINUTAS,
   },
   {
     id: "regulamentos",
     label: "Regulamentos",
-    description: "Normas e regulamentos da vida académica na ESJ.",
+    description: "Normas e regulamentos da vida académica na ESJ",
     items: REGULAMENTOS,
   },
 ];

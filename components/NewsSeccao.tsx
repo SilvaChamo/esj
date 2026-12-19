@@ -30,18 +30,14 @@ export default function NewsSeccao({
 
   return (
     <section id="noticias" className="bg-white scroll-mt-24">
-      <div className="border-t border-navy-100">
+      <div className="border-b border-navy-100 pt-2">
         <div className="mx-auto max-w-7xl px-4 flex justify-end">
           {tabs.map((t) => (
             <button
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`relative -mt-px px-6 py-2.5 text-sm font-bold tracking-wide transition-colors ${
-                tab === t.id
-                  ? "z-10 bg-cream text-navy-900 border-l border-r border-b border-navy-100"
-                  : "bg-white text-navy-900/60 hover:text-navy-900 border-t border-navy-100"
-              }`}
+              className={`esj-separador ${tab === t.id ? "esj-separador-activo sobre-branco" : ""}`}
             >
               {t.label}
             </button>

@@ -709,7 +709,7 @@ export default function DocenciaDashboard({
       {/* Conteúdo Principal do Dashboard */}
       <main className="flex-1 min-w-0 pt-16 lg:pt-0">
         {/* Barra superior de navegação interna */}
-        <header className="bg-white border-b border-navy-100 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <header className="bg-white border-b border-navy-100 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="font-serif font-bold text-lg lg:text-xl text-navy-900 leading-tight">
               {section === "materiais" && `Materiais Académicos — ${CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo || "Todos os Cursos"}`}
@@ -761,7 +761,7 @@ export default function DocenciaDashboard({
 
         {/* Instalação do Schema Supabase se necessário */}
         {needsSchema && (
-          <div className="p-6 md:p-8">
+          <div className="p-4 sm:p-5">
             <SchemaInstall
               titulo="Criar a tabela de Docência no Supabase"
               descricao="A secção de Docência requer a tabela de materiais no banco de dados."
@@ -771,7 +771,7 @@ export default function DocenciaDashboard({
         )}
 
         {!cadeirasCarregando && minhasCadeiras === null && (
-          <div className="p-6 md:p-8">
+          <div className="p-4 sm:p-5">
             <SchemaInstall
               titulo="Criar a tabela de Cadeiras de Docência no Supabase"
               descricao="Para atribuir cadeiras aos docentes e mostrar «Minhas Cadeiras» é preciso criar esta tabela."
@@ -781,7 +781,7 @@ export default function DocenciaDashboard({
         )}
 
         {(section === "notas") && pautaCadeiraAtual === null && cadeiraNotaInfo && (
-          <div className="p-6 md:p-8">
+          <div className="p-4 sm:p-5">
             <SchemaInstall
               titulo="Criar a tabela de Notas dos Estudantes no Supabase"
               descricao="Para lançar notas e alimentar a pauta do estudante é preciso criar esta tabela."
@@ -794,7 +794,7 @@ export default function DocenciaDashboard({
 
         {/* SECÇÃO: MATERIAIS ACADÉMICOS */}
         {section === "materiais" && (
-          <div className="p-6 md:p-8 space-y-6">
+          <div className="p-4 sm:p-5 space-y-6">
 
             {/* Barra de Pesquisa */}
             <div className="relative">
@@ -917,7 +917,7 @@ export default function DocenciaDashboard({
 
         {/* SECÇÃO: MINHAS CADEIRAS */}
         {section === "cadeiras" && (
-          <div className="p-6 md:p-8 space-y-8">
+          <div className="p-4 sm:p-5 space-y-8">
             {souSuperAdmin && (
               <div className="p-4 bg-sky/10 border border-sky/30 rounded text-xs font-semibold text-navy-900">
                 Como administrador, tem acesso a todos os cursos e cadeiras, independentemente de atribuição.
@@ -975,14 +975,14 @@ export default function DocenciaDashboard({
 
         {/* A pauta de admissão é do exame, não de uma cadeira */}
         {section === "notas" && tipoPautaSel === "admissao" && (
-          <div className="p-6 md:p-8 space-y-6">
+          <div className="p-4 sm:p-5 space-y-6">
             <PautaAdmissaoDocente />
           </div>
         )}
 
         {/* SECÇÃO: LANÇAR NOTAS */}
         {section === "notas" && tipoPautaSel !== "admissao" && (
-          <div className="p-6 md:p-8 space-y-6">
+          <div className="p-4 sm:p-5 space-y-6">
             {(!minhasCadeiras || minhasCadeiras.length === 0) && !souSuperAdmin ? (
               <div className="bg-white border border-navy-100 p-12 text-center">
                 <ClipboardList size={36} className="mx-auto text-navy-900/30 mb-3" />
@@ -1047,7 +1047,7 @@ export default function DocenciaDashboard({
 
         {/* SECÇÃO: PUBLICAR NOVO MATERIAL */}
         {section === "partilhar" && (
-          <div className="p-6 md:p-8">
+          <div className="p-4 sm:p-5">
             <div className="bg-white border border-navy-100 rounded-lg p-6 md:p-8 shadow-sm space-y-6">
               <div>
                 <h3 className="font-serif font-bold text-lg text-navy-900">
@@ -1178,7 +1178,7 @@ export default function DocenciaDashboard({
 
         {/* SECÇÃO: GERIR FICHEIROS */}
         {section === "gerir" && (
-          <div className="p-6 md:p-8 space-y-6">
+          <div className="p-4 sm:p-5 space-y-6">
             <div className="bg-white border border-navy-100 rounded-lg p-6 shadow-sm">
               <h3 className="font-serif font-bold text-lg text-navy-900 mb-4">
                 Todos os Ficheiros Publicados ({materiais?.length ?? 0})

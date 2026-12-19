@@ -594,7 +594,7 @@ export default function EstudanteDashboard({
 
       {/* Sidebar de Navegação para Estudantes */}
       <aside
-        className={`fixed inset-y-0 left-0 z-[80] lg:z-30 lg:static bg-navy-900 text-white shrink-0 flex flex-col transition-all duration-300 transform ${isSidebarCollapsed ? "lg:w-20" : "lg:w-[260px]"
+        className={`lateral-portal fixed inset-y-0 left-0 z-[80] lg:z-30 lg:static bg-navy-900 text-white shrink-0 flex flex-col transition-all duration-300 transform ${isSidebarCollapsed ? "lg:w-20" : "lg:w-[260px]"
           } ${isMobileMenuOpen ? "translate-x-0 w-[260px]" : "-translate-x-full lg:translate-x-0"}`}
       >
         {/* Topo da Sidebar */}
@@ -814,7 +814,7 @@ export default function EstudanteDashboard({
       {/* Conteúdo Principal do Dashboard do Estudante */}
       <main className="flex-1 min-w-0 pt-16 lg:pt-0">
         {/* Barra Superior */}
-        <header className="bg-white border-b border-navy-100 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <header className="bg-white border-b border-navy-100 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="font-serif font-[800] text-lg md:text-xl lg:text-2xl text-navy-900 tracking-tight" style={{ fontWeight: 800 }}>
               {section === "conta" && "DASHBOARD"}
@@ -856,7 +856,7 @@ export default function EstudanteDashboard({
 
         {/* SECÇÃO: MINHA CONTA E SITUAÇÃO ACADÉMICA */}
         {section === "conta" && (
-          <div className="p-6 md:p-8 space-y-8">
+          <div className="p-4 sm:p-5 space-y-8">
             {/* Cartão do Perfil do Estudante */}
             {(() => {
               const isRegularizado = perfil?.regularizado !== false;
@@ -908,7 +908,7 @@ export default function EstudanteDashboard({
               const finais = notas.filter((n) => n.publicado && n.mediaFinal != null).map((n) => Number(n.mediaFinal));
               const media = finais.length ? finais.reduce((a, b) => a + b, 0) / finais.length : null;
               return (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="indicadores grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="bg-white p-5 rounded-lg border border-navy-100 shadow-sm flex items-center gap-4">
                 <div className="p-3 bg-leaf/10 text-leaf rounded-lg shrink-0">
                   <CheckCircle2 size={24} />
@@ -1376,7 +1376,7 @@ export default function EstudanteDashboard({
 
         {/* SECÇÃO: CONFIGURAÇÕES DA CONTA & SEGURANÇA */}
         {section === "configuracoes" && (
-          <div className="p-6 md:p-8 space-y-6 w-full">
+          <div className="p-4 sm:p-5 space-y-6">
             {/* Cabeçalho do perfil */}
             <div className="bg-gradient-to-r from-navy-900 via-navy-800 to-navy-900 rounded-xl p-6 sm:p-8 text-white shadow-md border border-navy-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
               <div className="flex items-center gap-5">
@@ -1633,7 +1633,7 @@ export default function EstudanteDashboard({
 
         {/* SECÇÃO: MATERIAL DE ESTUDO POR CURSO */}
         {(section.startsWith("curso-") || section === "materiais") && (
-          <div className="p-6 md:p-8 space-y-6">
+          <div className="p-4 sm:p-5 space-y-6">
 
             {/* Barra de Pesquisa */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
@@ -1772,7 +1772,7 @@ export default function EstudanteDashboard({
 
         {/* SECÇÃO: CADEIRAS & DOCENTES LECCIONADORES */}
         {section === "cadeiras" && (
-          <div className="p-6 md:p-8 space-y-6 max-w-5xl">
+          <div className="p-4 sm:p-5 space-y-6">
             <div className="bg-white border border-navy-100 rounded-lg p-6 shadow-sm">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>
@@ -1856,7 +1856,7 @@ export default function EstudanteDashboard({
 
         {/* SECÇÃO: PAUTAS ELETRÓNICAS E RESULTADOS */}
         {section === "pautas" && (
-          <div className="p-6 md:p-8 space-y-6 max-w-5xl">
+          <div className="p-4 sm:p-5 space-y-6">
             <div className="bg-white border border-navy-100 rounded-lg p-6 shadow-sm">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div className="flex-1 min-w-0">
@@ -2001,7 +2001,7 @@ export default function EstudanteDashboard({
 
         {/* SECÇÃO: CALENDÁRIO ACADÉMICO DETALHADO */}
         {section === "calendario" && (
-          <div className="p-6 md:p-8 space-y-6 max-w-5xl">
+          <div className="p-4 sm:p-5 space-y-6">
             <div className="bg-white border border-navy-100 rounded-lg p-6 shadow-sm">
               <h3 className="font-serif font-bold text-lg lg:text-xl text-navy-900 mb-1">
                 Calendário Académico Oficial {calendario.anoLectivo}
@@ -2045,7 +2045,7 @@ export default function EstudanteDashboard({
 
         {/* SECÇÃO: DOCUMENTOS — MINUTAS & REQUERIMENTOS */}
         {(section === "doc-minutas" || section === "doc-requerimentos") && (
-          <div className="p-6 md:p-8 space-y-6 max-w-4xl">
+          <div className="p-4 sm:p-5 space-y-6">
             {section === "doc-minutas" && <MinutasEstudante key={minutaPedida} inicial={minutaPedida} />}
             <div className="bg-white border border-navy-100 rounded-lg p-6 shadow-sm">
               <h3 className="font-serif font-bold text-lg lg:text-xl text-navy-900 mb-2">
