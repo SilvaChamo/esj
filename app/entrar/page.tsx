@@ -99,11 +99,10 @@ export default function EntrarPage() {
       });
       if (authError) throw authError;
 
-      if (eSuperAdmin(data.user)) {
-        router.push("/gestao");
-      } else if (eDocente(data.user)) {
-        router.push("/docencia");
-      } else {
+      let destino = "/gestao";
+      if (!eSuperAdmin(data.user) && eDocente(data.user)) {
+        destino = "/docencia";
+      } else if (!eSuperAdmin(data.user)) {
         // Quem confirmou o e-mail depois do registo ainda não tem pedido feito.
         if (!data.user.app_metadata?.esj_numero_estudante) {
           await pedirLigacaoDaConta(data.user.user_metadata ?? {});
@@ -112,15 +111,15 @@ export default function EntrarPage() {
         const params = new URLSearchParams(window.location.search);
         const next = params.get("next");
         const minuta = params.get("minuta");
-        router.push(next?.startsWith("/pautas/") ? next : minuta ? `/estudantes?minuta=${encodeURIComponent(minuta)}` : "/estudantes");
+        destino = next?.startsWith("/pautas/") ? next : minuta ? `/estudantes?minuta=${encodeURIComponent(minuta)}` : "/estudantes";
       }
-      router.refresh();
+      // Navegação completa: o router guardava o redireccionamento de antes da sessão e voltava ao login
+      window.location.assign(destino);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Não foi possível entrar.";
       setError(
         message.includes("Invalid login") ? "Correio ou palavra-passe incorrectos." : message
       );
-    } finally {
       setBusy(false);
     }
   };
