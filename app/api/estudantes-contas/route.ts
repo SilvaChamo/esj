@@ -224,6 +224,10 @@ export async function POST(request: Request) {
       if (erroContas) return NextResponse.json({ error: erroContas.message }, { status: 400 });
       const conta = contas.users.find((u) => u.email?.toLowerCase() === emailInput.toLowerCase());
       if (!conta) return NextResponse.json({ error: createErr.message }, { status: 400 });
+      // Sem e-mail confirmado não há prova de que a conta é do candidato
+      if (!conta.email_confirmed_at) {
+        return NextResponse.json({ error: "Já existe uma conta com este e-mail por confirmar" }, { status: 400 });
+      }
       const { error: erroLigar } = await admin.auth.admin.updateUserById(conta.id, {
         app_metadata: {
           ...conta.app_metadata,
