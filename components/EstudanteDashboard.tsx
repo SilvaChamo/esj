@@ -1275,14 +1275,18 @@ export default function EstudanteDashboard({
                                     ? "text-crimson"
                                     : isFrequencia
                                     ? "text-sky"
-                                    : "text-leaf"
+                                    : isAprovado
+                                    ? "text-leaf"
+                                    : "text-navy-900/40"
                                 }`}
                               >
                                 {isAprovado
                                   ? "Passada"
                                   : isFrequencia
                                   ? "A Decorrer"
-                                  : "Chumbada"}
+                                  : isReprovado
+                                  ? "Chumbada"
+                                  : "—"}
                               </td>
                             </tr>
 
