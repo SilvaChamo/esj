@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase-env";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { criadaPelaEsj, eContaEsj, eliminarContaEsj } from "@/lib/contas-esj";
 import { eSuperAdmin } from "@/lib/gestao-auth";
 import { randomBytes } from "crypto";
 import { enviarUmEmail, htmlContaEstudante, siteUrl } from "@/lib/email";
@@ -78,8 +79,8 @@ export async function GET(request: Request) {
   }
 
   const authUsersMap = new Map<string, { id: string; email: string }>();
-  for (const u of authData.users || []) {
-    const num = u.user_metadata?.numero_estudante || u.user_metadata?.numeroEstudante;
+  for (const u of (authData.users || []).filter((x) => eContaEsj(x))) {
+    const num = u.app_metadata?.esj_numero_estudante;
     if (num) {
       authUsersMap.set(String(num).trim().toUpperCase(), { id: u.id, email: u.email || "" });
     }
@@ -191,13 +192,19 @@ export async function POST(request: Request) {
     // correr), tenta outra vez sem ela em vez de falhar a criação da conta.
     if (turmaUpsertErr && candidaturaProtocolo) {
       delete turmaUpsert.candidatura_protocolo;
-      await admin.from("turma_estudantes").upsert(turmaUpsert, { onConflict: "numero_estudante,curso" });
+      const { error: erroTurma } = await admin
+        .from("turma_estudantes")
+        .upsert(turmaUpsert, { onConflict: "numero_estudante,curso" });
+      if (erroTurma) return NextResponse.json({ error: erroTurma.message }, { status: 400 });
+    } else if (turmaUpsertErr) {
+      return NextResponse.json({ error: turmaUpsertErr.message }, { status: 400 });
     }
 
     const { data: userCreated, error: createErr } = await admin.auth.admin.createUser({
       email: emailInput,
       password: passwordTemporaria,
       email_confirm: true,
+      app_metadata: { esj_role: "estudante", esj_numero_estudante: numeroEstudante, esj_criada: true },
       user_metadata: {
         role: "estudante",
         full_name: nome,
@@ -208,6 +215,24 @@ export async function POST(request: Request) {
 
     if (createErr && !/already.*registered|already.*exists/i.test(createErr.message)) {
       return NextResponse.json({ error: createErr.message }, { status: 400 });
+    }
+
+    // As contas são partilhadas com os outros sites: se o e-mail já tem conta,
+    // liga-se essa ao número de estudante, sem mexer na password
+    if (createErr) {
+      const { data: contas, error: erroContas } = await admin.auth.admin.listUsers({ perPage: 1000 });
+      if (erroContas) return NextResponse.json({ error: erroContas.message }, { status: 400 });
+      const conta = contas.users.find((u) => u.email?.toLowerCase() === emailInput.toLowerCase());
+      if (!conta) return NextResponse.json({ error: createErr.message }, { status: 400 });
+      const { error: erroLigar } = await admin.auth.admin.updateUserById(conta.id, {
+        app_metadata: {
+          ...conta.app_metadata,
+          esj_numero_estudante: numeroEstudante,
+          // Nunca rebaixa quem já é da equipa
+          esj_role: conta.app_metadata?.esj_role || "estudante",
+        },
+      });
+      if (erroLigar) return NextResponse.json({ error: erroLigar.message }, { status: 400 });
     }
 
     // Em vez de mostrar a senha num cartão no painel, envia-se por e-mail
@@ -295,9 +320,7 @@ export async function PUT(request: Request) {
   // 2. Atualizar no Auth se existir utilizador
   const { data: authData } = await admin.auth.admin.listUsers({ perPage: 1000 });
   const authUser = (authData?.users || []).find(
-    (u) =>
-      u.user_metadata?.numero_estudante === numeroEstudante ||
-      u.user_metadata?.numeroEstudante === numeroEstudante
+    (u) => eContaEsj(u, "estudante") && u.app_metadata?.esj_numero_estudante === numeroEstudante
   );
 
   let aviso: string | null = null;
@@ -315,14 +338,14 @@ export async function PUT(request: Request) {
         curso,
       },
     };
-    if (email && email.includes("@")) {
+    if (email && email.includes("@") && criadaPelaEsj(authUser)) {
       updatePayload.email = email;
       // Sem isto, o Supabase pode deixar o e-mail antigo activo à espera que
       // o estudante confirme o novo por link — o admin vê "gravado" mas nada
       // muda. Uma correcção feita pela secretaria deve aplicar-se já.
       updatePayload.email_confirm = true;
     }
-    if (password && password.length >= 6) {
+    if (password && password.length >= 6 && criadaPelaEsj(authUser)) {
       updatePayload.password = password;
     }
     const { error: updateErr } = await admin.auth.admin.updateUserById(authUser.id, updatePayload);
@@ -370,12 +393,12 @@ export async function DELETE(request: Request) {
   // 2. Eliminar do Supabase Auth
   const { data: authData } = await admin.auth.admin.listUsers({ perPage: 1000 });
   const authUsersToDelete = (authData?.users || []).filter((u) => {
-    const num = u.user_metadata?.numero_estudante || u.user_metadata?.numeroEstudante;
-    return num && numeros.includes(String(num));
+    const num = u.app_metadata?.esj_numero_estudante;
+    return eContaEsj(u, "estudante") && num && numeros.includes(String(num));
   });
 
   for (const u of authUsersToDelete) {
-    await admin.auth.admin.deleteUser(u.id);
+    await eliminarContaEsj(admin, u);
   }
 
   return NextResponse.json({ ok: true, eliminados: numeros.length });
