@@ -57,6 +57,7 @@ export default function EventosEsjGestao({
   const [loading, setLoading] = useState(true);
   const [missing, setMissing] = useState(false);
   const [modo, setModo] = useState<Modo>("lista");
+  const [aba, setAba] = useState<"eventos" | "inscritos">("eventos");
   const [editarId, setEditarId] = useState<string | null>(null);
   const [form, setForm] = useState<EventoInput>(() => emptyForm(tipo));
   const [programaTexto, setProgramaTexto] = useState("");
@@ -454,7 +455,20 @@ export default function EventosEsjGestao({
       <button type="button" id="eventos-esj-adicionar" hidden onClick={abrirNovo} />
       {missing && <SchemaInstall />}
 
-      {loading ? (
+      <div className="flex border-b border-navy-100">
+        {(["eventos", "inscritos"] as const).map((a) => (
+          <button
+            key={a}
+            type="button"
+            onClick={() => setAba(a)}
+            className={`esj-separador ${aba === a ? "esj-separador-activo" : ""}`}
+          >
+            {a === "eventos" ? "Eventos" : "Inscritos"}
+          </button>
+        ))}
+      </div>
+
+      {aba === "inscritos" ? null : loading ? (
         <p className="text-sm text-navy-900/50">A carregar…</p>
       ) : lista.length === 0 ? (
         <div className="bg-white border border-navy-100 px-6 py-12 text-center text-sm text-navy-900/55">
@@ -464,7 +478,7 @@ export default function EventosEsjGestao({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {lista.map((e) => (
             <article key={e.id} className="bg-white border border-navy-100 overflow-hidden flex flex-col">
-              <div className="relative aspect-[3/4] bg-cream">
+              <div className="relative aspect-[3/2] bg-cream">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={e.cartaz_url} alt="" className="absolute inset-0 w-full h-full object-cover" />
                 {!e.publicado && (
@@ -502,8 +516,7 @@ export default function EventosEsjGestao({
         </div>
       )}
 
-      <h3 className="pt-4 font-serif text-lg md:text-xl lg:text-2xl font-bold text-navy-900">Inscrições</h3>
-      {!inscricoes?.length ? (
+      {aba === "eventos" ? null : !inscricoes?.length ? (
         <div className="bg-white border border-navy-100 px-6 py-8 text-center text-sm text-navy-900/55">
           {inscricoes ? "Ainda sem inscrições" : "Não foi possível ler as inscrições"}
         </div>
