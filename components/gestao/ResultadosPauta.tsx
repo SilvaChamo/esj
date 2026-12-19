@@ -402,7 +402,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
                         <button
                           type="button"
                           onClick={() => void alternarPublicado(row)}
-                          className={`esj-btn-hover px-2 py-0.5 rounded font-semibold text-[11px] ${
+                          className={`px-2 py-0.5 rounded font-semibold text-[11px] ${
                             row.publicado ? "text-sky bg-sky/10" : "text-navy-900/50 bg-navy-100"
                           }`}
                         >
