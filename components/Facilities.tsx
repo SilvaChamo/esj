@@ -4,28 +4,28 @@ import { ChevronRight } from "lucide-react";
 
 const facilities = [
   {
-    image: "/televisao.jpeg",
+    image: "/televisao.webp",
     position: "object-[68%_center]",
     icon: Tv,
     title: "Estúdio de Televisão",
     text: "Prática jornalística em ambiente real de televisão.",
   },
   {
-    image: "/Curso-Publicidade-e-Marketing-ESJ.jpg",
+    image: "/Curso-Publicidade-e-Marketing-ESJ.webp",
     position: "object-center",
     icon: Megaphone,
     title: "Laboratório de Marketing Digital",
     text: "Ferramentas de publicidade e redes sociais.",
   },
   {
-    image: "/ESJ-background.jpg",
+    image: "/ESJ-background-foto.webp",
     position: "object-center",
     icon: BookOpen,
     title: "Biblioteca",
     text: "Acervo de referência em Ciências da Comunicação.",
   },
   {
-    image: "/Graduacao-ESJ.jpg",
+    image: "/Graduacao-ESJ.webp",
     position: "object-[48%_22%]",
     icon: Landmark,
     title: "Auditório",
@@ -37,7 +37,7 @@ export default function Facilities() {
   return (
     <section id="extensao" className="mx-auto max-w-7xl px-4 py-20">
       <p className="text-sky-700 font-semibold tracking-widest text-xs mb-3">INFRAESTRUTURAS</p>
-      <h2 className="font-serif text-3xl md:text-4xl font-bold text-navy-900 mb-10">
+      <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-navy-900 mb-10">
         Infraestruturas ao Serviço da Comunicação
       </h2>
 
@@ -67,7 +67,7 @@ export default function Facilities() {
       <div className="flex justify-center mt-4">
         <a
           href="#investigacao"
-          className="inline-flex items-center gap-2 border border-navy-800 text-navy-900 hover:bg-crimson hover:border-crimson hover:text-white transition-colors font-semibold text-[13px] tracking-wide px-6 py-3"
+          className="esj-btn-hover inline-flex items-center gap-2 border border-navy-800 text-navy-900 hover:border-crimson hover:text-white transition-colors font-semibold text-[13px] tracking-wide px-6 py-3"
         >
           VER TODAS AS INFRAESTRUTURAS <ChevronRight size={16} />
         </a>

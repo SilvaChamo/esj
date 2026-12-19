@@ -550,7 +550,7 @@ export default function EstudanteDashboard({
       <header className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-navy-900 border-b border-white/10 z-[80] flex items-center justify-between px-4">
         <span className="flex items-center gap-2.5 overflow-hidden">
           <Image
-            src="/esj-logo-mark.png"
+            src="/esj-logo-mark.webp"
             alt="ESJ"
             width={32}
             height={32}
@@ -585,7 +585,7 @@ export default function EstudanteDashboard({
         {/* Topo da Sidebar */}
         <div className="p-5 border-b border-white/10 flex items-center gap-3">
           <Image
-            src="/esj-logo-mark.png"
+            src="/esj-logo-mark.webp"
             alt="ESJ Logo"
             width={38}
             height={38}
@@ -801,7 +801,7 @@ export default function EstudanteDashboard({
         {/* Barra Superior */}
         <header className="bg-white border-b border-navy-100 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="font-serif font-[800] text-2xl text-navy-900 tracking-tight" style={{ fontWeight: 800 }}>
+            <h2 className="font-serif font-[800] text-lg md:text-xl lg:text-2xl text-navy-900 tracking-tight" style={{ fontWeight: 800 }}>
               {section === "conta" && "DASHBOARD"}
               {section === "configuracoes" && "Configurações da Conta & Segurança"}
               {(section.startsWith("curso-") || section === "materiais") && `Material de Estudo — ${CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo || "Meu Curso"}`}
@@ -831,7 +831,7 @@ export default function EstudanteDashboard({
             <button
               type="button"
               onClick={sair}
-              className="inline-flex items-center gap-1.5 bg-crimson/10 hover:bg-crimson text-crimson hover:text-white text-xs font-bold px-3.5 py-1.5 rounded transition-colors"
+              className="esj-btn-hover inline-flex items-center gap-1.5 bg-crimson/10 text-crimson hover:text-white text-xs font-bold px-3.5 py-1.5 rounded transition-colors"
             >
               <LogOut size={14} />
               <span>Sair</span>
@@ -861,7 +861,7 @@ export default function EstudanteDashboard({
                       )}
                     </div>
                     <div>
-                      <h3 className="font-serif font-bold text-2xl text-white">
+                      <h3 className="font-serif font-bold text-lg md:text-xl lg:text-2xl text-white">
                         {perfil?.nome || "Estudante"}
                       </h3>
                       <div className="text-xs text-white/70 mt-2 space-y-1">
@@ -873,7 +873,7 @@ export default function EstudanteDashboard({
 
                   <div className="border-t md:border-t-0 md:border-l border-white/15 pt-4 md:pt-0 md:pl-6 space-y-1 shrink-0 text-xs">
                     <p className="text-white/60">Curso Frequentado:</p>
-                    <p className="font-serif font-bold text-white text-base">
+                    <p className="font-serif font-bold text-white text-sm md:text-base">
                       {CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo || "Jornalismo"}
                     </p>
                     <p className="text-white/70 mt-1.5">
@@ -1009,9 +1009,9 @@ export default function EstudanteDashboard({
                         key={ano}
                         type="button"
                         onClick={() => setAnoSelecionado(ano)}
-                        className={`px-3 py-1.5 text-xs font-bold rounded transition-colors ${anoSelecionado === ano
+                        className={`esj-btn-hover px-3 py-1.5 text-xs font-bold rounded transition-colors ${anoSelecionado === ano
                           ? "bg-navy-900 text-white shadow-sm"
-                          : "text-navy-900/60 hover:text-navy-900 hover:bg-cream"
+                          : "text-navy-900/60 hover:text-navy-900 "
                           }`}
                       >
                         {ano}º Ano
@@ -1369,7 +1369,7 @@ export default function EstudanteDashboard({
                   )}
                 </div>
                 <div>
-                  <h3 className="font-serif font-bold text-2xl text-white">
+                  <h3 className="font-serif font-bold text-lg md:text-xl lg:text-2xl text-white">
                     Configurações da Conta
                   </h3>
                   <p className="text-xs text-white/70 mt-1">
@@ -1524,7 +1524,7 @@ export default function EstudanteDashboard({
                     <button
                       type="submit"
                       disabled={loadingConfig}
-                      className="bg-navy-800 hover:bg-sky text-white font-bold text-xs px-6 py-3.5 rounded-lg transition-colors shadow-sm flex items-center gap-2"
+                      className="esj-btn-hover bg-navy-800 text-white font-bold text-xs px-6 py-3.5 rounded-lg transition-colors shadow-sm flex items-center gap-2"
                     >
                       <Save size={16} />
                       <span>{loadingConfig ? "A GUARDAR..." : "GUARDAR ALTERAÇÕES DO PERFIL"}</span>
@@ -1590,7 +1590,7 @@ export default function EstudanteDashboard({
                     <button
                       type="submit"
                       disabled={loadingConfig}
-                      className="w-full bg-leaf hover:bg-leaf/90 text-white font-bold text-xs py-3.5 rounded-lg transition-colors shadow-sm flex items-center justify-center gap-2 mt-2"
+                      className="esj-btn-hover w-full bg-leaf text-white font-bold text-xs py-3.5 rounded-lg transition-colors shadow-sm flex items-center justify-center gap-2 mt-2"
                     >
                       <KeyRound size={16} />
                       <span>{loadingConfig ? "A ATUALIZAR..." : "ATUALIZAR PALAVRA-PASSE"}</span>
@@ -1636,7 +1636,7 @@ export default function EstudanteDashboard({
                 <button
                   type="button"
                   onClick={() => setFiltroTipo("todos")}
-                  className={`px-3 py-1.5 text-xs font-bold rounded transition-colors ${filtroTipo === "todos"
+                  className={`esj-btn-hover px-3 py-1.5 text-xs font-bold rounded transition-colors ${filtroTipo === "todos"
                     ? "bg-sky/20 text-navy-900"
                     : "text-navy-900/60 hover:text-navy-900"
                     }`}
@@ -1646,7 +1646,7 @@ export default function EstudanteDashboard({
                 <button
                   type="button"
                   onClick={() => setFiltroTipo("pauta")}
-                  className={`px-3 py-1.5 text-xs font-bold rounded transition-colors ${filtroTipo === "pauta"
+                  className={`esj-btn-hover px-3 py-1.5 text-xs font-bold rounded transition-colors ${filtroTipo === "pauta"
                     ? "bg-sky/20 text-navy-900"
                     : "text-navy-900/60 hover:text-navy-900"
                     }`}
@@ -1656,7 +1656,7 @@ export default function EstudanteDashboard({
                 <button
                   type="button"
                   onClick={() => setFiltroTipo("livro")}
-                  className={`px-3 py-1.5 text-xs font-bold rounded transition-colors ${filtroTipo === "livro"
+                  className={`esj-btn-hover px-3 py-1.5 text-xs font-bold rounded transition-colors ${filtroTipo === "livro"
                     ? "bg-sky/20 text-navy-900"
                     : "text-navy-900/60 hover:text-navy-900"
                     }`}
@@ -1674,7 +1674,7 @@ export default function EstudanteDashboard({
             ) : cadeirasComMateriais.length === 0 ? (
               <div className="bg-white border border-navy-100 p-12 text-center">
                 <BookOpen size={36} className="mx-auto text-navy-900/30 mb-3" />
-                <p className="text-base font-serif font-bold text-navy-900">
+                <p className="text-sm md:text-base font-serif font-bold text-navy-900">
                   Nenhum material disponível
                 </p>
                 <p className="mt-1 text-sm text-navy-900/60">
@@ -1726,7 +1726,7 @@ export default function EstudanteDashboard({
                             <button
                               type="button"
                               onClick={() => setLer(m)}
-                              className="inline-flex items-center gap-1.5 bg-navy-900 hover:bg-sky text-white text-xs font-bold px-4 py-2.5 rounded transition-colors shadow-sm"
+                              className="esj-btn-hover inline-flex items-center gap-1.5 bg-navy-900 text-white text-xs font-bold px-4 py-2.5 rounded transition-colors shadow-sm"
                             >
                               <Eye size={15} />
                               <span>Ler Documento</span>
@@ -1735,7 +1735,7 @@ export default function EstudanteDashboard({
                               href={m.ficheiro}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 border border-navy-100 hover:border-sky text-navy-900 text-xs font-semibold px-3.5 py-2.5 rounded transition-colors"
+                              className="esj-btn-hover inline-flex items-center gap-1.5 border border-navy-100 hover:border-sky text-navy-900 text-xs font-semibold px-3.5 py-2.5 rounded transition-colors"
                             >
                               <Download size={14} />
                               <span>Baixar</span>
@@ -1757,7 +1757,7 @@ export default function EstudanteDashboard({
             <div className="bg-white border border-navy-100 rounded-lg p-6 shadow-sm">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>
-                  <h3 className="font-serif font-bold text-xl text-navy-900">
+                  <h3 className="font-serif font-bold text-lg lg:text-xl text-navy-900">
                     Plano de Estudos do Curso — {CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo}
                   </h3>
                   <p className="text-xs text-navy-900/60 mt-1">
@@ -1770,7 +1770,7 @@ export default function EstudanteDashboard({
                   <button
                     type="button"
                     onClick={() => setRegime("diurno")}
-                    className={`px-3 py-1.5 text-xs font-bold rounded transition-colors ${regime === "diurno" ? "bg-navy-900 text-white" : "text-navy-900/60"
+                    className={`esj-btn-hover px-3 py-1.5 text-xs font-bold rounded transition-colors ${regime === "diurno" ? "bg-navy-900 text-white" : "text-navy-900/60"
                       }`}
                   >
                     Diurno
@@ -1778,7 +1778,7 @@ export default function EstudanteDashboard({
                   <button
                     type="button"
                     onClick={() => setRegime("pos-laboral")}
-                    className={`px-3 py-1.5 text-xs font-bold rounded transition-colors ${regime === "pos-laboral" ? "bg-navy-900 text-white" : "text-navy-900/60"
+                    className={`esj-btn-hover px-3 py-1.5 text-xs font-bold rounded transition-colors ${regime === "pos-laboral" ? "bg-navy-900 text-white" : "text-navy-900/60"
                       }`}
                   >
                     Pós-Laboral
@@ -1818,7 +1818,7 @@ export default function EstudanteDashboard({
                             href={cad.planoAnaliticoUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 py-2.5 rounded transition-colors shadow-sm"
+                            className="esj-btn-hover inline-flex items-center gap-1.5 bg-leaf text-white text-xs font-bold px-4 py-2.5 rounded transition-colors shadow-sm"
                           >
                             <FileText size={15} />
                             <span>Plano Analítico (PDF)</span>
@@ -1841,7 +1841,7 @@ export default function EstudanteDashboard({
             <div className="bg-white border border-navy-100 rounded-lg p-6 shadow-sm">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-serif font-bold text-xl text-navy-900">
+                  <h3 className="font-serif font-bold text-lg lg:text-xl text-navy-900">
                     Pauta Eletrónica de Avaliação
                   </h3>
                   <p className="text-xs text-navy-900/60 mt-1">
@@ -1876,7 +1876,7 @@ export default function EstudanteDashboard({
                         )
                       )
                     }
-                    className="inline-flex items-center gap-2 bg-navy-900 hover:bg-sky text-white text-xs font-bold px-4 py-2.5 rounded transition-colors shadow-sm disabled:opacity-40"
+                    className="esj-btn-hover inline-flex items-center gap-2 bg-navy-900 text-white text-xs font-bold px-4 py-2.5 rounded transition-colors shadow-sm disabled:opacity-40"
                   >
                     <Printer size={16} />
                     <span>Descarregar Pauta (PDF)</span>
@@ -1981,7 +1981,7 @@ export default function EstudanteDashboard({
         {section === "calendario" && (
           <div className="p-6 md:p-8 space-y-6 max-w-5xl">
             <div className="bg-white border border-navy-100 rounded-lg p-6 shadow-sm">
-              <h3 className="font-serif font-bold text-xl text-navy-900 mb-1">
+              <h3 className="font-serif font-bold text-lg lg:text-xl text-navy-900 mb-1">
                 Calendário Académico Oficial {calendario.anoLectivo}
               </h3>
               <p className="text-xs text-navy-900/60 mb-6">
@@ -2025,7 +2025,7 @@ export default function EstudanteDashboard({
         {(section === "doc-minutas" || section === "doc-requerimentos") && (
           <div className="p-6 md:p-8 space-y-6 max-w-4xl">
             <div className="bg-white border border-navy-100 rounded-lg p-6 shadow-sm">
-              <h3 className="font-serif font-bold text-xl text-navy-900 mb-2">
+              <h3 className="font-serif font-bold text-lg lg:text-xl text-navy-900 mb-2">
                 Documentos Académicos — {section === "doc-minutas" ? "Minutas" : "Requerimentos"}
               </h3>
               <p className="text-xs text-navy-900/60 mb-6">

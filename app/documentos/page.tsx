@@ -15,7 +15,7 @@ export default function DocumentosPage() {
       <BannerInterior
         kicker="SECRETARIA ACADÉMICA"
         title="Documentos e Regulamentos"
-        description="Minutas de requerimentos, estatuto do estudante, regulamento académico e normas da Escola Superior de Jornalismo."
+        description="Minutas de requerimentos, estatuto do estudante, regulamento académico e normas da Escola Superior de Jornalismo"
       />
       <Suspense fallback={<Carregando texto="A carregar os documentos…" />}>
         <DocumentosEnsino />

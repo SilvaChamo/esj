@@ -46,7 +46,7 @@ export const CURSOS_BIBLIOTECA: CursoBiblioteca[] = [
     descricao:
       "Acervo de monografias e projectos experimentais em jornalismo impresso, digital, rádio e televisão.",
     expectativa:
-      "Encontrará trabalhos de apuração, reportagem, ética dos media e investigação jornalística defendidos na ESJ.",
+      "Encontrará trabalhos de apuração, reportagem, ética dos media e investigação jornalística defendidos na ESJ",
   },
   {
     codigo: "PM",
@@ -55,7 +55,7 @@ export const CURSOS_BIBLIOTECA: CursoBiblioteca[] = [
     descricao:
       "Produção científica sobre marcas, campanhas, públicos e comunicação comercial.",
     expectativa:
-      "Consultará projectos de estratégia, criação publicitária e estudos de mercado aplicados ao contexto moçambicano.",
+      "Consultará projectos de estratégia, criação publicitária e estudos de mercado aplicados ao contexto moçambicano",
   },
   {
     codigo: "RP",
@@ -64,7 +64,7 @@ export const CURSOS_BIBLIOTECA: CursoBiblioteca[] = [
     descricao:
       "Trabalhos sobre comunicação institucional, reputação, eventos e diálogo com os públicos.",
     expectativa:
-      "Acederá a monografias e projectos de assessoria, gestão de imagem e comunicação organizacional.",
+      "Acederá a monografias e projectos de assessoria, gestão de imagem e comunicação organizacional",
   },
   {
     codigo: "BD",
@@ -73,7 +73,7 @@ export const CURSOS_BIBLIOTECA: CursoBiblioteca[] = [
     descricao:
       "Investigação sobre organização, preservação e mediação da informação e do conhecimento.",
     expectativa:
-      "Encontrará estudos sobre bibliotecas, arquivos, documentação digital e políticas de informação.",
+      "Encontrará estudos sobre bibliotecas, arquivos, documentação digital e políticas de informação",
   },
 ];
 

@@ -44,7 +44,7 @@ export default function NewsletterSeccao() {
             onSubmit={subscribe}
             className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4"
           >
-            <h2 className="font-serif text-3xl md:text-[2.15rem] font-bold shrink-0 text-navy-900">
+            <h2 className="font-serif text-2xl sm:text-3xl md:text-[2.15rem] font-bold shrink-0 text-navy-900">
               A nossa <span className="text-sky">newsletter</span>
             </h2>
             <input
@@ -90,7 +90,7 @@ export default function NewsletterSeccao() {
             <button
               type="button"
               onClick={() => setNewsPopup(null)}
-              className="mt-5 h-11 px-6 bg-white text-navy-900 text-[11px] font-bold tracking-[0.14em] border border-navy-900 hover:text-white"
+              className="esj-btn-hover mt-5 h-11 px-6 bg-white text-navy-900 text-[11px] font-bold tracking-[0.14em] border border-navy-900 hover:text-white"
             >
               OK
             </button>

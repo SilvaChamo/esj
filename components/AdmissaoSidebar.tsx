@@ -75,7 +75,7 @@ export default function AdmissaoSidebar({ inscricoesHref = false }: Props) {
         {inscricoesHref && (
           <Link
             href={`/inscricao?${filtroQuery(filtro)}`}
-            className="mt-5 inline-flex w-full items-center justify-center bg-navy-800 hover:bg-crimson text-white font-semibold text-xs tracking-wide px-4 py-3 transition-colors"
+            className="esj-btn-hover mt-5 inline-flex w-full items-center justify-center bg-navy-800 text-white font-semibold text-xs tracking-wide px-4 py-3 transition-colors"
           >
             INSCREVER-SE
           </Link>

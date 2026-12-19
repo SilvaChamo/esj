@@ -65,7 +65,7 @@ export default function RedefinirSenhaPage() {
         <div className="w-full max-w-md min-w-0 bg-white border border-navy-100 p-6 sm:p-8 md:p-10 shadow-sm rounded">
           <Link href="/" className="block mx-auto w-fit">
             <Image
-              src="/esj-logo-mark.png"
+              src="/esj-logo-mark.webp"
               alt="ESJ"
               width={64}
               height={64}
@@ -139,7 +139,7 @@ export default function RedefinirSenhaPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full bg-navy-800 hover:bg-crimson border-l-4 border-transparent hover:border-crimson disabled:opacity-60 text-white font-semibold text-xs tracking-wide py-3.5 transition-all rounded shadow-sm"
+                className="esj-btn-hover w-full bg-navy-800 border-l-4 border-transparent hover:border-crimson disabled:opacity-60 text-white font-semibold text-xs tracking-wide py-3.5 transition-all rounded shadow-sm"
               >
                 {busy ? "A GUARDAR…" : "GUARDAR NOVA PALAVRA-PASSE"}
               </button>

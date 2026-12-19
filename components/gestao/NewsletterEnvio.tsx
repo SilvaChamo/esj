@@ -23,8 +23,8 @@ const DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const fmt = (iso: string) => new Date(iso).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Maputo" });
 const hora = (iso: string) => new Date(iso).toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Maputo" });
 const btn = "flex h-9 items-center gap-2 whitespace-nowrap px-4 text-[13px] disabled:opacity-50";
-const contorno = `${btn} border border-[#ccd0d4] bg-white hover:text-[color:var(--cor-principal)]`;
-const cheio = `${btn} bg-[var(--cor-principal)] text-white hover:bg-[var(--cor-escura)]`;
+const contorno = `esj-btn-hover ${btn} border border-[#ccd0d4] bg-white hover:text-[color:var(--cor-principal)]`;
+const cheio = `esj-btn-hover ${btn} bg-[var(--cor-principal)] text-white`;
 const campo = "h-9 border border-[#8c8f94] bg-white px-3 text-[13px] outline-none focus:border-[color:var(--cor-principal)]";
 const caixa = "border border-[#ccd0d4] bg-white p-4";
 const vazio = "border border-[#ccd0d4] bg-white p-6 text-center text-[13px] text-[#50575e]";
@@ -102,7 +102,7 @@ export default function NewsletterEnvio({ onAction, subscritores }: { onAction: 
   return (
     <div className="ec-admin text-[#2c3338]">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-[#1d2327]">Newsletter</h1>
+        <h1 className="text-lg md:text-xl lg:text-2xl font-bold text-[#1d2327]">Newsletter</h1>
         <p className="mt-1 text-[13px] text-[#50575e]">Subscritores do site, fila de notícias e envio diário às {hora(data.dailyAt)} (hora de Maputo)</p>
       </div>
 
@@ -134,7 +134,7 @@ export default function NewsletterEnvio({ onAction, subscritores }: { onAction: 
               role="tab"
               aria-selected={tab === chave}
               onClick={() => setTab(chave)}
-              className={`h-9 whitespace-nowrap border border-b-0 px-3 text-[13px] ${tab === chave ? "border-[#ccd0d4] bg-white text-[#1d2327]" : "border-transparent text-[#50575e] hover:text-[color:var(--cor-principal)]"}`}
+              className={`esj-btn-hover h-9 whitespace-nowrap border border-b-0 px-3 text-[13px] ${tab === chave ? "border-[#ccd0d4] bg-white text-[#1d2327]" : "border-transparent text-[#50575e] hover:text-[color:var(--cor-principal)]"}`}
             >
               {rotulo}
             </button>

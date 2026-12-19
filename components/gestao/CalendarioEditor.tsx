@@ -74,7 +74,7 @@ export default function CalendarioEditor() {
     <div className="space-y-8">
       <div className="bg-white border border-navy-100 rounded-lg p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif font-bold text-xl text-navy-900">
+          <h2 className="font-serif font-bold text-lg lg:text-xl text-navy-900">
             Gestão do Calendário Académico {data.anoLectivo}
           </h2>
           <p className="text-xs text-navy-900/60 mt-1">
@@ -85,7 +85,7 @@ export default function CalendarioEditor() {
         <button
           type="button"
           onClick={restaurarPadrao}
-          className="border border-navy-100 hover:border-sky text-navy-900 text-xs font-semibold px-4 py-2 rounded transition-colors"
+          className="esj-btn-hover border border-navy-100 hover:border-sky text-navy-900 text-xs font-semibold px-4 py-2 rounded transition-colors"
         >
           Restaurar Padrão 2026
         </button>
@@ -162,7 +162,7 @@ export default function CalendarioEditor() {
 
           <button
             type="submit"
-            className="inline-flex items-center gap-2 bg-leaf hover:bg-crimson text-white text-xs font-bold px-5 py-2.5 rounded transition-colors shadow-sm"
+            className="esj-btn-hover inline-flex items-center gap-2 bg-leaf text-white text-xs font-bold px-5 py-2.5 rounded transition-colors shadow-sm"
           >
             <Plus size={16} />
             <span>Adicionar ao Calendário</span>

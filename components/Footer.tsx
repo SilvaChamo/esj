@@ -25,7 +25,7 @@ export default function Footer() {
         <div>
           <Link href="/" className="inline-block mb-5">
             <Image
-              src="/esj-logo-mark.png"
+              src="/esj-logo-mark.webp"
               alt="Escola Superior de Jornalismo"
               width={72}
               height={72}

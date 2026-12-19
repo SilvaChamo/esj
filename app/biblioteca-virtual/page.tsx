@@ -22,7 +22,7 @@ export default function BibliotecaVirtualPage() {
           <>
             Porta de entrada do repositório científico da ESJ. Explore monografias e projectos
             experimentais organizados por curso — Jornalismo, Publicidade e Marketing, Relações
-            Públicas e Biblioteconomia e Documentação.
+            Públicas e Biblioteconomia e Documentação
           </>
         }
       />
@@ -35,7 +35,7 @@ export default function BibliotecaVirtualPage() {
               href={`/biblioteca-virtual/${curso.slug}`}
               className="esj-card-move group bg-white border border-navy-100 p-7 hover:border-sky flex flex-col"
             >
-              <h3 className="font-serif text-xl font-bold text-navy-900 group-hover:text-crimson transition-colors">
+              <h3 className="font-serif text-[15px] sm:text-lg lg:text-xl font-bold text-navy-900 group-hover:text-crimson transition-colors">
                 {curso.titulo}
               </h3>
               <p className="mt-3 text-sm text-navy-900/70 leading-relaxed">{curso.descricao}</p>

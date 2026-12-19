@@ -56,7 +56,7 @@ export default function ContactBand() {
                 className="relative z-0 overflow-hidden flex flex-col w-full h-full"
               >
                 <Image
-                  src="/JornalistaII.jpg"
+                  src="/JornalistaII.webp"
                   alt=""
                   fill
                   sizes="(max-width: 1280px) 100vw, 1280px"
@@ -71,13 +71,13 @@ export default function ContactBand() {
                     <span className="h-px w-[40px] shrink-0 bg-white" aria-hidden />
                     CONTACTO
                   </p>
-                  <h2 className="font-serif text-3xl md:text-[2.05rem] font-bold text-navy-900">
+                  <h2 className="font-serif text-2xl sm:text-3xl md:text-[2.05rem] font-bold text-navy-900">
                     <span className="text-white">Fale</span> <span className="text-sky">connosco</span>
                   </h2>
                   <p className="mt-4 text-sm text-white/85 leading-relaxed">
                     A Escola Superior de Jornalismo está disponível para esclarecer dúvidas sobre
                     admissões, cursos e parcerias. Contacte a Secretaria Académica pelos meios ao
-                    lado ou preencha o formulário abaixo e responderemos o mais breve possível.
+                    lado ou preencha o formulário abaixo e responderemos o mais breve possível
                   </p>
                 </div>
 

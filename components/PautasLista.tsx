@@ -26,7 +26,7 @@ export default function PautasLista() {
                 className="esj-card-move bg-white border border-navy-100 p-6 hover:border-sky flex flex-col"
               >
                 <FileText size={20} className="text-sky" />
-                <h2 className="font-serif text-lg font-bold text-navy-900 mt-3">{curso.titulo}</h2>
+                <h2 className="font-serif text-[clamp(14px,3.9vw,18px)] font-bold text-navy-900 mt-3">{curso.titulo}</h2>
                 <p className="mt-2 text-sm text-navy-900/65 leading-relaxed">
                   Licenciatura em {curso.titulo} — {REGIME_LABEL[regime]}
                 </p>

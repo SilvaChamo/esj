@@ -198,7 +198,7 @@ export default function CalendarioAcademicoGestao({ onAction }: { onAction: (m: 
           <button
             type="button"
             onClick={() => selecionarMes(hoje.getFullYear() === ano ? hoje.getMonth() : 0)}
-            className="text-xs font-semibold text-navy-900/60 hover:text-crimson hover:border-crimson/40 border border-navy-200 rounded px-3 py-1.5 transition-colors bg-white shrink-0"
+            className="esj-btn-hover text-xs font-semibold text-navy-900/60 hover:text-crimson hover:border-crimson/40 border border-navy-200 rounded px-3 py-1.5 transition-colors bg-white shrink-0"
           >
             Hoje
           </button>
@@ -296,7 +296,7 @@ export default function CalendarioAcademicoGestao({ onAction }: { onAction: (m: 
       </div>
 
       <aside className="mt-10 lg:mt-0 lg:sticky lg:top-24 bg-white border border-navy-100 p-6">
-        <p className="flex items-center -mx-6 -mt-6 mb-4 px-6 h-16 bg-navy-50 border-b border-navy-100 font-serif font-bold text-navy-900 text-base">
+        <p className="flex items-center -mx-6 -mt-6 mb-4 px-6 h-16 bg-navy-50 border-b border-navy-100 font-serif font-bold text-navy-900 text-sm md:text-base">
           {MESES[mesSelecionado]} {ano}
         </p>
         <div className="rounded-xl border border-navy-100 p-3">
@@ -437,7 +437,7 @@ export default function CalendarioAcademicoGestao({ onAction }: { onAction: (m: 
           <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white border border-navy-100">
             <div className="px-6 sm:px-8 pt-6 sm:pt-8 pb-4 border-b border-navy-100/70">
               <div className="flex items-center justify-between gap-4 mb-1">
-                <h2 className="font-serif text-xl font-bold text-navy-900">
+                <h2 className="font-serif text-lg lg:text-xl font-bold text-navy-900">
                   {eventoEditId ? "Editar data comemorativa" : "Nova data comemorativa"}
                 </h2>
                 <button type="button" onClick={fecharModal} className="text-navy-900/50 hover:text-navy-900">
@@ -618,7 +618,7 @@ export default function CalendarioAcademicoGestao({ onAction }: { onAction: (m: 
               <div className="flex items-center gap-4 pt-1">
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 bg-leaf hover:bg-crimson text-white text-xs font-bold px-5 py-2.5 transition-colors"
+                  className="esj-btn-hover inline-flex items-center gap-2 bg-leaf text-white text-xs font-bold px-5 py-2.5 transition-colors"
                 >
                   {eventoEditId ? <Pencil size={14} /> : <Plus size={14} />}
                   {eventoEditId ? "Guardar alterações" : "Adicionar ao calendário"}

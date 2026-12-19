@@ -484,7 +484,7 @@ export default function BibliotecaCientificaGestao({
             onSubmit={(e) => void onSubmit(e)}
             className="w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white border border-navy-100 p-6 md:p-8"
           >
-            <h2 className="font-serif text-xl font-bold text-navy-900 leading-snug break-words">
+            <h2 className="font-serif text-lg lg:text-xl font-bold text-navy-900 leading-snug break-words">
               {editar ? "Editar projecto" : "Novo projecto"}
             </h2>
             <p className="mt-1 text-sm text-navy-900/55 leading-relaxed">
@@ -638,7 +638,7 @@ export default function BibliotecaCientificaGestao({
                   <button
                     type="button"
                     onClick={() => setSelector(true)}
-                    className="inline-flex items-center gap-2 h-9 px-4 border border-navy-200 text-sm font-bold text-navy-900/70 hover:border-sky hover:text-sky whitespace-nowrap"
+                    className="esj-btn-hover inline-flex items-center gap-2 h-9 px-4 border border-navy-200 text-sm font-bold text-navy-900/70 hover:border-sky hover:text-sky whitespace-nowrap"
                   >
                     <Upload size={15} />
                     {form.ficheiro ? "Substituir ficheiro" : "Escolher ficheiro"}
@@ -674,14 +674,14 @@ export default function BibliotecaCientificaGestao({
               <button
                 type="button"
                 onClick={fechar}
-                className="h-9 px-4 border border-navy-200 text-sm font-bold text-navy-900/70 whitespace-nowrap"
+                className="esj-btn-hover h-9 px-4 border border-navy-200 text-sm font-bold text-navy-900/70 whitespace-nowrap"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="h-9 px-4 bg-navy-900 text-white text-sm font-bold hover:bg-crimson disabled:opacity-60 whitespace-nowrap"
+                className="esj-btn-hover h-9 px-4 bg-navy-900 text-white text-sm font-bold disabled:opacity-60 whitespace-nowrap"
               >
                 {busy ? "A GUARDAR…" : editar ? "Guardar" : "Publicar"}
               </button>

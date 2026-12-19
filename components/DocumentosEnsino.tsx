@@ -89,7 +89,7 @@ export default function DocumentosEnsino() {
           </aside>
 
           <div className="flex-1 min-w-0">
-            <h2 className="font-serif font-bold text-2xl text-navy-900">{secao.label}</h2>
+            <h2 className="font-serif font-bold text-lg md:text-xl lg:text-2xl text-navy-900">{secao.label}</h2>
             <p className="mt-1 text-sm text-navy-900/60">{secao.description}</p>
 
             <ul className="mt-6 bg-white border border-navy-100 divide-y divide-navy-100">

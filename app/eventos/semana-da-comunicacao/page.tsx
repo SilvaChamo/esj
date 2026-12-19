@@ -12,11 +12,12 @@ export default function SemanaPage() {
       <BannerInterior
         kicker="EVENTOS"
         title={
-          <>
+          // No telemóvel reduz-se a letra para o título caber numa linha
+          <span className="max-sm:text-[4.2vw]">
             Semana da Comunicação e <span className="text-sky">Informação</span>
-          </>
+          </span>
         }
-        description="Actividades, participação estudantil e registo das edições."
+        description="Actividades, participação estudantil e registo das edições"
       />
       <EventoAreaClient tipo="semana" />
     </main>

@@ -59,7 +59,7 @@ export default function DocenciaClient() {
             key={c.slug}
             type="button"
             onClick={() => setCurso(c.slug)}
-            className={`px-4 py-2.5 text-xs font-bold tracking-wide transition-colors ${
+            className={`esj-btn-hover px-4 py-2.5 text-xs font-bold tracking-wide transition-colors ${
               curso === c.slug
                 ? "bg-navy-900 text-white"
                 : "bg-white text-navy-800 border border-navy-100 hover:border-sky"

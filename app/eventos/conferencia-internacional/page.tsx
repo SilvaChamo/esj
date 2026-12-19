@@ -16,7 +16,7 @@ export default function ConferenciaPage() {
             Conferência <span className="text-sky">Internacional</span>
           </>
         }
-        description="Prestígio académico, oradores e programa das edições da ESJ."
+        description="Prestígio académico, oradores e programa das edições da ESJ"
       />
       <EventoAreaClient tipo="conferencia" />
     </main>

@@ -111,7 +111,7 @@ const CARTOES: Cartao[] = [
 ];
 
 const inputCls = "h-9 w-full min-w-0 border border-[#8c8f94] bg-white px-3 text-[13px] outline-none focus:border-[color:var(--cor-principal)]";
-const botaoContorno = "flex h-9 items-center gap-1.5 whitespace-nowrap border border-[color:var(--cor-principal)] bg-white px-4 text-[13px] font-medium text-[color:var(--cor-principal)] hover:bg-[#f6f7f7] disabled:opacity-50";
+const botaoContorno = "esj-btn-hover flex h-9 items-center gap-1.5 whitespace-nowrap border border-[color:var(--cor-principal)] bg-white px-4 text-[13px] font-medium text-[color:var(--cor-principal)] disabled:opacity-50";
 
 function Interruptor({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
   return (
@@ -291,7 +291,7 @@ export default function RedesSociais() {
                           type="button"
                           aria-label={vistas[f.id] ? "Esconder" : "Mostrar"}
                           onClick={() => setVistas({ ...vistas, [f.id]: !vistas[f.id] })}
-                          className="flex h-9 w-9 shrink-0 items-center justify-center border border-l-0 border-[#8c8f94] text-[#50575e]"
+                          className="esj-btn-hover flex h-9 w-9 shrink-0 items-center justify-center border border-l-0 border-[#8c8f94] text-[#50575e]"
                         >
                           {vistas[f.id] ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
@@ -302,7 +302,7 @@ export default function RedesSociais() {
                 ))}
                 {c.campos.length > 0 && (
                   <div className="flex justify-end">
-                    <button type="button" onClick={() => void guardar(c)} disabled={busy === c.id} className="flex h-9 items-center gap-1.5 bg-[var(--cor-principal)] px-5 text-[13px] font-medium text-white hover:bg-[var(--cor-escura)] disabled:opacity-50">
+                    <button type="button" onClick={() => void guardar(c)} disabled={busy === c.id} className="esj-btn-hover flex h-9 items-center gap-1.5 bg-[var(--cor-principal)] px-5 text-[13px] font-medium text-white disabled:opacity-50">
                       <Save className="h-4 w-4" /> {busy === c.id ? "A guardar…" : "Guardar"}
                     </button>
                   </div>

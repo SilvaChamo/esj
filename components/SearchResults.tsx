@@ -67,7 +67,7 @@ export default function SearchResults() {
           </p>
           <Link
             href="/"
-            className="mt-6 inline-flex bg-sky hover:bg-crimson transition-colors text-white font-semibold text-xs tracking-wide px-5 py-3"
+            className="esj-btn-hover mt-6 inline-flex bg-sky transition-colors text-white font-semibold text-xs tracking-wide px-5 py-3"
           >
             VOLTAR AO INÍCIO
           </Link>
@@ -84,7 +84,7 @@ export default function SearchResults() {
               <span className="text-[11px] font-semibold tracking-widest text-crimson">
                 {item.category.toUpperCase()}
               </span>
-              <h2 className="font-serif text-xl font-bold text-navy-900 mt-2">{item.title}</h2>
+              <h2 className="font-serif text-lg lg:text-xl font-bold text-navy-900 mt-2">{item.title}</h2>
               <p className="mt-2 text-sm text-navy-900/65 leading-relaxed">{item.excerpt}</p>
             </Link>
           </li>

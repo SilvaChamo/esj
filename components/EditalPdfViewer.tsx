@@ -89,7 +89,7 @@ export default function EditalPdfViewer({ src, title }: { src: string; title?: s
         <a
           href={src}
           download={nomeDescargaEdital(src, title || "edital")}
-          className="mt-6 inline-flex items-center gap-2 bg-navy-800 hover:bg-crimson text-white font-semibold text-xs tracking-wide px-6 py-3.5 transition-colors"
+          className="esj-btn-hover mt-6 inline-flex items-center gap-2 bg-navy-800 text-white font-semibold text-xs tracking-wide px-6 py-3.5 transition-colors"
         >
           <Download size={15} />
           DESCARREGAR

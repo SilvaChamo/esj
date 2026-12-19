@@ -2,11 +2,11 @@ import Image from "next/image";
 import { ChevronRight } from "lucide-react";
 
 const photos = [
-  { src: "/Graduacao-ESJ.jpg", position: "object-[50%_30%]", caption: "Cerimónia de Graduação" },
+  { src: "/Graduacao-ESJ.webp", position: "object-[50%_30%]", caption: "Cerimónia de Graduação" },
   { src: "/curso-jornalismo-ESJ.jpg", position: "object-center", caption: "Prática em Jornalismo" },
-  { src: "/Graduacao-ESJ.jpg", position: "object-[70%_50%]", caption: "Semana da Comunicação" },
-  { src: "/ESJ-background.jpg", position: "object-center", caption: "Investigação & Biblioteca" },
-  { src: "/Curso-Publicidade-e-Marketing-ESJ.jpg", position: "object-center", caption: "ESJ TV & Marketing" },
+  { src: "/Graduacao-ESJ.webp", position: "object-[70%_50%]", caption: "Semana da Comunicação" },
+  { src: "/ESJ-background-foto.webp", position: "object-center", caption: "Investigação & Biblioteca" },
+  { src: "/Curso-Publicidade-e-Marketing-ESJ.webp", position: "object-center", caption: "ESJ TV & Marketing" },
 ];
 
 export default function StudentLife() {
@@ -16,13 +16,13 @@ export default function StudentLife() {
         <div className="flex items-end justify-between mb-10 flex-wrap gap-4">
           <div>
             <p className="text-sky-700 font-semibold tracking-widest text-xs mb-3">VIDA ACADÉMICA</p>
-            <h2 className="font-serif text-3xl md:text-4xl font-bold text-navy-900">
+            <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-navy-900">
               Para Além da Sala de Aula
             </h2>
           </div>
           <a
             href="#galeria"
-            className="inline-flex items-center gap-2 border border-navy-800 text-navy-900 hover:bg-crimson hover:border-crimson hover:text-white transition-colors font-semibold text-[13px] tracking-wide px-5 py-2.5"
+            className="esj-btn-hover inline-flex items-center gap-2 border border-navy-800 text-navy-900 hover:border-crimson hover:text-white transition-colors font-semibold text-[13px] tracking-wide px-5 py-2.5"
           >
             VER GALERIA <ChevronRight size={16} />
           </a>

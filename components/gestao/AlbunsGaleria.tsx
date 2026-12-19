@@ -239,7 +239,7 @@ export default function AlbunsGaleria() {
         </button>
 
         <div>
-          <h2 className="font-serif text-xl font-bold text-navy-900">{verAlbum.title}</h2>
+          <h2 className="font-serif text-lg lg:text-xl font-bold text-navy-900">{verAlbum.title}</h2>
           {verAlbum.subtitle ? (
             <p className="mt-1 text-sm text-navy-900/55">{verAlbum.subtitle}</p>
           ) : null}
@@ -312,7 +312,7 @@ export default function AlbunsGaleria() {
             )}
           </button>
           <div className="flex-1 min-w-0 flex flex-col gap-3">
-            <h2 className="font-serif text-xl font-bold text-navy-900">
+            <h2 className="font-serif text-lg lg:text-xl font-bold text-navy-900">
               {modo === "novo" ? "Novo álbum" : "Editar álbum"}
             </h2>
             <div>
@@ -372,7 +372,7 @@ export default function AlbunsGaleria() {
                     onClick={() => setApagar((prev) => [...prev, f.name])}
                     title="Eliminar foto"
                     aria-label="Eliminar foto"
-                    className="absolute top-1.5 right-1.5 p-1.5 bg-white/95 text-crimson opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="esj-btn-hover absolute top-1.5 right-1.5 p-1.5 bg-white/95 text-crimson opacity-0 group-hover:opacity-100 transition-opacity"
                   >
                     <Trash2 size={14} />
                   </button>
@@ -393,7 +393,7 @@ export default function AlbunsGaleria() {
                     onClick={() => setPhotos((prev) => prev.filter((x) => x.key !== p.key))}
                     title="Eliminar foto"
                     aria-label="Eliminar foto"
-                    className="absolute top-1.5 right-1.5 p-1.5 bg-white/95 text-crimson opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="esj-btn-hover absolute top-1.5 right-1.5 p-1.5 bg-white/95 text-crimson opacity-0 group-hover:opacity-100 transition-opacity"
                   >
                     <Trash2 size={14} />
                   </button>
@@ -409,7 +409,7 @@ export default function AlbunsGaleria() {
           <button
             type="button"
             onClick={() => setSelector("fotos")}
-            className="inline-flex items-center justify-center gap-2 h-10 px-4 border border-navy-200 text-sm font-bold text-navy-900/70 hover:border-sky hover:text-sky"
+            className="esj-btn-hover inline-flex items-center justify-center gap-2 h-10 px-4 border border-navy-200 text-sm font-bold text-navy-900/70 hover:border-sky hover:text-sky"
           >
             <Upload size={16} />
             Subir fotos
@@ -417,7 +417,7 @@ export default function AlbunsGaleria() {
           <button
             type="button"
             onClick={resetForm}
-            className="h-10 px-4 border border-navy-200 text-sm font-bold text-navy-900/70 hover:border-navy-400"
+            className="esj-btn-hover h-10 px-4 border border-navy-200 text-sm font-bold text-navy-900/70 hover:border-navy-400"
           >
             Cancelar
           </button>
@@ -425,7 +425,7 @@ export default function AlbunsGaleria() {
             type="button"
             disabled={busy}
             onClick={() => void guardar()}
-            className="h-10 px-4 bg-navy-900 text-white text-sm font-bold hover:bg-crimson disabled:opacity-60"
+            className="esj-btn-hover h-10 px-4 bg-navy-900 text-white text-sm font-bold disabled:opacity-60"
           >
             {busy ? "A GUARDAR…" : modo === "novo" ? "Criar álbum" : "Guardar alterações"}
           </button>
@@ -488,7 +488,7 @@ export default function AlbunsGaleria() {
                     }}
                     title="Editar álbum"
                     aria-label={`Editar ${album.title}`}
-                    className="p-2 bg-white/95 text-sky hover:bg-white shadow-sm transition-colors"
+                    className="esj-btn-hover p-2 bg-white/95 text-sky shadow-sm transition-colors"
                   >
                     <Pencil size={15} />
                   </button>
@@ -501,7 +501,7 @@ export default function AlbunsGaleria() {
                     }}
                     title="Eliminar álbum"
                     aria-label={`Eliminar ${album.title}`}
-                    className="p-2 bg-white/95 text-crimson hover:bg-white shadow-sm transition-colors"
+                    className="esj-btn-hover p-2 bg-white/95 text-crimson shadow-sm transition-colors"
                   >
                     <Trash2 size={15} />
                   </button>

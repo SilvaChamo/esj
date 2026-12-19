@@ -61,12 +61,12 @@ export default function EnsinoHistoria({ embedded = false }: { embedded?: boolea
               <span className="h-px w-[40px] shrink-0 bg-leaf" aria-hidden />
               ENSINO E HISTÓRIA
             </p>
-            <h2 className="font-serif text-3xl md:text-4xl font-bold text-navy-900 leading-tight">
+            <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-navy-900 leading-tight">
               Formamos, comunicamos e
               <br />
               <span className="text-sky">Investigamos</span>
             </h2>
-            <p className="mt-3 font-serif italic text-lg text-navy-800">
+            <p className="mt-3 font-serif italic text-base md:text-lg text-navy-800">
               O palco da ESJ não se apaga
             </p>
             <p className="mt-5 text-navy-900 leading-relaxed">
@@ -84,7 +84,7 @@ export default function EnsinoHistoria({ embedded = false }: { embedded?: boolea
               <button
                 type="button"
                 onClick={() => setActive("livro")}
-                className={`px-6 py-3.5 text-xs font-bold tracking-wide transition-colors ${
+                className={`esj-btn-hover px-6 py-3.5 text-xs font-bold tracking-wide transition-colors ${
                   active === "livro"
                     ? "bg-navy-800 text-white"
                     : "bg-white text-navy-800 border border-navy-100 hover:border-sky"
@@ -95,7 +95,7 @@ export default function EnsinoHistoria({ embedded = false }: { embedded?: boolea
               <button
                 type="button"
                 onClick={() => setActive("evento")}
-                className={`px-6 py-3.5 text-xs font-bold tracking-wide transition-colors ${
+                className={`esj-btn-hover px-6 py-3.5 text-xs font-bold tracking-wide transition-colors ${
                   active === "evento"
                     ? "bg-navy-800 text-white"
                     : "bg-white text-navy-800 border border-navy-100 hover:border-sky"

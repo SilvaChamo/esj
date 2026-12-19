@@ -13,22 +13,22 @@ export default function SobrePage() {
       <BannerInterior
         kicker="SOBRE A ESJ"
         title="Quem Somos"
-        description="A ESJ é uma instituição pública de ensino superior, vocacionada para a formação de quadros nas áreas das ciências de informação, com sede em Maputo e delegação académica em Manica. Forma profissionais críticos, éticos e capazes de responder aos desafios da comunicação em Moçambique."
+        description="A ESJ é uma instituição pública de ensino superior, vocacionada para a formação de quadros nas áreas das ciências de informação, com sede em Maputo e delegação académica em Manica. Forma profissionais críticos, éticos e capazes de responder aos desafios da comunicação em Moçambique"
       />
 
       <div className="mx-auto max-w-7xl px-4 py-6 md:py-8 space-y-16 md:space-y-20">
         <section className="grid sm:grid-cols-2 gap-5">
           <article className="bg-white border border-navy-100 p-8">
-            <h2 className="font-serif text-2xl font-bold text-navy-900">Missão</h2>
+            <h3 className="font-serif text-lg md:text-xl lg:text-2xl font-bold text-navy-900">Missão</h3>
             <p className="mt-4 text-sm text-navy-900/70 leading-relaxed">
-              A missão da Escola Superior de Jornalismo será publicada aqui.
+              A missão da Escola Superior de Jornalismo será publicada aqui
             </p>
             <p className="mt-4 text-xs font-semibold tracking-wide text-navy-900/40">Em breve</p>
           </article>
           <article className="bg-white border border-navy-100 p-8">
-            <h2 className="font-serif text-2xl font-bold text-navy-900">Valores</h2>
+            <h3 className="font-serif text-lg md:text-xl lg:text-2xl font-bold text-navy-900">Valores</h3>
             <p className="mt-4 text-sm text-navy-900/70 leading-relaxed">
-              Os valores da Escola Superior de Jornalismo serão publicados aqui.
+              Os valores da Escola Superior de Jornalismo serão publicados aqui
             </p>
             <p className="mt-4 text-xs font-semibold tracking-wide text-navy-900/40">Em breve</p>
           </article>
@@ -45,7 +45,7 @@ export default function SobrePage() {
         </section>
 
         <section id="conselho-cientifico-pedagogico" className="scroll-mt-24">
-          <h2 className="font-serif text-2xl md:text-3xl font-bold text-navy-900">
+          <h2 className="font-serif text-[clamp(16px,5.2vw,24px)] md:text-3xl font-bold text-navy-900">
             Conselho Científico-Pedagógico
           </h2>
           <div className="mt-6 bg-white border border-navy-100 p-8">
@@ -74,7 +74,7 @@ export default function SobrePage() {
         </section>
 
         <section id="qualificacao-docentes" className="scroll-mt-24">
-          <h2 className="font-serif text-2xl md:text-3xl font-bold text-navy-900">
+          <h2 className="font-serif text-[clamp(18px,5.2vw,24px)] md:text-3xl font-bold text-navy-900">
             Qualificação dos Docentes
           </h2>
           <div className="mt-6 bg-white border border-navy-100 p-8">

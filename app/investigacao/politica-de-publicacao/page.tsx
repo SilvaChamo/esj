@@ -11,7 +11,7 @@ export default function PoliticaDePublicacaoPage() {
       <BannerInterior
         kicker="INVESTIGAÇÃO"
         title="Política de Publicação"
-        description="Critérios e procedimentos para publicação científica na ESJ."
+        description="Critérios e procedimentos para publicação científica na ESJ"
         compact
       />
       <div className="mx-auto max-w-7xl px-4 py-6 md:py-8">

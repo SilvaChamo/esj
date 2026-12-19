@@ -72,7 +72,7 @@ export default function EventoAreaClient({ tipo }: { tipo: EventoTipo }) {
             <p className="text-[11px] font-bold tracking-widest text-sky uppercase">
               {destaque.estado === "proximo" ? "Próxima edição" : "Última edição"}
             </p>
-            <h2 className="mt-2 font-serif text-2xl md:text-3xl font-bold text-navy-900 leading-tight">
+            <h2 className="mt-2 font-serif text-lg sm:text-2xl md:text-3xl font-bold text-navy-900 leading-tight">
               {destaque.titulo}
             </h2>
             <p className="mt-3 text-sm text-navy-900/60">
@@ -113,7 +113,7 @@ export default function EventoAreaClient({ tipo }: { tipo: EventoTipo }) {
 
       {tipo === "coloquio" && (proximos.length > 0 || anteriores.length > 0) && (
         <section>
-          <h2 className="font-serif text-2xl font-bold text-navy-900">
+          <h2 className="font-serif text-lg md:text-xl lg:text-2xl font-bold text-navy-900">
             {proximos.length > 0 ? "Próximos colóquios" : "Colóquios anteriores"}
           </h2>
           <div className="mt-8 grid grid-cols-2 lg:grid-cols-3 gap-5 md:gap-8">
@@ -126,7 +126,7 @@ export default function EventoAreaClient({ tipo }: { tipo: EventoTipo }) {
 
       {tipo !== "coloquio" && proximos.length > 0 && (
         <section>
-          <h2 className="font-serif text-2xl font-bold text-navy-900">Outras edições próximas</h2>
+          <h2 className="font-serif text-lg md:text-xl lg:text-2xl font-bold text-navy-900">Outras edições próximas</h2>
           <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {proximos.map((e) => (
               <EventoCartazCard key={e.id} evento={e} />
@@ -137,7 +137,7 @@ export default function EventoAreaClient({ tipo }: { tipo: EventoTipo }) {
 
       {tipo !== "coloquio" && anteriores.length > 0 && (
         <section>
-          <h2 className="font-serif text-2xl font-bold text-navy-900">Edições anteriores</h2>
+          <h2 className="font-serif text-lg md:text-xl lg:text-2xl font-bold text-navy-900">Edições anteriores</h2>
           <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
             {anteriores.map((e) => (
               <EventoCartazCard key={e.id} evento={e} />
@@ -148,7 +148,7 @@ export default function EventoAreaClient({ tipo }: { tipo: EventoTipo }) {
 
       {destaque?.galeria_urls?.length ? (
         <section>
-          <h2 className="font-serif text-2xl font-bold text-navy-900">Galeria</h2>
+          <h2 className="font-serif text-lg md:text-xl lg:text-2xl font-bold text-navy-900">Galeria</h2>
           <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3">
             {destaque.galeria_urls.slice(0, 8).map((url) => (
               <div key={url} className="relative aspect-[4/3] border border-navy-100 overflow-hidden">

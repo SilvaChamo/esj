@@ -28,15 +28,16 @@ const ESTADOS: [EstadoNoticia, string][] = [
 ];
 const ACCAO: Record<EstadoNoticia, string> = { publicado: "Publicar", revisao: "Enviar", rascunho: "Guardar", arquivado: "Arquivar", lixo: "Guardar" };
 
-const CARTOES = ["publicar", "redes", "categorias", "imagem"];
-const ORDEM_KEY = "esj-noticia-cartoes";
+// Mudar a chave quando muda a ordem de origem, para ela valer mesmo em quem já tinha mexido nas caixas
+const CARTOES = ["publicar", "imagem", "categorias", "redes"];
+const ORDEM_KEY = "esj-noticia-cartoes-2";
 const campo = "w-full border border-[#8c8f94] bg-white outline-none focus:border-[#159BDB] focus:ring-1 focus:ring-[#159BDB]";
 const cartao = "bg-white border border-[#ccd0d4] rounded-[8px] shadow-sm";
 const ligacao = "text-[13px] text-[#159BDB] underline underline-offset-2";
 
 function BotaoFoto({ label, icon: Icon, onClick, className = "hover:bg-black/80" }: { label: string; icon: typeof Crop; onClick: () => void; className?: string }) {
   return (
-    <button type="button" onClick={onClick} aria-label={label} title={label} className={`flex h-8 w-8 items-center justify-center bg-black/55 text-white ${className}`}>
+    <button type="button" onClick={onClick} aria-label={label} title={label} className={`esj-btn-hover flex h-8 w-8 items-center justify-center bg-black/55 text-white ${className}`}>
       <Icon className="h-4 w-4" />
     </button>
   );
@@ -258,7 +259,7 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
   };
 
   const data = manterData && noticia ? noticia.published_at : new Date().toISOString();
-  const botao = "h-9 rounded-[4px] px-4 text-[13px] font-medium disabled:opacity-50";
+  const botao = "esj-btn-hover h-9 rounded-[4px] px-4 text-[13px] font-medium disabled:opacity-50";
   const cartoes: Record<string, ReactNode> = {
     publicar: (
       <div key="publicar" className={cartao}>
@@ -298,7 +299,7 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
           </button>
         </div>
         <div className="flex gap-2 border-t border-[#ccd0d4] bg-[#f6f7f7] p-3">
-          <button type="submit" disabled={ocupado} className={`${botao} flex-1 bg-[#159BDB] text-white hover:bg-[#0C1D3B]`}>
+          <button type="submit" disabled={ocupado} className={`${botao} flex-1 bg-[#159BDB] text-white`}>
             {ocupado ? "A guardar…" : noticia && estado === (noticia.estado ?? "publicado") ? "Actualizar" : ACCAO[estado]}
           </button>
           <button type="button" disabled={ocupado} onClick={onSair} className={`${botao} flex-1 border border-[#ccd0d4] bg-white text-[#50575e]`}>
@@ -357,7 +358,7 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
                   }}
                   className="h-9 min-w-0 flex-1 rounded border border-[#8c8f94] px-2 text-[13px]"
                 />
-                <button type="button" onClick={juntarCategoria} className="h-9 shrink-0 rounded border border-[#ccd0d4] px-4 text-[13px] text-[#159BDB]">
+                <button type="button" onClick={juntarCategoria} className="esj-btn-hover h-9 shrink-0 rounded border border-[#ccd0d4] px-4 text-[13px] text-[#159BDB]">
                   Guardar
                 </button>
               </div>

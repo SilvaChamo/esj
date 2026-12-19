@@ -44,7 +44,7 @@ export default function EventosArquivoClient() {
         <button
           type="button"
           onClick={() => setFiltro("todos")}
-          className={`px-4 py-2 text-xs font-bold tracking-wide uppercase border ${
+          className={`esj-btn-hover px-4 py-2 text-xs font-bold tracking-wide uppercase border ${
             filtro === "todos"
               ? "bg-navy-900 text-white border-navy-900"
               : "bg-white text-navy-900 border-navy-100 hover:border-sky"
@@ -57,7 +57,7 @@ export default function EventosArquivoClient() {
             key={t.id}
             type="button"
             onClick={() => setFiltro(t.id)}
-            className={`px-4 py-2 text-xs font-bold tracking-wide uppercase border ${
+            className={`esj-btn-hover px-4 py-2 text-xs font-bold tracking-wide uppercase border ${
               filtro === t.id
                 ? "bg-navy-900 text-white border-navy-900"
                 : "bg-white text-navy-900 border-navy-100 hover:border-sky"
@@ -77,7 +77,7 @@ export default function EventosArquivoClient() {
       <div className="mt-12 space-y-14">
         {porAno.map(([ano, eventos]) => (
           <section key={ano}>
-            <h2 className="font-serif text-2xl font-bold text-navy-900 border-b border-navy-100 pb-3">
+            <h2 className="font-serif text-lg md:text-xl lg:text-2xl font-bold text-navy-900 border-b border-navy-100 pb-3">
               {ano}
             </h2>
             <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">

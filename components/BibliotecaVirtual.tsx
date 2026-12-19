@@ -30,12 +30,12 @@ export default function BibliotecaVirtual() {
                 <p className="text-leaf font-bold tracking-widest text-sm">BIBLIOTECA VIRTUAL</p>
                 <span className="h-px w-[40px] shrink-0 bg-leaf" aria-hidden />
               </div>
-              <h2 className="font-serif text-3xl md:text-4xl font-bold text-navy-900 leading-tight">
+              <h2 className="font-serif text-[clamp(14px,4.4vw,24px)] sm:text-3xl md:text-4xl font-bold text-navy-900 leading-tight">
                 Abra o acervo da ESJ <span className="text-sky">onde estiver</span>
               </h2>
               <p className="mt-5 mx-auto max-w-2xl text-navy-900/70 text-sm md:text-base leading-relaxed">
                 Consulte obras, revistas e recursos digitais em Ciências da Comunicação e da
-                Informação — um clique e está dentro.
+                Informação — um clique e está dentro
               </p>
               <Link
                 href="/biblioteca-virtual"

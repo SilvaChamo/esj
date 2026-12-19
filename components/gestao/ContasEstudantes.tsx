@@ -819,14 +819,14 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                 <button
                   type="button"
                   onClick={() => setModalCriarAberto(false)}
-                  className="px-3 py-2 border border-navy-100 text-xs font-semibold rounded text-navy-900/70 hover:bg-cream"
+                  className="esj-btn-hover px-3 py-2 border border-navy-100 text-xs font-semibold rounded text-navy-900/70 "
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={processando}
-                  className="px-4 py-2 bg-sky hover:bg-sky/90 text-white text-xs font-bold rounded shadow-sm disabled:opacity-50"
+                  className="esj-btn-hover px-4 py-2 bg-sky text-white text-xs font-bold rounded shadow-sm disabled:opacity-50"
                 >
                   {processando ? "A criar…" : "Criar Conta"}
                 </button>
@@ -934,14 +934,14 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                 <button
                   type="button"
                   onClick={() => setEstudanteEditando(null)}
-                  className="px-3 py-2 border border-navy-100 text-xs font-semibold rounded text-navy-900/70 hover:bg-cream"
+                  className="esj-btn-hover px-3 py-2 border border-navy-100 text-xs font-semibold rounded text-navy-900/70 "
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={processando}
-                  className="px-4 py-2 bg-sky hover:bg-sky/90 text-white text-xs font-bold rounded shadow-sm disabled:opacity-50"
+                  className="esj-btn-hover px-4 py-2 bg-sky text-white text-xs font-bold rounded shadow-sm disabled:opacity-50"
                 >
                   {processando ? "A guardar…" : "Guardar Alterações"}
                 </button>
@@ -967,7 +967,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
               <button
                 type="button"
                 onClick={() => setEstudanteEliminando(null)}
-                className="px-3 py-2 border border-navy-100 text-xs font-semibold rounded text-navy-900/70 hover:bg-cream"
+                className="esj-btn-hover px-3 py-2 border border-navy-100 text-xs font-semibold rounded text-navy-900/70 "
               >
                 Cancelar
               </button>
@@ -975,7 +975,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                 type="button"
                 disabled={processando}
                 onClick={() => void submeterEliminarUnico()}
-                className="px-4 py-2 bg-crimson hover:bg-crimson/90 text-white text-xs font-bold rounded shadow-sm disabled:opacity-50"
+                className="esj-btn-hover px-4 py-2 bg-crimson text-white text-xs font-bold rounded shadow-sm disabled:opacity-50"
               >
                 {processando ? "A eliminar…" : "Eliminar"}
               </button>
@@ -999,7 +999,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
               <button
                 type="button"
                 onClick={() => setConfirmarEliminarLote(false)}
-                className="px-3 py-2 border border-navy-100 text-xs font-semibold rounded text-navy-900/70 hover:bg-cream"
+                className="esj-btn-hover px-3 py-2 border border-navy-100 text-xs font-semibold rounded text-navy-900/70 "
               >
                 Cancelar
               </button>
@@ -1007,7 +1007,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                 type="button"
                 disabled={processando}
                 onClick={() => void submeterEliminarLote()}
-                className="px-4 py-2 bg-crimson hover:bg-crimson/90 text-white text-xs font-bold rounded shadow-sm disabled:opacity-50"
+                className="esj-btn-hover px-4 py-2 bg-crimson text-white text-xs font-bold rounded shadow-sm disabled:opacity-50"
               >
                 {processando ? "A eliminar…" : "Eliminar Todos"}
               </button>

@@ -101,14 +101,15 @@ export default function VoltarBanner({ className }: { className?: string }) {
   return (
     <Link
       href={dest.href}
-      className={`group inline-flex items-center gap-2 text-sky font-semibold text-sm hover:text-crimson transition-colors ${
+      className={`group inline-flex h-8 items-center gap-2 text-sky font-semibold text-xs hover:text-crimson transition-colors ${
         className ?? "mt-4"
       }`}
     >
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-sky group-hover:border-crimson transition-colors">
-        <ArrowLeft size={14} className="text-sky group-hover:text-crimson transition-colors" />
+      <span className="esj-btn-icone flex h-8 w-8 shrink-0 items-center justify-center border border-white/40">
+        <ArrowLeft size={16} className="text-sky group-hover:text-white transition-colors" />
       </span>
-      {dest.label}
+      {/* Se a barra não der para o texto, fica só o quadrado */}
+      <span className="truncate [@container(max-width:149px)]:sr-only">{dest.label}</span>
     </Link>
   );
 }

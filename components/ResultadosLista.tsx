@@ -23,7 +23,7 @@ export default function ResultadosLista() {
                 className="esj-card-move bg-white border border-navy-100 p-6 hover:border-sky flex flex-col"
               >
                 <Award size={20} className="text-sky" />
-                <h2 className="font-serif text-lg font-bold text-navy-900 mt-3">
+                <h2 className="font-serif text-[clamp(14px,3.9vw,18px)] font-bold text-navy-900 mt-3">
                   {curso.nome}
                 </h2>
                 <p className="mt-2 text-sm text-navy-900/65 leading-relaxed">

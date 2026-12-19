@@ -22,7 +22,7 @@ export default async function VideosPage() {
             Vídeos da <span className="text-sky">ESJ</span>
           </>
         }
-        description="Telejornal académico, entrevistas e reportagens da Escola Superior de Jornalismo."
+        description="Telejornal académico, entrevistas e reportagens da Escola Superior de Jornalismo"
       />
 
       <section className="mx-auto max-w-7xl px-4 py-8 md:py-12">

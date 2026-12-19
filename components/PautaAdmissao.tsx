@@ -47,7 +47,7 @@ export default function PautaAdmissao({
     <article className="bg-white border border-navy-100 print:border-0">
       <header className="border-b border-navy-100 px-5 sm:px-8 py-5 flex items-center gap-4">
         <img
-          src="/esj-logo-mark.png"
+          src="/esj-logo-mark.webp"
           alt="Escola Superior de Jornalismo"
           className="h-16 w-16 object-contain rounded-sm shrink-0"
         />
@@ -154,7 +154,7 @@ export default function PautaAdmissao({
             type="button"
             disabled={paginaAtual === 1}
             onClick={() => setPagina((p) => Math.max(1, p - 1))}
-            className="flex h-8 w-8 items-center justify-center border border-navy-100 text-navy-900 disabled:opacity-30 hover:border-sky"
+            className="esj-btn-hover flex h-8 w-8 items-center justify-center border border-navy-100 text-navy-900 disabled:opacity-30 hover:border-sky"
             aria-label="Página anterior"
           >
             <ChevronLeft size={14} />
@@ -165,7 +165,7 @@ export default function PautaAdmissao({
               type="button"
               onClick={() => setPagina(n)}
               aria-current={n === paginaAtual ? "page" : undefined}
-              className={`flex h-8 w-8 items-center justify-center text-xs font-bold ${
+              className={`esj-btn-hover flex h-8 w-8 items-center justify-center text-xs font-bold ${
                 n === paginaAtual
                   ? "bg-navy-800 text-white"
                   : "border border-navy-100 text-navy-900 hover:border-sky"
@@ -178,7 +178,7 @@ export default function PautaAdmissao({
             type="button"
             disabled={paginaAtual === totalPaginas}
             onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}
-            className="flex h-8 w-8 items-center justify-center border border-navy-100 text-navy-900 disabled:opacity-30 hover:border-sky"
+            className="esj-btn-hover flex h-8 w-8 items-center justify-center border border-navy-100 text-navy-900 disabled:opacity-30 hover:border-sky"
             aria-label="Página seguinte"
           >
             <ChevronRight size={14} />

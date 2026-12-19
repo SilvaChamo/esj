@@ -44,11 +44,11 @@ export const CALENDARIO_2026_DEFAULT: CalendarioAcademicoAnual = {
       dataInicio: "2026-01-01",
       dataRepresentativa: "1 de Janeiro de 2026",
       descricao:
-        "Celebra-se a passagem de ano e o Dia de Fraternidade Universal, assinalando o início do calendário civil.",
+        "Celebra-se a passagem de ano e o Dia de Fraternidade Universal, assinalando o início do calendário civil",
       destaque: false,
       consideracaoEsj:
-        "A Escola Superior de Jornalismo encerra no dia 1 de Janeiro, assinalando a passagem de ano. A actividade lectiva mantém-se suspensa até ao início do período de pré-inscrições, a 5 de Janeiro.",
-      imagemFundo: "/Cnderencias.jpg",
+        "A Escola Superior de Jornalismo encerra no dia 1 de Janeiro, assinalando a passagem de ano. A actividade lectiva mantém-se suspensa até ao início do período de pré-inscrições, a 5 de Janeiro",
+      imagemFundo: "/Cnderencias.webp",
     },
     {
       id: "ev-2",
@@ -57,10 +57,10 @@ export const CALENDARIO_2026_DEFAULT: CalendarioAcademicoAnual = {
       dataInicio: "2026-01-05",
       dataFim: "2026-01-25",
       dataRepresentativa: "5 a 25 de Janeiro de 2026",
-      descricao: "Receção de candidaturas e boletins de inscrição para os novos estudantes.",
+      descricao: "Receção de candidaturas e boletins de inscrição para os novos estudantes",
       destaque: true,
       consideracaoEsj:
-        "Durante este período, a Secretaria Académica está disponível para receber candidaturas e boletins de inscrição. Não há aulas em curso, por corresponder ao período que antecede o início do ano lectivo.",
+        "Durante este período, a Secretaria Académica está disponível para receber candidaturas e boletins de inscrição. Não há aulas em curso, por corresponder ao período que antecede o início do ano lectivo",
       imagemFundo: "/esj-2026.webp",
     },
     {
@@ -70,10 +70,10 @@ export const CALENDARIO_2026_DEFAULT: CalendarioAcademicoAnual = {
       dataInicio: "2026-02-03",
       dataRepresentativa: "3 de Fevereiro de 2026",
       descricao:
-        "Homenageia os heróis da luta de libertação nacional, em memória do assassinato de Eduardo Mondlane a 3 de Fevereiro de 1969.",
+        "Homenageia os heróis da luta de libertação nacional, em memória do assassinato de Eduardo Mondlane a 3 de Fevereiro de 1969",
       consideracaoEsj:
-        "A Escola Superior de Jornalismo concede aos estudantes um intervalo alusivo à comemoração do Dia dos Heróis Moçambicanos. As aulas retomam no dia 4 de Fevereiro.",
-      imagemFundo: "/Cnderencias.jpg",
+        "A Escola Superior de Jornalismo concede aos estudantes um intervalo alusivo à comemoração do Dia dos Heróis Moçambicanos. As aulas retomam no dia 4 de Fevereiro",
+      imagemFundo: "/Cnderencias.webp",
     },
     {
       id: "ev-4",
@@ -82,10 +82,10 @@ export const CALENDARIO_2026_DEFAULT: CalendarioAcademicoAnual = {
       dataInicio: "2026-02-09",
       dataFim: "2026-02-13",
       dataRepresentativa: "9 a 13 de Fevereiro de 2026",
-      descricao: "Exames presenciais de Português e História no campus da ESJ.",
+      descricao: "Exames presenciais de Português e História no campus da ESJ",
       destaque: true,
       consideracaoEsj:
-        "Este período é dedicado às provas de admissão dos novos candidatos. Não há aulas para estudantes já matriculados, uma vez que o ano lectivo ainda não teve início.",
+        "Este período é dedicado às provas de admissão dos novos candidatos. Não há aulas para estudantes já matriculados, uma vez que o ano lectivo ainda não teve início",
       imagemFundo: "/esj-2026.webp",
     },
     {
@@ -94,10 +94,10 @@ export const CALENDARIO_2026_DEFAULT: CalendarioAcademicoAnual = {
       categoria: "academico",
       dataInicio: "2026-03-02",
       dataRepresentativa: "2 de Março de 2026",
-      descricao: "Início das aulas para os regimes Diurno e Pós-Laboral.",
+      descricao: "Início das aulas para os regimes Diurno e Pós-Laboral",
       destaque: true,
       consideracaoEsj:
-        "Arrancam as aulas do 1º Semestre para os regimes Diurno e Pós-Laboral, segundo o horário definido por curso e ano.",
+        "Arrancam as aulas do 1º Semestre para os regimes Diurno e Pós-Laboral, segundo o horário definido por curso e ano",
       imagemFundo: "/esj-2026.webp",
     },
     {
@@ -107,10 +107,10 @@ export const CALENDARIO_2026_DEFAULT: CalendarioAcademicoAnual = {
       dataInicio: "2026-04-07",
       dataRepresentativa: "7 de Abril de 2026",
       descricao:
-        "Assinala o papel das mulheres na história de Moçambique, em memória de Josina Machel, falecida a 7 de Abril de 1971.",
+        "Assinala o papel das mulheres na história de Moçambique, em memória de Josina Machel, falecida a 7 de Abril de 1971",
       consideracaoEsj:
-        "A Escola Superior de Jornalismo suspende as aulas neste dia. A actividade lectiva retoma no dia seguinte, 8 de Abril.",
-      imagemFundo: "/Cnderencias.jpg",
+        "A Escola Superior de Jornalismo suspende as aulas neste dia. A actividade lectiva retoma no dia seguinte, 8 de Abril",
+      imagemFundo: "/Cnderencias.webp",
     },
     {
       id: "ev-7",
@@ -119,10 +119,10 @@ export const CALENDARIO_2026_DEFAULT: CalendarioAcademicoAnual = {
       dataInicio: "2026-05-01",
       dataRepresentativa: "1 de Maio de 2026",
       descricao:
-        "Comemora-se a 1 de Maio o Dia Internacional do Trabalhador, em solidariedade com os direitos e as conquistas laborais.",
+        "Comemora-se a 1 de Maio o Dia Internacional do Trabalhador, em solidariedade com os direitos e as conquistas laborais",
       consideracaoEsj:
-        "A Escola Superior de Jornalismo concede aos estudantes um intervalo alusivo à comemoração do Dia Internacional do Trabalhador. As aulas retomam no dia 2 de Maio.",
-      imagemFundo: "/Cnderencias.jpg",
+        "A Escola Superior de Jornalismo concede aos estudantes um intervalo alusivo à comemoração do Dia Internacional do Trabalhador. As aulas retomam no dia 2 de Maio",
+      imagemFundo: "/Cnderencias.webp",
     },
     {
       id: "ev-8",
@@ -131,11 +131,11 @@ export const CALENDARIO_2026_DEFAULT: CalendarioAcademicoAnual = {
       dataInicio: "2026-05-18",
       dataFim: "2026-05-22",
       dataRepresentativa: "18 a 22 de Maio de 2026",
-      descricao: "Palestras, workshops, amostra de curtas e exposição de trabalhos dos estudantes.",
+      descricao: "Palestras, workshops, amostra de curtas e exposição de trabalhos dos estudantes",
       destaque: true,
       consideracaoEsj:
-        "Durante esta semana, o horário normal de aulas dá lugar à programação do festival — palestras, workshops e exposições abertos a toda a comunidade académica. As aulas regulares retomam na semana seguinte.",
-      imagemFundo: "/Graduacao-ESJ.jpg",
+        "Durante esta semana, o horário normal de aulas dá lugar à programação do festival — palestras, workshops e exposições abertos a toda a comunidade académica. As aulas regulares retomam na semana seguinte",
+      imagemFundo: "/Graduacao-ESJ.webp",
     },
     {
       id: "ev-9",
@@ -144,10 +144,10 @@ export const CALENDARIO_2026_DEFAULT: CalendarioAcademicoAnual = {
       dataInicio: "2026-06-25",
       dataRepresentativa: "25 de Junho de 2026",
       descricao:
-        "Celebra a proclamação da Independência de Moçambique, a 25 de Junho de 1975.",
+        "Celebra a proclamação da Independência de Moçambique, a 25 de Junho de 1975",
       consideracaoEsj:
-        "A Escola Superior de Jornalismo concede aos estudantes um intervalo alusivo à comemoração do Dia da Independência Nacional. As aulas retomam no dia 26 de Junho.",
-      imagemFundo: "/Cnderencias.jpg",
+        "A Escola Superior de Jornalismo concede aos estudantes um intervalo alusivo à comemoração do Dia da Independência Nacional. As aulas retomam no dia 26 de Junho",
+      imagemFundo: "/Cnderencias.webp",
     },
     {
       id: "ev-10",
@@ -156,10 +156,10 @@ export const CALENDARIO_2026_DEFAULT: CalendarioAcademicoAnual = {
       dataInicio: "2026-07-06",
       dataFim: "2026-07-17",
       dataRepresentativa: "6 a 17 de Julho de 2026",
-      descricao: "Avaliação final das disciplinas do 1º Semestre.",
+      descricao: "Avaliação final das disciplinas do 1º Semestre",
       destaque: true,
       consideracaoEsj:
-        "Período de avaliação final das disciplinas do 1º Semestre. Não há aulas regulares — o horário é substituído pelo calendário de exames de cada curso.",
+        "Período de avaliação final das disciplinas do 1º Semestre. Não há aulas regulares — o horário é substituído pelo calendário de exames de cada curso",
       imagemFundo: "/esj-2026.webp",
     },
     {
@@ -169,10 +169,10 @@ export const CALENDARIO_2026_DEFAULT: CalendarioAcademicoAnual = {
       dataInicio: "2026-07-20",
       dataFim: "2026-08-07",
       dataRepresentativa: "20 de Julho a 7 de Agosto de 2026",
-      descricao: "Férias intercalares para estudantes e corpo docente.",
+      descricao: "Férias intercalares para estudantes e corpo docente",
       destaque: true,
       consideracaoEsj:
-        "Período de férias intercalares para estudantes e corpo docente. As aulas do 2º Semestre têm início a 10 de Agosto.",
+        "Período de férias intercalares para estudantes e corpo docente. As aulas do 2º Semestre têm início a 10 de Agosto",
       imagemFundo: "/Biblioteca.webp",
     },
     {
@@ -181,9 +181,9 @@ export const CALENDARIO_2026_DEFAULT: CalendarioAcademicoAnual = {
       categoria: "academico",
       dataInicio: "2026-08-10",
       dataRepresentativa: "10 de Agosto de 2026",
-      descricao: "Reinicio das atividades académicas do 2º semestre.",
+      descricao: "Reinicio das atividades académicas do 2º semestre",
       consideracaoEsj:
-        "Reinício das actividades lectivas do 2º Semestre, segundo o horário definido por curso e ano.",
+        "Reinício das actividades lectivas do 2º Semestre, segundo o horário definido por curso e ano",
       imagemFundo: "/esj-2026.webp",
     },
     {
@@ -193,10 +193,10 @@ export const CALENDARIO_2026_DEFAULT: CalendarioAcademicoAnual = {
       dataInicio: "2026-09-07",
       dataRepresentativa: "7 de Setembro de 2026",
       descricao:
-        "Assinala a assinatura dos Acordos de Lusaka, a 7 de Setembro de 1974, marco da vitória da luta de libertação.",
+        "Assinala a assinatura dos Acordos de Lusaka, a 7 de Setembro de 1974, marco da vitória da luta de libertação",
       consideracaoEsj:
-        "A Escola Superior de Jornalismo concede aos estudantes um intervalo alusivo à comemoração do Dia da Vitória. As aulas retomam no dia 8 de Setembro.",
-      imagemFundo: "/Cnderencias.jpg",
+        "A Escola Superior de Jornalismo concede aos estudantes um intervalo alusivo à comemoração do Dia da Vitória. As aulas retomam no dia 8 de Setembro",
+      imagemFundo: "/Cnderencias.webp",
     },
     {
       id: "ev-14",
@@ -205,10 +205,10 @@ export const CALENDARIO_2026_DEFAULT: CalendarioAcademicoAnual = {
       dataInicio: "2026-09-25",
       dataRepresentativa: "25 de Setembro de 2026",
       descricao:
-        "Homenageia as Forças Armadas de Libertação Nacional e a data histórica associada à FRELIMO, a 25 de Setembro.",
+        "Homenageia as Forças Armadas de Libertação Nacional e a data histórica associada à FRELIMO, a 25 de Setembro",
       consideracaoEsj:
-        "A Escola Superior de Jornalismo concede aos estudantes um intervalo alusivo a esta comemoração. As aulas retomam no dia 26 de Setembro.",
-      imagemFundo: "/Cnderencias.jpg",
+        "A Escola Superior de Jornalismo concede aos estudantes um intervalo alusivo a esta comemoração. As aulas retomam no dia 26 de Setembro",
+      imagemFundo: "/Cnderencias.webp",
     },
     {
       id: "ev-15",
@@ -217,10 +217,10 @@ export const CALENDARIO_2026_DEFAULT: CalendarioAcademicoAnual = {
       dataInicio: "2026-10-04",
       dataRepresentativa: "4 de Outubro de 2026",
       descricao:
-        "Celebra a assinatura do Acordo Geral de Paz em Roma, a 4 de Outubro de 1992.",
+        "Celebra a assinatura do Acordo Geral de Paz em Roma, a 4 de Outubro de 1992",
       consideracaoEsj:
-        "A Escola Superior de Jornalismo concede aos estudantes um intervalo alusivo à comemoração do Dia da Paz e Reconciliação. As aulas retomam no dia 5 de Outubro.",
-      imagemFundo: "/Cnderencias.jpg",
+        "A Escola Superior de Jornalismo concede aos estudantes um intervalo alusivo à comemoração do Dia da Paz e Reconciliação. As aulas retomam no dia 5 de Outubro",
+      imagemFundo: "/Cnderencias.webp",
     },
     {
       id: "ev-16",
@@ -228,11 +228,11 @@ export const CALENDARIO_2026_DEFAULT: CalendarioAcademicoAnual = {
       categoria: "festival",
       dataInicio: "2026-11-06",
       dataRepresentativa: "6 de Novembro de 2026",
-      descricao: "Outorga de diplomas de Licenciatura aos finalistas da ESJ.",
+      descricao: "Outorga de diplomas de Licenciatura aos finalistas da ESJ",
       destaque: true,
       consideracaoEsj:
-        "Dia dedicado à cerimónia de outorga de diplomas aos finalistas. As aulas dos restantes cursos e anos decorrem normalmente, salvo alterações pontuais de horário anunciadas pela Secretaria Académica.",
-      imagemFundo: "/Graduacao-ESJ.jpg",
+        "Dia dedicado à cerimónia de outorga de diplomas aos finalistas. As aulas dos restantes cursos e anos decorrem normalmente, salvo alterações pontuais de horário anunciadas pela Secretaria Académica",
+      imagemFundo: "/Graduacao-ESJ.webp",
     },
     {
       id: "ev-17",
@@ -241,10 +241,10 @@ export const CALENDARIO_2026_DEFAULT: CalendarioAcademicoAnual = {
       dataInicio: "2026-11-23",
       dataFim: "2026-12-04",
       dataRepresentativa: "23 de Novembro a 4 de Dezembro de 2026",
-      descricao: "Avaliação final das cadeiras do 2º semestre.",
+      descricao: "Avaliação final das cadeiras do 2º semestre",
       destaque: true,
       consideracaoEsj:
-        "Período de avaliação final das disciplinas do 2º Semestre. Não há aulas regulares — o horário é substituído pelo calendário de exames de cada curso.",
+        "Período de avaliação final das disciplinas do 2º Semestre. Não há aulas regulares — o horário é substituído pelo calendário de exames de cada curso",
       imagemFundo: "/esj-2026.webp",
     },
     {
@@ -254,10 +254,10 @@ export const CALENDARIO_2026_DEFAULT: CalendarioAcademicoAnual = {
       dataInicio: "2026-12-18",
       dataFim: "2027-01-15",
       dataRepresentativa: "18 de Dezembro de 2026 a 15 de Janeiro de 2027",
-      descricao: "Fim do ano académico 2026.",
+      descricao: "Fim do ano académico 2026",
       destaque: true,
       consideracaoEsj:
-        "Encerramento do ano lectivo 2026. A actividade académica é retomada com o período de pré-inscrições do ano lectivo seguinte.",
+        "Encerramento do ano lectivo 2026. A actividade académica é retomada com o período de pré-inscrições do ano lectivo seguinte",
       imagemFundo: "/Biblioteca.webp",
     },
   ],

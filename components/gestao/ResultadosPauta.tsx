@@ -402,7 +402,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
                         <button
                           type="button"
                           onClick={() => void alternarPublicado(row)}
-                          className={`px-2 py-0.5 rounded font-semibold text-[11px] ${
+                          className={`esj-btn-hover px-2 py-0.5 rounded font-semibold text-[11px] ${
                             row.publicado ? "text-sky bg-sky/10" : "text-navy-900/50 bg-navy-100"
                           }`}
                         >
@@ -438,7 +438,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
                 type="button"
                 disabled={paginaAtual === 1}
                 onClick={() => setPagina((p) => Math.max(1, p - 1))}
-                className="flex h-8 w-8 items-center justify-center border border-navy-100 text-navy-900 disabled:opacity-30 hover:border-sky"
+                className="esj-btn-hover flex h-8 w-8 items-center justify-center border border-navy-100 text-navy-900 disabled:opacity-30 hover:border-sky"
                 aria-label="Página anterior"
               >
                 <ChevronLeft size={14} />
@@ -449,7 +449,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
                   type="button"
                   onClick={() => setPagina(n)}
                   aria-current={n === paginaAtual ? "page" : undefined}
-                  className={`flex h-8 w-8 items-center justify-center text-xs font-bold ${
+                  className={`esj-btn-hover flex h-8 w-8 items-center justify-center text-xs font-bold ${
                     n === paginaAtual
                       ? "bg-navy-800 text-white"
                       : "border border-navy-100 text-navy-900 hover:border-sky"
@@ -462,7 +462,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
                 type="button"
                 disabled={paginaAtual === totalPaginas}
                 onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}
-                className="flex h-8 w-8 items-center justify-center border border-navy-100 text-navy-900 disabled:opacity-30 hover:border-sky"
+                className="esj-btn-hover flex h-8 w-8 items-center justify-center border border-navy-100 text-navy-900 disabled:opacity-30 hover:border-sky"
                 aria-label="Página seguinte"
               >
                 <ChevronRight size={14} />

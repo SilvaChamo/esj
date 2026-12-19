@@ -31,14 +31,13 @@ export default function BannerInterior({
   const conteudo = (
     <div className="text-center">
       {kicker ? (
-        <p className="flex items-center justify-center gap-3 text-leaf font-bold tracking-widest text-sm mb-3 uppercase">
-          <span className="h-px w-[40px] shrink-0 bg-leaf" aria-hidden />
+        <p className="text-leaf font-bold tracking-widest text-xs md:text-sm mb-3 uppercase">
           {kicker}
         </p>
       ) : null}
       {title ? (
         <h1
-          className={`font-serif font-bold leading-tight text-[36px] ${
+          className={`font-serif font-bold leading-tight ${typeof title === "string" && title.length > 28 && title.length <= 40 ? "text-[clamp(13px,4.2vw,24px)]" : "text-[clamp(18px,5.2vw,24px)]"} sm:text-3xl lg:text-4xl ${
             compact ? "sm:whitespace-nowrap" : ""
           }`}
         >
@@ -47,7 +46,7 @@ export default function BannerInterior({
       ) : null}
       {description ? (
         <div
-          className={`mx-auto mt-3 text-white/70 text-sm leading-relaxed ${
+          className={`mx-auto mt-3 text-white/70 text-sm sm:text-[15px] lg:text-base leading-relaxed ${
             compact ? "max-w-lg" : "max-w-2xl"
           }`}
         >

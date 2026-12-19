@@ -8,7 +8,7 @@ export default function AdmissionsBanner() {
           <GraduationCap className="text-sky" size={30} />
         </div>
         <div className="flex-1 text-center md:text-left">
-          <h3 className="font-serif text-2xl font-bold text-white">
+          <h3 className="font-serif text-lg md:text-xl lg:text-2xl font-bold text-white">
             Inscrições encerradas — Ano lectivo 2026
           </h3>
           <p className="text-white/70 text-sm mt-1 max-w-2xl">
@@ -18,7 +18,7 @@ export default function AdmissionsBanner() {
         </div>
         <a
           href="/inscricoes"
-          className="bg-leaf hover:bg-crimson transition-colors text-white font-semibold text-[13px] tracking-wide px-7 py-3.5 flex items-center gap-2 shrink-0"
+          className="esj-btn-hover bg-leaf transition-colors text-white font-semibold text-[13px] tracking-wide px-7 py-3.5 flex items-center gap-2 shrink-0"
         >
           INSCREVA-SE <ChevronRight size={16} />
         </a>

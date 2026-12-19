@@ -35,7 +35,7 @@ export default function EventoCartazCard({
       </p>
       <h3
         className={`mt-1 font-serif font-bold text-navy-900 leading-snug group-hover:text-sky transition-colors ${
-          destaque ? "text-xl md:text-2xl" : "text-base md:text-lg line-clamp-2"
+          destaque ? "text-base sm:text-xl md:text-2xl" : "text-[13px] sm:text-base md:text-lg line-clamp-2"
         }`}
       >
         {evento.titulo}

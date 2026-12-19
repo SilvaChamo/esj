@@ -136,11 +136,11 @@ export default function FolhaAcademica({ onAction }: { onAction: (m: string) => 
   return (
     <div>
       <div className="flex items-center justify-between gap-4 mb-6">
-        <h2 className="font-serif text-2xl font-bold text-navy-900">Folha académica</h2>
+        <h2 className="font-serif text-lg md:text-xl lg:text-2xl font-bold text-navy-900">Folha académica</h2>
         <button
           type="button"
           onClick={abrirNovo}
-          className="bg-leaf hover:bg-crimson inline-flex h-9 items-center whitespace-nowrap text-white font-semibold text-xs tracking-wide px-4 transition-colors"
+          className="esj-btn-hover bg-leaf inline-flex h-9 items-center whitespace-nowrap text-white font-semibold text-xs tracking-wide px-4 transition-colors"
         >
           NOVA EDIÇÃO
         </button>
@@ -197,7 +197,7 @@ export default function FolhaAcademica({ onAction }: { onAction: (m: string) => 
         <div className="fixed inset-0 z-[180] bg-black/50 flex items-center justify-center p-4">
           <div className="w-full max-w-xl bg-white border border-navy-100 p-8">
             <div className="flex items-center justify-between gap-4 mb-6">
-              <h2 className="font-serif text-xl font-bold text-navy-900">
+              <h2 className="font-serif text-lg lg:text-xl font-bold text-navy-900">
                 {editar ? "Editar edição" : "Nova edição"}
               </h2>
               <button type="button" onClick={fechar} className="text-navy-900/50 hover:text-navy-900">
@@ -247,7 +247,7 @@ export default function FolhaAcademica({ onAction }: { onAction: (m: string) => 
               <button
                 type="submit"
                 disabled={busy}
-                className="bg-leaf hover:bg-crimson disabled:opacity-60 text-white font-semibold text-xs tracking-wide px-6 py-3.5 transition-colors"
+                className="esj-btn-hover bg-leaf disabled:opacity-60 text-white font-semibold text-xs tracking-wide px-6 py-3.5 transition-colors"
               >
                 {busy ? "A GRAVAR…" : editar ? "GUARDAR" : "PUBLICAR EDIÇÃO"}
               </button>

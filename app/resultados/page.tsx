@@ -18,7 +18,7 @@ export default function ResultadosPage() {
       <BannerInterior
         kicker="ADMISSÕES"
         title="Resultados de Admissão"
-        description="Filtre o nível e o regime na barra lateral e abra a pauta do curso. A média final é (Português × 50%) + (História × 50%)."
+        description="Filtre o nível e o regime na barra lateral e abra a pauta do curso. A média final é (Português × 50%) + (História × 50%)"
       />
       <Suspense
         fallback={

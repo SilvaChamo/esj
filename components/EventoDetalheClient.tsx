@@ -68,7 +68,7 @@ export default function EventoDetalheClient({ slug }: { slug: string }) {
           <p className="text-[11px] font-bold tracking-widest text-sky uppercase">
             {labelTipoEvento(evento.tipo)}
           </p>
-          <h1 className="mt-2 font-serif text-3xl md:text-4xl font-bold text-navy-900 leading-tight uppercase">
+          <h1 className="mt-2 font-serif text-xl sm:text-3xl md:text-4xl font-bold text-navy-900 leading-tight uppercase">
             {evento.titulo}
           </h1>
           <p className="mt-4 text-sm text-navy-900/60">
@@ -124,7 +124,7 @@ export default function EventoDetalheClient({ slug }: { slug: string }) {
               href={evento.inscricao_url}
               target="_blank"
               rel="noreferrer"
-              className="mt-8 inline-flex bg-crimson text-white text-xs font-bold tracking-wide uppercase px-5 py-3 hover:bg-navy-900 transition-colors"
+              className="esj-btn-hover mt-8 inline-flex bg-crimson text-white text-xs font-bold tracking-wide uppercase px-5 py-3 transition-colors"
             >
               Inscrever-se
             </a>

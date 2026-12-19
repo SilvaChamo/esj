@@ -464,7 +464,7 @@ export default function DocenciaDashboard({
       <header className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-navy-900 border-b border-white/10 z-[80] flex items-center justify-between px-4">
         <span className="flex items-center gap-2.5 overflow-hidden">
           <Image
-            src="/esj-logo-mark.png"
+            src="/esj-logo-mark.webp"
             alt="ESJ"
             width={32}
             height={32}
@@ -499,7 +499,7 @@ export default function DocenciaDashboard({
         {/* Topo da Sidebar */}
         <div className="p-4 border-b border-white/10 flex items-center gap-3">
           <Image
-            src="/esj-logo-mark.png"
+            src="/esj-logo-mark.webp"
             alt="ESJ Logo"
             width={38}
             height={38}
@@ -711,7 +711,7 @@ export default function DocenciaDashboard({
         {/* Barra superior de navegação interna */}
         <header className="bg-white border-b border-navy-100 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="font-serif font-bold text-xl text-navy-900 leading-tight">
+            <h2 className="font-serif font-bold text-lg lg:text-xl text-navy-900 leading-tight">
               {section === "materiais" && `Materiais Académicos — ${CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo || "Todos os Cursos"}`}
               {section === "partilhar" && "Publicar Novo Material de Ensino"}
               {section === "gerir" && "Gestão e Remoção de Ficheiros"}
@@ -728,7 +728,7 @@ export default function DocenciaDashboard({
               <button
                 type="button"
                 onClick={() => setSection("partilhar")}
-                className="inline-flex items-center gap-2 bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 py-2.5 rounded transition-colors shadow-sm"
+                className="esj-btn-hover inline-flex items-center gap-2 bg-leaf text-white text-xs font-bold px-4 py-2.5 rounded transition-colors shadow-sm"
               >
                 <Plus size={16} />
                 <span>Publicar Material</span>
@@ -737,7 +737,7 @@ export default function DocenciaDashboard({
             <button
               type="button"
               onClick={sair}
-              className="inline-flex items-center gap-1.5 border border-red-200 hover:border-red-400 hover:bg-red-50 text-red-700 text-xs font-bold px-3 py-2.5 rounded transition-colors"
+              className="esj-btn-hover inline-flex items-center gap-1.5 border border-red-200 hover:border-red-400 text-red-700 text-xs font-bold px-3 py-2.5 rounded transition-colors"
             >
               <LogOut size={14} />
               <span>Sair</span>
@@ -818,7 +818,7 @@ export default function DocenciaDashboard({
               </div>
             ) : cadeiras.length === 0 ? (
               <div className="bg-white border border-navy-100 p-12 text-center">
-                <p className="text-base font-serif font-bold text-navy-900">
+                <p className="text-sm md:text-base font-serif font-bold text-navy-900">
                   Nenhum material encontrado
                 </p>
                 <p className="mt-1 text-sm text-navy-900/60">
@@ -827,7 +827,7 @@ export default function DocenciaDashboard({
                 <button
                   type="button"
                   onClick={() => setSection("partilhar")}
-                  className="mt-4 inline-flex items-center gap-2 bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 py-2.5 rounded transition-colors"
+                  className="esj-btn-hover mt-4 inline-flex items-center gap-2 bg-leaf text-white text-xs font-bold px-4 py-2.5 rounded transition-colors"
                 >
                   <Plus size={16} />
                   <span>Publicar o Primeiro Ficheiro</span>
@@ -883,7 +883,7 @@ export default function DocenciaDashboard({
                             <button
                               type="button"
                               onClick={() => setLer(m)}
-                              className="inline-flex items-center gap-1.5 bg-navy-900 hover:bg-sky text-white text-xs font-bold px-3.5 py-2 rounded transition-colors"
+                              className="esj-btn-hover inline-flex items-center gap-1.5 bg-navy-900 text-white text-xs font-bold px-3.5 py-2 rounded transition-colors"
                             >
                               <Eye size={14} />
                               <span>Visualizar</span>
@@ -892,7 +892,7 @@ export default function DocenciaDashboard({
                               href={m.ficheiro}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 border border-navy-100 hover:border-sky text-navy-900 text-xs font-semibold px-3.5 py-2 rounded transition-colors"
+                              className="esj-btn-hover inline-flex items-center gap-1.5 border border-navy-100 hover:border-sky text-navy-900 text-xs font-semibold px-3.5 py-2 rounded transition-colors"
                             >
                               <span>Baixar</span>
                             </a>
@@ -927,7 +927,7 @@ export default function DocenciaDashboard({
             {!minhasCadeiras || minhasCadeiras.length === 0 ? (
               <div className="bg-white border border-navy-100 p-12 text-center">
                 <GraduationCap size={36} className="mx-auto text-navy-900/30 mb-3" />
-                <p className="text-base font-serif font-bold text-navy-900">
+                <p className="text-sm md:text-base font-serif font-bold text-navy-900">
                   Ainda não tem cadeiras atribuídas
                 </p>
                 <p className="mt-1 text-sm text-navy-900/60">
@@ -956,7 +956,7 @@ export default function DocenciaDashboard({
                           type="button"
                           onClick={() => abrirModalPlano(c)}
                           title="Editar Plano Analítico"
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky/10 text-sky text-[11px] font-bold rounded border border-sky/30 hover:bg-sky/20 transition-colors"
+                          className="esj-btn-hover inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky/10 text-sky text-[11px] font-bold rounded border border-sky/30 transition-colors"
                         >
                           <Pencil size={12} />
                           <span>Plano Analítico</span>
@@ -986,7 +986,7 @@ export default function DocenciaDashboard({
             {(!minhasCadeiras || minhasCadeiras.length === 0) && !souSuperAdmin ? (
               <div className="bg-white border border-navy-100 p-12 text-center">
                 <ClipboardList size={36} className="mx-auto text-navy-900/30 mb-3" />
-                <p className="text-base font-serif font-bold text-navy-900">
+                <p className="text-sm md:text-base font-serif font-bold text-navy-900">
                   Sem cadeiras atribuídas
                 </p>
                 <p className="mt-1 text-sm text-navy-900/60">
@@ -1158,7 +1158,7 @@ export default function DocenciaDashboard({
                   <button
                     type="submit"
                     disabled={busy}
-                    className="inline-flex items-center gap-2 bg-leaf hover:bg-crimson text-white text-xs font-bold px-6 py-3 rounded transition-colors disabled:opacity-50"
+                    className="esj-btn-hover inline-flex items-center gap-2 bg-leaf text-white text-xs font-bold px-6 py-3 rounded transition-colors disabled:opacity-50"
                   >
                     <Upload size={16} />
                     <span>{busy ? "A guardar…" : "Publicar Material"}</span>
@@ -1166,7 +1166,7 @@ export default function DocenciaDashboard({
                   <button
                     type="button"
                     onClick={() => setSection("materiais")}
-                    className="border border-navy-100 text-navy-900 text-xs font-semibold px-4 py-3 rounded hover:bg-cream transition-colors"
+                    className="esj-btn-hover border border-navy-100 text-navy-900 text-xs font-semibold px-4 py-3 rounded transition-colors"
                   >
                     Cancelar
                   </button>
@@ -1342,7 +1342,7 @@ export default function DocenciaDashboard({
                   <button
                     type="button"
                     onClick={() => setModalPlanoAberto(false)}
-                    className="px-3 py-2 border border-navy-100 text-xs font-semibold rounded text-navy-900/70 hover:bg-cream"
+                    className="esj-btn-hover px-3 py-2 border border-navy-100 text-xs font-semibold rounded text-navy-900/70 "
                   >
                     Cancelar
                   </button>
@@ -1350,7 +1350,7 @@ export default function DocenciaDashboard({
                     type="button"
                     disabled={guardandoPlano}
                     onClick={() => void guardarPlanoAnalitico()}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-navy-900 hover:bg-sky text-white text-xs font-bold rounded shadow-sm disabled:opacity-60 transition-colors"
+                    className="esj-btn-hover inline-flex items-center gap-2 px-4 py-2 bg-navy-900 text-white text-xs font-bold rounded shadow-sm disabled:opacity-60 transition-colors"
                   >
                     {guardandoPlano ? "A guardar…" : "Guardar Plano"}
                   </button>

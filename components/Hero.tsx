@@ -7,7 +7,7 @@ import { AUTOPLAY_MS, useSlideProgress } from "@/components/SlideProgressContext
 
 const slides = [
   {
-    image: "/Graduacao-ESJ-III.jpg",
+    image: "/Graduacao-ESJ-III.webp",
     position: "object-[40%_40%]",
     eyebrow: "INSTITUIÇÃO PÚBLICA DESDE 2008",
     titleLine1: "Formando Profissionais",
@@ -16,7 +16,7 @@ const slides = [
     text: "A ESJ forma profissionais críticos, éticos e competentes nas Ciências da Comunicação e da Informação, ao serviço de Moçambique",
   },
   {
-    image: "/JornalistaII.jpg",
+    image: "/JornalistaII.webp",
     position: "object-center",
     eyebrow: "ENSINO SUPERIOR PÚBLICO",
     titleLine1: "Da Sala de Aula",
@@ -25,7 +25,7 @@ const slides = [
     text: "Estúdios de televisão e laboratórios de rádio numa redação com aprendizagem verdadeiramente alinhada à prática do jornalismo contemporâneo",
   },
   {
-    image: "/grupo-do-campo.jpg",
+    image: "/grupo-do-campo.webp",
     position: "object-[50%_40%]",
     eyebrow: "ATENTA ÀS MUDANÇAS",
     titleLine1: "Extensão e Inovação",
@@ -114,14 +114,14 @@ export default function Hero() {
             <p className="text-leaf font-bold tracking-widest text-[10px] md:text-xs mb-4 drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">
               {slides[active].eyebrow}
             </p>
-            <h1 className="font-serif text-[2.125rem] md:text-[2.625rem] font-bold tracking-wide leading-none [text-shadow:0.4px_0_0_currentColor,-0.4px_0_0_currentColor,0_0.4px_0_currentColor,0_-0.4px_0_currentColor]">
+            <h1 className="font-serif text-[clamp(18px,6.4vw,24px)] sm:text-3xl md:text-[2.625rem] font-bold tracking-wide leading-none [text-shadow:0.4px_0_0_currentColor,-0.4px_0_0_currentColor,0_0.4px_0_currentColor,0_-0.4px_0_currentColor]">
               <span className="block">{slides[active].titleLine1}</span>
               <span className="block mt-2.5">{slides[active].titleLine2}</span>
               <span className="block mt-2.5 text-sky">
                 {slides[active].titleLine3}
               </span>
             </h1>
-            <p className="mt-5 text-white/85 text-base leading-relaxed max-w-lg">
+            <p className="mt-5 text-white/85 text-sm md:text-base leading-relaxed max-w-lg">
               {slides[active].text}
             </p>
           </div>

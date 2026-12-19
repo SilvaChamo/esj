@@ -11,7 +11,7 @@ export default function PoliticaDeInvestigacaoPage() {
       <BannerInterior
         kicker="INVESTIGAÇÃO"
         title="Política de Investigação"
-        description="Princípios e regras que orientam a actividade de investigação na ESJ."
+        description="Princípios e regras que orientam a actividade de investigação na ESJ"
         compact
       />
       <div className="mx-auto max-w-7xl px-4 py-6 md:py-8">

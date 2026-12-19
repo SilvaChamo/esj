@@ -29,7 +29,7 @@ export default function CursoPage({ params }: { params: { slug: string } }) {
         actions={
           <Link
             href={`/inscricao?${curso.inscricaoQuery}`}
-            className="bg-leaf text-white font-semibold text-xs tracking-wide px-6 py-3 transition-colors"
+            className="esj-btn-hover bg-leaf text-white font-semibold text-xs tracking-wide px-6 py-2 transition-colors"
           >
             CANDIDATAR-SE
           </Link>
@@ -37,7 +37,7 @@ export default function CursoPage({ params }: { params: { slug: string } }) {
       />
       <div className="mx-auto max-w-7xl px-4 py-6 md:py-8">
         <article className="bg-white border border-navy-100 p-8 md:p-10 max-w-3xl">
-          <h2 className="font-serif text-2xl font-bold text-navy-900">Sobre o curso</h2>
+          <h2 className="font-serif text-lg md:text-xl lg:text-2xl font-bold text-navy-900">Sobre o curso</h2>
           <div className="mt-5 space-y-4 text-sm text-navy-900/75 leading-relaxed">
             {curso.descricao.map((p) => (
               <p key={p.slice(0, 40)}>{p}</p>

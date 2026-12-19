@@ -15,7 +15,7 @@ export default function PautasPage() {
       <BannerInterior
         kicker="REGISTO ACADÉMICO"
         title="Pautas Finais"
-        description="Filtre o regime na barra lateral e abra a pauta do curso."
+        description="Filtre o regime na barra lateral e abra a pauta do curso"
       />
       <Suspense
         fallback={

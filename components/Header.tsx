@@ -3,11 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Phone,
   MapPin,
-  Search,
   ChevronDown,
   ChevronRight,
   Facebook,
@@ -167,12 +166,9 @@ export default function Header() {
   const [openSub, setOpenSub] = useState<string | null>(null);
   const [openMobileItem, setOpenMobileItem] = useState<string | null>(null);
   const [openMobileNested, setOpenMobileNested] = useState<string | null>(null);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [query, setQuery] = useState("");
   const [loggedIn, setLoggedIn] = useState(false);
   const [souDocente, setSouDocente] = useState(false);
   const [souAdmin, setSouAdmin] = useState(false);
-  const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     try {
@@ -204,29 +200,12 @@ export default function Header() {
     router.refresh();
   };
 
-  useEffect(() => {
-    if (!searchOpen) return;
-    searchRef.current?.focus();
-  }, [searchOpen]);
-
-  const closeSearch = () => {
-    setSearchOpen(false);
-    setQuery("");
-  };
-
-  const runSearch = () => {
-    const q = query.trim();
-    if (!q) return;
-    router.push(`/busca?q=${encodeURIComponent(q)}`);
-    closeSearch();
-  };
-
   return (
     <>
       {/* Top utility bar */}
       <div className="bg-navy-800 text-white text-[11px] font-medium">
         <div className="mx-auto max-w-7xl px-4 flex items-center justify-between h-10">
-          <div className={`items-center gap-5 shrink-0 ${searchOpen ? "hidden sm:flex" : "flex"}`}>
+          <div className="flex items-center gap-5 shrink-0">
             <span className="flex items-center gap-2 shrink-0 whitespace-nowrap">
               <MapPin size={14} />
               <span className="sm:hidden">Av. 24 de Julho</span>
@@ -237,63 +216,16 @@ export default function Header() {
               <span className="text-white">+258 21 302 721</span>
             </a>
           </div>
-          <div className={`items-center gap-3 ${searchOpen ? "flex w-full sm:w-auto" : "flex"}`}>
-            <div
-              className={`relative h-10 overflow-hidden transition-[width] duration-300 ease-out ${
-                searchOpen ? "flex-1 sm:flex-none sm:w-[315px]" : loggedIn ? "w-0 sm:w-[280px]" : "w-0"
-              }`}
-            >
-              <div
-                className={`absolute inset-0 hidden sm:flex items-center justify-end gap-5 transition-all duration-300 ease-out ${
-                  searchOpen
-                    ? "opacity-0 -translate-x-3 pointer-events-none"
-                    : "opacity-100 translate-x-0"
-                }`}
+          <div className="flex items-center gap-5">
+            {loggedIn && (
+              <Link
+                href={souAdmin ? "/gestao" : souDocente ? "/docencia/partilhar" : "/estudantes"}
+                className="hidden sm:block hover:text-sky-300 transition-colors whitespace-nowrap"
               >
-                {loggedIn && (
-                  <Link
-                    href={souAdmin ? "/gestao" : souDocente ? "/docencia/partilhar" : "/estudantes"}
-                    className="hover:text-sky-300 transition-colors whitespace-nowrap"
-                  >
-                    {souAdmin ? "Voltar ao PAINEL" : souDocente ? "Voltar à DOCÊNCIA" : "Voltar ao PORTAL"}
-                  </Link>
-                )}
-              </div>
-              <form
-                className={`absolute inset-0 flex items-center transition-all duration-300 ease-out ${
-                  searchOpen
-                    ? "opacity-100 translate-x-0"
-                    : "opacity-0 translate-x-3 pointer-events-none"
-                }`}
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  runSearch();
-                }}
-              >
-                <input
-                  ref={searchRef}
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Escape") closeSearch();
-                  }}
-                  placeholder="Pesquisar..."
-                  className="w-full h-7 bg-transparent border-b border-white/45 text-[11px] text-white placeholder:text-white/50 outline-none"
-                />
-              </form>
-            </div>
+                {souAdmin ? "Voltar ao PAINEL" : souDocente ? "Voltar à DOCÊNCIA" : "Voltar ao PORTAL"}
+              </Link>
+            )}
             <div className="flex items-center gap-1.5">
-              <button
-                aria-label={searchOpen ? "Fechar pesquisa" : "Pesquisar"}
-                className="flex items-center justify-center w-6 h-6 rounded-full border border-white/60 hover:border-sky-300 hover:text-sky-300 transition-colors"
-                onClick={() => {
-                  if (searchOpen) closeSearch();
-                  else setSearchOpen(true);
-                }}
-              >
-                {searchOpen ? <X size={12} /> : <Search size={12} />}
-              </button>
               <a
                 href="https://www.youtube.com/@EscolaSuperiordeJornalismo"
                 target="_blank"
@@ -329,7 +261,7 @@ export default function Header() {
         <div className="relative mx-auto max-w-7xl px-4 grid grid-cols-[auto_1fr_auto] items-center h-[80px]">
           <Link href="/" className="flex items-center">
             <Image
-              src="/esj-logo-mark.png"
+              src="/esj-logo-mark.webp"
               alt="ESJ"
               width={72}
               height={72}
@@ -415,7 +347,7 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => void sair()}
-                className="hidden lg:inline-flex items-center gap-2 bg-leaf hover:bg-crimson text-white font-bold text-xs px-5 py-2.5 tracking-wide transition-colors"
+                className="esj-btn-hover hidden lg:inline-flex items-center gap-2 bg-navy-800 text-white font-bold text-xs px-5 py-2.5 tracking-wide transition-colors"
               >
                 <LogOut size={14} />
                 SAIR
@@ -423,7 +355,7 @@ export default function Header() {
             ) : (
               <Link
                 href="/entrar"
-                className="hidden lg:inline-flex items-center gap-2 bg-leaf hover:bg-crimson text-white font-bold text-xs px-5 py-2.5 tracking-wide transition-colors"
+                className="esj-btn-hover hidden lg:inline-flex items-center gap-2 bg-navy-800 text-white font-bold text-xs px-5 py-2.5 tracking-wide transition-colors"
               >
                 <LogIn size={14} />
                 ENTRAR
@@ -431,14 +363,15 @@ export default function Header() {
             )}
             <button
               aria-label="Abrir menu"
-              className="lg:hidden text-navy-900"
+              aria-expanded={mobileOpen}
+              className="esj-btn-hover lg:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center border border-navy-900/30 text-navy-900"
               onClick={() => {
                 setMobileOpen((v) => !v);
                 setOpenMobileItem(null);
                 setOpenMobileNested(null);
               }}
             >
-              {mobileOpen ? <X size={26} /> : <Menu size={26} />}
+              {mobileOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
           </div>
         </div>
@@ -503,42 +436,23 @@ export default function Header() {
         </div>
 
         {/* Mobile menu */}
-        {mobileOpen && (
-          <div className="lg:hidden border-t border-navy-100 bg-white max-h-[calc(100vh-124px)] overflow-y-auto">
+        {/* Sempre montado, para deslizar ao abrir e ao fechar */}
+        <div
+          className={`lg:hidden absolute inset-x-0 top-full z-50 px-4 grid transition-[grid-template-rows,visibility] duration-300 ease-out motion-reduce:transition-none ${
+            mobileOpen ? "grid-rows-[1fr]" : "invisible grid-rows-[0fr]"
+          }`}
+        >
+          <div className="min-h-0 overflow-hidden shadow-lg">
+          <div className="border border-navy-100 bg-white px-4 max-h-[calc(100vh-124px)] overflow-y-auto">
             {menu.map((item) => (
               <div key={item.label} className="border-b border-navy-100">
-                {item.children && item.href ? (
-                  <div className="flex items-center justify-between">
-                    <a
-                      href={item.href}
-                      className="flex-1 px-5 py-3 text-sm font-semibold text-navy-900"
-                      onClick={() => setMobileOpen(false)}
-                    >
-                      {item.label}
-                    </a>
-                    <button
-                      type="button"
-                      aria-label={`Abrir o submenu de ${item.label}`}
-                      onClick={() =>
-                        setOpenMobileItem((v) => (v === item.label ? null : item.label))
-                      }
-                      className="px-5 py-3 text-navy-900"
-                    >
-                      <ChevronDown
-                        size={16}
-                        className={`transition-transform ${
-                          openMobileItem === item.label ? "rotate-180" : ""
-                        }`}
-                      />
-                    </button>
-                  </div>
-                ) : item.children ? (
+                {item.children ? (
                   <button
                     type="button"
                     onClick={() =>
                       setOpenMobileItem((v) => (v === item.label ? null : item.label))
                     }
-                    className="w-full flex items-center justify-between px-5 py-3 text-sm font-semibold text-navy-900"
+                    className="w-full flex items-center justify-between px-1 py-2.5 text-xs sm:text-[13px] font-semibold text-navy-900"
                   >
                     {item.label}
                     <ChevronDown
@@ -551,13 +465,13 @@ export default function Header() {
                 ) : item.href ? (
                   <a
                     href={item.href}
-                    className="block px-5 py-3 text-sm font-semibold text-navy-900"
+                    className="block px-1 py-2.5 text-xs sm:text-[13px] font-semibold text-navy-900"
                     onClick={() => setMobileOpen(false)}
                   >
                     {item.label}
                   </a>
                 ) : (
-                  <span className="block px-5 py-3 text-sm font-semibold text-navy-900">
+                  <span className="block px-1 py-2.5 text-xs sm:text-[13px] font-semibold text-navy-900">
                     {item.label}
                   </span>
                 )}
@@ -573,7 +487,7 @@ export default function Header() {
                                 v === child.label ? null : child.label
                               )
                             }
-                            className="w-full flex items-center justify-between px-8 py-2 text-sm text-navy-900/80"
+                            className="w-full flex items-center justify-between px-4 py-2 text-xs sm:text-[13px] text-navy-900/80"
                           >
                             {child.label}
                             <ChevronDown
@@ -589,7 +503,7 @@ export default function Header() {
                                 <a
                                   key={neto.label}
                                   href={neto.href}
-                                  className="block px-12 py-1.5 text-sm text-navy-900/70"
+                                  className="block px-7 py-1.5 text-xs sm:text-[13px] text-navy-900/70"
                                   onClick={() => setMobileOpen(false)}
                                 >
                                   {neto.label}
@@ -597,7 +511,7 @@ export default function Header() {
                               ) : (
                                 <span
                                   key={neto.label}
-                                  className="block px-12 py-1.5 text-sm text-navy-900/40 cursor-default"
+                                  className="block px-7 py-1.5 text-xs sm:text-[13px] text-navy-900/40 cursor-default"
                                 >
                                   {neto.label}
                                 </span>
@@ -608,12 +522,12 @@ export default function Header() {
                         <a
                           key={child.label}
                           href={child.href}
-                          className="block px-8 py-2 text-sm text-navy-900/80"
+                          className="block px-4 py-2 text-xs sm:text-[13px] text-navy-900/80"
                           onClick={() => setMobileOpen(false)}
                         >
                           {child.label}
                           {child.description && (
-                            <span className="mt-0.5 block text-[12px] font-normal text-navy-900/50 leading-relaxed">
+                            <span className="mt-0.5 block text-[11px] font-normal text-navy-900/50 leading-relaxed">
                               {child.description}
                             </span>
                           )}
@@ -621,7 +535,7 @@ export default function Header() {
                       ) : (
                         <span
                           key={child.label}
-                          className="block px-8 py-1.5 text-sm text-navy-900/40 cursor-default"
+                          className="block px-4 py-1.5 text-xs sm:text-[13px] text-navy-900/40 cursor-default"
                         >
                           {child.label}
                         </span>
@@ -631,7 +545,7 @@ export default function Header() {
                 )}
               </div>
             ))}
-            <div className="px-5 py-4">
+            <div className="px-1 py-4">
               {loggedIn ? (
                 <button
                   type="button"
@@ -639,7 +553,7 @@ export default function Header() {
                     setMobileOpen(false);
                     void sair();
                   }}
-                  className="inline-flex items-center gap-2 bg-leaf hover:bg-crimson text-white font-bold text-xs px-5 py-2.5 tracking-wide transition-colors"
+                  className="esj-btn-hover inline-flex items-center gap-2 bg-navy-800 text-white font-bold text-xs px-5 py-2.5 tracking-wide transition-colors"
                 >
                   <LogOut size={14} />
                   SAIR
@@ -647,7 +561,7 @@ export default function Header() {
               ) : (
                 <Link
                   href="/entrar"
-                  className="inline-flex items-center gap-2 bg-leaf hover:bg-crimson text-white font-bold text-xs px-5 py-2.5 tracking-wide transition-colors"
+                  className="esj-btn-hover inline-flex items-center gap-2 bg-navy-800 text-white font-bold text-xs px-5 py-2.5 tracking-wide transition-colors"
                   onClick={() => setMobileOpen(false)}
                 >
                   <LogIn size={14} />
@@ -656,7 +570,8 @@ export default function Header() {
               )}
             </div>
           </div>
-        )}
+          </div>
+        </div>
       </header>
     </>
   );

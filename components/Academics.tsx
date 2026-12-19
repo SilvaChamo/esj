@@ -49,37 +49,37 @@ const NIVEIS_CURSO: { id: NivelCurso; label: string }[] = [
 const CURSOS: { titulo: string; texto: string; icon: LucideIcon; nivel: NivelCurso }[] = [
   {
     titulo: "Jornalismo",
-    texto: "Formação em técnicas e ética do jornalismo, para os media impressos, digitais, rádio e televisão.",
+    texto: "Formação em técnicas e ética do jornalismo, para os media impressos, digitais, rádio e televisão",
     icon: Newspaper,
     nivel: "licenciatura",
   },
   {
     titulo: "Publicidade e Marketing",
-    texto: "Estratégia, criação e comunicação de marcas para organizações e mercados.",
+    texto: "Estratégia, criação e comunicação de marcas para organizações e mercados",
     icon: Megaphone,
     nivel: "licenciatura",
   },
   {
     titulo: "Relações Públicas",
-    texto: "Gestão da comunicação institucional e da relação com os públicos.",
+    texto: "Gestão da comunicação institucional e da relação com os públicos",
     icon: Users,
     nivel: "licenciatura",
   },
   {
     titulo: "Biblioteconomia e Documentação",
-    texto: "Organização, gestão e mediação da informação e do conhecimento.",
+    texto: "Organização, gestão e mediação da informação e do conhecimento",
     icon: BookOpen,
     nivel: "licenciatura",
   },
   {
     titulo: "Pós-Graduação",
-    texto: "Percursos de especialização e investigação avançada em Ciências da Comunicação.",
+    texto: "Percursos de especialização e investigação avançada em Ciências da Comunicação",
     icon: GraduationCap,
     nivel: "licenciatura",
   },
   {
     titulo: "Serviços Sociais",
-    texto: "Apoio à vida académica dos estudantes: alojamento, alimentação, saúde e apoio social.",
+    texto: "Apoio à vida académica dos estudantes: alojamento, alimentação, saúde e apoio social",
     icon: HeartHandshake,
     nivel: "licenciatura",
   },
@@ -166,7 +166,7 @@ export default function Academics() {
               key={n.id}
               type="button"
               onClick={() => setNivelCurso(n.id)}
-              className={`px-2.5 py-4 text-xs font-bold tracking-wide transition-colors [writing-mode:vertical-rl] rotate-180 ${
+              className={`esj-btn-hover px-2.5 py-4 text-xs font-bold tracking-wide transition-colors [writing-mode:vertical-rl] rotate-180 ${
                 nivelCurso === n.id
                   ? "bg-navy-800 text-white"
                   : "bg-white text-navy-800 border border-navy-100 hover:border-sky"
@@ -205,7 +205,7 @@ export default function Academics() {
                 <span className="h-px w-[40px] shrink-0 bg-leaf" aria-hidden />
                 ESTUDANTES INTERNACIONAIS
               </p>
-              <h2 className="font-serif text-3xl md:text-4xl font-bold text-navy-900 leading-tight mb-3">
+              <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-navy-900 leading-tight mb-3">
                 Estuda na <span className="text-sky">ESJ</span>
               </h2>
               <p className="mt-2 max-w-2xl text-navy-900/70 leading-relaxed">
@@ -220,7 +220,7 @@ export default function Academics() {
                     <Globe size={24} />
                   </span>
                   <div>
-                    <h3 className="font-serif text-xl font-bold text-navy-900">Estudar na ESJ</h3>
+                    <h3 className="font-serif text-lg lg:text-xl font-bold text-navy-900">Estudar na ESJ</h3>
                     <p className="mt-3 text-sm text-navy-900/70 leading-relaxed">
                       Estudantes de países lusófonos e de todo o mundo podem candidatar-se às
                       licenciaturas e pós-graduações da ESJ. A escola oferece um ambiente
@@ -248,7 +248,7 @@ export default function Academics() {
                     <Plane size={24} />
                   </span>
                   <div>
-                    <h3 className="font-serif text-xl font-bold text-navy-900">Programas de Intercâmbio</h3>
+                    <h3 className="font-serif text-lg lg:text-xl font-bold text-navy-900">Programas de Intercâmbio</h3>
                     <p className="mt-3 text-sm text-navy-900/70 leading-relaxed">
                       A ESJ mantém protocolos de cooperação com universidades e escolas de
                       comunicação parceiras. Os programas de mobilidade permitem estudar um
@@ -295,12 +295,12 @@ export default function Academics() {
                   <span className="h-px w-[40px] shrink-0 bg-leaf" aria-hidden />
                   ÁREAS DE FORMAÇÃO
                 </p>
-                <h2 className="font-serif text-3xl md:text-4xl font-bold text-navy-900 leading-tight">
+                <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-navy-900 leading-tight">
                   O que se estuda na <span className="text-sky">ESJ</span>
                 </h2>
                 <p className="mt-5 max-w-2xl text-navy-900 leading-relaxed">
                   Licenciaturas em Maputo e na delegação académica de Manica, com
-                  percursos de pós-graduação em Ciências da Comunicação.
+                  percursos de pós-graduação em Ciências da Comunicação
                 </p>
               </div>
               <div className="flex gap-2 shrink-0 lg:hidden">
@@ -309,7 +309,7 @@ export default function Academics() {
                     key={n.id}
                     type="button"
                     onClick={() => setNivelCurso(n.id)}
-                    className={`px-4 py-2.5 text-xs font-bold tracking-wide transition-colors ${
+                    className={`esj-btn-hover px-3 sm:px-4 py-2.5 text-xs whitespace-nowrap font-bold tracking-wide transition-colors ${
                       nivelCurso === n.id
                         ? "bg-navy-800 text-white"
                         : "bg-white text-navy-800 border border-navy-100 hover:border-sky"
@@ -327,7 +327,7 @@ export default function Academics() {
                   <div className="bg-cream border border-navy-100 p-6 flex gap-4 h-full">
                     <c.icon size={22} className="shrink-0 mt-0.5 text-sky" />
                     <div>
-                      <h3 className="font-serif font-bold text-navy-900">{c.titulo}</h3>
+                      <h3 className="font-serif text-[13px] sm:text-base font-bold text-navy-900">{c.titulo}</h3>
                       <p className="mt-2 text-sm text-navy-900/70 leading-relaxed">{c.texto}</p>
                     </div>
                   </div>
@@ -354,7 +354,7 @@ export default function Academics() {
                 <span className="h-px w-[40px] shrink-0 bg-leaf" aria-hidden />
                 DOCUMENTAÇÃO INSTITUCIONAL
               </p>
-              <h2 className="font-serif text-3xl md:text-4xl font-bold text-navy-900 leading-tight mb-3">
+              <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-navy-900 leading-tight mb-3">
                 Minutas e <span className="text-sky">Legislação</span>
               </h2>
               <p className="mt-2 max-w-2xl text-navy-900/70 leading-relaxed">
@@ -369,7 +369,7 @@ export default function Academics() {
                     <span className="inline-flex items-center justify-center w-12 h-12 bg-sky/10 text-sky shrink-0">
                       <FileText size={24} />
                     </span>
-                    <h3 className="font-serif text-xl font-bold text-navy-900">Minutas</h3>
+                    <h3 className="font-serif text-lg lg:text-xl font-bold text-navy-900">Minutas</h3>
                   </div>
                   <div className="flex-1">
                     <p className="text-sm text-navy-900/70 leading-relaxed">
@@ -395,7 +395,7 @@ export default function Academics() {
                     <span className="inline-flex items-center justify-center w-12 h-12 bg-crimson/10 text-crimson shrink-0">
                       <Scale size={24} />
                     </span>
-                    <h3 className="font-serif text-xl font-bold text-navy-900">Legislação</h3>
+                    <h3 className="font-serif text-lg lg:text-xl font-bold text-navy-900">Legislação</h3>
                   </div>
                   <div className="flex-1">
                     <p className="text-sm text-navy-900/70 leading-relaxed">

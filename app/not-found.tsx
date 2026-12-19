@@ -16,7 +16,7 @@ export default function NotFound() {
           </p>
           <Link
             href="/"
-            className="mt-8 inline-flex items-center justify-center bg-navy-900 hover:bg-crimson text-white font-semibold text-xs tracking-wide px-6 py-3 transition-colors"
+            className="esj-btn-hover mt-8 inline-flex items-center justify-center bg-navy-900 text-white font-semibold text-xs tracking-wide px-6 py-3 transition-colors"
           >
             Ir ao início
           </Link>

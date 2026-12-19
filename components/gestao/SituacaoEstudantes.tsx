@@ -200,7 +200,7 @@ export default function SituacaoEstudantes({ onAction }: { onAction: (m: string)
         <button
           type="submit"
           disabled={busy}
-          className="bg-leaf hover:bg-crimson disabled:opacity-60 text-white font-semibold text-xs tracking-wide h-9 px-4 transition-colors"
+          className="esj-btn-hover bg-leaf disabled:opacity-60 text-white font-semibold text-xs tracking-wide h-9 px-4 transition-colors"
         >
           {busy ? "A GRAVAR…" : editId ? "ACTUALIZAR" : "GRAVAR"}
         </button>

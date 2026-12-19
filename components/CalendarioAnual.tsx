@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   CALENDARIO_2026_DEFAULT,
@@ -42,6 +42,8 @@ export default function CalendarioAnual() {
     return hoje.getFullYear() === ano ? hojeKey : null;
   });
 
+  const detalhesRef = useRef<HTMLDivElement>(null);
+
   const eventosPorDia = useMemo(() => {
     const mapa = new Map<string, EventoCalendarioDetalhado[]>();
     for (const ev of dados.eventos) {
@@ -82,6 +84,13 @@ export default function CalendarioAnual() {
   function selecionarDia(key: string, mesIndex?: number) {
     if (typeof mesIndex === "number") setMesSelecionado(mesIndex);
     setDiaSelecionado(key);
+    // Desliza até à descrição da data, já com o novo texto no ecrã
+    setTimeout(() => {
+      detalhesRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: window.innerWidth < 1024 ? "start" : "nearest",
+      });
+    }, 50);
   }
 
   function irParaHoje() {
@@ -98,20 +107,20 @@ export default function CalendarioAnual() {
     <div className="lg:grid lg:grid-cols-[7fr_3fr] lg:gap-5 lg:items-start">
       <div className="bg-white border border-navy-100 p-6">
         <div className="flex items-center justify-between -mx-6 -mt-6 mb-6 px-6 h-16 bg-navy-50 border-b border-navy-100">
-          <h2 className="font-serif text-base font-bold text-navy-900">
+          <h2 className="font-serif text-sm md:text-base font-bold text-navy-900">
             Calendário Académico {ano}
           </h2>
           <button
             type="button"
             onClick={irParaHoje}
-            className="text-xs font-semibold text-navy-900/60 hover:text-crimson hover:border-crimson/40 border border-navy-200 rounded px-3 py-1.5 transition-colors bg-white shrink-0"
+            className="esj-btn-hover text-xs font-semibold text-navy-900/60 hover:text-crimson hover:border-crimson/40 border border-navy-200 rounded px-3 py-1.5 transition-colors bg-white shrink-0"
           >
             Hoje
           </button>
         </div>
 
         {/* Ano completo, estilo calendário anual */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-8">
           {mesesComDias.map(({ nome, mesIndex, dias }) => {
             const selecionado = mesSelecionado === mesIndex;
             return (
@@ -237,7 +246,7 @@ export default function CalendarioAnual() {
           })()}
 
           <div className="relative z-10 p-6 pb-5">
-            <p className="flex items-center -mx-6 -mt-6 mb-4 px-6 h-16 bg-navy-50 border-b border-navy-100 font-serif font-bold text-navy-900 text-base">
+            <p className="flex items-center -mx-6 -mt-6 mb-4 px-6 h-16 bg-navy-50 border-b border-navy-100 font-serif font-bold text-navy-900 text-sm md:text-base">
               {MESES[mesSelecionado]} {ano}
             </p>
             <div className="rounded-xl border border-navy-100 bg-white/90 p-3">
@@ -321,7 +330,7 @@ export default function CalendarioAnual() {
           </div>
         </div>
 
-        <div className="px-6 pb-6 pt-5 border-t border-navy-100 bg-white">
+        <div ref={detalhesRef} className="scroll-mt-24 px-6 pb-6 pt-5 border-t border-navy-100 bg-white">
             {!diaSelecionado ? (
               <p className="text-xs text-navy-900/50">Escolha um dia no calendário ao lado.</p>
             ) : (

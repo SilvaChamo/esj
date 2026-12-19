@@ -560,7 +560,7 @@ export default function Cadeiras() {
                 setSelecionadas(new Set());
               }}
               title={verEliminadas ? "Ver cadeiras do catálogo" : "Ver cadeiras eliminadas"}
-              className={`shrink-0 inline-flex items-center justify-center gap-1.5 h-9 px-3 text-xs font-bold border transition-colors ${
+              className={`esj-btn-hover shrink-0 inline-flex items-center justify-center gap-1.5 h-9 px-3 text-xs font-bold border transition-colors ${
                 verEliminadas
                   ? "bg-crimson/10 border-crimson/30 text-crimson"
                   : "border-navy-100 text-navy-900/50 hover:text-crimson hover:border-crimson/30"
@@ -902,7 +902,7 @@ export default function Cadeiras() {
                     <button
                       type="button"
                       onClick={() => setMostrarFormDocente((v) => !v)}
-                      className="shrink-0 inline-flex items-center justify-center gap-1.5 h-9 px-3 bg-sky/10 text-sky text-xs font-bold hover:bg-sky/20 transition-colors"
+                      className="esj-btn-hover shrink-0 inline-flex items-center justify-center gap-1.5 h-9 px-3 bg-sky/10 text-sky text-xs font-bold transition-colors"
                     >
                       <UserPlus size={14} /> Novo docente
                     </button>
@@ -1013,7 +1013,7 @@ export default function Cadeiras() {
                 <button
                   type="button"
                   onClick={() => setModalAberto(false)}
-                  className="px-3 py-2 border border-navy-100 text-xs font-semibold rounded text-navy-900/70 hover:bg-cream"
+                  className="esj-btn-hover px-3 py-2 border border-navy-100 text-xs font-semibold rounded text-navy-900/70 "
                 >
                   Cancelar
                 </button>
@@ -1021,7 +1021,7 @@ export default function Cadeiras() {
                   type="button"
                   disabled={guardando}
                   onClick={() => void guardarCadeira()}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-navy-900 hover:bg-crimson text-white text-xs font-bold rounded shadow-sm disabled:opacity-60 transition-colors"
+                  className="esj-btn-hover inline-flex items-center gap-2 px-4 py-2 bg-navy-900 text-white text-xs font-bold rounded shadow-sm disabled:opacity-60 transition-colors"
                 >
                   {editando ? <Pencil size={14} /> : <BookPlus size={14} />}
                   {guardando

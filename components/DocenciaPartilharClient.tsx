@@ -140,7 +140,7 @@ export default function DocenciaPartilharClient() {
       )}
 
       <div className="bg-white border border-navy-100 p-6 md:p-8">
-        <h2 className="font-serif text-xl font-bold text-navy-900 mb-5">Partilhar material</h2>
+        <h2 className="font-serif text-lg lg:text-xl font-bold text-navy-900 mb-5">Partilhar material</h2>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-widest text-navy-900/40 mb-1.5">
@@ -221,7 +221,7 @@ export default function DocenciaPartilharClient() {
             type="button"
             disabled={busy}
             onClick={() => void submeter()}
-            className="inline-flex items-center gap-2 h-11 px-5 bg-navy-900 text-white text-sm font-bold hover:bg-crimson disabled:opacity-60 transition-colors"
+            className="esj-btn-hover inline-flex items-center gap-2 h-11 px-5 bg-navy-900 text-white text-sm font-bold disabled:opacity-60 transition-colors"
           >
             <Upload size={16} />
             {busy ? "A PARTILHAR…" : "PARTILHAR MATERIAL"}

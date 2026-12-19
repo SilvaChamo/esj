@@ -15,7 +15,7 @@ export const CURSOS_PAGINAS: CursoInfo[] = [
     titulo: "Jornalismo",
     nivel: "Licenciatura",
     resumo:
-      "Formação em técnicas e ética do jornalismo, para os media impressos, digitais, rádio e televisão.",
+      "Formação em técnicas e ética do jornalismo, para os media impressos, digitais, rádio e televisão",
     descricao: [
       "A licenciatura em Jornalismo prepara profissionais capazes de apurar, verificar e contar factos com rigor ético, ao serviço do interesse público e da democracia em Moçambique.",
       "O percurso combina teoria da comunicação com prática em redação, rádio, televisão e plataformas digitais, em laboratórios e estúdios da ESJ.",
@@ -31,7 +31,7 @@ export const CURSOS_PAGINAS: CursoInfo[] = [
     slug: "publicidade-e-marketing",
     titulo: "Publicidade e Marketing",
     nivel: "Licenciatura",
-    resumo: "Estratégia, criação e comunicação de marcas para organizações e mercados.",
+    resumo: "Estratégia, criação e comunicação de marcas para organizações e mercados",
     descricao: [
       "A licenciatura em Publicidade e Marketing forma profissionais para planear, criar e gerir a comunicação de marcas e organizações no mercado moçambicano e regional.",
       "O curso articula criatividade, estratégia comercial e análise de públicos, com projectos práticos alinhados às realidades das empresas e instituições.",
@@ -47,7 +47,7 @@ export const CURSOS_PAGINAS: CursoInfo[] = [
     slug: "relacoes-publicas",
     titulo: "Relações Públicas",
     nivel: "Licenciatura",
-    resumo: "Gestão da comunicação institucional e da relação com os públicos.",
+    resumo: "Gestão da comunicação institucional e da relação com os públicos",
     descricao: [
       "A licenciatura em Relações Públicas prepara profissionais para gerir a imagem, a reputação e o diálogo das organizações com os seus públicos internos e externos.",
       "O percurso cobre comunicação institucional, organização de eventos, media relations e gestão de crises, com forte componente prática.",
@@ -63,7 +63,7 @@ export const CURSOS_PAGINAS: CursoInfo[] = [
     slug: "biblioteconomia-e-documentacao",
     titulo: "Biblioteconomia e Documentação",
     nivel: "Licenciatura",
-    resumo: "Organização, gestão e mediação da informação e do conhecimento.",
+    resumo: "Organização, gestão e mediação da informação e do conhecimento",
     descricao: [
       "A licenciatura em Biblioteconomia e Documentação forma profissionais para organizar, preservar e mediar o acesso à informação e ao conhecimento.",
       "O curso aborda bibliotecas, arquivos, documentação digital e políticas de informação, com atenção às necessidades das instituições moçambicanas.",
@@ -80,7 +80,7 @@ export const CURSOS_PAGINAS: CursoInfo[] = [
     titulo: "Pós-Graduação",
     nivel: "Pós-Graduação",
     resumo:
-      "Percursos de especialização e investigação avançada em Ciências da Comunicação.",
+      "Percursos de especialização e investigação avançada em Ciências da Comunicação",
     descricao: [
       "A pós-graduação na ESJ oferece especialização avançada em Ciências da Comunicação, para profissionais e investigadores que querem aprofundar a prática e a investigação.",
       "Entre as áreas em desenvolvimento contam-se o jornalismo de investigação, a comunicação estratégica e marketing, e a gestão da informação e documentação.",

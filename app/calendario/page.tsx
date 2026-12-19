@@ -13,11 +13,11 @@ export default function CalendarioPage() {
       <BannerInterior
         kicker="ENSINO"
         title="Calendário Académico"
-        description="As datas oficiais e definitivas são as do edital de admissão."
+        description="As datas oficiais e definitivas são as do edital de admissão"
         actions={
           <Link
             href="/edital"
-            className="bg-leaf hover:bg-crimson text-white font-semibold text-xs tracking-wide px-6 py-3 transition-colors"
+            className="esj-btn-hover bg-leaf text-white font-semibold text-xs tracking-wide px-6 py-2 transition-colors"
           >
             VER EDITAL
           </Link>

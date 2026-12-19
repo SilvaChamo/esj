@@ -46,7 +46,7 @@ export default function CropDialog({ src, initial, onConfirm, onClose }: { src: 
               key={r.label}
               type="button"
               onClick={() => { touched.current = true; setRatio(r.value); cropperRef.current?.cropper?.setAspectRatio(r.value); }}
-              className={`rounded px-3 py-1.5 text-[12px] font-medium transition-all ${on ? 'bg-[var(--cor-principal)] text-white' : 'bg-[#1d2327] text-gray-300 hover:bg-[#3c434a]'}`}
+              className={`esj-btn-hover rounded px-3 py-1.5 text-[12px] font-medium transition-all ${on ? 'bg-[var(--cor-principal)] text-white' : 'bg-[#1d2327] text-gray-300 '}`}
             >
               {r.label}
             </button>
@@ -61,8 +61,8 @@ export default function CropDialog({ src, initial, onConfirm, onClose }: { src: 
           <span className="w-9 tabular-nums">{light > 0 ? `+${light}` : light}%</span>
         </label>
         <div className="flex-1" />
-        <button type="button" onClick={onClose} className="rounded bg-[#3c434a] px-4 py-1.5 text-[12px] text-white hover:bg-[#4c535a]">Cancelar</button>
-        <button type="button" onClick={confirm} className="flex items-center gap-2 rounded bg-[var(--cor-principal)] px-4 py-1.5 text-[12px] font-bold text-white hover:bg-[var(--cor-escura)]">
+        <button type="button" onClick={onClose} className="esj-btn-hover rounded bg-[#3c434a] px-4 py-1.5 text-[12px] text-white ">Cancelar</button>
+        <button type="button" onClick={confirm} className="esj-btn-hover flex items-center gap-2 rounded bg-[var(--cor-principal)] px-4 py-1.5 text-[12px] font-bold text-white ">
           <Check className="h-4 w-4" />
           {light ? 'Aplicar' : 'Recortar'}
         </button>

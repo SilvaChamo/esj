@@ -115,7 +115,7 @@ export default function InscricaoForm() {
     return (
       <div className="border border-navy-100 bg-white p-5 sm:p-8 md:p-12 min-w-0">
         <p className="text-leaf font-semibold text-sm">Pré-inscrição recebida</p>
-        <h2 className="font-serif text-3xl font-bold text-navy-900 mt-2">
+        <h2 className="font-serif text-2xl sm:text-3xl font-bold text-navy-900 mt-2">
           Guarde o número de protocolo
         </h2>
         <p className="mt-6 font-serif text-2xl text-sky">{submitted}</p>
@@ -126,13 +126,13 @@ export default function InscricaoForm() {
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
             href="/edital"
-            className="bg-navy-800 hover:bg-crimson text-white font-semibold text-xs tracking-wide px-5 py-3 transition-colors"
+            className="esj-btn-hover bg-navy-800 text-white font-semibold text-xs tracking-wide px-5 py-3 transition-colors"
           >
             VOLTAR AO EDITAL
           </Link>
           <Link
             href="/"
-            className="border border-navy-800 text-navy-800 hover:bg-navy-800 hover:text-white font-semibold text-xs tracking-wide px-5 py-3 transition-colors"
+            className="esj-btn-hover border border-navy-800 text-navy-800 hover:text-white font-semibold text-xs tracking-wide px-5 py-3 transition-colors"
           >
             IR AO INÍCIO
           </Link>
@@ -164,7 +164,7 @@ export default function InscricaoForm() {
                 }}
                 aria-current={i === step ? "step" : undefined}
                 aria-label={item.tab}
-                className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-sm font-bold border-2 transition-colors ${
+                className={`esj-btn-hover w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-sm font-bold border-2 transition-colors ${
                   i === step
                     ? "bg-leaf border-leaf text-white"
                     : i < step
@@ -188,7 +188,7 @@ export default function InscricaoForm() {
 
       <form onSubmit={onSubmit} className="border border-navy-100 bg-white min-w-0">
         <div className="px-4 sm:px-6 md:px-10 py-8 md:py-6 md:py-8 min-w-0">
-        <h2 className="font-serif text-2xl font-bold text-navy-900 mb-6">{STEPS[step].title}</h2>
+        <h2 className="font-serif text-lg md:text-xl lg:text-2xl font-bold text-navy-900 mb-6">{STEPS[step].title}</h2>
 
         <div data-step="0" className={step === 0 ? "space-y-6" : "hidden"}>
           <div className="grid md:grid-cols-2 gap-5 min-w-0">
@@ -431,7 +431,7 @@ export default function InscricaoForm() {
             <button
               type="button"
               onClick={goBack}
-              className="w-full sm:w-auto border border-navy-800 text-navy-800 hover:bg-navy-800 hover:text-white font-semibold text-xs tracking-wide px-6 py-3.5 transition-colors"
+              className="esj-btn-hover w-full sm:w-auto border border-navy-800 text-navy-800 hover:text-white font-semibold text-xs tracking-wide px-6 py-3.5 transition-colors"
             >
               ANTERIOR
             </button>
@@ -440,14 +440,14 @@ export default function InscricaoForm() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full sm:w-auto bg-sky hover:bg-crimson disabled:opacity-60 text-white font-semibold text-xs tracking-wide px-8 py-3.5 transition-colors"
+              className="esj-btn-hover w-full sm:w-auto bg-sky disabled:opacity-60 text-white font-semibold text-xs tracking-wide px-8 py-3.5 transition-colors"
             >
               {busy ? "A REGISTAR…" : "REGISTAR"}
             </button>
           ) : (
             <button
               type="submit"
-              className="w-full sm:w-auto bg-sky hover:bg-crimson text-white font-semibold text-xs tracking-wide px-8 py-3.5 transition-colors"
+              className="esj-btn-hover w-full sm:w-auto bg-sky text-white font-semibold text-xs tracking-wide px-8 py-3.5 transition-colors"
             >
               SEGUINTE
             </button>

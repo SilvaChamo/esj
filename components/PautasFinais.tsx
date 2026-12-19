@@ -111,7 +111,7 @@ export default function PautasFinais({
                   key={r.valor}
                   type="button"
                   onClick={() => setRegime(r.valor)}
-                  className={`flex-1 px-3 py-2 rounded text-sm font-semibold transition-colors border ${
+                  className={`esj-btn-hover flex-1 px-3 py-2 rounded text-sm font-semibold transition-colors border ${
                     regime === r.valor
                       ? "bg-leaf text-white border-leaf"
                       : "text-navy-900/70 border-navy-100 hover:border-sky"
@@ -253,7 +253,7 @@ export default function PautasFinais({
                 {semSessao && (
                   <Link
                     href={`/entrar?next=${encodeURIComponent(`/pautas/${curso}?regime=${regime}`)}`}
-                    className="mt-4 inline-flex h-11 items-center bg-sky hover:bg-crimson text-white font-bold text-[15px] px-6 transition-colors"
+                    className="esj-btn-hover mt-4 inline-flex h-11 items-center bg-sky text-white font-bold text-[15px] px-6 transition-colors"
                   >
                     Entrar no portal
                   </Link>

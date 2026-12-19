@@ -16,7 +16,7 @@ export default function ColoquiosPage() {
             Colóquios da <span className="text-sky">ESJ</span>
           </>
         }
-        description="Cartazes A4, temas diversos e arquivo dos debates académicos."
+        description="Cartazes A4, temas diversos e arquivo dos debates académicos"
       />
       <EventoAreaClient tipo="coloquio" />
     </main>

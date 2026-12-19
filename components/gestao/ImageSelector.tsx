@@ -315,7 +315,7 @@ export default function ImageSelector({
               type="button"
               disabled={!escolhidas.length || uploading}
               onClick={confirmarGaleria}
-              className="px-6 py-2 bg-[#2271b1] text-white text-[13px] font-bold rounded-[4px] hover:bg-[#135e96] disabled:opacity-50 transition-all"
+              className="esj-btn-hover px-6 py-2 bg-[#2271b1] text-white text-[13px] font-bold rounded-[4px] disabled:opacity-50 transition-all"
             >
               Usar seleccionadas
             </button>
@@ -324,7 +324,7 @@ export default function ImageSelector({
             type="button"
             onClick={tentarFechar}
             disabled={uploading}
-            className="px-6 py-2 bg-white border border-[#ccd0d4] text-[#50575e] text-[13px] font-bold rounded-[4px] hover:bg-[#f0f0f1] transition-all disabled:opacity-40 disabled:pointer-events-none"
+            className="esj-btn-hover px-6 py-2 bg-white border border-[#ccd0d4] text-[#50575e] text-[13px] font-bold rounded-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none"
           >
             Fechar
           </button>
