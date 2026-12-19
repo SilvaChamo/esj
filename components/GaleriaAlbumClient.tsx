@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import BannerInterior from "@/components/BannerInterior";
+import { gravarCache, lerCache } from "@/lib/cache-local";
 import EntradaHome from "@/components/EntradaHome";
 import { FotoACarregar } from "@/components/Carregando";
 import FotoLightbox from "@/components/FotoLightbox";
@@ -20,8 +21,15 @@ export default function GaleriaAlbumClient({ slug }: { slug: string }) {
 
   useEffect(() => {
     let cancelado = false;
+    const copia = lerCache<{ album: AlbumGaleria; fotos: FotoAlbum[] }>(`album:${slug}`);
+    if (copia) {
+      setAlbum(copia.album);
+      setFotos(copia.fotos);
+      setLoading(false);
+    }
     Promise.all([getAlbumGaleria(slug), listFotosAlbum(slug)])
       .then(([a, f]) => {
+        if (a) gravarCache(`album:${slug}`, { album: a, fotos: f });
         if (cancelado) return;
         setAlbum(a);
         setFotos(f);

@@ -189,6 +189,57 @@ async function listarFicheirosLocais(slug: string) {
   return (data ?? []).filter((f) => f.id && eImagem(f.name));
 }
 
+async function carregarAlbum(pasta: { name: string; created_at?: string | null }): Promise<AlbumGaleria> {
+  const supabase = createBrowserSupabase();
+  const slug = pasta.name;
+  const path = `${ALBUNS_ROOT}/${slug}`;
+  const [lido, locais] = await Promise.all([lerMeta(slug), listarFicheirosLocais(slug)]);
+  const meta =
+    lido ||
+    ({
+      title: slug.replace(/-/g, " "),
+      subtitle: "",
+      cover: null,
+      photos: [],
+      createdAt: null,
+      createdBy: null,
+      createdById: null,
+      createdByAdmin: true,
+    } satisfies AlbumMeta);
+
+  const refs = dedupeUrls(meta.photos || []);
+  const locaisUrls = locais.map((f) => urlPublica(`${path}/${f.name}`));
+  const todas = dedupeUrls([...refs, ...locaisUrls]);
+  const capaLocal = locais.find((f) => eCapa(f.name));
+  const coverUrl =
+    meta.cover ||
+    (capaLocal ? urlPublica(`${path}/${capaLocal.name}`) : null) ||
+    todas[0] ||
+    null;
+
+  let createdAt = meta.createdAt || null;
+  if (!createdAt) {
+    const { data: ficheirosPasta } = await supabase.storage.from(BUCKET).list(path, {
+      limit: 50,
+      sortBy: { column: "created_at", order: "asc" },
+    });
+    const metaFile = (ficheirosPasta ?? []).find((f) => f.name === "meta.json");
+    createdAt = metaFile?.created_at ?? pasta.created_at ?? null;
+  }
+
+  return {
+    slug,
+    title: meta.title,
+    subtitle: meta.subtitle,
+    coverUrl,
+    photoCount: todas.length || (coverUrl ? 1 : 0),
+    path,
+    createdAt,
+    createdBy: rotuloAutorAlbum(meta),
+    createdById: meta.createdById || null,
+  };
+}
+
 export async function listAlbunsGaleria(): Promise<AlbumGaleria[]> {
   const supabase = createBrowserSupabase();
   const { data, error } = await supabase.storage.from(BUCKET).list(ALBUNS_ROOT, {
@@ -198,57 +249,7 @@ export async function listAlbunsGaleria(): Promise<AlbumGaleria[]> {
   if (error) throw error;
 
   const pastas = (data ?? []).filter((e) => e.id === null);
-  const albuns: AlbumGaleria[] = [];
-
-  for (const pasta of pastas) {
-    const slug = pasta.name;
-    const path = `${ALBUNS_ROOT}/${slug}`;
-    const meta =
-      (await lerMeta(slug)) ||
-      ({
-        title: slug.replace(/-/g, " "),
-        subtitle: "",
-        cover: null,
-        photos: [],
-        createdAt: null,
-        createdBy: null,
-        createdById: null,
-        createdByAdmin: true,
-      } satisfies AlbumMeta);
-
-    const refs = dedupeUrls(meta.photos || []);
-    const locais = await listarFicheirosLocais(slug);
-    const locaisUrls = locais.map((f) => urlPublica(`${path}/${f.name}`));
-    const todas = dedupeUrls([...refs, ...locaisUrls]);
-    const capaLocal = locais.find((f) => eCapa(f.name));
-    const coverUrl =
-      meta.cover ||
-      (capaLocal ? urlPublica(`${path}/${capaLocal.name}`) : null) ||
-      todas[0] ||
-      null;
-
-    let createdAt = meta.createdAt || null;
-    if (!createdAt) {
-      const { data: ficheirosPasta } = await supabase.storage.from(BUCKET).list(path, {
-        limit: 50,
-        sortBy: { column: "created_at", order: "asc" },
-      });
-      const metaFile = (ficheirosPasta ?? []).find((f) => f.name === "meta.json");
-      createdAt = metaFile?.created_at ?? (pasta as { created_at?: string }).created_at ?? null;
-    }
-
-    albuns.push({
-      slug,
-      title: meta.title,
-      subtitle: meta.subtitle,
-      coverUrl,
-      photoCount: todas.length || (coverUrl ? 1 : 0),
-      path,
-      createdAt,
-      createdBy: rotuloAutorAlbum(meta),
-      createdById: meta.createdById || null,
-    });
-  }
+  const albuns = await Promise.all(pastas.map(carregarAlbum));
 
   return albuns.sort((a, b) => a.title.localeCompare(b.title, "pt"));
 }
@@ -281,8 +282,8 @@ export async function listFotosAlbum(slug: string): Promise<FotoAlbum[]> {
 }
 
 export async function getAlbumGaleria(slug: string): Promise<AlbumGaleria | null> {
-  const todos = await listAlbunsGaleria();
-  return todos.find((a) => a.slug === slug) || null;
+  const { data } = await createBrowserSupabase().storage.from(BUCKET).list(`${ALBUNS_ROOT}/${slug}`, { limit: 1 });
+  return data?.length ? carregarAlbum({ name: slug }) : null;
 }
 
 export async function criarAlbumGaleria(opts: {

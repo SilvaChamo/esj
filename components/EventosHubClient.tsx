@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { gravarCache, lerCache } from "@/lib/cache-local";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -216,9 +217,14 @@ export default function EventosHubClient() {
   });
 
   useEffect(() => {
+    const copia = lerCache<EventoEsj[]>("eventos");
+    if (copia) setLista(copia);
     listEventosPublicos()
-      .then((res) => setLista(res))
-      .catch(() => setLista([]))
+      .then((res) => {
+        setLista(res);
+        gravarCache("eventos", res);
+      })
+      .catch(() => undefined)
       .finally(() => setLoading(false));
   }, []);
 

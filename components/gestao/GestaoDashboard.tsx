@@ -1798,8 +1798,10 @@ function LinhaNotas({
   );
 }
 
+let copiaCandidaturas: { items: CandidaturaItem[]; pauta: Record<string, PautaLigada>; turma: Record<string, TurmaLigada> } | null = null;
+
 function Candidaturas() {
-  const [items, setItems] = useState<CandidaturaItem[]>([]);
+  const [items, setItems] = useState<CandidaturaItem[]>(copiaCandidaturas?.items ?? []);
   const [missing, setMissing] = useState(false);
   const [error, setError] = useState("");
   const [selecionados, setSelecionados] = useState<Set<string>>(new Set());
@@ -1844,8 +1846,8 @@ function Candidaturas() {
   // (supabase/candidatura-pauta-numeracao.sql) — dinâmico: assim que se
   // lança uma nota aqui, o Admitido/Não admitido e a pauta pública em
   // /resultados actualizam-se sozinhos, sem reescrever nada.
-  const [pautaPorProtocolo, setPautaPorProtocolo] = useState<Record<string, PautaLigada>>({});
-  const [turmaPorProtocolo, setTurmaPorProtocolo] = useState<Record<string, TurmaLigada>>({});
+  const [pautaPorProtocolo, setPautaPorProtocolo] = useState<Record<string, PautaLigada>>(copiaCandidaturas?.pauta ?? {});
+  const [turmaPorProtocolo, setTurmaPorProtocolo] = useState<Record<string, TurmaLigada>>(copiaCandidaturas?.turma ?? {});
 
   // Coluna "Resultados" — cada linha edita as suas próprias notas sempre
   // visíveis (ver LinhaNotas), por isso o "a gravar" é por candidatura, não
@@ -1904,6 +1906,10 @@ function Candidaturas() {
   };
 
   useEffect(carregar, []);
+  // Só em memória (e-mails e telefones não ficam no disco): ao voltar à secção mostra logo a última lista
+  useEffect(() => {
+    if (items.length) copiaCandidaturas = { items, pauta: pautaPorProtocolo, turma: turmaPorProtocolo };
+  }, [items, pautaPorProtocolo, turmaPorProtocolo]);
 
   const toggleSelecionar = (protocolo: string) => {
     setSelecionados((prev) => {

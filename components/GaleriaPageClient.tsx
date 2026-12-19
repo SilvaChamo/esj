@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { gravarCache, lerCache } from "@/lib/cache-local";
 import AlbumCard from "@/components/AlbumCard";
 import EntradaHome from "@/components/EntradaHome";
 import { listAlbunsGaleria, type AlbumGaleria } from "@/lib/galeria-albuns";
@@ -10,9 +11,17 @@ export default function GaleriaPageClient() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const copia = lerCache<AlbumGaleria[]>("albuns");
+    if (copia) {
+      setAlbuns(copia);
+      setLoading(false);
+    }
     listAlbunsGaleria()
-      .then(setAlbuns)
-      .catch(() => setAlbuns([]))
+      .then((lista) => {
+        setAlbuns(lista);
+        gravarCache("albuns", lista);
+      })
+      .catch(() => undefined)
       .finally(() => setLoading(false));
   }, []);
 

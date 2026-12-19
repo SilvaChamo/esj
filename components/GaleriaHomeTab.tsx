@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import AlbumCard from "@/components/AlbumCard";
+import { gravarCache, lerCache } from "@/lib/cache-local";
 import EntradaHome from "@/components/EntradaHome";
 import { listAlbunsGaleria, type AlbumGaleria } from "@/lib/galeria-albuns";
 
@@ -12,13 +13,17 @@ export default function GaleriaHomeTab() {
 
   useEffect(() => {
     let cancelado = false;
+    const copia = lerCache<AlbumGaleria[]>("albuns");
+    if (copia) {
+      setAlbuns(copia);
+      setEstado("pronto");
+    }
     listAlbunsGaleria()
       .then((lista) => {
+        gravarCache("albuns", lista);
         if (!cancelado) setAlbuns(lista);
       })
-      .catch(() => {
-        if (!cancelado) setAlbuns([]);
-      })
+      .catch(() => undefined)
       .finally(() => {
         if (!cancelado) setEstado("pronto");
       });

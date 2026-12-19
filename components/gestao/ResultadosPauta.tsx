@@ -19,7 +19,7 @@ import {
   type Nivel,
   type Regime,
 } from "@/lib/admissao";
-import { CACHE_PAUTA } from "@/lib/pauta-cache";
+import { gravarCache, lerCache } from "@/lib/cache-local";
 import {
   cmsError,
   deletePautaLinha,
@@ -86,13 +86,11 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
   const itemsPagina = aprovados.slice((paginaAtual - 1) * porPagina, paginaAtual * porPagina);
 
   // Mostra logo a cópia guardada neste computador (até 7 dias) enquanto o pedido actualizado não chega
-  const chaveCache = `esj:pauta:${nivel}|${curso}|${regime}`;
+  const chaveCache = `pauta:${nivel}|${curso}|${regime}`;
 
   const refresh = () => {
-    try {
-      const guardada = JSON.parse(localStorage.getItem(chaveCache) || "null");
-      if (guardada && Date.now() - guardada.em < CACHE_PAUTA * 1000) setItems((actuais) => (actuais.length ? actuais : guardada.linhas));
-    } catch {}
+    const copia = lerCache<LinhaCompleta[]>(chaveCache);
+    if (copia) setItems((actuais) => (actuais.length ? actuais : copia));
     listPautaGestao({
       anoLectivo: ANO_LECTIVO,
       nivel,
@@ -102,9 +100,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
       .then((rows) => {
         setItems(rows);
         setMissing(false);
-        try {
-          localStorage.setItem(chaveCache, JSON.stringify({ em: Date.now(), linhas: rows }));
-        } catch {}
+        gravarCache(chaveCache, rows);
       })
       .catch((err) => {
         if (isMissingTable(err)) setMissing(true);
