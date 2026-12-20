@@ -69,15 +69,15 @@ export default function CalendarioPublico({
           >
             <EntradaHome>
               <div className="text-center">
-                <p className="flex items-center justify-center gap-3 text-leaf font-bold tracking-widest text-sm mb-3">
-                  <span className="h-px w-[40px] shrink-0 bg-leaf" aria-hidden />
+                <p className={`flex items-center justify-center text-leaf font-bold tracking-widest mb-3 ${editar ? "whitespace-nowrap gap-2 sm:gap-3 text-xs sm:text-sm" : "gap-3 text-sm"}`}>
+                  <span className={`h-px shrink-0 bg-leaf ${editar ? "w-[16px] sm:w-[40px]" : "w-[40px]"}`} aria-hidden />
                   CALENDÁRIO ACADÉMICO
-                  <span className="h-px w-[40px] shrink-0 bg-leaf" aria-hidden />
+                  <span className={`h-px shrink-0 bg-leaf ${editar ? "w-[16px] sm:w-[40px]" : "w-[40px]"}`} aria-hidden />
                 </p>
-                <h2 className="font-serif text-3xl md:text-4xl font-bold text-navy-900 leading-tight">
+                <h2 className={`font-serif md:text-4xl font-bold text-navy-900 leading-tight ${editar ? "text-2xl sm:text-3xl" : "text-3xl"}`}>
                   Datas do ano <span className="text-sky">lectivo</span>
                 </h2>
-                <p className="mx-auto mt-5 max-w-2xl text-navy-900 leading-relaxed">
+                <p className={`mx-auto mt-5 max-w-2xl text-navy-900 leading-relaxed ${editar ? "text-[clamp(13px,3.73vw,14px)] sm:text-base" : ""}`}>
                   Início do ano lectivo, inscrições, exames de admissão e publicação de
                   resultados — as datas oficiais e definitivas são as do{" "}
                   <Link href="/edital" className="text-sky hover:underline">
@@ -87,28 +87,30 @@ export default function CalendarioPublico({
               </div>
             </EntradaHome>
 
-            <div className="mt-14 relative">
+            <div className={`relative ${editar ? "mt-6 sm:mt-14" : "mt-14"}`}>
               <div
                 aria-hidden
-                className="absolute left-4 sm:left-1/2 top-2 bottom-2 w-px bg-sky-300 sm:-translate-x-1/2"
+                className={`absolute left-4 sm:left-1/2 top-2 bottom-2 w-px bg-sky-300 sm:-translate-x-1/2 ${editar ? "hidden sm:block" : ""}`}
               />
               {/* No painel os cartões ficam aos pares na mesma linha, sem números nem botões */}
-              <div className={editar ? "grid gap-y-10 sm:grid-cols-2 sm:gap-x-20" : "space-y-10"}>
+              <div className={editar ? "grid gap-y-3 sm:gap-y-10 sm:grid-cols-2 sm:gap-x-20" : "space-y-10"}>
                 {DATAS.map((d, i) => {
                   const isRight = i % 2 === 1;
                   return (
                     <EntradaHome key={d.titulo} atraso={i * 0.12} className={editar ? "h-full" : ""}>
-                      <div className={`relative pl-12 sm:pl-0 ${editar ? "h-full" : "sm:grid sm:grid-cols-2 sm:gap-5 sm:items-center"}`}>
+                      <div className={`relative ${editar ? "h-full" : "pl-12 sm:pl-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:items-center"}`}>
                         <span
-                          className={`${editar ? (isRight ? "sm:hidden" : "sm:left-[calc(100%+2.5rem)]") : "sm:left-1/2"} absolute left-4 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 flex h-14 w-14 items-center justify-center rounded-full bg-white border-2 border-sky-300`}
+                          className={`${editar ? (isRight ? "hidden" : "hidden sm:flex sm:left-[calc(100%+2.5rem)]") : "sm:left-1/2"} absolute left-4 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 flex h-14 w-14 items-center justify-center rounded-full bg-white border-2 border-sky-300`}
                         >
                           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-navy-800 text-white text-sm font-bold">
                             {!editar && d.numero}
                           </span>
                         </span>
                         <div
-                          className={`relative overflow-hidden bg-cream p-6 flex gap-4 ${
-                            editar ? "h-full" : isRight ? "sm:row-start-1 sm:col-start-2" : "sm:row-start-1 sm:col-start-1"
+                          className={`relative overflow-hidden bg-cream flex ${
+                            editar ? "h-full p-3 gap-3 sm:p-6 sm:gap-4" : "p-6 gap-4"
+                          } ${
+                            editar ? "" : isRight ? "sm:row-start-1 sm:col-start-2" : "sm:row-start-1 sm:col-start-1"
                           }`}
                         >
                           {/* Semi-círculo + linha vermelha só nos cards da esquerda (à direita do card, virado ao centro) */}
@@ -131,12 +133,13 @@ export default function CalendarioPublico({
                           </span>
                           <d.icon size={22} className="relative shrink-0 mt-0.5 text-sky" />
                           <div className="relative min-w-0 flex-1">
-                            <h3 className="font-serif text-lg font-bold text-navy-900">{d.titulo}</h3>
+                            <h3 className={`font-serif font-bold text-navy-900 ${editar ? "text-[clamp(14px,4.8vw,18px)] whitespace-nowrap sm:text-lg sm:whitespace-normal" : "text-lg"}`}>{d.titulo}</h3>
                             {editar ? (
-                              <label className="mt-1.5 block">
+                              <label className="mt-1.5 block -ml-[34px] sm:ml-0">
                                 <textarea
                                   aria-label={d.titulo}
-                                  className="block min-h-[7rem] w-full resize-y border border-navy-100 bg-white p-2 text-sm leading-relaxed text-navy-900 outline-none focus:border-sky"
+                                  rows={7}
+                                  className="block max-sm:[field-sizing:content] sm:h-28 sm:min-h-[7rem] w-full resize-y border border-navy-100 bg-white p-2 text-[clamp(13px,3.73vw,14px)] sm:text-sm leading-relaxed text-navy-900 outline-none focus:border-sky"
                                   value={d.texto}
                                   onChange={(e) => editar(d.chave, e.target.value)}
                                 />
@@ -148,7 +151,7 @@ export default function CalendarioPublico({
                             {d.link && (
                               <Link
                                 href={d.link.href}
-                                className="mt-3 inline-block text-sm text-sky hover:underline"
+                                className={`mt-3 inline-block text-sky hover:underline ${editar ? "-ml-[34px] sm:ml-0 text-[clamp(13px,3.73vw,14px)] sm:text-sm" : "text-sm"}`}
                               >
                                 {d.link.label} →
                               </Link>

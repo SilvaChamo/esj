@@ -89,7 +89,7 @@ export default function PautasDirector({
         <ul className="divide-y divide-navy-100 border border-navy-100">
           {pautas.map((p) => (
             <li key={chave(p)} className="odd:bg-white even:bg-[#f6f7f7]">
-              <button type="button" disabled={Boolean(busy)} onClick={() => void abrir(p)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left disabled:opacity-60">
+              <button type="button" disabled={Boolean(busy)} onClick={() => void abrir(p)} className="flex w-full flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3 px-4 py-3 text-left disabled:opacity-60">
                 <span className="min-w-0">
                 <span className="block font-semibold text-sm text-navy-900">
                   {p.cadeiraNome} <span className="font-mono text-xs text-navy-900/45">({p.cadeiraCodigo})</span>

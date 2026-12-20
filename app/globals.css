@@ -501,3 +501,47 @@ table.pauta-tabela td { white-space: nowrap; }
 }
 .esj-separador:hover { @apply text-navy-900; }
 .esj-separador-activo { @apply border-navy-100 bg-cream text-navy-900; }
+
+/* Painel de gestão: letras, espaços e margens conforme o ecrã. O computador (1024px ou mais) fica como está; o menor ecrã é o de 320px */
+@media (max-width: 1023px) {
+  html:has(.gestao-painel) :is(.text-\[9px\], .text-\[9\.5px\], .text-\[10px\], .text-\[11px\]) { font-size: 12px; }
+  /* Os títulos das colunas são sempre maiores do que o texto da tabela, e os nomes não ficam cortados: a tabela desliza */
+  html:has(.gestao-painel) main table thead :is(tr, th, th *) { font-size: 13px !important; }
+  html:has(.gestao-painel) main table tbody :is(td, td *) { font-size: 12px !important; }
+  html:has(.gestao-painel) main table tbody :is(.truncate, [class*="max-w-"]) { max-width: none; overflow: visible; }
+}
+
+@media (max-width: 639px) {
+  html:has(.gestao-painel) { --esp: clamp(10px, 3.2vw, 12px); }
+
+  /* Letras */
+  html:has(.gestao-painel) :is(.text-sm, .text-\[13px\], .text-\[15px\], .text-base) { font-size: clamp(13px, 3.73vw, 14px); }
+  html:has(.gestao-painel) main :is(h2, h3):is(.text-sm, .text-base) { font-size: clamp(14px, 4.3vw, 16px); }
+  html:has(.gestao-painel) .text-lg { font-size: clamp(15px, 4.6vw, 18px); }
+  html:has(.gestao-painel) .text-xl { font-size: clamp(16px, 5vw, 18px); }
+  html:has(.gestao-painel) .text-2xl { font-size: clamp(20px, 6.4vw, 22px); }
+  html:has(.gestao-painel) :is(.text-3xl, .text-4xl, .text-5xl) { font-size: clamp(21px, 6.8vw, 24px); }
+  html:has(.gestao-painel) .esj-separador { font-size: 12px; padding-left: 8px; padding-right: 8px; }
+
+  /* Nomes e correios inteiros nas listas, sem reticências */
+  html:has(.gestao-painel) main :is(p, span).truncate:not(td *) { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+
+  /* Margens e espaços */
+  .gestao-painel main { padding: var(--esp); }
+  .gestao-painel :is(header, .painel > div).px-4 { padding-left: var(--esp); padding-right: var(--esp); }
+  html:has(.gestao-painel) main :is(.p-5, .p-6, .p-7, .p-8) { padding: var(--esp); }
+  html:has(.gestao-painel) main :is(.px-5, .px-6, .px-8) { padding-left: var(--esp); padding-right: var(--esp); }
+  html:has(.gestao-painel) main :is(.py-6, .py-8, .py-10, .py-12, .py-16) { padding-top: 16px; padding-bottom: 16px; }
+  /* As barras dos cartões sangram até à borda: a margem negativa acompanha o espaçamento */
+  html:has(.gestao-painel) main :is(.-mx-5, .-mx-6, .-mx-8) { margin-left: calc(-1 * var(--esp)); margin-right: calc(-1 * var(--esp)); }
+  html:has(.gestao-painel) main :is(.-mt-5, .-mt-6, .-mt-8) { margin-top: calc(-1 * var(--esp)); }
+  html:has(.gestao-painel) main :is(.gap-6, .gap-8) { gap: 12px; }
+  html:has(.gestao-painel) main :is(.space-y-6, .space-y-8) > :not([hidden]) ~ :not([hidden]) { margin-top: 12px; }
+  html:has(.gestao-painel) main :is(.mt-8, .mt-10, .mt-12, .mt-14) { margin-top: 16px; }
+
+  /* Cabeçalho: o título numa linha e os botões passam para baixo quando não cabem */
+  .gestao-painel .painel > header { flex-wrap: wrap; row-gap: 8px; }
+  .gestao-painel .painel > header > div:first-child { flex: 1 1 200px; min-width: 0; }
+  .gestao-painel .painel > header > div:last-child { flex-shrink: 1; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; max-width: 100%; }
+  .gestao-painel .painel > header h1 { white-space: nowrap; }
+}

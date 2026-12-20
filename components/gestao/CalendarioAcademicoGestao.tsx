@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { Pencil, Plus, Trash2, X } from "lucide-react";
 import ImageSelector from "@/components/gestao/ImageSelector";
 import {
@@ -130,6 +130,18 @@ export default function CalendarioAcademicoGestao({ onAction }: { onAction: (m: 
     setFormImagemFundo(ev.imagemFundo ?? "");
   }
 
+  // No telemóvel, tocar numa data marcada desliza até à descrição (editar fica no botão da própria lista)
+  const listaRef = useRef<HTMLDivElement>(null);
+  const noTelemovel = () => window.innerWidth < 640;
+  function verDescricao(key: string, mesIndex?: number) {
+    if (typeof mesIndex === "number") setMesSelecionado(mesIndex);
+    setDiaSelecionado(key);
+    setTimeout(() => {
+      const lista = listaRef.current;
+      (lista?.querySelector("[data-destacado]") ?? lista)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 50);
+  }
+
   function abrirDia(key: string) {
     setDiaSelecionado(key);
     setDiaModal(key);
@@ -204,7 +216,7 @@ export default function CalendarioAcademicoGestao({ onAction }: { onAction: (m: 
           </button>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-8">
           {mesesComDias.map(({ nome, mesIndex, dias }) => {
             const selecionado = mesSelecionado === mesIndex;
             return (
@@ -253,7 +265,15 @@ export default function CalendarioAcademicoGestao({ onAction }: { onAction: (m: 
                       !!diaSeguinte &&
                       diasPartilhamEvento(eventosPorDia, key, chaveDia(diaSeguinte));
                     return (
-                      <div key={key} className="flex flex-col items-start gap-0.5">
+                      <div
+                        key={key}
+                        className="flex flex-col items-start gap-0.5"
+                        onClick={(e) => {
+                          if (!noMes || !temEvento || !noTelemovel()) return;
+                          e.stopPropagation();
+                          verDescricao(key, mesIndex);
+                        }}
+                      >
                         <span
                           className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] leading-none ${
                             ehHoje
@@ -330,7 +350,7 @@ export default function CalendarioAcademicoGestao({ onAction }: { onAction: (m: 
                 <div key={key} className="flex flex-col items-center gap-1 py-1">
                   <button
                     type="button"
-                    onClick={() => abrirDia(key)}
+                    onClick={() => (temEvento && noTelemovel() ? verDescricao(key) : abrirDia(key))}
                     aria-label={
                       temEvento
                         ? `${dia.getDate()} de ${MESES[mesSelecionado]}: ${eventosNoDia!
@@ -378,7 +398,7 @@ export default function CalendarioAcademicoGestao({ onAction }: { onAction: (m: 
           </div>
         </div>
 
-        <div className="mt-6 pt-5 border-t border-navy-100">
+        <div ref={listaRef} className="mt-6 pt-5 border-t border-navy-100">
           {eventosDoMesSelecionado.length === 0 ? (
             <p className="text-xs text-navy-900/50">Sem datas assinaladas neste mês.</p>
           ) : (
@@ -389,6 +409,7 @@ export default function CalendarioAcademicoGestao({ onAction }: { onAction: (m: 
                 return (
                   <li
                     key={ev.id}
+                    data-destacado={destacado || undefined}
                     className={`flex gap-3 p-2 -m-2 rounded transition-colors ${
                       destacado ? "bg-crimson/5 ring-1 ring-crimson/30" : ""
                     }`}

@@ -1,5 +1,6 @@
 "use client";
 
+import AdminSelect from "@/components/gestao/noticias/AdminSelect";
 import { useEffect, useState } from "react";
 import { listarTodasAsPautas, type PautaResumo, type TipoPauta } from "@/lib/notas";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
@@ -63,40 +64,40 @@ export default function PautasAcademicas({ onAction }: { onAction: (m: string) =
   return (
     <div className="space-y-6">
       <div className="grid sm:grid-cols-3 xl:grid-cols-5 gap-3">
-        <select value={curso} onChange={(e) => setCurso(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+        <AdminSelect value={curso} onChange={(e) => setCurso(e.target.value)} className="h-9 px-3 text-sm">
           <option value="">Todos os cursos</option>
           {CURSOS_DOCENCIA.map((c) => (
             <option key={c.slug} value={c.slug}>
               {c.titulo}
             </option>
           ))}
-        </select>
-        <select value={regime} onChange={(e) => setRegime(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+        </AdminSelect>
+        <AdminSelect value={regime} onChange={(e) => setRegime(e.target.value)} className="h-9 px-3 text-sm">
           <option value="">Todos os regimes</option>
           <option value="diurno">Diurno</option>
           <option value="pos-laboral">Pós-laboral</option>
-        </select>
-        <select value={ano} onChange={(e) => setAno(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+        </AdminSelect>
+        <AdminSelect value={ano} onChange={(e) => setAno(e.target.value)} className="h-9 px-3 text-sm">
           <option value="">Todos os anos</option>
           {[1, 2, 3, 4].map((n) => (
             <option key={n} value={n}>
               {n}º ano
             </option>
           ))}
-        </select>
-        <select value={semestre} onChange={(e) => setSemestre(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+        </AdminSelect>
+        <AdminSelect value={semestre} onChange={(e) => setSemestre(e.target.value)} className="h-9 px-3 text-sm">
           <option value="">Todos os semestres</option>
           <option value="1">1º semestre</option>
           <option value="2">2º semestre</option>
-        </select>
-        <select value={tipo} onChange={(e) => setTipo(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+        </AdminSelect>
+        <AdminSelect value={tipo} onChange={(e) => setTipo(e.target.value)} className="h-9 px-3 text-sm">
           <option value="">Todas as pautas</option>
           {Object.entries(TIPOS).map(([id, nome]) => (
             <option key={id} value={id}>
               {nome}
             </option>
           ))}
-        </select>
+        </AdminSelect>
       </div>
 
       {!lista ? (
