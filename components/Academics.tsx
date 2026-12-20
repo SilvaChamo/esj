@@ -160,7 +160,8 @@ export default function Academics() {
   return (
     <section id="ensino" className="relative bg-white">
       {tab === "cursos" && (
-        <div className="hidden lg:flex absolute left-0 top-1/2 z-20 -translate-y-1/2 flex-col">
+        // Topo fixo: centrados na secção, saltavam quando a altura dela mudava com o nível
+        <div className="hidden lg:flex absolute left-0 top-60 z-20 flex-col">
           {NIVEIS_CURSO.map((n) => (
             <button
               key={n.id}
@@ -168,7 +169,7 @@ export default function Academics() {
               onClick={() => setNivelCurso(n.id)}
               className={`px-2.5 py-4 text-xs font-bold tracking-wide transition-colors [writing-mode:vertical-rl] rotate-180 ${
                 nivelCurso === n.id
-                  ? "bg-navy-800 text-white"
+                  ? "bg-navy-800 text-white border border-navy-800"
                   : "bg-white text-navy-800 border border-navy-100 hover:border-sky"
               }`}
             >
@@ -311,7 +312,7 @@ export default function Academics() {
                     onClick={() => setNivelCurso(n.id)}
                     className={`px-3 sm:px-4 py-2.5 text-xs whitespace-nowrap font-bold tracking-wide transition-colors ${
                       nivelCurso === n.id
-                        ? "bg-navy-800 text-white"
+                        ? "bg-navy-800 text-white border border-navy-800"
                         : "bg-white text-navy-800 border border-navy-100 hover:border-sky"
                     }`}
                   >
