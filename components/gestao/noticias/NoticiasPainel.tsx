@@ -2,7 +2,7 @@
 
 // Página de notícias igual à do painel dos jornais (painel único), sobre os dados da ESJ
 import { Fragment, useEffect, useState } from "react";
-import { AlertTriangle, Archive, Plus, Recycle, Trash2, Wrench } from "lucide-react";
+import { AlertTriangle, Archive, Plus, Recycle, Trash2, Wrench, X } from "lucide-react";
 import { CarregandoTexto } from "@/components/Carregando";
 import AdminSelect from "./AdminSelect";
 import NoticiaForm from "./NoticiaForm";
@@ -55,7 +55,7 @@ const fotoAbre = (src: string) =>
     img.src = src;
   });
 
-export default function NoticiasPainel({ onAction }: { onAction: (m: string) => void }) {
+export default function NoticiasPainel({ onAction, onIrNewsletter }: { onAction: (m: string) => void; onIrNewsletter: () => void }) {
   const [itens, setItens] = useState<NoticiaGestao[] | null>(null);
   const [erro, setErro] = useState("");
   /** `undefined` = lista; `null` = notícia nova. */
@@ -165,11 +165,60 @@ export default function NoticiasPainel({ onAction }: { onAction: (m: string) => 
   };
   const mover = (slugs: string[], estado: EstadoNoticia, mensagem: string) => executar(() => mudarEstado(slugs, estado), mensagem);
 
-  /** Junta a notícia ao próximo envio marcado da newsletter */
-  const agendar = async (slug: string) => {
-    const res = await fetch("/api/newsletter", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accao: "alterar", add: slug }) });
-    onAction(res.ok ? "Notícia junta ao próximo envio da newsletter" : ((await res.json()).error ?? "Não foi possível agendar"));
+  // Agendar na newsletter: escolher a que envio agendado se junta a notícia (só o administrador).
+  const [sched, setSched] = useState<{ item: { id: string; title: string; slug: string }; slots: { id: string; name?: string; repeat?: { days: number[] }; at: string; slugs: string[] }[] | null; msg: string | null; err: boolean } | null>(null);
+  const openSchedule = async (item: { id: string; title: string; slug: string }) => {
+    setSched({ item, slots: null, msg: null, err: false });
+    try {
+      const res = await fetch('/api/admin/newsletter/agenda', { credentials: 'include', cache: 'no-store' });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || `Erro ${res.status}.`);
+      setSched({ item, slots: Array.isArray(body.schedules) ? body.schedules : [], msg: null, err: false });
+    } catch (e) {
+      setSched({ item, slots: [], msg: e instanceof Error ? e.message : 'Não foi possível carregar os horários', err: true });
+    }
   };
+  // Agendas marcadas no popup (as que já têm a notícia vêm marcadas); «Adicionar à agenda» aplica as diferenças
+  const [agendasMarcadas, setAgendasMarcadas] = useState<string[]>([]);
+  useEffect(() => {
+    if (sched?.slots) setAgendasMarcadas(sched.slots.filter((x) => x.slugs.includes(sched.item.slug)).map((x) => x.id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sched?.item.id, sched?.slots === null]);
+  const eliminarAgenda = async (slotId: string) => {
+    if (!sched?.slots) return;
+    if (!(await confirmAsync('Eliminar este horário de envio? As notícias juntadas a ele deixam de seguir nele.'))) return;
+    try {
+      const res = await fetch('/api/admin/newsletter/agenda', { method: 'DELETE', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: slotId }) });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || `Erro ${res.status}.`);
+      setAgendasMarcadas((m) => m.filter((id) => id !== slotId));
+      setSched({ ...sched, slots: sched.slots.filter((x) => x.id !== slotId), msg: 'Horário eliminado', err: false });
+    } catch (e) {
+      setSched({ ...sched, msg: e instanceof Error ? e.message : 'Não foi possível eliminar o horário', err: true });
+    }
+  };
+  const guardarAgendas = async () => {
+    if (!sched?.slots) return;
+    const slug = sched.item.slug;
+    let slots = sched.slots;
+    try {
+      for (const x of sched.slots) {
+        const has = x.slugs.includes(slug);
+        const want = agendasMarcadas.includes(x.id);
+        if (has === want) continue;
+        const res = await fetch('/api/admin/newsletter/agenda', { method: 'PATCH', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(want ? { id: x.id, add: slug } : { id: x.id, remove: slug }) });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.error || `Erro ${res.status}.`);
+        slots = slots.map((y) => (y.id === x.id ? body.schedule : y));
+      }
+      // Gravado: o popup fecha sozinho (o X continua a fechá-lo sem gravar).
+      setSched(null);
+    } catch (e) {
+      setSched({ ...sched, slots, msg: e instanceof Error ? e.message : 'Não foi possível actualizar as agendas', err: true });
+    }
+  };
+  const [ask, setAsk] = useState<{ text: string; done: (ok: boolean) => void } | null>(null);
+  const confirmAsync = (text: string) => new Promise<boolean>((done) => setAsk({ text, done }));
 
   const limparSeleccao = () => {
     setMarcadas([]);
@@ -403,7 +452,7 @@ export default function NoticiasPainel({ onAction }: { onAction: (m: string) => 
                   ...(estado === "publicado"
                     ? [
                         { rotulo: "Ver", href: `/noticias/${n.slug}` },
-                        { rotulo: "Agendar", on: () => void agendar(n.slug) },
+                        { rotulo: "Agendar", on: () => void openSchedule({ id: n.slug, title: n.title, slug: n.slug }) },
                       ]
                     : []),
                 ];
@@ -667,6 +716,60 @@ export default function NoticiasPainel({ onAction }: { onAction: (m: string) => 
               >
                 Editar
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {sched && (
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="Agendar na newsletter" onClick={() => setSched(null)}>
+          <div className="w-full max-w-md border border-[#ccd0d4] bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between gap-3 border-b border-[#ccd0d4] bg-[#f6f7f7] px-4 py-3">
+              <div className="min-w-0">
+                <div className="text-[13px] text-[#1d2327]">Agendar na newsletter</div>
+                <div className="mt-0.5 line-clamp-2 text-[12px] text-[#50575e]">{sched.item.title}</div>
+              </div>
+              <button type="button" onClick={() => setSched(null)} aria-label="Fechar" className="shrink-0 text-[#50575e] hover:text-[#1d2327]"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="max-h-80 overflow-y-auto">
+              {sched.slots === null ? (
+                <p className="p-4 text-center text-[13px] text-[#50575e]">A carregar os horários...</p>
+              ) : sched.slots.length === 0 ? (
+                <p className="p-4 text-center text-[13px] text-[#50575e]">Ainda não há envios agendados</p>
+              ) : (
+                sched.slots.map((x) => (
+                  <div key={x.id} className="flex items-center border-b border-[#f0f0f1] hover:bg-[#f6f7f7]">
+                    <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 py-2 pl-4 text-[13px]">
+                      <input type="checkbox" checked={agendasMarcadas.includes(x.id)} onChange={(e) => setAgendasMarcadas((m) => (e.target.checked ? [...m, x.id] : m.filter((id) => id !== x.id)))} />
+                      <span className="min-w-0 flex-1">{x.name ? <strong>{x.name} · </strong> : null}{new Date(x.at).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Maputo' })}</span>
+                      <span className="shrink-0 text-[12px] text-[#50575e]">{x.repeat ? 'Fixo · ' : ''}{x.slugs.length} {x.slugs.length === 1 ? 'notícia' : 'notícias'}</span>
+                    </label>
+                    <button type="button" onClick={() => eliminarAgenda(x.id)} aria-label="Eliminar horário" title="Eliminar horário" className="mx-2 flex h-8 w-8 shrink-0 items-center justify-center text-red-600 hover:bg-red-50"><Trash2 className="h-4 w-4" /></button>
+                  </div>
+                ))
+              )}
+            </div>
+            {sched.msg && <p className={`border-t border-[#ccd0d4] px-4 py-2 text-[13px] ${sched.err ? 'text-red-700' : 'text-green-800'}`}>{sched.msg}</p>}
+            {sched.slots !== null && (
+              <div className="flex justify-end border-t border-[#ccd0d4] p-3">
+                {sched.slots.length === 0 ? (
+                  <button type="button" onClick={() => { setSched(null); onIrNewsletter(); }} className="h-9 bg-[var(--cor-principal)] px-4 text-[13px] text-white hover:bg-[var(--cor-escura)]">Definir horário</button>
+                ) : (
+                  <button type="button" onClick={guardarAgendas} disabled={sched.slots.every((x) => x.slugs.includes(sched.item.slug) === agendasMarcadas.includes(x.id))} className="h-9 bg-[var(--cor-principal)] px-4 text-[13px] text-white hover:bg-[var(--cor-escura)] disabled:opacity-50">Adicionar à agenda</button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {ask && (
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="Confirmar">
+          <div className="w-full max-w-sm rounded-lg bg-white p-5 shadow-2xl">
+            <p className="text-center text-sm text-[#3c434a]">{ask.text}</p>
+            <div className="mt-5 flex justify-center gap-2">
+              <button type="button" onClick={() => { ask.done(false); setAsk(null); }} className="rounded-[3px] border border-[#ccd0d4] bg-white px-4 py-1.5 text-sm font-semibold text-[#50575e] hover:bg-[#f6f7f7]">Cancelar</button>
+              <button type="button" onClick={() => { ask.done(true); setAsk(null); }} className="rounded-[3px] bg-[#d63638] px-5 py-1.5 text-sm font-semibold text-white hover:bg-[#b32d2e]">Sim</button>
             </div>
           </div>
         </div>

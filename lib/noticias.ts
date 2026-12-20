@@ -152,7 +152,7 @@ export async function listNoticias(): Promise<Noticia[]> {
   if (!supabase) return noticias;
   const comEstado = await supabase
     .from("noticias")
-    .select("slug, date_label, title, excerpt, image, body, estado, destaque")
+    .select("slug, date_label, title, excerpt, image, body, estado, destaque, categorias")
     .order("published_at", { ascending: false });
   // A base de dados manda: uma notícia retirada no painel não volta pela lista fixa
   if (!comEstado.error && comEstado.data) {

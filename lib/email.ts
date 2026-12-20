@@ -22,7 +22,7 @@ export function emailsValidos(lista: string[]) {
   return [...set];
 }
 
-export async function enviarUmEmail(para: string, assunto: string, html: string) {
+export async function enviarUmEmail(para: string, assunto: string, html: string, extra?: { text: string; headers: Record<string, string> }) {
   const provider = emailProvider();
   if (!provider) throw new Error("O envio de correio ainda não está configurado no servidor.");
 
@@ -38,48 +38,13 @@ export async function enviarUmEmail(para: string, assunto: string, html: string)
       to: [{ email: para }],
       subject: assunto,
       htmlContent: html,
+      ...(extra && { textContent: extra.text, headers: extra.headers }),
     }),
   });
   if (!res.ok) {
     const err = await res.text();
     throw new Error(err.slice(0, 180) || `Correio ${res.status}`);
   }
-}
-
-export function htmlNewsletter(params: {
-  origem: string;
-  pecas: { title: string; resumo: string; slug: string; image?: string }[];
-  /** Ligação para cancelar a subscrição */
-  cancelar?: string;
-}) {
-  const pecas = params.pecas
-    .map(
-      (p) => `
-        <tr>
-          <td style="padding:0 0 28px;">
-            ${p.image ? `<img src="${escaparHtml(new URL(p.image, `${params.origem}/`).href)}" alt="" width="504" style="display:block;width:100%;height:auto;margin:0 0 12px;" />` : ""}
-            <p style="margin:0 0 8px;font-family:Georgia,serif;font-size:20px;line-height:1.3;color:#0C1D3B;">
-              ${escaparHtml(p.title)}
-            </p>
-            <p style="margin:0 0 12px;font-family:Georgia,serif;font-size:15px;line-height:1.55;color:#122A55;">
-              ${escaparHtml(p.resumo)}
-            </p>
-            <a href="${params.origem}/noticias/${encodeURIComponent(p.slug)}"
-              style="color:#159BDB;font-family:Georgia,serif;font-size:14px;">
-              Ler no sítio da ESJ
-            </a>
-          </td>
-        </tr>`
-    )
-    .join("");
-
-  return envelope(`
-    <p style="margin:0 0 24px;font-family:Georgia,serif;font-size:13px;letter-spacing:.12em;color:#159BDB;">
-      NEWSLETTER ESJ
-    </p>
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0">${pecas}</table>
-    ${params.cancelar ? `<p style="margin:0;font-family:Georgia,serif;font-size:12px;color:#122A55;">Recebe este e-mail porque subscreveu a newsletter. <a href="${escaparHtml(params.cancelar)}" style="color:#159BDB;">Cancelar subscrição</a></p>` : ""}
-  `);
 }
 
 /**

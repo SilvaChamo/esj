@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { assinaturaValida } from "@/lib/newsletter";
+import { validUnsubscribeToken } from "@/lib/newsletter";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +12,7 @@ const pagina = (interior: string, status = 200) =>
 
 function dados(req: NextRequest) {
   const email = req.nextUrl.searchParams.get("e") || "";
-  return email && assinaturaValida(email, req.nextUrl.searchParams.get("t") || "") ? email : null;
+  return email && validUnsubscribeToken(email, req.nextUrl.searchParams.get("t") || "") ? email : null;
 }
 
 // O GET só pergunta: há programas de correio que abrem as ligações sozinhos
