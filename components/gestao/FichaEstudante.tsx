@@ -129,8 +129,7 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
         regularizado,
         observacao,
         matriculaEstado: matricula,
-        // Com cadeiras em falta não se escolhe a defesa: fica como estava na base
-        defesa: row.defesa === undefined || !real.cadeirasOk ? undefined : defesa,
+        defesa: row.defesa === undefined ? undefined : defesa,
         updatedBy: autor || undefined,
       });
       await carregar();
@@ -183,13 +182,16 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
         <span className={`text-xs font-bold whitespace-nowrap ${real.regular ? "text-leaf" : "text-crimson"}`}>{real.regular ? "Regularizado" : "Não regularizado"}</span>
       </div>
 
-      <div className="esj-separadores overflow-x-auto" role="tablist">
+      <div>
+      <div className="esj-separadores flex overflow-x-auto" role="tablist">
         {SEPARADORES.map((s) => (
-          <button key={s} type="button" role="tab" aria-selected={sep === s} onClick={() => setSep(s)} className={`esj-separador ${sep === s ? "esj-separador-activo" : ""}`}>
+          <button key={s} type="button" role="tab" aria-selected={sep === s} onClick={() => setSep(s)} className={`esj-separador !mb-0 !border-b ${sep === s ? "esj-separador-activo !bg-white !border-b-white" : "!border-b-navy-100"}`}>
             {s}
           </button>
         ))}
+        <span className="min-w-0 flex-1 border-b border-navy-100" />
       </div>
+      <div className="space-y-3 border border-t-0 border-navy-100 bg-white p-4">
 
       {sep === "Situação" && (
         <>
@@ -212,16 +214,11 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
               <option value="trancado">Trancado</option>
               <option value="desistiu">Desistiu</option>
             </select>
-            {row.defesa !== undefined && !real.cadeirasOk && (
-              <select aria-label="Defesa" disabled value="" className={`${campo} sm:!w-52`}>
-                <option value="">Cadeiras incompletas</option>
-              </select>
-            )}
-            {row.defesa !== undefined && real.cadeirasOk && (
-              <select aria-label="Defesa" disabled={matricula !== "activo"} value={defesa} onChange={(e) => setDefesa(e.target.value as Defesa)} className={`${campo} sm:!w-40`}>
+            {row.defesa !== undefined && (
+              <select aria-label="Defesa" title="«Defendeu» só com o pagamento e todas as cadeiras concluídas" disabled={matricula !== "activo"} value={defesa} onChange={(e) => setDefesa(e.target.value as Defesa)} className={`${campo} sm:!w-40`}>
                 <option value="">Defesa</option>
                 <option value="falta">Falta defender</option>
-                <option value="defendeu" disabled={!regularizado}>Defendeu</option>
+                <option value="defendeu" disabled={!regularizado || !real.cadeirasOk}>Defendeu</option>
               </select>
             )}
             <input aria-label="Observação" value={observacao} onChange={(e) => setObservacao(e.target.value)} placeholder="Observação (ex.: n.º do recibo, data)" className={`${campo} sm:!w-40 sm:flex-1`} />
@@ -299,9 +296,9 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
                     <tbody>
                       {doSemestre.map((c) => (
                         <tr key={c.codigo} className={linha}>
-                          <td className="px-2 py-1.5 text-navy-900">{c.nome}</td>
-                          <td className="px-2 py-1.5 text-navy-900/70">{nota(c.codigo) ?? "—"}</td>
-                          <td className={`px-2 py-1.5 font-bold whitespace-nowrap ${c.estado === "aprovada" ? "text-leaf" : c.estado === "falta" ? "text-crimson" : "text-navy-900/40"}`}>
+                          <td className="px-2 py-2 text-navy-900">{c.nome}</td>
+                          <td className="px-2 py-2 text-navy-900/70">{nota(c.codigo) ?? "—"}</td>
+                          <td className={`px-2 py-2 font-bold whitespace-nowrap ${c.estado === "aprovada" ? "text-leaf" : c.estado === "falta" ? "text-crimson" : "text-navy-900/40"}`}>
                             {c.estado === "aprovada" ? "Aprovada" : c.estado === "falta" ? "Em falta" : "Por fazer"}
                           </td>
                         </tr>
@@ -341,6 +338,8 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
             </table>
           </div>
         ))}
+      </div>
+      </div>
     </div>
   );
 }
