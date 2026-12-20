@@ -68,15 +68,16 @@ export default function CalendarioPublico({
             }}
           >
             <EntradaHome>
-              <div className={editar ? "text-center" : undefined}>
-                <p className={`${editar ? "justify-center " : ""}flex items-center gap-3 text-leaf font-bold tracking-widest text-sm mb-3`}>
-                  {!editar && <span className="h-px w-[40px] shrink-0 bg-leaf" aria-hidden />}
+              <div className="text-center">
+                <p className="flex items-center justify-center gap-3 text-leaf font-bold tracking-widest text-sm mb-3">
+                  <span className="h-px w-[40px] shrink-0 bg-leaf" aria-hidden />
                   CALENDÁRIO ACADÉMICO
+                  <span className="h-px w-[40px] shrink-0 bg-leaf" aria-hidden />
                 </p>
                 <h2 className="font-serif text-3xl md:text-4xl font-bold text-navy-900 leading-tight">
                   Datas do ano <span className="text-sky">lectivo</span>
                 </h2>
-                <p className={`${editar ? "mx-auto " : ""}mt-5 max-w-2xl text-navy-900 leading-relaxed`}>
+                <p className="mx-auto mt-5 max-w-2xl text-navy-900 leading-relaxed">
                   Início do ano lectivo, inscrições, exames de admissão e publicação de
                   resultados — as datas oficiais e definitivas são as do{" "}
                   <Link href="/edital" className="text-sky hover:underline">

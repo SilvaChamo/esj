@@ -202,16 +202,17 @@ export default function Academics() {
         {tab === "internacional" && (
           <EntradaHome>
             <div>
-              <p className="flex items-center gap-3 text-leaf font-bold tracking-widest text-sm mb-3">
+              <p className="flex items-center justify-center gap-3 text-leaf font-bold tracking-widest text-sm mb-3">
                 <span className="h-px w-[40px] shrink-0 bg-leaf" aria-hidden />
                 ESTUDANTES INTERNACIONAIS
+                <span className="h-px w-[40px] shrink-0 bg-leaf" aria-hidden />
               </p>
-              <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-navy-900 leading-tight mb-3">
+              <h2 className="text-center font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-navy-900 leading-tight mb-3">
                 Estuda na <span className="text-sky">ESJ</span>
               </h2>
-              <p className="mt-2 max-w-2xl text-navy-900/70 leading-relaxed">
+              <p className="mx-auto mt-2 max-w-2xl text-center text-navy-900/70 leading-relaxed">
                 A ESJ acolhe estudantes de todo o mundo. Descobre os programas de intercâmbio
-                e as oportunidades de mobilidade académica disponíveis.
+                e as oportunidades de mobilidade académica disponíveis
               </p>
 
               <div className="mt-10 grid sm:grid-cols-2 gap-5">
@@ -225,7 +226,7 @@ export default function Academics() {
                     <p className="mt-3 text-sm text-navy-900/70 leading-relaxed">
                       Estudantes de países lusófonos e de todo o mundo podem candidatar-se às
                       licenciaturas e pós-graduações da ESJ. A escola oferece um ambiente
-                      multicultural com apoio à integração académica e social.
+                      multicultural com apoio à integração académica e social
                     </p>
                     <ul className="mt-4 space-y-2">
                       {[
@@ -253,7 +254,7 @@ export default function Academics() {
                     <p className="mt-3 text-sm text-navy-900/70 leading-relaxed">
                       A ESJ mantém protocolos de cooperação com universidades e escolas de
                       comunicação parceiras. Os programas de mobilidade permitem estudar um
-                      semestre ou um ano numa instituição estrangeira.
+                      semestre ou um ano numa instituição estrangeira
                     </p>
                     <ul className="mt-4 space-y-2">
                       {[
@@ -290,16 +291,17 @@ export default function Academics() {
         {tab === "cursos" && (
           <div>
             <EntradaHome>
-            <div className="flex flex-wrap items-center justify-between gap-5">
+            <div className="flex flex-col items-center gap-5 text-center">
               <div>
-                <p className="flex items-center gap-3 text-leaf font-bold tracking-widest text-sm mb-3">
+                <p className="flex items-center justify-center gap-3 text-leaf font-bold tracking-widest text-sm mb-3">
                   <span className="h-px w-[40px] shrink-0 bg-leaf" aria-hidden />
                   ÁREAS DE FORMAÇÃO
+                  <span className="h-px w-[40px] shrink-0 bg-leaf" aria-hidden />
                 </p>
                 <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-navy-900 leading-tight">
                   O que se estuda na <span className="text-sky">ESJ</span>
                 </h2>
-                <p className="mt-5 max-w-2xl text-navy-900 leading-relaxed">
+                <p className="mx-auto mt-5 max-w-2xl text-navy-900 leading-relaxed">
                   Licenciaturas em Maputo e na delegação académica de Manica, com
                   percursos de pós-graduação em Ciências da Comunicação
                 </p>
@@ -351,16 +353,17 @@ export default function Academics() {
         {tab === "minutas" && (
           <EntradaHome>
             <div>
-              <p className="flex items-center gap-3 text-leaf font-bold tracking-widest text-sm mb-3">
+              <p className="flex items-center justify-center gap-3 text-leaf font-bold tracking-widest text-sm mb-3">
                 <span className="h-px w-[40px] shrink-0 bg-leaf" aria-hidden />
                 DOCUMENTAÇÃO INSTITUCIONAL
+                <span className="h-px w-[40px] shrink-0 bg-leaf" aria-hidden />
               </p>
-              <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-navy-900 leading-tight mb-3">
+              <h2 className="text-center font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-navy-900 leading-tight mb-3">
                 Minutas e <span className="text-sky">Legislação</span>
               </h2>
-              <p className="mt-2 max-w-2xl text-navy-900/70 leading-relaxed">
+              <p className="mx-auto mt-2 max-w-2xl text-center text-navy-900/70 leading-relaxed">
                 Acede aos documentos oficiais da ESJ — minutas das reuniões dos órgãos
-                colegiais e legislação aplicável ao ensino superior em Moçambique.
+                colegiais e legislação aplicável ao ensino superior em Moçambique
               </p>
 
               <div className="mt-10 grid sm:grid-cols-2 gap-5">
@@ -376,7 +379,7 @@ export default function Academics() {
                     <p className="text-sm text-navy-900/70 leading-relaxed">
                       Consulta as minutas das reuniões do Conselho Científico, Conselho
                       Pedagógico e demais órgãos colegiais da Escola Superior de Jornalismo.
-                      Documentos disponíveis para todos os membros da comunidade académica.
+                      Documentos disponíveis para todos os membros da comunidade académica
                     </p>
                   </div>
                   <div className="pt-2">
@@ -402,7 +405,7 @@ export default function Academics() {
                     <p className="text-sm text-navy-900/70 leading-relaxed">
                       Enquadramento legal que rege o funcionamento da ESJ e do ensino
                       superior em Moçambique — diplomas, decretos, regulamentos e estatutos
-                      em vigor.
+                      em vigor
                     </p>
                   </div>
                   <div className="pt-2">
