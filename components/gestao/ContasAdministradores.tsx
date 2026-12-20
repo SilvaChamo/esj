@@ -35,6 +35,9 @@ async function pedir<T>(url: string, init?: RequestInit): Promise<T> {
   return json as T;
 }
 
+const eliminarConta = (id: string) =>
+  pedir(`/api/administradores-contas?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+
 export default function ContasAdministradores() {
   const [contas, setContas] = useState<ContaAdministrador[]>([]);
   const [carregando, setCarregando] = useState(true);
@@ -184,11 +187,7 @@ export default function ContasAdministradores() {
     if (!contaEliminando) return;
     setProcessando(true);
     try {
-      await pedir("/api/administradores-contas", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ids: [contaEliminando.id] }),
-      });
+      await eliminarConta(contaEliminando.id);
       mostrarToast(`Conta de ${contaEliminando.nome || contaEliminando.email} eliminada.`);
       setContaEliminando(null);
       setSelecionados((prev) => {
@@ -208,12 +207,9 @@ export default function ContasAdministradores() {
     if (selecionados.size === 0) return;
     setProcessando(true);
     try {
-      const r = await pedir<{ eliminados?: number }>("/api/administradores-contas", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ids: Array.from(selecionados) }),
-      });
-      mostrarToast(`Eliminados ${r.eliminados ?? selecionados.size} administrador(es).`);
+      // Uma de cada vez: a rota recebe um só id
+      for (const id of Array.from(selecionados)) await eliminarConta(id);
+      mostrarToast(`Contas eliminadas: ${selecionados.size}`);
       setConfirmarEliminarLote(false);
       setSelecionados(new Set());
       carregar();
