@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { recarregarSeAntiga } from "@/lib/pagina-antiga";
 
 export default function Error({
   error,
@@ -12,6 +13,7 @@ export default function Error({
 }) {
   useEffect(() => {
     console.error(error);
+    recarregarSeAntiga(error);
   }, [error]);
 
   return (

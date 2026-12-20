@@ -1,11 +1,16 @@
 "use client";
 
+import { useEffect } from "react";
+import { recarregarSeAntiga } from "@/lib/pagina-antiga";
+
 export default function GlobalError({
+  error,
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useEffect(() => recarregarSeAntiga(error), [error]);
   return (
     <html lang="pt-MZ">
       <body className="font-sans bg-cream text-navy-900 min-h-screen flex items-center justify-center p-6">
