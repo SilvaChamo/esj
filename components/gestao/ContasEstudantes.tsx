@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import EntrarComo from "@/components/gestao/EntrarComo";
 import { useEffect, useState } from "react";
 import {
@@ -56,12 +57,14 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
   // ver os estudantes de uma cadeira específica (ex.: clicando na cadeira na
   // lista de docentes); em navegação normal pela barra lateral vem vazio.
   const [regimeFiltro, setRegimeFiltro] = useState<string>("todos");
-  const [cursoFiltro, setCursoFiltro] = useState<string>(filtroInicial?.curso || "todos");
+  const [cursoFiltro, setCursoFiltro] = useState<string>(filtroInicial?.curso || "jornalismo");
   const [anoFiltro, setAnoFiltro] = useState<string>(filtroInicial?.ano ? String(filtroInicial.ano) : "todos");
   // "Activos" por omissão — trancados/desistentes saem da turma activa sem
   // desaparecerem, continuam visíveis ao mudar este filtro.
   const [matriculaFiltro, setMatriculaFiltro] = useState<string>("activo");
   const [pesquisa, setPesquisa] = useState<string>("");
+  const [turmaActiva, setTurmaActiva] = useState("");
+  const [pesquisaCarregada, setPesquisaCarregada] = useState(false);
 
   // Seleção em lote (Checkboxes)
   const [selecionados, setSelecionados] = useState<Set<string>>(new Set());
@@ -101,6 +104,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
       if (anoFiltro !== "todos") params.set("ano", anoFiltro);
       params.set("matricula", matriculaFiltro);
       if (pesquisa.trim()) params.set("q", pesquisa.trim());
+      setPesquisaCarregada(Boolean(pesquisa.trim()));
 
       const res = await fetch(`/api/estudantes-contas?${params.toString()}`);
       const json = await res.json();
@@ -127,14 +131,41 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
     void carregarEstudantes();
   };
 
+  // Turmas: cada curso, regime e ano divide-se em turmas de 60 estudantes no máximo, repartidas por igual, pela ordem da lista
+  const MAX_TURMA = 60;
+  const grupos = new Map<string, ItemEstudante[]>();
+  for (const e of estudantes) {
+    const k = `${e.curso}|${e.regime}|${e.ano}`;
+    grupos.set(k, [...(grupos.get(k) ?? []), e]);
+  }
+  const ordemCursos = CURSOS_DOCENCIA.map((c) => c.slug as string);
+  const iniciais: Record<string, string> = { jornalismo: "JJ", "publicidade-e-marketing": "PM", "relacoes-publicas": "RP", "biblioteconomia-e-documentacao": "BD" };
+  const chavesGrupos = [...grupos.keys()].sort((a, b) => {
+    const [ca, ra, aa] = a.split("|");
+    const [cb, rb, ab] = b.split("|");
+    return ordemCursos.indexOf(ca) - ordemCursos.indexOf(cb) || ra.localeCompare(rb) || Number(aa) - Number(ab);
+  });
+  const turmas = chavesGrupos.flatMap((k) => {
+    const lista = grupos.get(k)!;
+    const [curso, regime, ano] = k.split("|");
+    const n = Math.ceil(lista.length / MAX_TURMA);
+    const tamanho = Math.ceil(lista.length / n);
+    const prefixo = chavesGrupos.length === 1 ? "" : `${iniciais[curso] || curso} · ${regime === "diurno" ? "Laboral" : "Pós-laboral"} · ${ano}º ano · `;
+    return Array.from({ length: n }, (_, i) => ({ chave: `${k}|${i}`, etiqueta: `${prefixo}Turma ${String.fromCharCode(65 + i)}`, lista: lista.slice(i * tamanho, (i + 1) * tamanho) }));
+  });
+  // Numa pesquisa mostram-se todos os resultados, sem separar por turmas
+  const comTurmas = !pesquisaCarregada && turmas.length > 0;
+  const turma = comTurmas ? turmas.find((t) => t.chave === turmaActiva) ?? turmas[0] : null;
+  const visiveis = turma ? turma.lista : estudantes;
+
   // Checkboxes
-  const todosSelecionados = estudantes.length > 0 && estudantes.every((e) => selecionados.has(e.numeroEstudante));
+  const todosSelecionados = visiveis.length > 0 && visiveis.every((e) => selecionados.has(e.numeroEstudante));
 
   const toggleSelecionarTodos = () => {
     if (todosSelecionados) {
       setSelecionados(new Set());
     } else {
-      setSelecionados(new Set(estudantes.map((e) => e.numeroEstudante)));
+      setSelecionados(new Set(visiveis.map((e) => e.numeroEstudante)));
     }
   };
 
@@ -315,7 +346,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
             <select
               value={regimeFiltro}
               onChange={(e) => setRegimeFiltro(e.target.value)}
-              className="w-full p-2 bg-cream/40 border border-navy-100 rounded text-xs text-navy-900 font-medium focus:outline-none focus:border-sky"
+              className="esj-field !text-xs"
             >
               <option value="todos">Todos os Regimes</option>
               <option value="diurno">Laboral (Diurno)</option>
@@ -331,7 +362,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
             <select
               value={cursoFiltro}
               onChange={(e) => setCursoFiltro(e.target.value)}
-              className="w-full p-2 bg-cream/40 border border-navy-100 rounded text-xs text-navy-900 font-medium focus:outline-none focus:border-sky"
+              className="esj-field !text-xs"
             >
               <option value="todos">Todos os Cursos</option>
               {CURSOS_DOCENCIA.map((c) => (
@@ -350,7 +381,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
             <select
               value={anoFiltro}
               onChange={(e) => setAnoFiltro(e.target.value)}
-              className="w-full p-2 bg-cream/40 border border-navy-100 rounded text-xs text-navy-900 font-medium focus:outline-none focus:border-sky"
+              className="esj-field !text-xs"
             >
               <option value="todos">Todos os Anos</option>
               <option value="1">1º Ano</option>
@@ -368,7 +399,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
             <select
               value={matriculaFiltro}
               onChange={(e) => setMatriculaFiltro(e.target.value)}
-              className="w-full p-2 bg-cream/40 border border-navy-100 rounded text-xs text-navy-900 font-medium focus:outline-none focus:border-sky"
+              className="esj-field !text-xs"
             >
               <option value="activo">Activos</option>
               <option value="trancado">Trancados</option>
@@ -388,16 +419,41 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                 value={pesquisa}
                 onChange={(e) => setPesquisa(e.target.value)}
                 placeholder="Ex: 20210101MP ou Silva..."
-                className="w-full p-2 pl-8 bg-cream/40 border border-navy-100 rounded text-xs text-navy-900 focus:outline-none focus:border-sky"
+                className="esj-field !text-xs !pl-8"
               />
-              <Search size={14} className="absolute left-2.5 top-2.5 text-navy-900/40" />
+              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-navy-900/40" />
             </div>
           </div>
         </form>
       </div>
 
+      {/* Separadores das turmas */}
+      {!carregando && comTurmas && (
+        <div className="esj-separadores flex overflow-x-auto" role="tablist">
+          {turmas.map((t) => {
+            const activa = t.chave === turma!.chave;
+            return (
+              <button
+                key={t.chave}
+                type="button"
+                role="tab"
+                aria-selected={activa}
+                onClick={() => {
+                  setTurmaActiva(t.chave);
+                  setSelecionados(new Set());
+                }}
+                className={`esj-separador !mb-0 !border-b ${activa ? "esj-separador-activo !bg-white !border-b-white" : "!border-b-navy-100"}`}
+              >
+                {t.etiqueta}
+              </button>
+            );
+          })}
+          <span className="min-w-0 flex-1 border-b border-navy-100" />
+        </div>
+      )}
+
       {/* Tabela de Estudantes */}
-      <div className="bg-white border border-navy-100 rounded-lg shadow-sm overflow-hidden">
+      <div className={`bg-white border border-navy-100 rounded-lg shadow-sm overflow-hidden ${!carregando && comTurmas ? "!mt-0 !rounded-t-none !border-t-0" : ""}`}>
         {/* Barra do título faz sempre parte da estrutura — ao seleccionar, só o
             lado direito troca para as acções em lote, sem inserir um novo
             bloco que empurre o resto da página. */}
@@ -426,7 +482,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
               </div>
             ) : (
               <span className="text-xs font-semibold text-navy-900/50">
-                {estudantes.length} estudante{estudantes.length === 1 ? "" : "s"}
+                {visiveis.length} estudante{visiveis.length === 1 ? "" : "s"}
               </span>
             )}
           </div>
@@ -441,7 +497,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
           <>
           {/* < lg: cartões — 1 coluna em telemóvel, 2 em tablet (md). */}
           <div className="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-px bg-navy-100">
-            {estudantes.map((std, idx) => {
+            {visiveis.map((std, idx) => {
               const { apelidoUpper, primeiroNome } = formatarNomeEstudante(std.nome);
               const nomeCurso = CURSOS_DOCENCIA.find((c) => c.slug === std.curso)?.titulo || std.curso;
               const labelRegime = std.regime === "diurno" ? "Laboral" : "Pós-Laboral";
@@ -470,6 +526,13 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                       </div>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
+                      <Link
+                            href={`/gestao/estudante/${encodeURIComponent(std.numeroEstudante)}`}
+                            onClick={() => sessionStorage.setItem("esj-voltar", "estudantes")}
+                            className="px-1 text-xs font-bold text-sky hover:underline"
+                          >
+                            Ver
+                          </Link>
                       <EntrarComo id={std.userId} tamanho={16} />
                       <button
                         type="button"
@@ -553,7 +616,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                   <th className="p-2.5 text-left w-32 border-r border-navy-100/60">APELIDO</th>
 
                   {/* Coluna NOME com linha vertical no final e 15px de separação interna */}
-                  <th className="p-2.5 text-left w-36 pr-[15px] border-r border-navy-100/60">NOME</th>
+                  <th className="p-2.5 text-left w-[8.5rem] min-w-[8.5rem] max-w-[8.5rem] border-r border-navy-100/60">NOME</th>
 
                   <th className="p-2.5 text-left pl-3">EMAIL DE ACESSO</th>
                   <th className="p-2.5 text-left w-36">CURSO</th>
@@ -565,7 +628,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                 </tr>
               </thead>
               <tbody className="divide-y divide-navy-100 text-navy-900">
-                {estudantes.map((std, idx) => {
+                {visiveis.map((std, idx) => {
                   const { apelidoUpper, primeiroNome } = formatarNomeEstudante(std.nome);
                   const nomeCurso = CURSOS_DOCENCIA.find((c) => c.slug === std.curso)?.titulo || std.curso;
                   const labelRegime = std.regime === "diurno" ? "Laboral" : "Pós-Laboral";
@@ -608,7 +671,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                       </td>
 
                       {/* Coluna NOME com separação e linha vertical */}
-                      <td className="p-2 text-left whitespace-nowrap pr-[15px] text-navy-900/80 w-36 border-r border-navy-100/60">
+                      <td className="p-2 text-left whitespace-normal w-[8.5rem] min-w-[8.5rem] max-w-[8.5rem] text-navy-900/80 border-r border-navy-100/60">
                         {primeiroNome || "—"}
                       </td>
 
@@ -667,6 +730,13 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                       {/* Ação (Editar e Eliminar) */}
                       <td className="p-2 text-left whitespace-nowrap">
                         <div className="flex items-center gap-1">
+                          <Link
+                            href={`/gestao/estudante/${encodeURIComponent(std.numeroEstudante)}`}
+                            onClick={() => sessionStorage.setItem("esj-voltar", "estudantes")}
+                            className="px-1 text-xs font-bold text-sky hover:underline"
+                          >
+                            Ver
+                          </Link>
                           <EntrarComo id={std.userId} tamanho={14} />
                           <button
                             type="button"
