@@ -1,9 +1,10 @@
 "use client";
 
 import BaixarPdf from "@/components/BaixarPdf";
+import PautaCabecalho from "@/components/PautaCabecalho";
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
-import type { CursoDocenciaSlug } from "@/lib/docencia";
+import { CURSOS_DOCENCIA, type CursoDocenciaSlug } from "@/lib/docencia";
 import type { RegimeCurso } from "@/lib/curriculo";
 import { listarPautaCadeira, type NotaEstudante, type ResultadoNota } from "@/lib/notas";
 import { listarTurma, type EstudanteTurma } from "@/lib/turma";
@@ -387,11 +388,17 @@ export default function PautaCadeira({
   return (
     <div className="bg-white border border-navy-100 rounded-lg shadow-sm overflow-hidden">
       {/* Cabeçalho da pauta */}
-      <div className="px-5 py-3 bg-cream/70 border-b border-navy-100 flex items-center gap-3">
-        <h4 className="font-serif font-bold text-navy-900">{cadeiraNome}</h4>
-        <span className="px-2 py-0.5 bg-sky/10 text-sky text-[11px] font-bold rounded border border-sky/20 uppercase tracking-wide">
-          {tituloRegime}
-        </span>
+      <div className="px-5 py-4 bg-cream/70 border-b border-navy-100">
+        <PautaCabecalho
+          titulo="Pauta final"
+          curso={CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo ?? curso}
+          cadeira={cadeiraNome}
+          ano={ano ?? undefined}
+          semestre={semestre ?? undefined}
+          regime={regime}
+        />
+      </div>
+      <div className="px-5 py-3 border-b border-navy-100 flex items-center gap-3">
         {estadoPauta && (
           <span className={`whitespace-nowrap text-xs font-bold ${estadoPauta === "Aprovada" ? "text-leaf" : "text-amber-600"}`}>{estadoPauta}</span>
         )}

@@ -75,9 +75,9 @@ export default function PautaAdmissaoDocente() {
           <div className="overflow-x-auto">
             <table className="pauta-tabela w-full min-w-[720px] text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-cream/70 border-b border-navy-100 text-sm font-bold text-navy-900">
-                  {["Ord.", "Apelido", "Nome", "Português (50%)", "História (50%)", "Média final", "Resultado"].map((t) => (
-                    <th key={t} className="px-3 py-2.5">{t}</th>
+                <tr className="bg-cream/70 border-b border-navy-100 text-[11px] font-bold uppercase tracking-wider text-navy-900/70">
+                  {["Nº", "Apelido", "Nome", "Português (50%)", "História (50%)", "Média final", "Resultado"].map((t, k) => (
+                    <th key={t} className={k < 3 ? "px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60" : "px-3 py-2.5 text-center"}>{t}</th>
                   ))}
                 </tr>
               </thead>
@@ -87,9 +87,9 @@ export default function PautaAdmissaoDocente() {
                   const resultado = classificacao(media);
                   return (
                     <tr key={l.id} className={i % 2 === 1 ? "bg-slate-100/70" : "bg-white"}>
-                      <td className="px-3 py-2 text-navy-900/50">{i + 1}</td>
-                      <td className="px-3 py-2 font-semibold text-navy-900 uppercase">{l.apelido}</td>
-                      <td className="px-3 py-2 text-navy-900">{l.nome}</td>
+                      <td className="px-2 py-2 text-center text-navy-900/50 font-mono border-r border-navy-100/60">{i + 1}</td>
+                      <td className="px-2 py-2 text-[11px] font-semibold text-navy-900 uppercase border-r border-navy-100/60">{l.apelido}</td>
+                      <td className="px-2 py-2 text-navy-900 border-r border-navy-100/60">{l.nome}</td>
                       {(["nota_portugues", "nota_historia"] as const).map((campo) => (
                         <td key={campo} className="px-3 py-2">
                           <CampoNotaAdmissao
@@ -102,8 +102,8 @@ export default function PautaAdmissaoDocente() {
                           />
                         </td>
                       ))}
-                      <td className="px-3 py-2 font-semibold text-navy-900 tabular-nums">{formatNota(media)}</td>
-                      <td className={`px-3 py-2 font-semibold ${corResultado(resultado).texto}`}>{resultado}</td>
+                      <td className="px-3 py-2 text-center font-semibold text-navy-900 tabular-nums">{formatNota(media)}</td>
+                      <td className={`px-3 py-2 text-center font-semibold ${corResultado(resultado).texto}`}>{resultado}</td>
                     </tr>
                   );
                 })}

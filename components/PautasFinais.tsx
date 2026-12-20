@@ -1,6 +1,7 @@
 "use client";
 
 import BaixarPdf from "@/components/BaixarPdf";
+import PautaCabecalho from "@/components/PautaCabecalho";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -192,24 +193,15 @@ export default function PautasFinais({
         <div className="min-w-0 space-y-5">
           <div className="bg-white border border-navy-100 overflow-hidden">
             <div className="px-5 py-4 bg-cream/70 border-b border-navy-100 flex flex-wrap items-center justify-between gap-3">
-              <div>
-              {cadeiraSel ? (
-                <>
-                  <h3 className="font-serif font-bold text-lg text-navy-900">{cadeiraSel.nome}</h3>
-                  <p className="text-xs text-navy-900/60 mt-0.5">
-                    {cadeiraSel.codigo} · Docente: {cadeiraSel.docente} · {cadeiraSel.ano}º Ano ·{" "}
-                    {cadeiraSel.semestre}º Semestre
-                  </p>
-                </>
-              ) : (
-                <>
-                  <h3 className="font-serif font-bold text-lg text-navy-900">Pauta geral</h3>
-                  <p className="text-xs text-navy-900/60 mt-0.5">
-                    {ano}º Ano · {semestre}º Semestre — todas as cadeiras já publicadas
-                  </p>
-                </>
-              )}
-              </div>
+              <PautaCabecalho
+                titulo="Pauta final"
+                curso={CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo ?? curso}
+                cadeira={cadeiraSel ? `${cadeiraSel.nome} (${cadeiraSel.codigo})` : "Todas as cadeiras já publicadas"}
+                ano={ano}
+                semestre={semestre}
+                regime={regime}
+                docente={cadeiraSel?.docente}
+              />
               {pauta && (
                 <div className="flex w-full items-center gap-3 sm:w-auto">
                 <div className="relative min-w-0 flex-1 sm:flex-none">
@@ -232,10 +224,10 @@ export default function PautasFinais({
                   <BaixarPdf
                     className="h-[42px]"
                     titulo={`Pauta final · ${CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo ?? curso} · ${regime === "diurno" ? "Diurno" : "Pós-laboral"} · ${ano}º Ano · ${semestre}º Semestre${cadeiraSel ? ` · ${cadeiraSel.nome}` : ""}`}
-                    colunas={["#", "Cadeira", "Nº Estudante", "Apelido", "Nome", "Frequência", "Exame normal", "Recorrência", "Média", "Situação"]}
+                    colunas={["Nº", "Nº Estudante", "Apelido", "Nome", "Cadeira", "Frequência", "Exame normal", "Recorrência", "Média", "Situação"]}
                     linhas={pautaVisivel.map((e, i) => {
                       const { apelido, nome } = separarNome(e.nomeEstudante);
-                      return [i + 1, e.cadeiraCodigo, e.numeroEstudante, apelido, nome, e.notaFrequencia?.toFixed(1) ?? "-", e.exameNormal?.toFixed(1) ?? "-", e.exameRecorrencia?.toFixed(1) ?? "-", e.mediaFinal?.toFixed(1) ?? "-", e.resultado ?? "-"];
+                      return [i + 1, e.numeroEstudante, apelido, nome, e.cadeiraCodigo, e.notaFrequencia?.toFixed(1) ?? "-", e.exameNormal?.toFixed(1) ?? "-", e.exameRecorrencia?.toFixed(1) ?? "-", e.mediaFinal?.toFixed(1) ?? "-", e.resultado ?? "-"];
                     })}
                   />
                 )}
@@ -271,40 +263,38 @@ export default function PautasFinais({
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="pauta-tabela w-full min-w-[900px] text-left text-xs text-navy-900 border-collapse">
+                <table className="pauta-tabela w-full min-w-[720px] text-left text-xs text-navy-900 border-collapse">
                   <thead>
-                    <tr className="bg-navy-900 text-white">
-                      <th className="p-3 text-center w-12">#</th>
-                      {!cadeiraSel && <th className="p-3">Cadeira</th>}
-                      <th className="p-3">Nº Estudante</th>
-                      <th className="p-3">APELIDO</th>
-                      <th className="p-3">1º e 2º Nome</th>
-                      <th className="p-3 text-center">Nota de Frequência</th>
-                      <th className="p-3 text-center">Exame Normal</th>
-                      <th className="p-3 text-center">Exame Recorrência</th>
-                      <th className="p-3 text-center">Média</th>
-                      <th className="p-3 text-center">Situação</th>
+                    <tr className="bg-cream/70 border-b border-navy-100 text-[11px] font-bold uppercase tracking-wider text-navy-900/70">
+                      <th className="px-2 py-2.5 whitespace-nowrap w-10 text-center border-r border-navy-100/60">Nº</th>
+                      <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nº Estudante</th>
+                      <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Apelido</th>
+                      <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nome</th>
+                      {!cadeiraSel && <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Cadeira</th>}
+                      <th className="px-3 py-2.5 text-center">Frequência</th>
+                      <th className="px-3 py-2.5 text-center">Exame normal</th>
+                      <th className="px-3 py-2.5 text-center">Recorrência</th>
+                      <th className="px-3 py-2.5 text-center">Média</th>
+                      <th className="px-3 py-2.5 text-center">Situação</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-navy-100">
                     {pautaVisivel.map((e, idx) => {
                       const { apelido, nome } = separarNome(e.nomeEstudante);
                       return (
-                        <tr key={e.id} className={idx % 2 === 1 ? "bg-cream/40" : "bg-white"}>
-                          <td className="p-3 text-center font-bold">{idx + 1}</td>
+                        <tr key={e.id} className={idx % 2 === 1 ? "bg-slate-100/70" : "bg-white"}>
+                          <td className="px-2 py-2 text-center text-navy-900/50 font-mono border-r border-navy-100/60">{idx + 1}</td>
+                          <td className="px-2 py-2 font-mono font-bold text-sky border-r border-navy-100/60">{e.numeroEstudante}</td>
+                          <td className="px-2 py-2 text-[11px] font-semibold text-navy-900 uppercase border-r border-navy-100/60">{apelido}</td>
+                          <td className="px-2 py-2 text-navy-900 border-r border-navy-100/60">{nome}</td>
                           {!cadeiraSel && (
-                            <td className="p-3 text-navy-900/70">{e.cadeiraCodigo}</td>
+                            <td className="px-2 py-2 text-navy-900/70 border-r border-navy-100/60">{e.cadeiraCodigo}</td>
                           )}
-                          <td className="p-3 font-mono font-bold text-sky">{e.numeroEstudante}</td>
-                          <td className="p-3 font-bold uppercase">{apelido}</td>
-                          <td className="p-3">{nome}</td>
-                          <td className="p-3 text-center font-bold">
-                            {e.notaFrequencia?.toFixed(1) ?? "-"}
-                          </td>
-                          <td className="p-3 text-center">{e.exameNormal?.toFixed(1) ?? "-"}</td>
-                          <td className="p-3 text-center">{e.exameRecorrencia?.toFixed(1) ?? "-"}</td>
-                          <td className="p-3 text-center font-bold">{e.mediaFinal?.toFixed(1) ?? "-"}</td>
-                          <td className="p-3 text-center">
+                          <td className="px-3 py-2 text-center tabular-nums font-semibold">{e.notaFrequencia?.toFixed(1) ?? "-"}</td>
+                          <td className="px-3 py-2 text-center tabular-nums">{e.exameNormal?.toFixed(1) ?? "-"}</td>
+                          <td className="px-3 py-2 text-center tabular-nums">{e.exameRecorrencia?.toFixed(1) ?? "-"}</td>
+                          <td className="px-3 py-2 text-center tabular-nums font-semibold">{e.mediaFinal?.toFixed(1) ?? "-"}</td>
+                          <td className="px-3 py-2 text-center">
                             <span
                               className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                                 e.resultado === "Aprovado"
