@@ -1,8 +1,6 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
 import { estadoReal, listarSituacaoCompleta, type Defesa, type EstudanteSituacao } from "@/lib/situacao";
 import { cmsError, saveSituacaoEstudante, type MatriculaEstado } from "@/lib/cms";
@@ -18,7 +16,6 @@ const linha = "odd:bg-white even:bg-[#f6f9fc]";
 
 /** Tudo sobre um estudante numa só página: situação, propinas por semestre, cadeiras e pedidos. */
 export default function FichaEstudante({ numero, onAction }: { numero: string; onAction: (m: string) => void }) {
-  const router = useRouter();
   const [row, setRow] = useState<EstudanteSituacao | null | undefined>(undefined);
   const [sep, setSep] = useState<(typeof SEPARADORES)[number]>("Situação");
   const [dados, setDados] = useState<[string, string][]>([]);
@@ -89,19 +86,9 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [numero]);
 
-  const voltar = (
-    <button type="button" onClick={() => {
-      if (!sessionStorage.getItem("esj-voltar")) sessionStorage.setItem("esj-voltar", "est-situacao");
-      router.push("/gestao");
-    }} className="inline-flex h-9 items-center gap-2 border border-navy-100 bg-white px-3 text-xs font-bold text-navy-900 hover:text-sky whitespace-nowrap">
-      <ArrowLeft size={14} /> Voltar à lista
-    </button>
-  );
-
   if (!row)
     return (
       <div className="space-y-4">
-        {voltar}
         <div className="gestao-list-card px-5 py-8 text-center text-xs text-navy-900/50">{row === undefined ? "A carregar…" : "Estudante não encontrado"}</div>
       </div>
     );
@@ -171,7 +158,6 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
 
   return (
     <div className="space-y-4">
-      {voltar}
       <div className="gestao-list-card flex flex-wrap items-center justify-between gap-3 px-4 py-3">
         <div>
           <h2 className="font-serif text-lg lg:text-xl font-bold text-navy-900">{row.nome}</h2>
@@ -215,10 +201,10 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
               <option value="desistiu">Desistiu</option>
             </select>
             {row.defesa !== undefined && (
-              <select aria-label="Defesa" title="«Defendeu» só com o pagamento e todas as cadeiras concluídas" disabled={matricula !== "activo"} value={defesa} onChange={(e) => setDefesa(e.target.value as Defesa)} className={`${campo} sm:!w-40`}>
+              <select aria-label="Defesa" disabled={matricula !== "activo"} value={defesa} onChange={(e) => setDefesa(e.target.value as Defesa)} className={`${campo} sm:!w-40`}>
                 <option value="">Defesa</option>
                 <option value="falta">Falta defender</option>
-                <option value="defendeu" disabled={!regularizado || !real.cadeirasOk}>Defendeu</option>
+                <option value="defendeu">Defendeu</option>
               </select>
             )}
             <input aria-label="Observação" value={observacao} onChange={(e) => setObservacao(e.target.value)} placeholder="Observação (ex.: n.º do recibo, data)" className={`${campo} sm:!w-40 sm:flex-1`} />

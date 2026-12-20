@@ -593,7 +593,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
           </div>
 
           <div className="hidden lg:block overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+            <table className="pauta-tabela w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="bg-cream border-b-2 border-navy-100 text-navy-900/70 text-[11px] font-bold uppercase tracking-wider">
                   {/* Line after checkbox */}
@@ -608,23 +608,22 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                   <th className="p-2 text-center w-10">#</th>
 
                   {/* Coluna de número dentro de duas linhas verticais */}
-                  <th className="p-2.5 text-left w-36 border-l border-r border-navy-100/60 px-3">
+                  <th className="p-2.5 text-left border-l border-r border-navy-100/60 px-3">
                     Nº ESTUDANTE
                   </th>
 
                   {/* Coluna só com APELIDO */}
-                  <th className="p-2.5 text-left w-32 border-r border-navy-100/60">APELIDO</th>
+                  <th className="p-2.5 text-left border-r border-navy-100/60">APELIDO</th>
 
                   {/* Coluna NOME com linha vertical no final e 15px de separação interna */}
-                  <th className="p-2.5 text-left w-[8.5rem] min-w-[8.5rem] max-w-[8.5rem] border-r border-navy-100/60">NOME</th>
+                  <th className="p-2.5 text-left border-r border-navy-100/60">NOME</th>
 
-                  <th className="p-2.5 text-left pl-3">EMAIL DE ACESSO</th>
-                  <th className="p-2.5 text-left w-36">CURSO</th>
-                  <th className="p-2.5 text-left w-16">ANO</th>
-                  <th className="p-2.5 text-left w-28">REGIME</th>
-                  <th className="p-2.5 text-left w-24">ESTADO</th>
-                  <th className="p-2.5 text-left w-24">MATRÍCULA</th>
-                  <th className="p-2.5 text-left w-20">AÇÃO</th>
+                  <th className="p-2.5 text-left pl-3 hidden min-[1366px]:table-cell">EMAIL DE ACESSO</th>
+                  <th className="p-2.5 text-left">CURSO</th>
+                  <th className="p-2.5 text-left">ANO</th>
+                  <th className="p-2.5 text-left">REGIME</th>
+                  <th className="p-2.5 text-left">ESTADO</th>
+                  <th className="p-2.5 text-left">AÇÃO</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-navy-100 text-navy-900">
@@ -671,12 +670,12 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                       </td>
 
                       {/* Coluna NOME com separação e linha vertical */}
-                      <td className="p-2 text-left whitespace-normal w-[8.5rem] min-w-[8.5rem] max-w-[8.5rem] text-navy-900/80 border-r border-navy-100/60">
+                      <td className="p-2 text-left whitespace-nowrap text-navy-900/80 border-r border-navy-100/60">
                         {primeiroNome || "—"}
                       </td>
 
                       {/* Email com pl-3 a seguir à linha vertical do NOME */}
-                      <td className="p-2 text-left font-mono text-xs text-navy-900/70 whitespace-nowrap pl-3">
+                      <td className="p-2 text-left font-mono text-xs text-navy-900/70 whitespace-nowrap pl-3 hidden min-[1366px]:table-cell">
                         {std.email}
                       </td>
 
@@ -708,21 +707,6 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                         ) : (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-500/10 text-amber-600 border border-amber-500/30 rounded text-[11px] font-bold">
                             <AlertTriangle size={11} /> Pendente
-                          </span>
-                        )}
-                      </td>
-
-                      {/* Matrícula — só chama a atenção quando não é Activo */}
-                      <td className="p-2 text-left whitespace-nowrap">
-                        {std.matriculaEstado === "activo" ? (
-                          <span className="text-navy-900/40">—</span>
-                        ) : (
-                          <span
-                            className={`px-2 py-0.5 rounded text-[11px] font-bold border border-current/30 ${corMatricula(
-                              std.matriculaEstado
-                            )}`}
-                          >
-                            {LABEL_MATRICULA[std.matriculaEstado]}
                           </span>
                         )}
                       </td>
