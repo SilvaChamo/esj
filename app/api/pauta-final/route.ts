@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { deLinha } from "@/lib/notas";
+import { eSuperAdmin } from "@/lib/gestao-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,9 @@ export async function POST(request: Request) {
   if (!user) return recusa("Entre no portal para ver a pauta", 401);
   // Só app_metadata: user_metadata pode ser alterado pelo próprio utilizador.
   const numero = String(user.app_metadata?.esj_numero_estudante || "").trim().toUpperCase();
-  if (!numero) {
+  // O administrador vê qualquer pauta inteira, sem ligação a um número de estudante
+  const gestor = eSuperAdmin(user);
+  if (!numero && !gestor) {
     const pedido = await getSupabaseAdmin()?.from("pedidos_turma").select("estado").eq("user_id", user.id).maybeSingle();
     return recusa(
       pedido?.data?.estado === "pendente"
@@ -39,18 +42,20 @@ export async function POST(request: Request) {
   if (!admin) return recusa("As pautas estão temporariamente indisponíveis.", 503);
   const falha = () => recusa("As pautas estão temporariamente indisponíveis.", 503);
 
-  const turma = await admin
-    .from("turma_estudantes")
-    .select("numero_estudante")
-    .eq("numero_estudante", numero)
-    .eq("curso", curso)
-    .eq("regime", regime)
-    .limit(1);
-  if (turma.error) return falha();
-  if (!turma.data.length) return recusa("Só pode ver a pauta do seu curso e regime", 403);
+  if (!gestor) {
+    const turma = await admin
+      .from("turma_estudantes")
+      .select("numero_estudante")
+      .eq("numero_estudante", numero)
+      .eq("curso", curso)
+      .eq("regime", regime)
+      .limit(1);
+    if (turma.error) return falha();
+    if (!turma.data.length) return recusa("Só pode ver a pauta do seu curso e regime", 403);
+  }
 
   const devedores = new Set<string>();
-  if (regime === "pos-laboral") {
+  if (regime === "pos-laboral" && !gestor) {
     const situacao = await admin.from("situacao_estudante").select("numero_estudante").eq("regularizado", false);
     if (situacao.error) return falha();
     for (const d of situacao.data) devedores.add(String(d.numero_estudante).toUpperCase());
