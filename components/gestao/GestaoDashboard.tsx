@@ -246,7 +246,6 @@ const NAV: NavEntry[] = [
         tabs: [
           { id: "anuncios", label: "SMS" },
           { id: "newsletter", label: "Newsletter" },
-          { id: "folha", label: "Folha académica" },
         ],
       },
     ],
@@ -287,6 +286,7 @@ const NAV: NavEntry[] = [
     icon: LayoutGrid,
     children: [
       { id: "noticias", label: "Notícias", icon: Newspaper },
+      { id: "folha", label: "Folha académica", icon: ScrollText },
       { id: "eventos", label: "Eventos", icon: CalendarDays },
       { id: "videos", label: "Vídeos", icon: Video },
       { id: "redes", label: "Redes sociais", icon: Share2 },
