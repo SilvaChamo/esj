@@ -27,6 +27,9 @@ export function eSuperAdmin(user: User | null | undefined): boolean {
   return Boolean(email && user.email_confirmed_at && emailsSuperAdmin().includes(email));
 }
 
+/** Super admin: o único que entra como outra conta. Só se dá à mão na base de dados, nenhuma rota o grava */
+export const eDono = (user: User | null | undefined) => user?.app_metadata?.esj_super === true;
+
 /** Conta de docente: acesso restrito à secção Docência (não ao painel de gestão). */
 export function eDocente(user: User | null | undefined): boolean {
   if (!user) return false;

@@ -1,5 +1,6 @@
 "use client";
 
+import EntrarComo from "@/components/gestao/EntrarComo";
 import { type FormEvent, useEffect, useState } from "react";
 import {
   AlertTriangle,
@@ -57,6 +58,8 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
   const [contaEditando, setContaEditando] = useState<ContaAdministrador | null>(null);
   const [contaEliminando, setContaEliminando] = useState<ContaAdministrador | null>(null);
   const [confirmarEliminarLote, setConfirmarEliminarLote] = useState(false);
+
+  const [editPapel, setEditPapel] = useState("administrador");
 
   // Formulário de criação
   const [nome, setNome] = useState("");
@@ -157,7 +160,7 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
     setEditNome(conta.nome || "");
     setEditEmail(conta.email || "");
     setEditPassword("");
-    setDirector(Boolean(conta.director));
+    setEditPapel(conta.director ? "director" : area ?? "administrador");
   };
 
   const submeterEditar = async (e: FormEvent) => {
@@ -173,7 +176,7 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
           nome: editNome,
           email: editEmail,
           password: editPassword.trim() || undefined,
-          director: podeDarCargo ? director : undefined,
+          papel: podeDarCargo && !contaEditando.souEu ? editPapel : undefined,
         }),
       });
       mostrarToast(`Conta de ${editNome || editEmail} atualizada.`);
@@ -312,6 +315,7 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
                       </div>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
+                      <EntrarComo id={c.id} tamanho={16} />
                       <button
                         type="button"
                         title="Editar conta"
@@ -424,6 +428,7 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
 
                       <td className="p-2 text-left whitespace-nowrap">
                         <div className="flex items-center gap-1">
+                          <EntrarComo id={c.id} tamanho={14} />
                           <button
                             type="button"
                             title="Editar conta"
@@ -614,16 +619,19 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
                 />
               </div>
 
-              {podeDarCargo && area !== "secretaria" && (
+              {podeDarCargo && !contaEditando.souEu && (
                 <div>
-                  <label className="block text-xs font-bold text-navy-900 mb-1">Cargo</label>
+                  <label className="block text-xs font-bold text-navy-900 mb-1">Papel</label>
                   <select
-                    value={director ? "director" : "secretaria"}
-                    onChange={(e) => setDirector(e.target.value === "director")}
+                    value={editPapel}
+                    onChange={(e) => setEditPapel(e.target.value)}
                     className="w-full p-2 bg-cream/40 border border-navy-100 rounded text-xs text-navy-900 focus:outline-none focus:border-sky"
                   >
-                    <option value="secretaria">Secretaria</option>
+                    <option value="administrador">Administrador</option>
                     <option value="director">Director Pedagógico</option>
+                    <option value="direccao">Direcção</option>
+                    <option value="secretaria">Secretaria</option>
+                    <option value="docente">Docente</option>
                   </select>
                 </div>
               )}

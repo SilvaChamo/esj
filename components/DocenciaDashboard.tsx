@@ -1,5 +1,6 @@
 "use client";
 
+import { voltarSeImpersonar } from "@/lib/impersonar-cliente";
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment, FormEvent, useEffect, useMemo, useState } from "react";
@@ -441,6 +442,7 @@ export default function DocenciaDashboard({
   };
 
   const sair = async () => {
+    if (await voltarSeImpersonar()) return;
     try {
       const supabase = createBrowserSupabase();
       await supabase.auth.signOut();

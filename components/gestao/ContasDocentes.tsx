@@ -1,5 +1,6 @@
 "use client";
 
+import EntrarComo from "@/components/gestao/EntrarComo";
 import { Fragment, type FormEvent, useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronUp, Pencil, Plus, Trash2, UserPlus, X } from "lucide-react";
 import {
@@ -868,6 +869,7 @@ export default function ContasDocentes({
                       </div>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
+                      <EntrarComo id={c.id} tamanho={16} />
                       <button
                         type="button"
                         onClick={() => setExpandido((v) => (v === c.id ? null : c.id))}
@@ -988,6 +990,7 @@ export default function ContasDocentes({
                         </td>
                         <td className="px-4 py-2.5 text-right align-top">
                           <div className="inline-flex items-center gap-2">
+                            <EntrarComo id={c.id} tamanho={16} />
                             <button
                               type="button"
                               onClick={() => setExpandido((v) => (v === c.id ? null : c.id))}

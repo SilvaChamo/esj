@@ -1,5 +1,6 @@
 "use client";
 
+import EntrarComo from "@/components/gestao/EntrarComo";
 import { useEffect, useState } from "react";
 import {
   AlertTriangle,
@@ -469,6 +470,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                       </div>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
+                      <EntrarComo id={std.userId} tamanho={16} />
                       <button
                         type="button"
                         title="Editar Estudante"
@@ -665,6 +667,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                       {/* Ação (Editar e Eliminar) */}
                       <td className="p-2 text-left whitespace-nowrap">
                         <div className="flex items-center gap-1">
+                          <EntrarComo id={std.userId} tamanho={14} />
                           <button
                             type="button"
                             title="Editar Estudante"

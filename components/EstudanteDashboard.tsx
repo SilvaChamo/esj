@@ -1,5 +1,6 @@
 "use client";
 
+import { voltarSeImpersonar } from "@/lib/impersonar-cliente";
 import { classificacao, mediaFinal } from "@/lib/admissao";
 import Image from "next/image";
 import Link from "next/link";
@@ -543,6 +544,7 @@ export default function EstudanteDashboard({
   );
 
   const sair = async () => {
+    if (await voltarSeImpersonar()) return;
     clearPerfilActual();
     try {
       const supabase = createBrowserSupabase();

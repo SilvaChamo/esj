@@ -4,7 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase-env";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { criadaPelaEsj, eContaEsj, eliminarContaEsj } from "@/lib/contas-esj";
-import { eSuperAdmin } from "@/lib/gestao-auth";
+import { eDono, eSuperAdmin } from "@/lib/gestao-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -38,9 +38,17 @@ const areaDe = (v: unknown) => (AREAS.includes(String(v)) ? String(v) : null);
 /** Director Pedagógico: administrador com «esj_dp». É o único que aprova pautas. */
 const eDirector = (u: { app_metadata?: Record<string, unknown> } | null | undefined) => u?.app_metadata?.esj_dp === true;
 
-/** Só o Director dá ou tira o cargo: ninguém se marca a si próprio. O primeiro é marcado no servidor. */
-const soDirector = () =>
-  NextResponse.json({ error: "Só o Director Pedagógico pode alterar este cargo ou esta conta" }, { status: 403 });
+/** Mudam papéis o Director e os administradores sem nível; contas de Direcção e de Secretaria não. */
+const mandaNosPapeis = (u: { app_metadata?: Record<string, unknown> }) => eDirector(u) || !areaDe(u.app_metadata?.esj_area);
+const semPoder = () => NextResponse.json({ error: "Sem permissão para mudar este papel ou esta conta" }, { status: 403 });
+
+const PAPEIS: Record<string, Record<string, unknown>> = {
+  director: { esj_role: "administrador", esj_dp: true },
+  administrador: { esj_role: "administrador", esj_area: null, esj_dp: null },
+  direccao: { esj_role: "administrador", esj_area: "direccao", esj_dp: null },
+  secretaria: { esj_role: "administrador", esj_area: "secretaria", esj_dp: null },
+  docente: { esj_role: "docente", esj_area: null, esj_dp: null },
+};
 
 export async function GET(request: Request) {
   const user = await pedirSuperAdmin();
@@ -68,7 +76,7 @@ export async function GET(request: Request) {
       souEu: u.id === user.id,
       director: eDirector(u),
     }));
-  return NextResponse.json({ administradores, podeDarCargo: eDirector(user) });
+  return NextResponse.json({ administradores, podeDarCargo: mandaNosPapeis(user) });
 }
 
 export async function POST(request: Request) {
@@ -91,7 +99,7 @@ export async function POST(request: Request) {
   const director = body?.director === true;
   const area = areaDe(body?.area);
   const papel = { esj_role: "administrador", ...(area && { esj_area: area }), ...(director && { esj_dp: true }) };
-  if (director && !eDirector(user)) return soDirector();
+  if (director && !mandaNosPapeis(user)) return semPoder();
 
   if (!email || !email.includes("@")) {
     return NextResponse.json({ error: "Indique um correio válido." }, { status: 400 });
@@ -130,7 +138,8 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
-    if (eDirector(existente) && !eDirector(user)) return soDirector();
+    if (eDono(existente) && existente.id !== user.id) return semPoder();
+    if (eDirector(existente) && !mandaNosPapeis(user)) return semPoder();
     const { data: actualizado, error: updErr } = await admin.auth.admin.updateUserById(existente.id, {
       app_metadata: { ...papel, esj_area: area },
     });
@@ -179,11 +188,14 @@ export async function PUT(request: Request) {
   if (!eContaEsj(existente.user, "administrador")) {
     return NextResponse.json({ error: "Conta não encontrada" }, { status: 404 });
   }
-  if (eDirector(existente.user) && !eDirector(user)) return soDirector();
-  const mudaCargo = typeof body?.director === "boolean" && body.director !== eDirector(existente.user);
-  if (mudaCargo && !eDirector(user)) return soDirector();
-  // Sem director ninguém aprova pautas: ele não tira o cargo a si próprio.
-  if (mudaCargo && !body.director && id === user.id) return NextResponse.json({ error: "Não pode tirar o cargo a si próprio" }, { status: 400 });
+  if (eDono(existente.user) && existente.user.id !== user.id) return semPoder();
+  if (eDirector(existente.user) && !mandaNosPapeis(user)) return semPoder();
+  const actual = eDirector(existente.user) ? "director" : areaDe(existente.user.app_metadata?.esj_area) ?? "administrador";
+  const papel = String(body?.papel || "");
+  const mudaPapel = Object.hasOwn(PAPEIS, papel) && papel !== actual;
+  if (mudaPapel && !mandaNosPapeis(user)) return semPoder();
+  // Ninguém muda o próprio papel: podia ficar sem acesso ou dar-se a si o cargo de Director.
+  if (mudaPapel && id === user.id) return NextResponse.json({ error: "Não pode mudar o seu próprio papel" }, { status: 400 });
   if (!criadaPelaEsj(existente.user) && (password || email !== existente.user.email)) {
     return NextResponse.json(
       { error: "Esta conta é partilhada com outro site: o correio e a senha mudam-se lá" },
@@ -206,7 +218,7 @@ export async function PUT(request: Request) {
     email_confirm: true,
   };
   if (password) updatePayload.password = password;
-  if (mudaCargo) updatePayload.app_metadata = { esj_dp: body.director ? true : null };
+  if (mudaPapel) updatePayload.app_metadata = PAPEIS[papel];
 
   const { error } = await admin.auth.admin.updateUserById(id, updatePayload);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
@@ -244,7 +256,8 @@ export async function DELETE(request: Request) {
   if (!alvo.user || !eContaEsj(alvo.user, "administrador")) {
     return NextResponse.json({ error: "Conta não encontrada" }, { status: 404 });
   }
-  if (eDirector(alvo.user) && !eDirector(user)) return soDirector();
+  if (eDono(alvo.user)) return semPoder();
+  if (eDirector(alvo.user) && !eDirector(user)) return semPoder();
   const { error } = await eliminarContaEsj(admin, alvo.user);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ ok: true });
