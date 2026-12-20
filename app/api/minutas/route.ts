@@ -26,6 +26,8 @@ export async function GET(request: Request) {
 
   let consulta = admin.from("pedidos_minuta").select("*").order("id", { ascending: false }).limit(500);
   if (!todos) consulta = consulta.eq("user_id", user.id);
+  const deUm = new URL(request.url).searchParams.get("utilizador");
+  if (todos && deUm) consulta = consulta.eq("user_id", deUm);
   const { data, error } = await consulta;
   if (error) return erro(error.message, 400);
 

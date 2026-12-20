@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Ban, CheckCircle2, ClipboardList, Hourglass, PauseCircle, Users } from "lucide-react";
 import { ANO_LECTIVO } from "@/lib/admissao";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
-import { listarSituacaoCompleta, type EstudanteSituacao } from "@/lib/situacao";
+import { estadoReal, listarSituacaoCompleta, type EstudanteSituacao } from "@/lib/situacao";
 import { listarTodasAsPautas, type PautaResumo } from "@/lib/notas";
 
 export type SeccaoEstudante =
@@ -63,8 +63,8 @@ export default function EstatisticaEstudantes({ onGo }: { onGo: (s: SeccaoEstuda
     { id: "est-pautas" as const, rotulo: "Pautas publicadas", total: publicadas, icon: ClipboardList, cor: "bg-leaf/10 text-leaf" },
     { id: "est-desistidos" as const, rotulo: "Desistidos", total: contar((r) => r.matricula === "desistiu"), icon: Ban, cor: "bg-crimson/10 text-crimson" },
     { id: "est-trancados" as const, rotulo: "Trancaram a inscrição", total: contar((r) => r.matricula === "trancado"), icon: PauseCircle, cor: "bg-amber-500/10 text-amber-600" },
-    { id: "est-falta" as const, rotulo: "Falta defender", total: comDefesa ? contar((r) => r.defesa === "falta") : null, icon: Hourglass, cor: "bg-navy-100 text-navy-900" },
-    { id: "est-defenderam" as const, rotulo: "Defenderam", total: comDefesa ? contar((r) => r.defesa === "defendeu") : null, icon: CheckCircle2, cor: "bg-leaf/10 text-leaf" },
+    { id: "est-falta" as const, rotulo: "Falta defender", total: comDefesa ? contar((r) => estadoReal(r).defesa === "falta") : null, icon: Hourglass, cor: "bg-navy-100 text-navy-900" },
+    { id: "est-defenderam" as const, rotulo: "Defenderam", total: comDefesa ? contar((r) => estadoReal(r).defesa === "defendeu") : null, icon: CheckCircle2, cor: "bg-leaf/10 text-leaf" },
   ];
   const activo = (r: EstudanteSituacao) => r.matricula !== "trancado" && r.matricula !== "desistiu";
 
@@ -108,9 +108,9 @@ export default function EstatisticaEstudantes({ onGo }: { onGo: (s: SeccaoEstuda
           <Grafico
             titulo="Por ponto de situação"
             dados={[
-              { nome: "Activos", total: rows.filter((r) => activo(r) && !r.defesa).length },
-              { nome: "Falta defender", total: rows.filter((r) => activo(r) && r.defesa === "falta").length },
-              { nome: "Defenderam", total: rows.filter((r) => activo(r) && r.defesa === "defendeu").length },
+              { nome: "Activos", total: rows.filter((r) => activo(r) && !estadoReal(r).defesa).length },
+              { nome: "Falta defender", total: rows.filter((r) => activo(r) && estadoReal(r).defesa === "falta").length },
+              { nome: "Defenderam", total: rows.filter((r) => activo(r) && estadoReal(r).defesa === "defendeu").length },
               { nome: "Trancaram", total: rows.filter((r) => r.matricula === "trancado").length },
               { nome: "Desistiram", total: rows.filter((r) => r.matricula === "desistiu").length },
             ]}

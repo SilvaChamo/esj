@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { voltarSeImpersonar } from "@/lib/impersonar-cliente";
 import CalendarioPublico, { contarPalavras } from "@/components/CalendarioPublico";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -55,6 +57,7 @@ import {
   Hourglass,
   PauseCircle,
   Megaphone,
+  Play,
 } from "lucide-react";
 import {
   DEFAULT_CALENDARIO,
@@ -108,7 +111,7 @@ import {
   statsAnoLectivo,
 } from "@/lib/cms";
 import { destEhSubscritores, segmentosSms, telemoveisDeContactos, telemoveisUnicos } from "@/lib/sms";
-import { videoEmbedSrc } from "@/lib/videos";
+import { videoEmbedSrc, videoThumb } from "@/lib/videos";
 import { tipoFicheiroEdital } from "@/lib/editais";
 import type { CursoBibliotecaCodigo } from "@/lib/producao-cientifica";
 
@@ -126,6 +129,7 @@ const ContasEstudantes = dynamic(() => import("@/components/gestao/ContasEstudan
 const ContasAdministradores = dynamic(() => import("@/components/gestao/ContasAdministradores"));
 const Cadeiras = dynamic(() => import("@/components/gestao/Cadeiras"));
 const SituacaoEstudantes = dynamic(() => import("@/components/gestao/SituacaoEstudantes"));
+const FichaEstudante = dynamic(() => import("@/components/gestao/FichaEstudante"));
 const DocumentosDireccao = dynamic(() => import("@/components/gestao/DocumentosDireccao"));
 const EstatisticaEstudantes = dynamic(() => import("@/components/gestao/EstatisticaEstudantes"));
 const PautasDirector = dynamic(() => import("@/components/gestao/PautasDirector"));
@@ -239,15 +243,7 @@ const NAV: NavEntry[] = [
     icon: UserCheck,
     children: [
       { id: "situacao", label: "Pedidos", icon: ClipboardList },
-      {
-        id: "anuncios",
-        label: "Interacção",
-        icon: MessageSquare,
-        tabs: [
-          { id: "anuncios", label: "SMS" },
-          { id: "newsletter", label: "Newsletter" },
-        ],
-      },
+      { id: "anuncios", label: "Interacção", icon: MessageSquare },
     ],
   },
   {
@@ -282,10 +278,11 @@ const NAV: NavEntry[] = [
     ],
   },
   {
-    label: "Gestão",
+    label: "Publicações",
     icon: LayoutGrid,
     children: [
       { id: "noticias", label: "Notícias", icon: Newspaper },
+      { id: "newsletter", label: "Newsletter", icon: Mail },
       { id: "folha", label: "Folha académica", icon: ScrollText },
       { id: "eventos", label: "Eventos", icon: CalendarDays },
       { id: "videos", label: "Vídeos", icon: Video },
@@ -319,8 +316,9 @@ function groupOf(section: Section): NavGroup | undefined {
   return NAV.find((entry): entry is NavGroup => isNavGroup(entry) && entry.children.some((c) => contem(c, section)));
 }
 
-export default function GestaoDashboard() {
-  const [section, setSection] = useState<Section>("painel");
+export default function GestaoDashboard({ ficha }: { ficha?: string }) {
+  const router = useRouter();
+  const [section, setSection] = useState<Section>(ficha ? "est-situacao" : "painel");
   const [pautasTab, setPautasTab] = useState<"pautas" | "frequencia" | "candidatura">("pautas");
   // O Director Pedagógico só tem as pautas por aprovar
   const [director, setDirector] = useState(false);
@@ -345,6 +343,8 @@ export default function GestaoDashboard() {
   };
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [smsBloqueado, setSmsBloqueado] = useState<{ telefones: string[] } | null>(null);
+  /** Separador em que a Newsletter abre: «agenda» quando se vem de «Definir horário» */
+  const [abaNewsletter, setAbaNewsletter] = useState<"news" | "agenda">("news");
   const [eventosTab, setEventosTab] = useState<"conferencia" | "semana" | "coloquio" | "livro">(
     "coloquio"
   );
@@ -364,12 +364,20 @@ export default function GestaoDashboard() {
     if (active) setOpenGroup(active.label);
   }, [section]);
 
+  // Na ficha de um estudante, o menu volta ao painel já na secção escolhida
+  const sairDaFicha = (id: Section) => {
+    sessionStorage.setItem("esj-voltar", id);
+    router.push("/gestao");
+  };
+
   // Clicar no cabeçalho de um grupo abre-o e navega logo para o seu
   // primeiro item — o chevron, à parte, só expande/colapsa sem navegar.
   const goToGroup = (label: string, firstId: Section) => {
     setSmsBloqueado(null);
     setFiltroEstudantesInicial(null);
     setOpenGroup(label);
+    sessionStorage.setItem("esj-seccao", firstId);
+    if (ficha) return sairDaFicha(firstId);
     setSection(firstId);
     setIsMobileMenuOpen(false);
   };
@@ -381,6 +389,8 @@ export default function GestaoDashboard() {
   const goToLeaf = (id: Section) => {
     setSmsBloqueado(null);
     setFiltroEstudantesInicial(null);
+    sessionStorage.setItem("esj-seccao", id);
+    if (ficha) return sairDaFicha(id);
     setSection(id);
     setIsMobileMenuOpen(false);
   };
@@ -394,6 +404,18 @@ export default function GestaoDashboard() {
   };
 
   useEffect(() => {
+    // Só depois de a página se ter recarregado sozinha (código antigo): volta onde estava
+    const seccao = sessionStorage.getItem("esj-seccao") as Section | null;
+    const recarregada = Date.now() - Number(sessionStorage.getItem("esj-recarregou") || 0) < 30000;
+    const voltar = ficha ? null : (sessionStorage.getItem("esj-voltar") as Section | null);
+    if (voltar) sessionStorage.removeItem("esj-voltar");
+    const repor = voltar ?? (!ficha && recarregada ? seccao : null);
+    if (repor) {
+      setSection(repor);
+      if (repor === "situacao") setEstudantesTab("situacao");
+      const grupo = NAV.find((e) => isNavGroup(e) && e.children.some((c) => contem(c, repor)));
+      if (grupo && isNavGroup(grupo)) setOpenGroup(grupo.label);
+    }
     try {
       const supabase = createBrowserSupabase();
       void supabase
@@ -407,7 +429,7 @@ export default function GestaoDashboard() {
         if (data.user?.email) setUserEmail(data.user.email);
         if (data.user?.app_metadata?.esj_dp === true) {
           setDirector(true);
-          setSection("aprovacoes");
+          if (!repor && !ficha) setSection("aprovacoes");
         }
       });
     } catch {
@@ -422,6 +444,7 @@ export default function GestaoDashboard() {
   };
 
   const sair = async () => {
+    if (await voltarSeImpersonar()) return;
     try {
       const supabase = createBrowserSupabase();
       await supabase.auth.signOut();
@@ -432,7 +455,7 @@ export default function GestaoDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-cream">
+    <div className="gestao-painel min-h-screen bg-cream">
       {/* Barra móvel */}
       <header className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-navy-900 border-b border-white/10 z-[80] flex items-center justify-between px-4">
         <span className="flex items-center gap-2.5 overflow-hidden">
@@ -497,15 +520,15 @@ export default function GestaoDashboard() {
                   type="button"
                   onClick={() => goToLeaf(id)}
                   title={label}
-                  className={`w-full flex items-center gap-3 text-[13px] leading-snug text-left transition-colors ${
-                    isCollapsed ? "justify-center px-2 py-2" : "px-5 py-2"
+                  className={`w-full flex items-center gap-3 text-sm leading-snug text-left transition-colors ${
+                    isCollapsed ? "justify-center px-2 py-2" : "px-5 py-2.5"
                   } ${
                     section === id
                       ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
                       : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
                   }`}
                 >
-                  <Icon size={16} className="shrink-0" />
+                  <Icon size={17} className="shrink-0" />
                   {!isCollapsed && <span className="truncate">{label}</span>}
                 </button>
               );
@@ -526,7 +549,7 @@ export default function GestaoDashboard() {
                     hasActiveChild ? "relative text-sky-300 before:absolute before:inset-y-0 before:left-0 before:w-1.5 before:rounded-r-md before:bg-sky-300" : "text-white/70 hover:bg-white/5 hover:text-white"
                   }`}
                 >
-                  <GroupIcon size={16} className="shrink-0" />
+                  <GroupIcon size={17} className="shrink-0" />
                 </button>
               );
             }
@@ -544,9 +567,9 @@ export default function GestaoDashboard() {
                       isOpen || hasActiveChild ? toggleGroupOnly(entry.label) : goToGroup(entry.label, entry.children[0].id)
                     }
                     aria-expanded={isOpen}
-                    className="flex-1 min-w-0 flex items-center gap-3 px-5 py-2 text-[13px] leading-snug font-bold text-left hover:text-white transition-colors"
+                    className="flex-1 min-w-0 flex items-center gap-3 px-5 py-2.5 text-sm leading-snug font-bold text-left hover:text-white transition-colors"
                   >
-                    <GroupIcon size={16} className="shrink-0" />
+                    <GroupIcon size={17} className="shrink-0" />
                     <span className="truncate">{entry.label}</span>
                   </button>
                 </div>
@@ -562,7 +585,7 @@ export default function GestaoDashboard() {
                           type="button"
                           onClick={() => goToLeaf(child.id)}
                           title={child.label}
-                          className={`relative w-full flex items-center gap-3 pl-11 pr-5 py-1.5 text-[13px] text-left transition-colors ${
+                          className={`relative w-full flex items-center gap-3 pl-11 pr-5 py-2 text-[12.5px] text-left transition-colors ${
                             active
                               ? "text-sky-300 font-bold"
                               : "text-white/60 hover:bg-white/5 hover:text-white"
@@ -571,7 +594,7 @@ export default function GestaoDashboard() {
                           {active && (
                             <div className="absolute left-[26px] top-1/2 -translate-y-1/2 h-4 w-[2px] bg-sky-300" />
                           )}
-                          <ChildIcon size={14} className="shrink-0" />
+                          <ChildIcon size={13} className="shrink-0" />
                           <span className="truncate">{child.label}</span>
                         </button>
                       );
@@ -643,7 +666,7 @@ export default function GestaoDashboard() {
         <header className="sticky top-0 z-30 min-h-[64px] lg:h-16 bg-navy-900 text-white border-b border-white/10 px-4 sm:px-5 py-2 flex items-center justify-between gap-4 shadow-sm">
           <div>
             <h1 className="font-serif text-lg lg:text-xl font-bold text-white">
-              {sectionLabel(section)}
+              {ficha ? "Ficha do estudante" : sectionLabel(section)}
             </h1>
             {section === "estudantes" ? (
               <p className="mt-0.5 text-xs text-white/60 font-medium">
@@ -881,6 +904,7 @@ export default function GestaoDashboard() {
 
         <main className="flex-1 p-4 sm:p-5">
           {needsSchema && <SchemaInstall />}
+          {ficha && <FichaEstudante numero={ficha} onAction={showNote} />}
           {section === "painel" && (
             <Painel
               onGo={(id) => {
@@ -916,19 +940,9 @@ export default function GestaoDashboard() {
           {!director && section === "resultados" && pautasTab === "pautas" && <PautasAcademicas onAction={showNote} />}
           {!director && section === "resultados" && pautasTab === "frequencia" && <PautasFrequencia />}
           {!director && section === "resultados" && pautasTab === "candidatura" && <Candidaturas />}
-          {section === "noticias" && <NoticiasPainel onAction={showNote} />}
+          {section === "noticias" && <NoticiasPainel onAction={showNote} onIrNewsletter={() => { setAbaNewsletter("agenda"); setSection("newsletter"); }} />}
           {section === "redes" && <RedesSociais />}
-          {section === "newsletter" && <NewsletterEnvio
-            onAction={showNote}
-            subscritores={
-              <Subscritores
-                onAction={showNote}
-                onEnviarSms={(telefones) => {
-                  setSmsBloqueado({ telefones });
-                  setSection("anuncios");
-                }}
-              />
-            } />}
+          {section === "newsletter" && <NewsletterEnvio aba={abaNewsletter} />}
           {section === "folha" && <FolhaAcademica onAction={showNote} />}
           {section === "videos" && <Videos onAction={showNote} />}
           {section === "documentos" && <Documentos />}
@@ -950,7 +964,7 @@ export default function GestaoDashboard() {
               ["est-falta", "falta"],
               ["est-defenderam", "defendeu"],
             ] as const
-          ).map(([id, estado]) => section === id && <SituacaoEstudantes key={id} onAction={showNote} estado={estado} comEstado />)}
+          ).map(([id, estado]) => !ficha && section === id && <SituacaoEstudantes key={id} onAction={showNote} estado={estado} comEstado />)}
           {section === "situacao" && estudantesTab === "pedidos" && <PedidosEstudantes />}
           {section === "situacao" && estudantesTab === "minutas" && <MinutasGestao onAction={showNote} />}
           {section === "situacao" && estudantesTab === "situacao" && <SituacaoEstudantes onAction={showNote} pesquisa={pesquisaSituacao} />}
@@ -1632,7 +1646,7 @@ function CalendarioAcademico({ onAction }: { onAction: (m: string) => void }) {
   };
 
   return (
-    <div className="w-full bg-white border border-navy-100 p-8 space-y-4">
+    <div className="w-full bg-white border border-navy-100 p-2 sm:p-8 space-y-4">
       {missing && <SchemaInstall />}
       <CalendarioPublico cal={data} editar={actualizarCampo} />
       <button
@@ -1649,6 +1663,7 @@ function CalendarioAcademico({ onAction }: { onAction: (m: string) => void }) {
 
 function Videos({ onAction }: { onAction: (m: string) => void }) {
   const [items, setItems] = useState<{ id: string; title: string; url: string; principal?: boolean }[]>([]);
+  const [aTocar, setATocar] = useState("");
   const [busy, setBusy] = useState(false);
   const [abrir, setAbrir] = useState(false);
   const [editar, setEditar] = useState<{ id: string; title: string; url: string } | null>(null);
@@ -1744,38 +1759,40 @@ function Videos({ onAction }: { onAction: (m: string) => void }) {
       {items.length === 0 ? (
         <p className="text-sm text-navy-900/50">Ainda sem vídeos na base.</p>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {items.map((v) => {
             const src = videoEmbedSrc(v.url);
+            const capa = videoThumb(v.url);
             return (
-              <div key={v.id} className="bg-white border border-navy-100">
-                <div className="relative aspect-video bg-black">
-                  {src ? (
-                    <iframe
-                      src={src}
-                      title={v.title}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      className="absolute inset-0 w-full h-full"
-                    />
-                  ) : (
-                    <a
-                      href={v.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="absolute inset-0 flex items-center justify-center text-white text-sm p-4 text-center"
+              <div key={v.id} className="relative aspect-video overflow-hidden bg-navy-900">
+                {aTocar === v.id ? (
+                  <iframe
+                    src={`${src}${src.includes("?") ? "&" : "?"}autoplay=1`}
+                    title={v.title}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="absolute inset-0 w-full h-full"
+                  />
+                ) : (
+                  <>
+                    {capa && <img src={capa} alt="" className="absolute inset-0 w-full h-full object-cover" />}
+                    <button
+                      type="button"
+                      aria-label={`Ver ${v.title}`}
+                      onClick={() => (src ? setATocar(v.id) : window.open(v.url, "_blank", "noopener"))}
+                      className="absolute inset-0 flex items-center justify-center"
                     >
-                      {v.title}
-                    </a>
-                  )}
-                </div>
-                <div className="p-2.5">
-                  <p className="text-[13px] font-semibold text-navy-900 leading-snug line-clamp-2">{v.title}</p>
-                  <div className="mt-2 flex flex-wrap items-center gap-3">
+                      <span className="mb-10 flex h-12 w-12 items-center justify-center rounded-full bg-black/60 text-white">
+                        <Play size={20} fill="currentColor" />
+                      </span>
+                    </button>
+                    <div className="absolute inset-x-0 bottom-0 bg-black/65 p-2.5">
+                      <p className="text-[13px] font-semibold text-white leading-snug line-clamp-2">{v.title}</p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-3">
                     <button
                       type="button"
                       onClick={() => abrirEditar(v)}
-                      className="text-[12px] text-sky hover:underline"
+                      className="text-[12px] text-sky-300 hover:underline"
                     >
                       Editar
                     </button>
@@ -1783,7 +1800,7 @@ function Videos({ onAction }: { onAction: (m: string) => void }) {
                       type="button"
                       disabled={busy}
                       onClick={() => void eliminar(v)}
-                      className="text-[12px] text-crimson hover:underline disabled:opacity-50"
+                      className="text-[12px] text-red-300 hover:underline disabled:opacity-50"
                     >
                       Eliminar
                     </button>
@@ -1791,12 +1808,14 @@ function Videos({ onAction }: { onAction: (m: string) => void }) {
                       type="button"
                       disabled={busy || v.principal}
                       onClick={() => void tornarPrincipal(v)}
-                      className="text-[12px] text-sky hover:underline disabled:opacity-50"
+                      className="text-[12px] text-sky-300 hover:underline disabled:opacity-50"
                     >
                       {v.principal ? "Fixado" : "Fixar"}
                     </button>
                   </div>
-                </div>
+                    </div>
+                  </>
+                )}
               </div>
             );
           })}
