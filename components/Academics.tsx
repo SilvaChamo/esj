@@ -178,13 +178,17 @@ export default function Academics() {
         </div>
       )}
       <div className="bg-cream border-b border-navy-100">
-        <div className="mx-auto max-w-7xl px-4 pt-2 flex flex-nowrap overflow-x-auto">
+        <div className="mx-auto max-w-7xl px-4 flex flex-wrap">
           {SECTION_TABS.map((t) => (
             <button
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`esj-separador ${tab === t.id ? "esj-separador-activo sobre-branco" : ""}`}
+              className={`relative px-4 py-2.5 text-sm font-bold tracking-wide transition-colors ${
+                tab === t.id
+                  ? "z-10 -mb-px bg-white text-crimson border-t border-l border-r border-navy-100"
+                  : "bg-cream text-navy-900/45 hover:text-navy-900/70"
+              }`}
             >
               {t.label}
             </button>

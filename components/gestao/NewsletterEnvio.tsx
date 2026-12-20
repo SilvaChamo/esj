@@ -134,7 +134,7 @@ export default function NewsletterEnvio({ onAction, subscritores }: { onAction: 
               role="tab"
               aria-selected={tab === chave}
               onClick={() => setTab(chave)}
-              className={`esj-separador ${tab === chave ? "esj-separador-activo sobre-branco" : ""}`}
+              className={`h-9 whitespace-nowrap border border-b-0 px-3 text-[13px] ${tab === chave ? "border-[#ccd0d4] bg-white text-[#1d2327]" : "border-transparent text-[#50575e] hover:text-[color:var(--cor-principal)]"}`}
             >
               {rotulo}
             </button>

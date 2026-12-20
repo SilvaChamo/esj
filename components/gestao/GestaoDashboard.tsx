@@ -740,8 +740,8 @@ export default function GestaoDashboard() {
         </header>
 
         {section === "eventos" && (
-          <div className="bg-white border-b border-navy-100 px-4 sm:px-5 pt-4">
-            <div className="flex flex-nowrap sm:gap-2 overflow-x-auto -mb-px">
+          <div className="bg-white border-b border-navy-100 px-4 sm:px-5">
+            <div className="flex flex-wrap">
               {(
                 [
                   { id: "conferencia" as const, label: "Conferência" },
@@ -754,7 +754,11 @@ export default function GestaoDashboard() {
                   key={t.id}
                   type="button"
                   onClick={() => setEventosTab(t.id)}
-                  className={`esj-separador ${eventosTab === t.id ? "esj-separador-activo" : ""}`}
+                  className={`relative -mb-px px-4 py-2.5 text-sm font-bold tracking-wide transition-colors ${
+                    eventosTab === t.id
+                      ? "z-10 text-navy-900 border-b-2 border-sky"
+                      : "text-navy-900/55 hover:text-navy-900"
+                  }`}
                 >
                   {t.label}
                 </button>
