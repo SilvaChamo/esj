@@ -12,14 +12,22 @@ const detalhe = (p: PautaResumo) =>
   `${tituloDoCurso(p.curso)} · ${p.regime === "diurno" ? "Diurno" : "Pós-laboral"} · ${p.ano}º ano · ${p.semestre}º sem · ${p.total} estudantes`;
 
 /** O que o Director Pedagógico vê: as pautas (por aprovar primeiro); ao abrir, o PDF. */
-export default function PautasDirector({ onAction }: { onAction: (m: string) => void }) {
+export default function PautasDirector({
+  onAction,
+  podeAprovar = true,
+  soPublicadas,
+}: {
+  onAction: (m: string) => void;
+  podeAprovar?: boolean;
+  soPublicadas?: boolean;
+}) {
   const [pautas, setPautas] = useState<PautaResumo[] | null>(null);
   const [aberta, setAberta] = useState<{ pauta: PautaResumo; url: string } | null>(null);
   const [busy, setBusy] = useState("");
 
   const carregar = () => {
     listarTodasAsPautas()
-      .then((r) => setPautas((r ?? []).sort((a, b) => Number(a.publicadas >= a.total) - Number(b.publicadas >= b.total))))
+      .then((r) => setPautas((r ?? []).filter((p) => !soPublicadas || p.publicadas >= p.total).sort((a, b) => Number(a.publicadas >= a.total) - Number(b.publicadas >= b.total))))
       .catch(() => {
         setPautas([]);
         onAction("Não foi possível carregar as pautas");
@@ -72,10 +80,11 @@ export default function PautasDirector({ onAction }: { onAction: (m: string) => 
 
   return (
     <div>
+      {!podeAprovar && !soPublicadas && <p className="mb-3 text-xs text-navy-900/55">Só o Director Pedagógico pode aprovar pautas</p>}
       {!pautas ? (
         <p className="text-sm text-navy-900/50">A carregar…</p>
       ) : pautas.length === 0 ? (
-        <p className="text-sm text-navy-900/50">Ainda não há pautas com notas lançadas</p>
+        <p className="text-sm text-navy-900/50">{soPublicadas ? "Ainda não há pautas publicadas" : "Ainda não há pautas com notas lançadas"}</p>
       ) : (
         <ul className="divide-y divide-navy-100 border border-navy-100">
           {pautas.map((p) => (
@@ -101,12 +110,9 @@ export default function PautasDirector({ onAction }: { onAction: (m: string) => 
       {aberta && (
         <div className="fixed inset-0 z-[200] bg-black/50 flex items-center justify-center p-2 sm:p-4">
           <div className="w-full max-w-5xl h-[92vh] bg-white flex flex-col" role="dialog" aria-modal="true" aria-label={aberta.pauta.cadeiraNome}>
-            <div className="flex items-center justify-between gap-3 border-b border-navy-100 px-3 py-2">
-              <a href={aberta.url} target="_blank" rel="noreferrer" className="text-xs font-bold text-sky hover:underline whitespace-nowrap">
-                Abrir PDF
-              </a>
+            <div className="flex items-center justify-end gap-3 border-b border-navy-100 px-3 py-2">
               <div className="flex items-center gap-2">
-                {aberta.pauta.publicadas < aberta.pauta.total && (
+                {podeAprovar && aberta.pauta.publicadas < aberta.pauta.total && (
                 <button
                   type="button"
                   disabled={Boolean(busy)}
@@ -121,7 +127,8 @@ export default function PautasDirector({ onAction }: { onAction: (m: string) => 
                 </button>
               </div>
             </div>
-            <iframe src={aberta.url} title={aberta.pauta.cadeiraNome} className="flex-1 w-full" />
+            {/* Sem barra do leitor: no painel as pautas vêem-se, não se baixam */}
+            <iframe src={`${aberta.url}#toolbar=0&navpanes=0`} title={aberta.pauta.cadeiraNome} className="flex-1 w-full" />
           </div>
         </div>
       )}

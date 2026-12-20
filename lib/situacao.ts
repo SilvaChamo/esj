@@ -2,6 +2,8 @@ import { createBrowserSupabase } from "@/lib/supabase/browser";
 import type { MatriculaEstado } from "@/lib/cms";
 import { cadeirasConcluidas, cadeirasEmFalta, type CadeiraEmFalta } from "@/lib/em-falta";
 
+export type Defesa = "" | "falta" | "defendeu";
+
 export type EstudanteSituacao = {
   numero: string;
   nome: string;
@@ -10,6 +12,8 @@ export type EstudanteSituacao = {
   ano: number | null;
   regularizado: boolean;
   matricula: MatriculaEstado;
+  /** undefined = a base de dados ainda não tem a coluna. */
+  defesa?: Defesa;
   observacao: string;
   /** Registo da secretaria em situacao_estudante, se houver. */
   registoId: string | null;
@@ -35,6 +39,8 @@ export async function listarSituacaoCompleta(): Promise<EstudanteSituacao[]> {
     tudo("situacao_estudante", "id, numero_estudante, nome, curso, regime, regularizado, observacao, matricula_estado"),
     tudo("estudantes_notas", "numero_estudante, cadeira_codigo, cadeira_nome, semestre, tipo_pauta, resultado, publicado"),
   ]);
+  // À parte: se a coluna ainda não existir, o resto da lista continua a abrir
+  const defesas = await tudo("situacao_estudante", "numero_estudante, defesa").catch(() => null);
 
   const chave = (n: string) => n.trim().toUpperCase();
   const emFalta = cadeirasEmFalta(notas);
@@ -63,6 +69,10 @@ export async function listarSituacaoCompleta(): Promise<EstudanteSituacao[]> {
       observacao: s.observacao || "",
       registoId: s.id,
     });
+  }
+  if (defesas) {
+    const porNumero = new Map(defesas.map((d) => [chave(d.numero_estudante), d.defesa || ""]));
+    lista.forEach((r, n) => (r.defesa = porNumero.get(n) ?? ""));
   }
   return Array.from(lista.values()).sort((a, b) => a.nome.localeCompare(b.nome, "pt"));
 }

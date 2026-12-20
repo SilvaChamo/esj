@@ -4,7 +4,7 @@ import { Fragment, FormEvent, useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
 import { NIVEIS, separarNome } from "@/lib/admissao";
-import { listarSituacaoCompleta, type EstudanteSituacao } from "@/lib/situacao";
+import { listarSituacaoCompleta, type Defesa, type EstudanteSituacao } from "@/lib/situacao";
 import {
   cmsError,
   deleteSituacaoEstudante,
@@ -26,8 +26,35 @@ const ESTADOS_MATRICULA: { valor: MatriculaEstado; label: string }[] = [
   { valor: "desistiu", label: "Desistiu" },
 ];
 
+export type FiltroEstado = "desistiu" | "trancado" | "falta" | "defendeu";
+
+const pontoDeSituacao = (r: EstudanteSituacao) =>
+  r.matricula === "trancado"
+    ? "Trancou"
+    : r.matricula === "desistiu"
+      ? "Desistiu"
+      : r.defesa === "falta"
+        ? "Falta defender"
+        : r.defesa === "defendeu"
+          ? "Defendeu"
+          : "Activo";
+
 /** Uma só lista com tudo sobre cada estudante; ao clicar numa linha, a secretaria actualiza a situação dele. */
-export default function SituacaoEstudantes({ onAction, pesquisa }: { onAction: (m: string) => void; pesquisa: string }) {
+export default function SituacaoEstudantes({
+  onAction,
+  pesquisa,
+  estado,
+  comEstado,
+}: {
+  onAction: (m: string) => void;
+  /** Sem ela, a lista traz o seu próprio campo de pesquisa. */
+  pesquisa?: string;
+  estado?: FiltroEstado;
+  /** Mostra a coluna do ponto de situação (menu Estudante). */
+  comEstado?: boolean;
+}) {
+  const [busca, setBusca] = useState("");
+  const [defesa, setDefesa] = useState<Defesa>("");
   const [nivel, setNivel] = useState("");
   const [curso, setCurso] = useState("");
   const [regimeFiltro, setRegimeFiltro] = useState("");
@@ -66,6 +93,7 @@ export default function SituacaoEstudantes({ onAction, pesquisa }: { onAction: (
     setRegularizado(row.regularizado);
     setObservacao(row.observacao);
     setMatriculaEstado(row.matricula);
+    setDefesa(row.defesa ?? "");
   };
 
   const gravar = async (e: FormEvent, row: EstudanteSituacao) => {
@@ -80,6 +108,7 @@ export default function SituacaoEstudantes({ onAction, pesquisa }: { onAction: (
         regularizado,
         observacao,
         matriculaEstado,
+        defesa: row.defesa === undefined ? undefined : defesa,
         updatedBy: autor || undefined,
       });
       setAberto(null);
@@ -103,9 +132,10 @@ export default function SituacaoEstudantes({ onAction, pesquisa }: { onAction: (
     }
   };
 
-  const termo = pesquisa.trim().toLowerCase();
+  const termo = (pesquisa ?? busca).trim().toLowerCase();
   // Como nas pautas: apelido à frente e ordem alfabética por ele
   const visiveis = (items ?? [])
+    .filter((r) => !estado || (estado === "falta" || estado === "defendeu" ? r.defesa === estado : r.matricula === estado))
     // Os estudantes das turmas são todos de Licenciatura: as turmas não guardam o nível
     .filter((r) => !nivel || nivel === "Licenciatura")
     .filter((r) => (!curso || r.curso === curso) && (!regimeFiltro || r.regime === regimeFiltro))
@@ -117,7 +147,7 @@ export default function SituacaoEstudantes({ onAction, pesquisa }: { onAction: (
     <div className="w-full space-y-6">
       {missing && <SchemaInstall />}
 
-      <div className="bg-white border border-navy-100 p-4 grid sm:grid-cols-3 gap-3">
+      <div className={`bg-white border border-navy-100 p-4 grid gap-3 ${pesquisa === undefined ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
         {[
           { rotulo: "Nível", valor: nivel, mudar: setNivel, todos: "Todos os níveis", opcoes: NIVEIS.map((n) => ({ valor: n as string, label: n as string })) },
           { rotulo: "Curso", valor: curso, mudar: setCurso, todos: "Todos os cursos", opcoes: CURSOS_DOCENCIA.map((c) => ({ valor: c.slug as string, label: c.titulo })) },
@@ -135,6 +165,12 @@ export default function SituacaoEstudantes({ onAction, pesquisa }: { onAction: (
             </select>
           </label>
         ))}
+        {pesquisa === undefined && (
+          <label className="block">
+            <span className="block text-xs font-bold text-navy-900 mb-1">Pesquisa</span>
+            <input className="esj-field" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome ou número" />
+          </label>
+        )}
       </div>
 
       {!items || visiveis.length === 0 ? (
@@ -146,7 +182,7 @@ export default function SituacaoEstudantes({ onAction, pesquisa }: { onAction: (
           <table className="pauta-tabela w-full min-w-[880px] text-[13px]">
             <thead>
               <tr className="gestao-list-header text-left">
-                {["#", "Nº", "Apelido", "Nome", "Curso", "Regime", "Ano", "Situação", "Cadeiras", ""].map((c) => (
+                {["#", "Nº", "Apelido", "Nome", "Curso", "Regime", "Ano", ...(comEstado ? ["Ponto de situação"] : []), "Situação", "Cadeiras", ""].map((c) => (
                   <th key={c} className="px-2 py-2 text-[14px] whitespace-nowrap">
                     {c}
                   </th>
@@ -170,6 +206,7 @@ export default function SituacaoEstudantes({ onAction, pesquisa }: { onAction: (
                       <td className="px-2 py-2 text-navy-900/70 whitespace-nowrap">{cursoLabel || "—"}</td>
                       <td className="px-2 py-2 text-navy-900/70 whitespace-nowrap">{regimeLabel || "—"}</td>
                       <td className="px-2 py-2 text-navy-900/70 whitespace-nowrap">{row.ano ? `${row.ano}º` : "—"}</td>
+                      {comEstado && <td className="px-2 py-2 text-navy-900/70 whitespace-nowrap">{pontoDeSituacao(row)}</td>}
                       <td className={`px-2 py-2 whitespace-nowrap font-semibold ${row.regularizado ? "text-leaf" : "text-crimson"}`}>
                         {row.regularizado ? "Regularizado" : "Não regularizado"}
                       </td>
@@ -208,7 +245,7 @@ export default function SituacaoEstudantes({ onAction, pesquisa }: { onAction: (
                     </tr>
                     {aberto === row.numero && (
                       <tr>
-                        <td colSpan={10} className="px-2 py-3">
+                        <td colSpan={comEstado ? 11 : 10} className="px-2 py-3">
                           <div className="sticky left-2 w-[calc(100cqw-1rem)]">
                             {(row.emFalta.length > 0 || row.concluidas.length > 0) && (
                               <div className="mb-4 grid gap-3 md:grid-cols-2">
@@ -262,6 +299,13 @@ export default function SituacaoEstudantes({ onAction, pesquisa }: { onAction: (
                                 </option>
                               ))}
                             </select>
+                            {row.defesa !== undefined && (
+                              <select aria-label="Defesa" value={defesa} onChange={(e) => setDefesa(e.target.value as Defesa)} className="esj-field !w-40">
+                                <option value="">Defesa</option>
+                                <option value="falta">Falta defender</option>
+                                <option value="defendeu">Defendeu</option>
+                              </select>
+                            )}
                             <input
                               aria-label="Observação"
                               value={observacao}

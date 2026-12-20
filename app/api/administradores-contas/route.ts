@@ -31,6 +31,10 @@ async function pedirSuperAdmin() {
   return eSuperAdmin(data.user) ? data.user : null;
 }
 
+/** Nível da conta: Direcção ou Secretaria. Só separa as listas; os poderes são os de administrador. */
+const AREAS = ["direccao", "secretaria"];
+const areaDe = (v: unknown) => (AREAS.includes(String(v)) ? String(v) : null);
+
 /** Director Pedagógico: administrador com «esj_dp». É o único que aprova pautas. */
 const eDirector = (u: { app_metadata?: Record<string, unknown> } | null | undefined) => u?.app_metadata?.esj_dp === true;
 
@@ -38,7 +42,7 @@ const eDirector = (u: { app_metadata?: Record<string, unknown> } | null | undefi
 const soDirector = () =>
   NextResponse.json({ error: "Só o Director Pedagógico pode alterar este cargo ou esta conta" }, { status: 403 });
 
-export async function GET() {
+export async function GET(request: Request) {
   const user = await pedirSuperAdmin();
   if (!user) {
     return NextResponse.json({ error: "Sem permissão." }, { status: 403 });
@@ -53,8 +57,9 @@ export async function GET() {
   const { data, error } = await admin.auth.admin.listUsers({ perPage: 200 });
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
+  const area = areaDe(new URL(request.url).searchParams.get("area"));
   const administradores = data.users
-    .filter((u) => eContaEsj(u, "administrador"))
+    .filter((u) => eContaEsj(u, "administrador") && areaDe(u.app_metadata?.esj_area) === area)
     .map((u) => ({
       id: u.id,
       email: u.email,
@@ -84,6 +89,8 @@ export async function POST(request: Request) {
   const password = String(body?.password || "");
   const nome = String(body?.nome || "").trim();
   const director = body?.director === true;
+  const area = areaDe(body?.area);
+  const papel = { esj_role: "administrador", ...(area && { esj_area: area }), ...(director && { esj_dp: true }) };
   if (director && !eDirector(user)) return soDirector();
 
   if (!email || !email.includes("@")) {
@@ -100,7 +107,7 @@ export async function POST(request: Request) {
     email,
     password,
     email_confirm: true,
-    app_metadata: { esj_role: "administrador", esj_criada: true, ...(director && { esj_dp: true }) },
+    app_metadata: { ...papel, esj_criada: true },
     user_metadata: { role: "administrador", full_name: nome || undefined },
   });
   if (!error) return NextResponse.json({ ok: true, id: data.user?.id });
@@ -125,7 +132,7 @@ export async function POST(request: Request) {
     }
     if (eDirector(existente) && !eDirector(user)) return soDirector();
     const { data: actualizado, error: updErr } = await admin.auth.admin.updateUserById(existente.id, {
-      app_metadata: { esj_role: "administrador", ...(director && { esj_dp: true }) },
+      app_metadata: { ...papel, esj_area: area },
     });
     if (updErr) return NextResponse.json({ error: updErr.message }, { status: 400 });
     return NextResponse.json({ ok: true, id: actualizado.user?.id, actualizado: true });

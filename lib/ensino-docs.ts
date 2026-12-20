@@ -93,6 +93,9 @@ export const DOC_SECOES: DocSecao[] = [
     description: "Normas e regulamentos da vida académica na ESJ",
     items: REGULAMENTOS,
   },
+  // Os documentos destas duas vêm da base de dados
+  { id: "anuncios", label: "Anúncios", description: "Assinados e publicados pela Direcção", items: [] },
+  { id: "comunicados", label: "Comunicados", description: "Assinados e publicados pela Direcção", items: [] },
 ];
 
 export function secaoPorId(id: string | null | undefined): DocSecao {

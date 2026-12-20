@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { MINUTAS_ELECTRONICAS } from "@/lib/minutas";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -40,6 +40,19 @@ export default function DocumentosEnsino() {
   const searchParams = useSearchParams();
   const secao = secaoPorId(searchParams.get("sec"));
   const [ler, setLer] = useState<DocLink | null>(null);
+  const [publicados, setPublicados] = useState<{ id: number; tipo: string; titulo: string }[]>([]);
+  // «anuncios» e «comunicados» são as secções que se enchem com o que a Direcção publicou
+  const tipo = secao.id === "anuncios" ? "anuncio" : secao.id === "comunicados" ? "comunicado" : null;
+  const items: DocLink[] = tipo
+    ? publicados.filter((d) => d.tipo === tipo).map((d) => ({ label: d.titulo, href: `/api/documentos-direccao/${d.id}.pdf` }))
+    : secao.items;
+
+  useEffect(() => {
+    fetch("/api/documentos-direccao?publicos")
+      .then((r) => r.json())
+      .then((j) => setPublicados(j.documentos ?? []))
+      .catch(() => {});
+  }, []);
 
   const escolher = (id: string) => {
     router.push(`/documentos?sec=${id}`, { scroll: false });
@@ -94,10 +107,11 @@ export default function DocumentosEnsino() {
             <p className="mt-1 text-sm text-navy-900/60">{secao.description}</p>
 
             <ul className="mt-6 bg-white border border-navy-100 divide-y divide-navy-100">
-              {secao.items.map((item) => {
+              {items.length === 0 && <li className="px-5 py-4 text-sm text-navy-900/50">Ainda não há documentos publicados</li>}
+              {items.map((item) => {
                 const minuta = MINUTAS_ELECTRONICAS.find((m) => m.titulo === item.label);
                 return (
-                <li key={item.label} className="flex flex-col sm:flex-row sm:items-center">
+                <li key={item.href || item.label} className="flex flex-col sm:flex-row sm:items-center">
                   {item.href ? (
                     <button
                       type="button"

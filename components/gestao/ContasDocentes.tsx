@@ -68,6 +68,8 @@ function SeletorCadeiras({
   const [toastErro, setToastErro] = useState(false);
 
   const chave = (curso: string, codigo: string) => `${curso}::${codigo}`;
+  const [ano, setAno] = useState("");
+  const [semestre, setSemestre] = useState("");
 
   const adicionarCadeiraNova = async () => {
     const codigo = novoCodigo.trim();
@@ -128,7 +130,7 @@ function SeletorCadeiras({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+      <div className="flex flex-col lg:flex-row lg:items-center gap-2">
         <select
           aria-label="Curso"
           value={cursoFiltro}
@@ -136,12 +138,28 @@ function SeletorCadeiras({
             setCursoFiltro(e.target.value);
             setMostrarForm(false);
           }}
-          className="esj-field sm:!w-48 shrink-0"
+          className="esj-field lg:!w-44 shrink-0"
         >
           <option value="todos">Todos os cursos</option>
           {CURSOS_DOCENCIA.map((c) => (
             <option key={c.slug} value={c.slug}>
               {c.titulo}
+            </option>
+          ))}
+        </select>
+        <select aria-label="Ano" value={ano} onChange={(e) => setAno(e.target.value)} className="esj-field lg:!w-28 shrink-0">
+          <option value="">Ano</option>
+          {[1, 2, 3, 4].map((a) => (
+            <option key={a} value={a}>
+              {a}º ano
+            </option>
+          ))}
+        </select>
+        <select aria-label="Semestre" value={semestre} onChange={(e) => setSemestre(e.target.value)} className="esj-field lg:!w-36 shrink-0">
+          <option value="">Semestre</option>
+          {[1, 2].map((n) => (
+            <option key={n} value={n}>
+              {n}º semestre
             </option>
           ))}
         </select>
@@ -152,13 +170,14 @@ function SeletorCadeiras({
             const [curso, codigo] = e.target.value.split("::");
             if (codigo) onAlternar(curso, codigo);
           }}
-          className="esj-field sm:flex-1"
+          className="esj-field lg:flex-1"
         >
           <option value="">Escolher cadeira…</option>
           {grupos.map((g) => (
             <optgroup key={g.curso} label={g.cursoNome}>
               {g.cadeiras
                 .filter((c) => !selecionadas.has(chave(g.curso, c.codigo)))
+                .filter((c) => (!ano || c.ano === Number(ano)) && (!semestre || c.semestre === Number(semestre)))
                 .map((c) => (
                   <option key={c.id} value={chave(g.curso, c.codigo)}>
                     {c.codigo} · {c.nome}
@@ -1022,7 +1041,7 @@ export default function ContasDocentes({
         faixa no topo sem o fundo transparente. */}
     {modalCriarAberto && (
         <div className="fixed inset-0 z-[180] bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl border border-navy-100 w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-4 animate-scale-in">
+          <div className="bg-white rounded-lg shadow-xl border border-navy-100 w-full max-w-4xl max-h-[90vh] overflow-y-auto p-6 space-y-4 animate-scale-in">
             <div className="flex items-center justify-between border-b border-navy-100 pb-3">
               <h3 className="font-serif font-bold text-navy-900 text-base flex items-center gap-2">
                 <UserPlus size={18} className="text-sky" /> Criar Conta de Docente

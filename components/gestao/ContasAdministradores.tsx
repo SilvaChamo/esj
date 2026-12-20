@@ -35,10 +35,13 @@ async function pedir<T>(url: string, init?: RequestInit): Promise<T> {
   return json as T;
 }
 
+const NIVEIS_CONTA = { direccao: "Direcção", secretaria: "Secretaria" };
+
 const eliminarConta = (id: string) =>
   pedir(`/api/administradores-contas?id=${encodeURIComponent(id)}`, { method: "DELETE" });
 
-export default function ContasAdministradores() {
+export default function ContasAdministradores({ area }: { area?: keyof typeof NIVEIS_CONTA }) {
+  const nivel = area ? NIVEIS_CONTA[area] : null;
   const [contas, setContas] = useState<ContaAdministrador[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erroConfig, setErroConfig] = useState(false);
@@ -76,7 +79,7 @@ export default function ContasAdministradores() {
   const carregar = () => {
     setCarregando(true);
     setErroConfig(false);
-    pedir<{ administradores: ContaAdministrador[]; podeDarCargo: boolean }>("/api/administradores-contas")
+    pedir<{ administradores: ContaAdministrador[]; podeDarCargo: boolean }>(`/api/administradores-contas${area ? `?area=${area}` : ""}`)
       .then((r) => {
         setPodeDarCargo(r.podeDarCargo);
         // Ordem alfabética (A → Z) pelo nome — igual em todas as listas do painel.
@@ -133,13 +136,13 @@ export default function ContasAdministradores() {
       const r = await pedir<{ actualizado?: boolean }>("/api/administradores-contas", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nome, email, password, director }),
+        body: JSON.stringify({ nome, email, password, director, area }),
       });
       setModalCriarAberto(false);
       mostrarToast(
         r.actualizado
           ? "Este correio já tinha conta — foi-lhe atribuído o papel de administrador (a palavra-passe existente não foi alterada)."
-          : "Conta de administrador criada."
+          : nivel ? `Conta da ${nivel} criada` : "Conta de administrador criada."
       );
       carregar();
     } catch (err) {
@@ -245,7 +248,7 @@ export default function ContasAdministradores() {
             bloco que empurre o resto da página. */}
         {!carregando && contas.length > 0 && (
           <div className="px-4 py-2.5 border-b border-navy-100 bg-cream/40 flex items-center justify-between gap-3">
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-navy-900/70">Contas de administrador</h2>
+            <h2 className="text-[11px] font-bold uppercase tracking-wider text-navy-900/70">{nivel ? `Contas da ${nivel}` : "Contas de administrador"}</h2>
             {selecionados.size > 0 ? (
               <div className="flex items-center gap-3 text-xs">
                 <span className="text-navy-900/70 font-semibold">
@@ -276,7 +279,7 @@ export default function ContasAdministradores() {
         {carregando ? (
           <div className="p-8 text-center text-sm text-navy-900/60">A carregar lista de administradores…</div>
         ) : contas.length === 0 ? (
-          <div className="p-8 text-center text-sm text-navy-900/60">Ainda não há contas de administrador.</div>
+          <div className="p-8 text-center text-sm text-navy-900/60">{nivel ? `Ainda não há contas da ${nivel}` : "Ainda não há contas de administrador"}</div>
         ) : (
           <>
           {/* < lg: cartões — 1 coluna em telemóvel, 2 em tablet (md). */}
@@ -476,7 +479,7 @@ export default function ContasAdministradores() {
           <div className="bg-white rounded-lg shadow-xl border border-navy-100 w-full max-w-md p-6 space-y-4 animate-scale-in">
             <div className="flex items-center justify-between border-b border-navy-100 pb-3">
               <h3 className="font-serif font-bold text-navy-900 text-base flex items-center gap-2">
-                <UserPlus size={18} className="text-sky" /> Criar Conta de Administrador
+                <UserPlus size={18} className="text-sky" /> {nivel ? `Criar conta da ${nivel}` : "Criar Conta de Administrador"}
               </h3>
               <button
                 type="button"
@@ -525,7 +528,7 @@ export default function ContasAdministradores() {
                 />
               </div>
 
-              {podeDarCargo && (
+              {podeDarCargo && area !== "secretaria" && (
                 <div>
                   <label className="block text-xs font-bold text-navy-900 mb-1">Cargo</label>
                   <select
@@ -566,7 +569,7 @@ export default function ContasAdministradores() {
           <div className="bg-white rounded-lg shadow-xl border border-navy-100 w-full max-w-md p-6 space-y-4 animate-scale-in">
             <div className="flex items-center justify-between border-b border-navy-100 pb-3">
               <h3 className="font-serif font-bold text-navy-900 text-base flex items-center gap-2">
-                <Pencil size={16} className="text-sky" /> Editar Administrador
+                <Pencil size={16} className="text-sky" /> {nivel ? `Editar conta da ${nivel}` : "Editar Administrador"}
               </h3>
               <button
                 type="button"
@@ -611,7 +614,7 @@ export default function ContasAdministradores() {
                 />
               </div>
 
-              {podeDarCargo && (
+              {podeDarCargo && area !== "secretaria" && (
                 <div>
                   <label className="block text-xs font-bold text-navy-900 mb-1">Cargo</label>
                   <select
@@ -652,7 +655,7 @@ export default function ContasAdministradores() {
           <div className="bg-white rounded-lg shadow-xl border border-navy-100 w-full max-w-sm p-6 space-y-4 animate-scale-in">
             <div className="flex items-center gap-3 text-crimson">
               <AlertTriangle size={24} />
-              <h3 className="font-serif font-bold text-base text-navy-900">Eliminar Administrador</h3>
+              <h3 className="font-serif font-bold text-base text-navy-900">{nivel ? `Eliminar conta da ${nivel}` : "Eliminar Administrador"}</h3>
             </div>
             <p className="text-xs text-navy-900/80 leading-relaxed">
               Tem certeza que pretende eliminar a conta de{" "}

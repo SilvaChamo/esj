@@ -55,6 +55,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Estado de matrícula inválido." }, { status: 400 });
   }
 
+  // Só vai quando o formulário o envia (a coluna pode ainda não existir)
+  const defesa = body?.defesa === undefined ? undefined : String(body.defesa);
+  if (defesa !== undefined && !["", "falta", "defendeu"].includes(defesa)) {
+    return NextResponse.json({ error: "Estado da defesa inválido" }, { status: 400 });
+  }
+
   const { error } = await admin.from("situacao_estudante").upsert(
     {
       numero_estudante: numeroEstudante,
@@ -64,6 +70,7 @@ export async function POST(request: Request) {
       regularizado: Boolean(body?.regularizado),
       observacao: body?.observacao ? String(body.observacao).trim() : null,
       matricula_estado: matriculaEstado,
+      ...(defesa !== undefined && { defesa: defesa || null }),
       updated_at: new Date().toISOString(),
       updated_by: body?.updatedBy ? String(body.updatedBy) : null,
     },

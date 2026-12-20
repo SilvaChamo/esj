@@ -46,6 +46,15 @@ import {
   LogOut,
   X,
   Search,
+  Briefcase,
+  CheckCircle2,
+  MessageSquare,
+  LayoutGrid,
+  Ban,
+  BarChart3,
+  Hourglass,
+  PauseCircle,
+  Megaphone,
 } from "lucide-react";
 import {
   DEFAULT_CALENDARIO,
@@ -117,6 +126,8 @@ const ContasEstudantes = dynamic(() => import("@/components/gestao/ContasEstudan
 const ContasAdministradores = dynamic(() => import("@/components/gestao/ContasAdministradores"));
 const Cadeiras = dynamic(() => import("@/components/gestao/Cadeiras"));
 const SituacaoEstudantes = dynamic(() => import("@/components/gestao/SituacaoEstudantes"));
+const DocumentosDireccao = dynamic(() => import("@/components/gestao/DocumentosDireccao"));
+const EstatisticaEstudantes = dynamic(() => import("@/components/gestao/EstatisticaEstudantes"));
 const PautasDirector = dynamic(() => import("@/components/gestao/PautasDirector"));
 const MinutasGestao = dynamic(() => import("@/components/gestao/MinutasGestao"));
 const PedidosEstudantes = dynamic(() => import("@/components/gestao/PedidosEstudantes"));
@@ -145,24 +156,40 @@ type Section =
   | "redes"
   | "documentos"
   | "subscritores"
+  | "aprovacoes"
   | "cadeiras"
   | "docentes"
   | "estudantes"
   | "administradores"
+  | "contas-direccao"
+  | "contas-secretaria"
   | "situacao"
+  | "dp-anuncios"
+  | "dp-comunicados"
+  | "est-estatistica"
+  | "est-situacao"
+  | "est-pautas"
+  | "est-desistidos"
+  | "est-trancados"
+  | "est-falta"
+  | "est-defenderam"
   | "bib-jj"
   | "bib-pm"
   | "bib-rp"
   | "bib-bd";
 
 type NavIcon = typeof LayoutDashboard;
-type NavLeaf = { id: Section; label: string; icon: NavIcon };
+// tabs: terceiro nível do menu, mostrado como separadores no topo da página
+type NavLeaf = { id: Section; label: string; icon: NavIcon; tabs?: { id: Section; label: string }[] };
 type NavGroup = { label: string; icon: NavIcon; children: NavLeaf[] };
 type NavEntry = NavLeaf | NavGroup;
 
 function isNavGroup(entry: NavEntry): entry is NavGroup {
   return "children" in entry;
 }
+
+const contem = (leaf: NavLeaf, section: Section) => leaf.id === section || !!leaf.tabs?.some((t) => t.id === section);
+const folhas = (entries: NavEntry[]) => entries.flatMap((e) => (isNavGroup(e) ? e.children : [e]));
 
 const BIB_SECTION: Record<
   "bib-jj" | "bib-pm" | "bib-rp" | "bib-bd",
@@ -183,6 +210,17 @@ const SIDEBAR_MUTED = "bg-black/20";
 const LARGURA_LATERAL = 260;
 const limitarLargura = (px: number) => Math.min(420, Math.max(220, Math.round(px)));
 
+// A área do Director Pedagógico: o que ele assina e publica
+const DIRECCAO: NavGroup = {
+  label: "Direcção",
+  icon: Briefcase,
+  children: [
+    { id: "aprovacoes", label: "Pautas", icon: ClipboardList },
+    { id: "dp-anuncios", label: "Anúncios", icon: Megaphone },
+    { id: "dp-comunicados", label: "Comunicados", icon: ScrollText },
+  ],
+};
+
 const NAV: NavEntry[] = [
   { id: "painel", label: "Painel", icon: LayoutDashboard },
   {
@@ -195,42 +233,63 @@ const NAV: NavEntry[] = [
       { id: "edital", label: "Edital", icon: FileText },
     ],
   },
+  DIRECCAO,
   {
-    label: "Docente",
-    icon: GraduationCap,
+    label: "Secretaria",
+    icon: UserCheck,
     children: [
-      { id: "docentes", label: "Docentes", icon: GraduationCap },
-      { id: "cadeiras", label: "Cadeiras", icon: BookPlus },
+      { id: "situacao", label: "Pedidos", icon: ClipboardList },
+      {
+        id: "anuncios",
+        label: "Interacção",
+        icon: MessageSquare,
+        tabs: [
+          { id: "anuncios", label: "SMS" },
+          { id: "newsletter", label: "Newsletter" },
+          { id: "folha", label: "Folha académica" },
+        ],
+      },
     ],
   },
-  { id: "situacao", label: "Estudante", icon: UserCheck },
   {
-    label: "Publicações",
+    label: "Estudante",
+    icon: UserRound,
+    children: [
+      { id: "est-estatistica", label: "Estatística", icon: BarChart3 },
+      { id: "est-situacao", label: "Situação", icon: UserCheck },
+      { id: "est-pautas", label: "Pautas publicadas", icon: ClipboardList },
+      { id: "est-desistidos", label: "Desistidos", icon: Ban },
+      { id: "est-trancados", label: "Trancaram a inscrição", icon: PauseCircle },
+      { id: "est-falta", label: "Falta defender", icon: Hourglass },
+      { id: "est-defenderam", label: "Defenderam", icon: CheckCircle2 },
+    ],
+  },
+  {
+    label: "Docência",
     icon: BookOpen,
     children: [
+      { id: "cadeiras", label: "Cadeiras", icon: BookPlus },
+      {
+        id: "bib-jj",
+        label: "Biblioteca",
+        icon: Book,
+        tabs: [
+          { id: "bib-jj", label: "Jornalismo" },
+          { id: "bib-pm", label: "P. marketing" },
+          { id: "bib-rp", label: "Relações Públicas" },
+          { id: "bib-bd", label: "B. Documentação" },
+        ],
+      },
+    ],
+  },
+  {
+    label: "Gestão",
+    icon: LayoutGrid,
+    children: [
       { id: "noticias", label: "Notícias", icon: Newspaper },
-      { id: "newsletter", label: "Newsletter", icon: Send },
-      { id: "folha", label: "Folha académica", icon: ScrollText },
-      { id: "anuncios", label: "SMS", icon: Bell },
       { id: "eventos", label: "Eventos", icon: CalendarDays },
       { id: "videos", label: "Vídeos", icon: Video },
       { id: "redes", label: "Redes sociais", icon: Share2 },
-    ],
-  },
-  {
-    label: "Biblioteca",
-    icon: Book,
-    children: [
-      { id: "bib-jj", label: "Jornalismo", icon: BookOpen },
-      { id: "bib-pm", label: "P. marketing", icon: BookOpen },
-      { id: "bib-rp", label: "Relações Públicas", icon: BookOpen },
-      { id: "bib-bd", label: "B. Documentação", icon: BookOpen },
-    ],
-  },
-  {
-    label: "Galeria",
-    icon: Images,
-    children: [
       { id: "albuns", label: "Álbum", icon: Images },
       { id: "galeria", label: "Imagens", icon: ImageIcon },
       { id: "documentos", label: "Documentos", icon: FileText },
@@ -241,30 +300,23 @@ const NAV: NavEntry[] = [
     icon: Users,
     children: [
       { id: "estudantes", label: "Estudantes", icon: Users },
+      { id: "docentes", label: "Docentes", icon: GraduationCap },
+      { id: "contas-direccao", label: "Direcção", icon: Briefcase },
+      { id: "contas-secretaria", label: "Secretaria", icon: UserCheck },
       { id: "administradores", label: "Administradores", icon: ShieldCheck },
       { id: "subscritores", label: "Subscritores", icon: Mail },
     ],
   },
 ];
 
-const NAV_DIRECTOR: NavEntry[] = [{ id: "resultados", label: "Pautas", icon: ClipboardList }];
+const NAV_DIRECTOR: NavEntry[] = [DIRECCAO];
 
 function sectionLabel(section: Section): string {
-  for (const entry of NAV) {
-    if (isNavGroup(entry)) {
-      const child = entry.children.find((c) => c.id === section);
-      if (child) return child.label;
-    } else if (entry.id === section) {
-      return entry.label;
-    }
-  }
-  return "";
+  return folhas(NAV).find((leaf) => contem(leaf, section))?.label ?? "";
 }
 
 function groupOf(section: Section): NavGroup | undefined {
-  return NAV.find(
-    (entry): entry is NavGroup => isNavGroup(entry) && entry.children.some((c) => c.id === section)
-  );
+  return NAV.find((entry): entry is NavGroup => isNavGroup(entry) && entry.children.some((c) => contem(c, section)));
 }
 
 export default function GestaoDashboard() {
@@ -355,7 +407,7 @@ export default function GestaoDashboard() {
         if (data.user?.email) setUserEmail(data.user.email);
         if (data.user?.app_metadata?.esj_dp === true) {
           setDirector(true);
-          setSection("resultados");
+          setSection("aprovacoes");
         }
       });
     } catch {
@@ -461,7 +513,7 @@ export default function GestaoDashboard() {
 
             const GroupIcon = entry.icon;
             const isOpen = openGroup === entry.label;
-            const hasActiveChild = entry.children.some((c) => c.id === section);
+            const hasActiveChild = entry.children.some((c) => contem(c, section));
 
             if (isCollapsed) {
               return (
@@ -503,7 +555,7 @@ export default function GestaoDashboard() {
                     <div className="absolute left-[26px] top-1 bottom-1 w-px bg-white/10" />
                     {entry.children.map((child) => {
                       const ChildIcon = child.icon;
-                      const active = section === child.id;
+                      const active = contem(child, section);
                       return (
                         <button
                           key={child.id}
@@ -715,14 +767,14 @@ export default function GestaoDashboard() {
                 Adicionar Docente
               </button>
             )}
-            {section === "administradores" && (
+            {(section === "administradores" || section === "contas-direccao" || section === "contas-secretaria") && (
               <button
                 type="button"
                 onClick={() => document.getElementById("btn-criar-administrador-modal")?.click()}
                 className="inline-flex items-center gap-1.5 bg-sky hover:bg-sky/90 text-white font-bold text-xs px-3.5 py-2 rounded shadow-sm transition-colors whitespace-nowrap"
               >
                 <UserPlus size={14} />
-                Adicionar Administrador
+                {section === "administradores" ? "Adicionar Administrador" : "Adicionar conta"}
               </button>
             )}
             {section === "cadeiras" && (
@@ -766,6 +818,26 @@ export default function GestaoDashboard() {
             </div>
           </div>
         )}
+
+        {(() => {
+          const tabs = folhas(NAV).find((leaf) => leaf.tabs && contem(leaf, section))?.tabs;
+          return tabs ? (
+            <div className="bg-white border-b border-navy-100 px-4 sm:px-5 pt-4">
+              <div className="flex flex-nowrap sm:gap-2 overflow-x-auto -mb-px">
+                {tabs.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => goToLeaf(t.id)}
+                    className={`esj-separador ${section === t.id ? "esj-separador-activo" : ""}`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null;
+        })()}
 
         {!director && (section === "resultados" || section === "situacao") && (
           <div className="bg-white border-b border-navy-100 px-4 sm:px-5 pt-4 flex flex-wrap items-end justify-between gap-x-4">
@@ -840,7 +912,7 @@ export default function GestaoDashboard() {
           {section === "albuns" && <AlbunsGaleria />}
           {section === "calendario" && <CalendarioAcademico onAction={showNote} />}
           {section === "calendario-datas" && <CalendarioAcademicoGestao onAction={showNote} />}
-          {director && section === "resultados" && <PautasDirector onAction={showNote} />}
+          {section === "aprovacoes" && <PautasDirector onAction={showNote} podeAprovar={director} />}
           {!director && section === "resultados" && pautasTab === "pautas" && <PautasAcademicas onAction={showNote} />}
           {!director && section === "resultados" && pautasTab === "frequencia" && <PautasFrequencia />}
           {!director && section === "resultados" && pautasTab === "candidatura" && <Candidaturas />}
@@ -863,7 +935,22 @@ export default function GestaoDashboard() {
           {section === "cadeiras" && <Cadeiras />}
           {section === "docentes" && <ContasDocentes onVerEstudantesCadeira={verEstudantesCadeira} />}
           {section === "estudantes" && <ContasEstudantes filtroInicial={filtroEstudantesInicial} />}
-          {section === "administradores" && <ContasAdministradores />}
+          {section === "administradores" && <ContasAdministradores key="administradores" />}
+          {section === "contas-direccao" && <ContasAdministradores key="direccao" area="direccao" />}
+          {section === "contas-secretaria" && <ContasAdministradores key="secretaria" area="secretaria" />}
+          {section === "dp-anuncios" && <DocumentosDireccao key="anuncio" tipo="anuncio" onAction={showNote} />}
+          {section === "dp-comunicados" && <DocumentosDireccao key="comunicado" tipo="comunicado" onAction={showNote} />}
+          {section === "est-estatistica" && <EstatisticaEstudantes onGo={setSection} />}
+          {section === "est-pautas" && <PautasDirector onAction={showNote} podeAprovar={false} soPublicadas />}
+          {(
+            [
+              ["est-situacao", undefined],
+              ["est-desistidos", "desistiu"],
+              ["est-trancados", "trancado"],
+              ["est-falta", "falta"],
+              ["est-defenderam", "defendeu"],
+            ] as const
+          ).map(([id, estado]) => section === id && <SituacaoEstudantes key={id} onAction={showNote} estado={estado} comEstado />)}
           {section === "situacao" && estudantesTab === "pedidos" && <PedidosEstudantes />}
           {section === "situacao" && estudantesTab === "minutas" && <MinutasGestao onAction={showNote} />}
           {section === "situacao" && estudantesTab === "situacao" && <SituacaoEstudantes onAction={showNote} pesquisa={pesquisaSituacao} />}
@@ -879,7 +966,7 @@ export default function GestaoDashboard() {
               onAction={showNote}
               onEnviarSms={(telefones) => {
                 setSmsBloqueado({ telefones });
-                setOpenGroup("Publicações");
+                setOpenGroup("Secretaria");
                 setSection("anuncios");
                 setIsMobileMenuOpen(false);
               }}
@@ -1333,7 +1420,7 @@ function Edital({ onAction }: { onAction: (m: string) => void }) {
               <button
                 type="submit"
                 disabled={busy}
-                className="bg-leaf hover:bg-crimson disabled:opacity-60 inline-flex h-9 items-center whitespace-nowrap text-white font-semibold text-xs tracking-wide px-4 transition-colors"
+                className="bg-navy-900 hover:bg-crimson disabled:opacity-60 inline-flex h-9 items-center whitespace-nowrap text-white font-semibold text-xs tracking-wide px-4 transition-colors"
               >
                 {busy ? "A GRAVAR…" : editar ? "GUARDAR" : "ADICIONAR"}
               </button>

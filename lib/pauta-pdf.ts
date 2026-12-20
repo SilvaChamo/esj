@@ -142,3 +142,92 @@ export async function pdfDaPauta(c: CabecalhoPauta, linhas: NotaEstudante[], log
 
   return new Blob([(await doc.save()) as BlobPart], { type: "application/pdf" });
 }
+
+export type DocumentoAssinado = {
+  tipo: "anuncio" | "comunicado";
+  titulo: string;
+  texto: string;
+  nome: string;
+  data: string;
+  codigo: string;
+  /** Imagem da assinatura do Director Pedagógico (data URL PNG ou JPEG); sem ela, a assinatura é só electrónica. */
+  assinatura?: string | null;
+};
+
+/** Anúncio ou comunicado em A4, com a assinatura electrónica do Director Pedagógico. */
+export async function pdfDoDocumento(d: DocumentoAssinado, logo?: ArrayBuffer | Uint8Array): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const normal = await doc.embedFont(StandardFonts.TimesRoman);
+  const forte = await doc.embedFont(StandardFonts.TimesRomanBold);
+  const [largura, altura, margem] = [595.28, 841.89, 64];
+  const util = largura - 2 * margem;
+  let pagina = doc.addPage([largura, altura]);
+  let y = altura - 40;
+
+  const espaco = (h: number) => {
+    if (y - h < 50) {
+      pagina = doc.addPage([largura, altura]);
+      y = altura - 60;
+    }
+  };
+  const linha = (t: string, tamanho: number, fonte: PDFFont, centro = false, avanco = tamanho + 5) => {
+    espaco(avanco);
+    y -= avanco;
+    const x = centro ? (largura - fonte.widthOfTextAtSize(t, tamanho)) / 2 : margem;
+    pagina.drawText(t, { x, y, size: tamanho, font: fonte, color: rgb(0, 0, 0) });
+  };
+  // Quebra o texto pela largura útil; uma palavra maior do que a linha parte-se
+  const quebrar = (texto: string, tamanho: number, fonte: PDFFont) => {
+    const cabe = (t: string) => fonte.widthOfTextAtSize(t, tamanho) <= util;
+    const linhas: string[] = [];
+    let atual = "";
+    for (let palavra of limpo(texto).split(/\s+/).filter(Boolean)) {
+      if (cabe(atual ? `${atual} ${palavra}` : palavra)) {
+        atual = atual ? `${atual} ${palavra}` : palavra;
+        continue;
+      }
+      if (atual) linhas.push(atual);
+      while (!cabe(palavra)) {
+        let n = palavra.length - 1;
+        while (n > 1 && !cabe(palavra.slice(0, n))) n--;
+        linhas.push(palavra.slice(0, n));
+        palavra = palavra.slice(n);
+      }
+      atual = palavra;
+    }
+    linhas.push(atual);
+    return linhas;
+  };
+
+  if (logo) {
+    const imagem = await doc.embedPng(logo);
+    const { width, height } = imagem.scaleToFit(90, 54);
+    pagina.drawImage(imagem, { x: (largura - width) / 2, y: y - height, width, height });
+    y -= 62;
+  }
+  linha("ESCOLA SUPERIOR DE JORNALISMO", 11, normal, true);
+  linha("DIRECÇÃO CIENTÍFICO E PEDAGÓGICA", 12, forte, true);
+  y -= 24;
+  linha(d.tipo === "anuncio" ? "ANÚNCIO" : "COMUNICADO", 14, forte, true);
+  y -= 8;
+  for (const t of quebrar(d.titulo, 13, forte)) linha(t, 13, forte, true);
+  y -= 16;
+  for (const paragrafo of d.texto.split(/\r?\n/)) {
+    for (const t of quebrar(paragrafo, 11.5, normal)) linha(t, 11.5, normal, false, 17);
+  }
+
+  const imagem = !d.assinatura ? null : d.assinatura.startsWith("data:image/png") ? await doc.embedPng(d.assinatura) : await doc.embedJpg(d.assinatura);
+  const medida = imagem?.scaleToFit(160, 60);
+  espaco((medida?.height ?? 0) + 110);
+  y -= 20;
+  linha("O Director Pedagógico", 11, forte, true);
+  if (imagem && medida) {
+    y -= medida.height + 4;
+    pagina.drawImage(imagem, { x: (largura - medida.width) / 2, y, width: medida.width, height: medida.height });
+  }
+  linha(limpo(d.nome), 11, normal, true);
+  linha(`Assinado electronicamente em ${new Date(d.data).toLocaleDateString("pt-PT")}`, 9, normal, true);
+  linha(`Código do documento: ${d.codigo}`, 9, normal, true);
+
+  return doc.save();
+}

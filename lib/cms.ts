@@ -644,6 +644,7 @@ export async function saveSituacaoEstudante(input: {
   regularizado: boolean;
   observacao?: string;
   matriculaEstado?: MatriculaEstado;
+  defesa?: "" | "falta" | "defendeu";
   updatedBy?: string;
 }) {
   const res = await fetch("/api/situacao-estudante", {
