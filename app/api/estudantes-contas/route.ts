@@ -204,9 +204,8 @@ export async function POST(request: Request) {
       email: emailInput,
       password: passwordTemporaria,
       email_confirm: true,
-      app_metadata: { esj_role: "estudante", esj_numero_estudante: numeroEstudante, esj_criada: true },
+      app_metadata: { esj_role: "estudante", esj_numero_estudante: numeroEstudante, esj_criada: true, sites: ["esj"] },
       user_metadata: {
-        role: "estudante",
         full_name: nome,
         numero_estudante: numeroEstudante,
         curso,

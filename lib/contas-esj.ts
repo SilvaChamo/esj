@@ -1,4 +1,5 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
+import { eSuperAdmin } from "@/lib/gestao-auth";
 
 /**
  * As contas de login são partilhadas por todos os sites do servidor. A ESJ
@@ -7,6 +8,16 @@ import type { SupabaseClient, User } from "@supabase/supabase-js";
 export function eContaEsj(u: User, papel?: "administrador" | "docente" | "estudante") {
   const actual = u.app_metadata?.esj_role;
   return papel ? actual === papel : Boolean(actual);
+}
+
+/**
+ * A conta nasceu na ESJ (ou já tem papel nela): `app_metadata.sites` só o servidor escreve, nunca o utilizador.
+ * Uma conta de outro site não abre nada na ESJ, nem o login.
+ */
+export function eContaDaEsj(u: User | null | undefined) {
+  if (!u) return false;
+  const sites = u.app_metadata?.sites;
+  return (Array.isArray(sites) && sites.includes("esj")) || Boolean(u.app_metadata?.esj_role) || u.app_metadata?.esj_super === true || eSuperAdmin(u);
 }
 
 /** Só estas podem ser apagadas, ou ver e-mail e senha alterados, pela ESJ. */

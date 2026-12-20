@@ -115,8 +115,8 @@ export async function POST(request: Request) {
     email,
     password,
     email_confirm: true,
-    app_metadata: { ...papel, esj_criada: true },
-    user_metadata: { role: "administrador", full_name: nome || undefined },
+    app_metadata: { ...papel, esj_criada: true, sites: ["esj"] },
+    user_metadata: { full_name: nome || undefined },
   });
   if (!error) return NextResponse.json({ ok: true, id: data.user?.id });
 

@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase-env";
 import { eSuperAdmin, eDocente } from "@/lib/gestao-auth";
+import { eContaDaEsj } from "@/lib/contas-esj";
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -29,6 +30,11 @@ export async function updateSession(request: NextRequest) {
     const { data } = await supabase.auth.getUser();
     user = data.user;
   } catch {
+    user = null;
+  }
+  // Conta criada noutro site: aqui não abre nada. «local» só tira a sessão deste navegador
+  if (user && !eContaDaEsj(user)) {
+    await supabase.auth.signOut({ scope: "local" }).catch(() => {});
     user = null;
   }
 

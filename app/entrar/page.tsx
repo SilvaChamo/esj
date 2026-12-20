@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { FormEvent, ReactNode, useState } from "react";
 import { Eye, EyeOff, GraduationCap, UserCheck, BookOpen } from "lucide-react";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
+import { eContaDaEsj } from "@/lib/contas-esj";
 import { eDocente, eSuperAdmin } from "@/lib/gestao-auth";
 import { savePerfilActual, type PerfilUtilizador } from "@/lib/auth-perfil";
 import { CURSOS_DOCENCIA, type CursoDocenciaSlug } from "@/lib/docencia";
@@ -98,6 +99,10 @@ export default function EntrarPage() {
         password,
       });
       if (authError) throw authError;
+      if (!eContaDaEsj(data.user)) {
+        await supabase.auth.signOut({ scope: "local" });
+        throw new Error("Esta conta não foi criada na ESJ.");
+      }
 
       let destino = "/gestao";
       if (!eSuperAdmin(data.user) && eDocente(data.user)) {
@@ -160,26 +165,24 @@ export default function EntrarPage() {
     }
 
     try {
-      const supabase = createBrowserSupabase();
-      const { data, error: signUpError } = await supabase.auth.signUp({
-        email: emailRegisto.trim(),
-        password: passwordRegisto,
-        options: {
-          data: {
-            full_name: nome.trim(),
-            role: tipoConta,
-            curso: cursoRegisto,
-            regime: regimeRegisto,
-            numero_estudante: numeroEstudante.trim(),
-            ano: anoRegisto,
-          },
-          emailRedirectTo: `${window.location.origin}/entrar`,
-        },
+      // A conta cria-se no servidor, que a marca como da ESJ (o registo aberto da base partilhada vai fechar)
+      const resposta = await fetch("/api/registo-conta", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nome: nome.trim(),
+          email: emailRegisto.trim(),
+          password: passwordRegisto,
+          tipo: tipoConta,
+          curso: cursoRegisto,
+          regime: regimeRegisto,
+          numeroEstudante: numeroEstudante.trim(),
+          ano: anoRegisto,
+        }),
       });
-
-      if (signUpError && !signUpError.message.includes("rate")) {
-        // Continuar em modo demonstrativo se auth do Supabase requerer aprovação
-      }
+      const corpo = await resposta.json().catch(() => ({}));
+      if (!resposta.ok) throw new Error(corpo.error || "Não foi possível criar a conta.");
+      const data = { user: { id: String(corpo.id || "") } };
 
       // Estudante: fica um pedido para a administração aprovar (lib/turma.ts).
       if (tipoConta === "estudante" && numeroEstudante.trim()) {
