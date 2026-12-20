@@ -12,7 +12,7 @@ export const metadata = {
 
 export const revalidate = 60;
 
-const POR_PAGINA = 9;
+const POR_PAGINA = 12;
 
 export default async function NoticiasPage({
   searchParams,
@@ -37,7 +37,7 @@ export default async function NoticiasPage({
       />
 
       <section className="mx-auto max-w-7xl px-4 py-6 md:py-8">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {itensPagina.map((item) => (
             <Link
               key={item.slug}
@@ -49,18 +49,21 @@ export default async function NoticiasPage({
                   src={item.image}
                   alt={item.title}
                   fill
-                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                  sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                   className="object-cover group-hover:scale-105 transition-transform duration-500"
                   loading="eager"
                   texto="A carregar a imagem da notícia…"
                 />
               </div>
-              <div className="p-5 flex-1 flex flex-col">
-                <p className="text-[10px] font-bold tracking-widest text-sky">{item.date}</p>
-                <h2 className="mt-2 font-serif font-bold text-lg text-navy-900 leading-snug group-hover:text-crimson transition-colors">
+              <div className="p-3 flex-1 flex flex-col">
+                {item.categorias?.[0] && <p className="text-xs sm:text-[10px] font-bold text-sky uppercase tracking-wide">{item.categorias[0]}</p>}
+                <h2 className="mt-1 font-serif font-bold text-navy-900 text-sm leading-snug line-clamp-2 group-hover:text-crimson transition-colors">
                   {item.title}
                 </h2>
-                <p className="mt-2 text-sm text-navy-900/65 leading-relaxed">{item.excerpt}</p>
+                <p className="mt-1 text-xs sm:text-[11px] leading-relaxed text-navy-900/65 line-clamp-2">{item.excerpt?.replace(/\.\s*$/, "")}</p>
+                <p className="mt-auto pt-3 text-xs sm:text-[11px] text-navy-900/55">
+                  <span className="block border-t border-navy-100 pt-2">{item.date}</span>
+                </p>
               </div>
             </Link>
           ))}

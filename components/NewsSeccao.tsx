@@ -83,13 +83,14 @@ export default function NewsSeccao({
                         texto="A carregar a imagem da notícia…"
                       />
                     </div>
-                    <div className="p-5 flex-1 flex flex-col">
-                      <p className="text-[11px] font-bold tracking-widest text-sky">{item.date}</p>
-                      <h3 className="mt-2 font-serif font-bold text-navy-900 leading-snug group-hover:text-crimson transition-colors">
+                    <div className="p-3 flex-1 flex flex-col">
+                      {item.categorias?.[0] && <p className="text-xs sm:text-[10px] font-bold text-sky uppercase tracking-wide">{item.categorias[0]}</p>}
+                      <h3 className="mt-1 font-serif font-bold text-navy-900 text-sm leading-snug line-clamp-2 group-hover:text-crimson transition-colors">
                         {item.title}
                       </h3>
-                      <p className="mt-2 text-[11px] text-navy-900/65 leading-relaxed min-h-[4.5rem]">
-                        {item.excerpt}
+                      <p className="mt-1 text-xs sm:text-[11px] leading-relaxed text-navy-900/65 line-clamp-2">{item.excerpt?.replace(/\.\s*$/, "")}</p>
+                      <p className="mt-auto pt-3 text-xs sm:text-[11px] text-navy-900/55">
+                        <span className="block border-t border-navy-100 pt-2">{item.date}</span>
                       </p>
                     </div>
                   </Link>

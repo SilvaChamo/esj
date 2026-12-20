@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Pencil, Trash2 } from "lucide-react";
+import { Clock, MapPin, Pencil, Trash2 } from "lucide-react";
 import ImageSelector from "@/components/gestao/ImageSelector";
 import SchemaInstall from "@/components/gestao/SchemaInstall";
 import {
@@ -12,6 +12,7 @@ import {
   eventoMissingTable,
   formatDataEvento,
   labelTipoEvento,
+  partesDataEvento,
   listEventosGestao,
   listInscricoesEvento,
   type InscricaoEvento,
@@ -475,44 +476,43 @@ export default function EventosEsjGestao({
           Ainda sem eventos deste tipo. Clique em «Adicionar evento» e carregue o cartaz A4.
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {lista.map((e) => (
-            <article key={e.id} className="bg-white border border-navy-100 overflow-hidden flex flex-col">
-              <div className="relative aspect-[3/2] bg-cream">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={e.cartaz_url} alt="" className="absolute inset-0 w-full h-full object-cover" />
-                {!e.publicado && (
-                  <span className="absolute top-2 left-2 bg-navy-900/80 text-white text-[10px] font-bold px-2 py-1">
-                    RASCUNHO
-                  </span>
-                )}
-              </div>
-              <div className="p-3 flex-1 flex flex-col">
-                <p className="text-[10px] font-bold text-sky uppercase tracking-wide">{e.estado}</p>
-                <h3 className="mt-1 font-serif font-bold text-navy-900 text-sm leading-snug line-clamp-2">
-                  {e.titulo}
-                </h3>
-                <p className="mt-1 text-[11px] text-navy-900/55">{formatDataEvento(e.data_inicio)}</p>
-                <div className="mt-3 flex items-center justify-between gap-2 border-t border-navy-100 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => abrirEditar(e)}
-                    className="text-[12px] text-sky hover:underline inline-flex items-center gap-1 font-semibold"
-                  >
-                    <Pencil size={12} /> Editar
+        <div className="space-y-4">
+          {lista.map((e) => {
+            const data = partesDataEvento(e.data_inicio);
+            const resumo = e.resumo || e.descricao;
+            return (
+              <article key={e.id} className="bg-white border border-navy-100 p-4 sm:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-6 hover:border-sky transition">
+                <div className="flex items-start gap-4 sm:gap-5 min-w-0 flex-1">
+                  <div className="shrink-0 w-20 h-20 sm:w-24 sm:h-24 bg-navy-900 text-white flex flex-col items-center justify-center text-center">
+                    <span className="text-xs sm:text-sm font-bold text-sky-300">DATA</span>
+                    <span className="text-2xl sm:text-3xl font-serif font-bold leading-tight">{data.dia}</span>
+                    <span className="text-xs text-white/70">{data.mes}</span>
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                      <span className="text-[10px] font-bold text-navy-900 bg-navy-50 border border-navy-100 px-2 py-0.5 uppercase tracking-wider">{labelTipoEvento(e.tipo)}</span>
+                      <span className="text-[10px] font-bold text-leaf bg-leaf/10 px-2 py-0.5 uppercase tracking-wider">{e.estado}</span>
+                      {!e.publicado && <span className="text-[10px] font-bold text-white bg-navy-900/80 px-2 py-0.5 tracking-wider">RASCUNHO</span>}
+                    </div>
+                    <h3 className="font-serif text-[15px] sm:text-lg font-bold text-navy-900 leading-snug">{e.titulo}</h3>
+                    {resumo && <p className="text-xs text-navy-900/70 mt-1 line-clamp-2">{resumo}</p>}
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-navy-900/60 mt-2">
+                      {e.hora && <span className="flex items-center gap-1"><Clock size={14} className="text-sky" /> {e.hora}</span>}
+                      {e.local && <span className="flex items-center gap-1"><MapPin size={14} className="text-sky" /> {e.local}</span>}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-navy-100 justify-end">
+                  <button type="button" onClick={() => abrirEditar(e)} className="h-9 px-4 whitespace-nowrap text-xs font-bold text-navy-900 bg-cream border border-navy-100 uppercase tracking-wider inline-flex items-center gap-1.5">
+                    <Pencil size={14} /> Editar
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => void eliminar(e)}
-                    className="p-1.5 text-crimson hover:bg-crimson/10"
-                    aria-label={`Eliminar ${e.titulo}`}
-                  >
+                  <button type="button" onClick={() => void eliminar(e)} className="h-9 w-9 shrink-0 inline-flex items-center justify-center border border-navy-100 text-crimson hover:bg-crimson/10" aria-label={`Eliminar ${e.titulo}`}>
                     <Trash2 size={15} />
                   </button>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       )}
 

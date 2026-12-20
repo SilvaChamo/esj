@@ -616,9 +616,9 @@ export default function EventosHubClient() {
                 className="bg-white border border-navy-100 p-5 sm:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6 hover:border-sky transition"
               >
                 <div className="flex items-start gap-4 sm:gap-5">
-                  <div className="shrink-0 w-20 h-20 bg-navy-900 text-white flex flex-col items-center justify-center text-center">
+                  <div className="shrink-0 w-20 h-20 sm:w-24 sm:h-24 bg-navy-900 text-white flex flex-col items-center justify-center text-center">
                     <span className="text-xs uppercase font-bold text-sky-300">DATA</span>
-                    <span className="text-lg font-serif font-bold leading-tight">
+                    <span className="text-2xl sm:text-3xl font-serif font-bold leading-tight">
                       {evt.date.split(" ")[0]}
                     </span>
                     <span className="text-[10px] text-white/70">{evt.date.split(" ")[1]}</span>
@@ -652,14 +652,14 @@ export default function EventosHubClient() {
                   <button
                     type="button"
                     onClick={() => setShowScheduleModal(true)}
-                    className="esj-btn-hover px-4 py-2 text-xs font-bold text-navy-900 bg-cream border border-navy-100 uppercase tracking-wider transition"
+                    className="esj-btn-hover h-9 inline-flex items-center whitespace-nowrap px-4 text-xs font-bold text-navy-900 bg-cream border border-navy-100 uppercase tracking-wider transition"
                   >
                     Ver Programa
                   </button>
                   <button
                     type="button"
                     onClick={() => abrirInscricao(evt.title, evt.tipo)}
-                    className="esj-btn-hover px-4 py-2 text-xs font-bold text-white bg-crimson uppercase tracking-wider transition shadow-sm"
+                    className="esj-btn-hover h-9 inline-flex items-center whitespace-nowrap px-4 text-xs font-bold text-white bg-crimson uppercase tracking-wider transition shadow-sm"
                   >
                     Inscrever-se
                   </button>
