@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { pedirSuperAdmin } from "@/lib/gestao-api-auth";
-import { configured, connectionStatus, keysState, loadSettings, metricool, saveKeys, saveMetricool, saveSettings, NETWORKS } from "@/lib/social";
+import { configured, connectionStatus, keysState, loadProfiles, loadSettings, saveProfiles, metricool, saveKeys, saveMetricool, saveSettings, NETWORKS } from "@/lib/social";
 
 export const dynamic = "force-dynamic";
 
@@ -11,9 +12,9 @@ export async function GET(req: NextRequest) {
   if (!(await pedirSuperAdmin())) return semPermissao();
   const check = req.nextUrl.searchParams.get("check") === "1";
   const mc = await metricool(check);
-  const [settings, keys, ok] = await Promise.all([loadSettings(), keysState(), configured()]);
+  const [settings, profiles, keys, ok] = await Promise.all([loadSettings(), loadProfiles(), keysState(), configured()]);
   const connection = check ? await connectionStatus() : null;
-  return NextResponse.json({ settings, configured: ok, keys, connection, metricool: { configured: mc.configured, networks: mc.networks, error: mc.error ?? null, off: mc.off === true } });
+  return NextResponse.json({ settings, profiles, configured: ok, keys, connection, metricool: { configured: mc.configured, networks: mc.networks, error: mc.error ?? null, off: mc.off === true } });
 }
 
 /** Liga ou desliga cada rede e guarda as chaves (vão cifradas, só o servidor as lê) */
@@ -25,7 +26,13 @@ export async function PUT(req: NextRequest) {
     for (const n of NETWORKS) if (typeof body[n] === "boolean") patch[n] = body[n] as boolean;
     if (body.keys && typeof body.keys === "object") await saveKeys(body.keys as Record<string, unknown>);
     if (typeof body.metricool === "boolean") await saveMetricool(body.metricool);
-    return NextResponse.json({ ok: true, settings: await saveSettings(patch) });
+    const profiles = body.profiles && typeof body.profiles === "object" ? await saveProfiles(body.profiles as Record<string, unknown>) : undefined;
+    if (profiles) {
+      // As redes do cabeçalho e do rodapé do site passam a ser estas
+      revalidateTag("social");
+      revalidatePath("/", "layout");
+    }
+    return NextResponse.json({ ok: true, settings: await saveSettings(patch), ...(profiles ? { profiles } : {}) });
   } catch (err) {
     return NextResponse.json({ error: err instanceof Error ? err.message : "Erro ao guardar as definições" }, { status: 500 });
   }

@@ -1,9 +1,11 @@
 "use client";
 
+import { voltarSeImpersonar } from "@/lib/impersonar-cliente";
+import { RedesContexto } from "@/components/RedesContexto";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
 import {
   Phone,
   MapPin,
@@ -136,17 +138,7 @@ const menu: MenuItem[] = [
       },
     ],
   },
-  {
-    label: "EVENTOS",
-    href: "/eventos",
-    children: [
-      { label: "Conferência Internacional", href: "/eventos/conferencia-internacional" },
-      { label: "Semana da Comunicação e Informação", href: "/eventos/semana-da-comunicacao" },
-      { label: "Cerimónia de Graduação" },
-      { label: "Colóquios", href: "/eventos/coloquios" },
-      { label: "Arquivo de Eventos", href: "/eventos/arquivo" },
-    ],
-  },
+  { label: "EVENTOS", href: "/eventos" },
   { label: "NOTÍCIAS", href: "/noticias" },
   {
     label: "GOVERNAÇÃO",
@@ -160,6 +152,7 @@ const menu: MenuItem[] = [
 ];
 
 export default function Header() {
+  const redes = useContext(RedesContexto);
   const router = useRouter();
   const { progress, enabled, slideIndex } = useSlideProgress();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -190,6 +183,7 @@ export default function Header() {
   }, []);
 
   const sair = async () => {
+    if (await voltarSeImpersonar()) return;
     try {
       const supabase = createBrowserSupabase();
       await supabase.auth.signOut();
@@ -227,7 +221,7 @@ export default function Header() {
             )}
             <div className="flex items-center gap-1.5">
               <a
-                href="https://www.youtube.com/@EscolaSuperiordeJornalismo"
+                href={redes.youtube}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="YouTube da ESJ"
@@ -236,7 +230,7 @@ export default function Header() {
                 <Youtube size={12} strokeWidth={1.75} />
               </a>
               <a
-                href="https://www.facebook.com/ESJ.mz"
+                href={redes.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook da ESJ"
@@ -244,13 +238,25 @@ export default function Header() {
               >
                 <Facebook size={12} strokeWidth={1.75} />
               </a>
-              <span
-                aria-label="Instagram da ESJ (brevemente)"
-                title="Brevemente"
-                className="hidden sm:flex items-center justify-center w-6 h-6 rounded-full bg-white/10 text-white/40 cursor-default"
-              >
-                <Instagram size={12} strokeWidth={1.75} />
-              </span>
+              {redes.instagram ? (
+                <a
+                  href={redes.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram da ESJ"
+                  className="hidden sm:flex items-center justify-center w-6 h-6 rounded-full bg-[#E4405F] hover:bg-[#C13584] text-white transition-colors"
+                >
+                  <Instagram size={12} strokeWidth={1.75} />
+                </a>
+              ) : (
+                <span
+                  aria-label="Instagram da ESJ (brevemente)"
+                  title="Brevemente"
+                  className="hidden sm:flex items-center justify-center w-6 h-6 rounded-full bg-white/10 text-white/40 cursor-default"
+                >
+                  <Instagram size={12} strokeWidth={1.75} />
+                </span>
+              )}
             </div>
           </div>
         </div>

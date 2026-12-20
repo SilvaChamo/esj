@@ -1,3 +1,5 @@
+import { useContext } from "react";
+import { RedesContexto } from "@/components/RedesContexto";
 import Image from "next/image";
 import Link from "next/link";
 import { Facebook, Instagram, Phone, MapPin, Youtube } from "lucide-react";
@@ -19,6 +21,7 @@ const info: { label: string; href?: string }[] = [
 ];
 
 export default function Footer() {
+  const redes = useContext(RedesContexto);
   return (
     <footer data-site-chrome className="bg-navy-900 text-white/80">
       <div className="mx-auto max-w-7xl px-4 py-16 grid sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr] gap-5">
@@ -101,7 +104,7 @@ export default function Footer() {
 
           <div className="mt-6 flex gap-3">
             <a
-              href="https://www.youtube.com/@EscolaSuperiordeJornalismo"
+              href={redes.youtube}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="YouTube da ESJ"
@@ -110,7 +113,7 @@ export default function Footer() {
               <Youtube size={17} strokeWidth={1.75} />
             </a>
             <a
-              href="https://www.facebook.com/ESJ.mz"
+              href={redes.facebook}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Facebook da ESJ"
@@ -118,13 +121,25 @@ export default function Footer() {
             >
               <Facebook size={17} strokeWidth={1.75} />
             </a>
-            <span
-              aria-label="Instagram da ESJ (brevemente)"
-              title="Brevemente"
-              className="flex items-center justify-center w-9 h-9 rounded-full bg-white/10 text-white/40 cursor-default"
-            >
-              <Instagram size={17} strokeWidth={1.75} />
-            </span>
+            {redes.instagram ? (
+              <a
+                href={redes.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram da ESJ"
+                className="flex items-center justify-center w-9 h-9 rounded-full bg-[#E4405F] hover:bg-[#C13584] text-white transition-colors"
+              >
+                <Instagram size={17} strokeWidth={1.75} />
+              </a>
+            ) : (
+              <span
+                aria-label="Instagram da ESJ (brevemente)"
+                title="Brevemente"
+                className="flex items-center justify-center w-9 h-9 rounded-full bg-white/10 text-white/40 cursor-default"
+              >
+                <Instagram size={17} strokeWidth={1.75} />
+              </span>
+            )}
           </div>
         </div>
       </div>

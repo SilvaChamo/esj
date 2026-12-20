@@ -5,13 +5,15 @@ import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { RedesContexto } from "@/components/RedesContexto";
+import type { RedesDoSite } from "@/lib/redes-origem";
 
 function paginaActual(pathname: string) {
   if (typeof window === "undefined") return pathname;
   return pathname + window.location.hash;
 }
 
-export default function SiteChrome({ children }: { children: ReactNode }) {
+export default function SiteChrome({ children, redes }: { children: ReactNode; redes: RedesDoSite }) {
   const pathname = usePathname();
 
   useEffect(() => {
@@ -39,10 +41,10 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
     return <>{children}</>;
   }
   return (
-    <>
+    <RedesContexto.Provider value={redes}>
       <Header />
       {children}
       <Footer />
-    </>
+    </RedesContexto.Provider>
   );
 }
