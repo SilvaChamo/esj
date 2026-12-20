@@ -7,7 +7,6 @@ import Link from "next/link";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
-  Book,
   BookOpen,
   CheckCircle2,
   ChevronDown,
@@ -691,16 +690,6 @@ export default function EstudanteDashboard({
             <ClipboardList size={20} className="shrink-0" />
             {!isSidebarCollapsed && <span>Pautas Eletrónicas</span>}
           </button>
-
-          {/* Biblioteca do curso do estudante (repositório científico) */}
-          <Link
-            href={`/biblioteca-virtual/${curso}`}
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left text-white/70 hover:bg-white/5 hover:text-white"
-          >
-            <Book size={20} className="shrink-0" />
-            {!isSidebarCollapsed && <span>Biblioteca</span>}
-          </Link>
 
           {/* MENU PAI: Documentos com Submenus Minutas e Requerimentos */}
           <div>
