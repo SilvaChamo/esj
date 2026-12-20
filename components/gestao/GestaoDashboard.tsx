@@ -257,13 +257,6 @@ const NAV: NavEntry[] = [
       { id: "est-trancados", label: "Trancaram a inscrição", icon: PauseCircle },
       { id: "est-falta", label: "Falta defender", icon: Hourglass },
       { id: "est-defenderam", label: "Defenderam", icon: CheckCircle2 },
-    ],
-  },
-  {
-    label: "Docência",
-    icon: BookOpen,
-    children: [
-      { id: "cadeiras", label: "Cadeiras", icon: BookPlus },
       {
         id: "bib-jj",
         label: "Biblioteca",
@@ -275,6 +268,13 @@ const NAV: NavEntry[] = [
           { id: "bib-bd", label: "B. Documentação" },
         ],
       },
+    ],
+  },
+  {
+    label: "Docência",
+    icon: BookOpen,
+    children: [
+      { id: "cadeiras", label: "Cadeiras", icon: BookPlus },
     ],
   },
   {
@@ -322,6 +322,12 @@ export default function GestaoDashboard({ ficha }: { ficha?: string }) {
   const [pautasTab, setPautasTab] = useState<"pautas" | "frequencia" | "candidatura">("pautas");
   // O Director Pedagógico só tem as pautas por aprovar
   const [director, setDirector] = useState(false);
+  // Área da conta (direccao | secretaria); sem área, administrador com tudo
+  const [area, setArea] = useState<string | null>(null);
+  // A Direcção só vê o menu da Direcção; a Secretaria vê tudo menos a Direcção
+  const soDireccao = director || area === "direccao";
+  const menu = soDireccao ? NAV_DIRECTOR : area === "secretaria" ? NAV.filter((e) => e !== DIRECCAO) : NAV;
+  const nomePainel = director ? "Director Pedagógico" : area === "direccao" ? "Direcção" : area === "secretaria" ? "Secretaria académica" : "Administração";
   const [estudantesTab, setEstudantesTab] = useState<"pedidos" | "minutas" | "situacao">("pedidos");
   const [pesquisaSituacao, setPesquisaSituacao] = useState("");
   const [note, setNote] = useState("");
@@ -427,10 +433,11 @@ export default function GestaoDashboard({ ficha }: { ficha?: string }) {
         });
       void supabase.auth.getUser().then(({ data }) => {
         if (data.user?.email) setUserEmail(data.user.email);
-        if (data.user?.app_metadata?.esj_dp === true) {
-          setDirector(true);
-          if (!repor && !ficha) setSection("aprovacoes");
-        }
+        const dp = data.user?.app_metadata?.esj_dp === true;
+        const areaConta = String(data.user?.app_metadata?.esj_area || "") || null;
+        setArea(areaConta);
+        if (dp) setDirector(true);
+        if ((dp || areaConta === "direccao") && !repor && !ficha) setSection("aprovacoes");
       });
     } catch {
       /* env em falta */
@@ -505,13 +512,13 @@ export default function GestaoDashboard({ ficha }: { ficha?: string }) {
           {!isCollapsed && (
             <div className="overflow-hidden min-w-0">
               <p className="font-serif font-bold leading-tight truncate">Área de gestão</p>
-              <p className="text-[11px] text-white/50 truncate">Secretaria académica</p>
+              <p className="text-[11px] text-white/50 truncate">{nomePainel}</p>
             </div>
           )}
         </div>
 
         <nav className="flex-1 pb-4 overflow-y-auto">
-          {(director ? NAV_DIRECTOR : NAV).map((entry) => {
+          {menu.map((entry) => {
             if (!isNavGroup(entry)) {
               const { id, label, icon: Icon } = entry;
               return (
@@ -682,7 +689,7 @@ export default function GestaoDashboard({ ficha }: { ficha?: string }) {
                 para adicionar ou editar
               </p>
             ) : (
-              <p className="mt-0.5 text-[11px] font-bold tracking-widest text-sky">SECRETARIA ACADÉMICA</p>
+              <p className="mt-0.5 text-[11px] font-bold tracking-widest text-sky uppercase">{nomePainel}</p>
             )}
           </div>
           <div className="flex items-center gap-3 shrink-0">
@@ -862,7 +869,7 @@ export default function GestaoDashboard({ ficha }: { ficha?: string }) {
           ) : null;
         })()}
 
-        {!director && (section === "resultados" || section === "situacao") && (
+        {!soDireccao && (section === "resultados" || section === "situacao") && (
           <div className="bg-white border-b border-navy-100 px-4 sm:px-5 pt-4 flex flex-wrap items-end justify-between gap-x-4">
             <div className="flex flex-nowrap sm:gap-2 overflow-x-auto -mb-px">
               {(section === "resultados"
@@ -937,9 +944,9 @@ export default function GestaoDashboard({ ficha }: { ficha?: string }) {
           {section === "calendario" && <CalendarioAcademico onAction={showNote} />}
           {section === "calendario-datas" && <CalendarioAcademicoGestao onAction={showNote} />}
           {section === "aprovacoes" && <PautasDirector onAction={showNote} podeAprovar={director} />}
-          {!director && section === "resultados" && pautasTab === "pautas" && <PautasAcademicas onAction={showNote} />}
-          {!director && section === "resultados" && pautasTab === "frequencia" && <PautasFrequencia />}
-          {!director && section === "resultados" && pautasTab === "candidatura" && <Candidaturas />}
+          {!soDireccao && section === "resultados" && pautasTab === "pautas" && <PautasAcademicas onAction={showNote} />}
+          {!soDireccao && section === "resultados" && pautasTab === "frequencia" && <PautasFrequencia />}
+          {!soDireccao && section === "resultados" && pautasTab === "candidatura" && <Candidaturas />}
           {section === "noticias" && <NoticiasPainel onAction={showNote} onIrNewsletter={() => { setAbaNewsletter("agenda"); setSection("newsletter"); }} />}
           {section === "redes" && <RedesSociais />}
           {section === "newsletter" && <NewsletterEnvio aba={abaNewsletter} />}

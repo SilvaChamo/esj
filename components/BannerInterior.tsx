@@ -12,6 +12,7 @@ export default function BannerInterior({
   imagem,
   voltar = true,
   secao,
+  descricaoLarga,
 }: {
   kicker?: ReactNode;
   title?: ReactNode;
@@ -27,6 +28,8 @@ export default function BannerInterior({
   voltar?: boolean;
   /** Limita a pesquisa deste banner à secção do site onde se encontra (ex: "Notícias"). */
   secao?: string;
+  /** Descrição em coluna mais larga (768px em vez de 512px). */
+  descricaoLarga?: boolean;
 }) {
   const conteudo = (
     <div className="text-center">
@@ -47,7 +50,7 @@ export default function BannerInterior({
       {description ? (
         <div
           className={`mx-auto mt-3 text-white/70 text-sm sm:text-[15px] lg:text-base leading-relaxed ${
-            compact ? "max-w-lg" : "max-w-2xl"
+            descricaoLarga ? "max-w-3xl" : compact ? "max-w-lg" : "max-w-2xl"
           }`}
         >
           {description}

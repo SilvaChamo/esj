@@ -58,6 +58,7 @@ export default async function PautaCursoPage({ params, searchParams }: Props) {
           </>
         }
         compact
+        descricaoLarga
         printHidden
       />
 

@@ -7,8 +7,8 @@ import Link from "next/link";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
+  Book,
   BookOpen,
-  Calendar,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -60,6 +60,8 @@ import {
   type NotaEstudante,
 } from "@/lib/notas";
 import { obterMinhaTurma, pedirLigacaoDaConta, type EstadoLigacao } from "@/lib/turma";
+import { slugify } from "@/lib/cms";
+import { separarNome } from "@/lib/admissao";
 import { getPerfilActual, savePerfilActual, clearPerfilActual, type PerfilUtilizador } from "@/lib/auth-perfil";
 import { getSituacaoEstudante } from "@/lib/cms";
 import LeitorDocumento from "@/components/LeitorDocumento";
@@ -98,7 +100,7 @@ export default function EstudanteDashboard({
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   // Estados dos menus sanfona
-  const [menuContaAberto, setMenuContaAberto] = useState(true);
+  const [menuContaAberto, setMenuContaAberto] = useState(false);
   const [menuMateriaisAberto, setMenuMateriaisAberto] = useState(true);
   const [menuDocumentosAberto, setMenuDocumentosAberto] = useState(false);
 
@@ -110,6 +112,8 @@ export default function EstudanteDashboard({
   const [curso, setCurso] = useState<CursoDocenciaSlug>("jornalismo");
   const [regime, setRegime] = useState<RegimeCurso>("diurno");
   const [termoBusca, setTermoBusca] = useState("");
+  const [cadeiraFiltro, setCadeiraFiltro] = useState("");
+  const [anoFrequencia, setAnoFrequencia] = useState<1 | 2 | 3 | 4>(1);
   const [filtroTipo, setFiltroTipo] = useState<"todos" | TipoMaterialDocencia>("todos");
   const [anoSelecionado, setAnoSelecionado] = useState<1 | 2 | 3 | 4>(1);
   const [semestreSelecionado, setSemestreSelecionado] = useState<number>(0);
@@ -166,12 +170,8 @@ export default function EstudanteDashboard({
   const semestreActual = getSemestreActual();
 
   useEffect(() => {
-    const perfilGuardado = getPerfilActual();
-    if (perfilGuardado && perfilGuardado.tipo === "estudante") {
-      setPerfil(perfilGuardado);
-      if (perfilGuardado.curso) setCurso(perfilGuardado.curso);
-      if (perfilGuardado.regime) setRegime(perfilGuardado.regime);
-    }
+    // O perfil guardado no navegador pode ser de outra conta: só se usa quando é o desta sessão
+    const guardado = getPerfilActual();
 
     void loadCalendarioDetalhado().then(setCalendario);
 
@@ -189,6 +189,12 @@ export default function EstudanteDashboard({
     void supabase.auth.getUser().then(async ({ data }) => {
       const user = data.user;
       if (!user?.email || cancelled) return;
+      const perfilGuardado = guardado && guardado.tipo === "estudante" && guardado.id === user.id ? guardado : null;
+      if (perfilGuardado) {
+        setPerfil(perfilGuardado);
+        if (perfilGuardado.curso) setCurso(perfilGuardado.curso);
+        if (perfilGuardado.regime) setRegime(perfilGuardado.regime);
+      }
 
       const meta = user.user_metadata ?? {};
       const numeroAprovado = user.app_metadata?.esj_numero_estudante;
@@ -226,6 +232,7 @@ export default function EstudanteDashboard({
           if (turma?.ano && turma.ano >= 1 && turma.ano <= 4) {
             anoTurma = turma.ano as 1 | 2 | 3 | 4;
             setAnoSelecionado(anoTurma);
+            setAnoFrequencia(anoTurma);
           }
           if (turma?.candidaturaProtocolo) {
             const { data: exame } = await supabase
@@ -525,6 +532,7 @@ export default function EstudanteDashboard({
 
   const materiaisFiltrados = useMemo(() => {
     let lista = (materiais ?? []).filter((m) => m.curso === curso);
+    if (cadeiraFiltro) lista = lista.filter((m) => m.cadeiraSlug === cadeiraFiltro);
     if (filtroTipo !== "todos") {
       lista = lista.filter((m) => m.tipo === filtroTipo);
     }
@@ -536,7 +544,7 @@ export default function EstudanteDashboard({
         m.cadeira.toLowerCase().includes(q) ||
         (m.autor && m.autor.toLowerCase().includes(q))
     );
-  }, [materiais, curso, filtroTipo, termoBusca]);
+  }, [materiais, curso, filtroTipo, termoBusca, cadeiraFiltro]);
 
   const cadeirasComMateriais = useMemo(
     () => agruparPorCadeira(materiaisFiltrados),
@@ -636,41 +644,6 @@ export default function EstudanteDashboard({
             {!isSidebarCollapsed && <span>DASHBOARD</span>}
           </button>
 
-          {/* MENU PAI: MINHA CONTA */}
-          <div>
-            <button
-              type="button"
-              onClick={() => setMenuContaAberto((v) => !v)}
-              className="w-full flex items-center justify-between px-3 py-3 text-sm font-semibold rounded-lg text-white/80 hover:bg-white/5 hover:text-white transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                <User size={20} className="shrink-0 text-sky-300" />
-                {!isSidebarCollapsed && <span>Minha Conta</span>}
-              </div>
-              {!isSidebarCollapsed &&
-                (menuContaAberto ? <ChevronDown size={16} /> : <ChevronRight size={16} />)}
-            </button>
-
-            {menuContaAberto && !isSidebarCollapsed && (
-              <div className="ml-4 pl-3 border-l border-white/15 space-y-1 mt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSection("configuracoes");
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`w-full text-left py-2 px-3 text-xs font-semibold rounded transition-colors flex items-center gap-2 ${section === "configuracoes"
-                    ? "bg-sky/20 text-sky-300 font-bold"
-                    : "text-white/60 hover:text-white"
-                    }`}
-                >
-                  <Settings size={14} className="shrink-0" />
-                  <span>Configurações</span>
-                </button>
-              </div>
-            )}
-          </div>
-
           {/* Material de Estudo */}
           <button
             type="button"
@@ -719,21 +692,15 @@ export default function EstudanteDashboard({
             {!isSidebarCollapsed && <span>Pautas Eletrónicas</span>}
           </button>
 
-          {/* Calendário Académico */}
-          <button
-            type="button"
-            onClick={() => {
-              setSection("calendario");
-              setIsMobileMenuOpen(false);
-            }}
-            className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "calendario"
-              ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
-              : "text-white/70 hover:bg-white/5 hover:text-white"
-              }`}
+          {/* Biblioteca do curso do estudante (repositório científico) */}
+          <Link
+            href={`/biblioteca-virtual/${curso}`}
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left text-white/70 hover:bg-white/5 hover:text-white"
           >
-            <Calendar size={20} className="shrink-0" />
-            {!isSidebarCollapsed && <span>Calendário Académico</span>}
-          </button>
+            <Book size={20} className="shrink-0" />
+            {!isSidebarCollapsed && <span>Biblioteca</span>}
+          </Link>
 
           {/* MENU PAI: Documentos com Submenus Minutas e Requerimentos */}
           <div>
@@ -781,6 +748,41 @@ export default function EstudanteDashboard({
               </div>
             )}
           </div>
+                  {/* MENU PAI: MINHA CONTA */}
+          <div>
+            <button
+              type="button"
+              onClick={() => setMenuContaAberto((v) => !v)}
+              className="w-full flex items-center justify-between px-3 py-3 text-sm font-semibold rounded-lg text-white/80 hover:bg-white/5 hover:text-white transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <User size={20} className="shrink-0 text-sky-300" />
+                {!isSidebarCollapsed && <span>Minha Conta</span>}
+              </div>
+              {!isSidebarCollapsed &&
+                (menuContaAberto ? <ChevronDown size={16} /> : <ChevronRight size={16} />)}
+            </button>
+
+            {menuContaAberto && !isSidebarCollapsed && (
+              <div className="ml-4 pl-3 border-l border-white/15 space-y-1 mt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSection("configuracoes");
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className={`w-full text-left py-2 px-3 text-xs font-semibold rounded transition-colors flex items-center gap-2 ${section === "configuracoes"
+                    ? "bg-sky/20 text-sky-300 font-bold"
+                    : "text-white/60 hover:text-white"
+                    }`}
+                >
+                  <Settings size={14} className="shrink-0" />
+                  <span>Configurações</span>
+                </button>
+              </div>
+            )}
+          </div>
+
         </nav>
 
         {/* Rodapé da Sidebar (Conta do Estudante com Botão de Expandir / Colapsar) */}
@@ -991,7 +993,7 @@ export default function EstudanteDashboard({
 
             {/* Tabela da Situação Académica por Disciplina com Tabs de Anos */}
             <div className="bg-white border border-navy-100 rounded-lg shadow-sm overflow-hidden">
-              <div className="px-6 py-4 border-b border-navy-100 bg-cream/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="px-6 py-4 border-b border-navy-100 bg-cream/70 flex flex-col gap-3">
                 <div>
                   <h3 className="font-serif text-lg font-bold text-navy-900">
                     Situação Académica Detalhada por Disciplina
@@ -1003,7 +1005,7 @@ export default function EstudanteDashboard({
 
                 <div className="flex flex-wrap items-center gap-3">
                   {/* Seletor de Semestre com Dropdown (PRIMEIRO) */}
-                  <div className="inline-flex items-center gap-2 bg-white px-3 py-1.5 border border-navy-100 rounded">
+                  <div className="inline-flex items-center gap-2 bg-white px-3 py-1.5 border border-navy-100 rounded h-10">
                     <span className="text-xs font-bold text-navy-900 flex items-center gap-1">
                       Semestre <span className="text-sky font-bold">→</span>
                     </span>
@@ -1019,7 +1021,7 @@ export default function EstudanteDashboard({
                   </div>
 
                   {/* Seletor de Ano (DEPOIS) */}
-                  <div className="inline-flex items-center gap-1 bg-white p-1 border border-navy-100 rounded">
+                  <div className="inline-flex items-center gap-1 bg-white p-1 border border-navy-100 rounded h-10">
                     <span className="text-[11px] font-bold text-navy-900/60 px-2 uppercase tracking-wider">Ano:</span>
                     {([1, 2, 3, 4] as const).map((ano) => (
                       <button
@@ -1156,6 +1158,7 @@ export default function EstudanteDashboard({
                   <thead>
                     <tr className="bg-navy-900/5 border-b border-navy-100 text-navy-900 font-bold uppercase tracking-wider">
                       <th className="p-4">Cadeira / Disciplina</th>
+                      <th className="p-4">Lançado</th>
                       <th className="p-4">Ano & Semestre</th>
                       <th className="p-4 text-center">Nota</th>
                       <th className="p-4 text-center">Resultado</th>
@@ -1173,7 +1176,7 @@ export default function EstudanteDashboard({
                       if (cadeirasDoPeriodo.length === 0) {
                         return (
                           <tr>
-                            <td colSpan={5} className="p-8 text-center text-navy-900/50 italic font-medium">
+                            <td colSpan={6} className="p-8 text-center text-navy-900/50 italic font-medium">
                               Nenhuma disciplina registrada para o {anoSelecionado}º Ano {semestreSelecionado > 0 ? `(${semestreSelecionado}º Semestre)` : ""}.
                             </td>
                           </tr>
@@ -1231,6 +1234,8 @@ export default function EstudanteDashboard({
                                 <span className="text-[10px] text-navy-900/40 font-mono font-normal">
                                   ({cad.codigo})
                                 </span>
+                              </td>
+                              <td className="p-4">
                                 {lancadaPeloDocente && (
                                   <span
                                     title="Nota lançada pelo docente"
@@ -1304,7 +1309,7 @@ export default function EstudanteDashboard({
                                 }
                               >
                                 <td
-                                  colSpan={5}
+                                  colSpan={6}
                                   className="p-4 pl-10 border-t border-navy-100/60"
                                 >
                                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
@@ -1653,6 +1658,23 @@ export default function EstudanteDashboard({
                 />
               </div>
 
+              <select
+                value={cadeiraFiltro}
+                onChange={(e) => setCadeiraFiltro(e.target.value)}
+                aria-label="Cadeira"
+                className="w-full sm:w-72 appearance-none bg-white border border-navy-100 rounded py-2.5 pl-3 pr-10 text-sm text-navy-900 focus:outline-none focus:border-sky"
+                style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23162a4a' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right 12px center" }}
+              >
+                <option value="">Todas as cadeiras do {anoFrequencia}º ano</option>
+                {cadeirasCurriculo
+                  .filter((c) => c.ano === anoFrequencia)
+                  .map((c) => (
+                    <option key={c.id} value={slugify(c.nome)}>
+                      {c.nome}
+                    </option>
+                  ))}
+              </select>
+
               <div className="flex items-center gap-1 bg-white p-1 border border-navy-100 rounded">
                 <button
                   type="button"
@@ -1683,6 +1705,16 @@ export default function EstudanteDashboard({
                     }`}
                 >
                   Livros
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFiltroTipo("link")}
+                  className={`px-3 py-1.5 text-xs font-bold rounded transition-colors ${filtroTipo === "link"
+                    ? "bg-sky/20 text-navy-900"
+                    : "text-navy-900/60 hover:text-navy-900"
+                    }`}
+                >
+                  Links
                 </button>
               </div>
             </div>
@@ -1722,45 +1754,51 @@ export default function EstudanteDashboard({
                       {cadeira.materiais.map((m) => (
                         <li
                           key={m.id}
-                          className="p-5 hover:bg-cream/40 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4"
+                          className="px-4 py-2 hover:bg-cream/40 transition-colors flex items-center justify-between gap-3"
                         >
-                          <div className="flex items-start gap-3.5 min-w-0">
-                            <div className="p-2.5 bg-sky/10 rounded text-sky shrink-0 mt-0.5">
-                              <FileText size={20} />
-                            </div>
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2 mb-1 flex-wrap">
-                                <span className="px-2 py-0.5 bg-sky/10 text-sky text-[10px] font-bold uppercase tracking-wider rounded">
-                                  {labelTipoMaterial(m.tipo)}
-                                </span>
-                              </div>
-                              <h4 className="font-serif text-base font-bold text-navy-900 leading-snug">
-                                {m.titulo}
-                              </h4>
-                              <p className="text-xs text-navy-900/55 mt-0.5">
-                                Docente: <span className="font-medium text-navy-900/80">{m.autor || "ESJ Docência"}</span>
-                              </p>
-                            </div>
+                          <div className="flex items-center gap-3 min-w-0">
+                            <FileText size={16} className="text-sky shrink-0" />
+                            <span className="shrink-0 px-2 py-0.5 bg-sky/10 text-sky text-[10px] font-bold uppercase tracking-wider rounded">
+                              {labelTipoMaterial(m.tipo)}
+                            </span>
+                            <h4 className="font-serif text-sm font-bold text-navy-900 truncate">{m.titulo}</h4>
+                            <span className="hidden md:inline text-xs text-navy-900/55 truncate shrink-0">
+                              {m.autor || "ESJ Docência"}
+                            </span>
                           </div>
 
-                          <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
-                            <button
-                              type="button"
-                              onClick={() => setLer(m)}
-                              className="inline-flex items-center gap-1.5 bg-navy-900 hover:bg-sky text-white text-xs font-bold px-4 py-2.5 rounded transition-colors shadow-sm"
-                            >
-                              <Eye size={15} />
-                              <span>Ler Documento</span>
-                            </button>
-                            <a
-                              href={m.ficheiro}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 border border-navy-100 hover:border-sky text-navy-900 text-xs font-semibold px-3.5 py-2.5 rounded transition-colors"
-                            >
-                              <Download size={14} />
-                              <span>Baixar</span>
-                            </a>
+                          <div className="flex items-center gap-2 shrink-0">
+                            {m.tipo === "link" ? (
+                              <a
+                                href={m.ficheiro}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap bg-navy-900 hover:bg-sky text-white text-xs font-bold px-3 rounded transition-colors"
+                              >
+                                <ExternalLink size={14} />
+                                <span>Abrir link</span>
+                              </a>
+                            ) : (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => setLer(m)}
+                                  className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap bg-navy-900 hover:bg-sky text-white text-xs font-bold px-3 rounded transition-colors"
+                                >
+                                  <Eye size={14} />
+                                  <span>Ler</span>
+                                </button>
+                                <a
+                                  href={m.ficheiro}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap border border-navy-100 hover:border-sky text-navy-900 text-xs font-semibold px-3 rounded transition-colors"
+                                >
+                                  <Download size={14} />
+                                  <span>Baixar</span>
+                                </a>
+                              </>
+                            )}
                           </div>
                         </li>
                       ))}
@@ -1791,6 +1829,7 @@ export default function EstudanteDashboard({
                   <button
                     type="button"
                     onClick={() => setRegime("diurno")}
+                    disabled={Boolean(perfil?.regime) && perfil?.regime !== "diurno"}
                     className={`px-3 py-1.5 text-xs font-bold rounded transition-colors ${regime === "diurno" ? "bg-navy-900 text-white" : "text-navy-900/60"
                       }`}
                   >
@@ -1799,6 +1838,7 @@ export default function EstudanteDashboard({
                   <button
                     type="button"
                     onClick={() => setRegime("pos-laboral")}
+                    disabled={Boolean(perfil?.regime) && perfil?.regime !== "pos-laboral"}
                     className={`px-3 py-1.5 text-xs font-bold rounded transition-colors ${regime === "pos-laboral" ? "bg-navy-900 text-white" : "text-navy-900/60"
                       }`}
                   >
@@ -1946,38 +1986,41 @@ export default function EstudanteDashboard({
                   <p className="text-sm font-bold text-navy-900">Pauta de frequência. A pauta final aparece depois da aprovação do Director Pedagógico</p>
                 )}
                 <div className="overflow-x-auto border border-navy-100 rounded">
-                  <table className="pauta-tabela w-full min-w-[900px] text-left text-xs text-navy-900 border-collapse">
+                  <table className="pauta-tabela w-full min-w-[720px] text-left text-xs text-navy-900 border-collapse">
                     <thead>
-                      <tr className="bg-navy-900 text-white border-b border-navy-900">
-                        <th className="p-3 text-center w-12">#</th>
-                        <th className="p-3">Nº Estudante</th>
-                        <th className="p-3">Nome do Estudante</th>
-                        <th className="p-3 text-center">Teste 1</th>
-                        <th className="p-3 text-center">Teste 2</th>
-                        <th className="p-3 text-center">Trabalho</th>
-                        <th className="p-3 text-center">Exame</th>
-                        <th className="p-3 text-center">Média Final</th>
-                        <th className="p-3 text-center">Resultado</th>
+                      <tr className="bg-cream/70 border-b border-navy-100 text-[11px] font-bold uppercase tracking-wider text-navy-900/70">
+                        <th className="px-2 py-2.5 whitespace-nowrap w-10 text-center border-r border-navy-100/60">Nº</th>
+                        <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nº Estudante</th>
+                        <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Apelido</th>
+                        <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nome</th>
+                        <th className="px-3 py-2.5 text-center">Teste 1</th>
+                        <th className="px-3 py-2.5 text-center">Teste 2</th>
+                        <th className="px-3 py-2.5 text-center">Trabalho</th>
+                        <th className="px-3 py-2.5 text-center">Exame</th>
+                        <th className="px-3 py-2.5 text-center">Média final</th>
+                        <th className="px-3 py-2.5 text-center">Resultado</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-navy-100">
                       {pautaCadeiraAtual.map((e, idx) => {
                         const eEu = perfil?.id === e.estudanteId;
+                        const { apelido, nome } = separarNome(e.nomeEstudante);
                         return (
                           <tr
                             key={e.id}
-                            className={`transition-colors ${eEu ? "bg-sky/15 font-bold" : idx % 2 === 1 ? "bg-cream/40" : "bg-white"
+                            className={`transition-colors ${eEu ? "bg-sky/15 font-bold" : idx % 2 === 1 ? "bg-slate-100/70" : "bg-white"
                               }`}
                           >
-                            <td className="p-3 text-center font-bold">{idx + 1}</td>
-                            <td className="p-3 font-mono font-bold text-sky">{e.numeroEstudante}</td>
-                            <td className="p-3">{e.nomeEstudante} {eEu && "(Você)"}</td>
-                            <td className="p-3 text-center">{e.teste1?.toFixed(1) ?? "-"}</td>
-                            <td className="p-3 text-center">{e.teste2?.toFixed(1) ?? "-"}</td>
-                            <td className="p-3 text-center">{e.trabalho?.toFixed(1) ?? "-"}</td>
-                            <td className="p-3 text-center">{e.exameNormal?.toFixed(1) ?? "-"}</td>
-                            <td className="p-3 text-center font-bold text-navy-900">{e.mediaFinal?.toFixed(1) ?? "-"}</td>
-                            <td className="p-3 text-center">
+                            <td className="px-2 py-2 text-center text-navy-900/50 font-mono border-r border-navy-100/60">{idx + 1}</td>
+                            <td className="px-2 py-2 font-mono font-bold text-sky border-r border-navy-100/60">{e.numeroEstudante}</td>
+                            <td className="px-2 py-2 text-[11px] font-semibold uppercase border-r border-navy-100/60">{apelido}</td>
+                            <td className="px-2 py-2 border-r border-navy-100/60">{nome} {eEu && "(Você)"}</td>
+                            <td className="px-3 py-2 text-center">{e.teste1?.toFixed(1) ?? "-"}</td>
+                            <td className="px-3 py-2 text-center">{e.teste2?.toFixed(1) ?? "-"}</td>
+                            <td className="px-3 py-2 text-center">{e.trabalho?.toFixed(1) ?? "-"}</td>
+                            <td className="px-3 py-2 text-center">{e.exameNormal?.toFixed(1) ?? "-"}</td>
+                            <td className="px-3 py-2 text-center font-bold text-navy-900">{e.mediaFinal?.toFixed(1) ?? "-"}</td>
+                            <td className="px-3 py-2 text-center">
                               <span
                                 className={`px-2 py-0.5 rounded text-[10px] font-bold ${e.resultado === "Aprovado"
                                   ? "bg-leaf/20 text-leaf"

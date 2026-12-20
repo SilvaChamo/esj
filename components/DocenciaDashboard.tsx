@@ -103,6 +103,7 @@ export default function DocenciaDashboard({
   const [tipoForm, setTipoForm] = useState<TipoMaterialDocencia>("pauta");
   const [tituloForm, setTituloForm] = useState("");
   const [ficheiroForm, setFicheiroForm] = useState<File | null>(null);
+  const [linkForm, setLinkForm] = useState("");
 
   // Formulário de lançamento de notas
   const [cadeiraNotaSel, setCadeiraNotaSel] = useState("");
@@ -363,8 +364,9 @@ export default function DocenciaDashboard({
   const submeterPartilha = async (e: FormEvent) => {
     e.preventDefault();
     setToast(null);
-    if (!ficheiroForm) {
-      setToast("Por favor selecione um ficheiro.");
+    const eLink = tipoForm === "link";
+    if (eLink ? !linkForm.trim() : !ficheiroForm) {
+      setToast(eLink ? "Indique o endereço do link." : "Por favor selecione um ficheiro.");
       return;
     }
     if (!cadeiraForm.trim() || !tituloForm.trim()) {
@@ -378,13 +380,14 @@ export default function DocenciaDashboard({
         cadeira: cadeiraForm.trim(),
         tipo: tipoForm,
         titulo: tituloForm.trim(),
-        ficheiro: ficheiroForm,
+        ficheiro: eLink ? linkForm : ficheiroForm!,
         autor: autor || "Docente ESJ",
         autorId,
       });
       setCadeiraForm("");
       setTituloForm("");
       setFicheiroForm(null);
+      setLinkForm("");
       setToast("Material publicado com sucesso!");
       carregarMateriais();
       setSection("materiais");
@@ -398,6 +401,9 @@ export default function DocenciaDashboard({
       setBusy(false);
     }
   };
+
+  // Os links abrem noutro separador; os ficheiros, no leitor
+  const abrirMaterial = (m: MaterialDocencia) => (m.tipo === "link" ? window.open(m.ficheiro, "_blank", "noopener") : setLer(m));
 
   const eliminarMaterial = async (m: MaterialDocencia) => {
     if (!window.confirm(`Tem a certeza que deseja eliminar «${m.titulo}»?`)) return;
@@ -884,7 +890,7 @@ export default function DocenciaDashboard({
                           <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
                             <button
                               type="button"
-                              onClick={() => setLer(m)}
+                              onClick={() => abrirMaterial(m)}
                               className="inline-flex items-center gap-1.5 bg-navy-900 hover:bg-sky text-white text-xs font-bold px-3.5 py-2 rounded transition-colors"
                             >
                               <Eye size={14} />
@@ -1144,6 +1150,21 @@ export default function DocenciaDashboard({
                   />
                 </div>
 
+                {tipoForm === "link" ? (
+                  <div>
+                    <label className="block text-xs font-bold text-navy-900 mb-1.5">
+                      Endereço do link (http:// ou https://) *
+                    </label>
+                    <input
+                      type="url"
+                      required
+                      placeholder="Https://…"
+                      value={linkForm}
+                      onChange={(e) => setLinkForm(e.target.value)}
+                      className="w-full p-3 bg-white border border-navy-100 rounded text-sm text-navy-900 focus:outline-none focus:border-sky"
+                    />
+                  </div>
+                ) : (
                 <div>
                   <label className="block text-xs font-bold text-navy-900 mb-1.5">
                     Ficheiro Anexo (PDF, Word, Excel, Imagem) *
@@ -1155,6 +1176,7 @@ export default function DocenciaDashboard({
                     className="w-full p-2.5 bg-cream border border-navy-100 rounded text-xs text-navy-900 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-xs file:font-bold file:bg-navy-900 file:text-white hover:file:bg-sky cursor-pointer"
                   />
                 </div>
+                )}
 
                 <div className="pt-4 flex items-center gap-3">
                   <button
@@ -1203,7 +1225,7 @@ export default function DocenciaDashboard({
                       </div>
                       <p className="text-navy-900/50">{m.autor || "Docente"}</p>
                       <div className="space-x-3">
-                        <button type="button" onClick={() => setLer(m)} className="text-sky hover:underline font-bold">
+                        <button type="button" onClick={() => abrirMaterial(m)} className="text-sky hover:underline font-bold">
                           Ver
                         </button>
                         <button
@@ -1245,7 +1267,7 @@ export default function DocenciaDashboard({
                           <td className="p-3 text-right space-x-2">
                             <button
                               type="button"
-                              onClick={() => setLer(m)}
+                              onClick={() => abrirMaterial(m)}
                               className="text-sky hover:underline font-bold"
                             >
                               Ver

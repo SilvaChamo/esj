@@ -1,7 +1,7 @@
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { cmsError, isMissingTable, slugify, uploadMedia } from "@/lib/cms";
 
-export type TipoMaterialDocencia = "pauta" | "livro" | "outro";
+export type TipoMaterialDocencia = "pauta" | "livro" | "outro" | "link";
 
 export type CursoDocenciaSlug =
   | "jornalismo"
@@ -39,6 +39,7 @@ export const TIPOS_MATERIAL_DOCENCIA: { id: TipoMaterialDocencia; label: string 
   { id: "pauta", label: "Pauta" },
   { id: "livro", label: "Livro" },
   { id: "outro", label: "Outro material" },
+  { id: "link", label: "Link sugerido" },
 ];
 
 export function cursoDocenciaPorSlug(slug: string) {
@@ -115,7 +116,8 @@ export async function adicionarMaterialDocencia(input: {
   cadeira: string;
   tipo: TipoMaterialDocencia;
   titulo: string;
-  ficheiro: File;
+  /** Ficheiro a enviar; no tipo «link», o endereço (http/https) sugerido. */
+  ficheiro: File | string;
   autor: string | null;
   autorId: string | null;
 }): Promise<string> {
@@ -125,7 +127,13 @@ export async function adicionarMaterialDocencia(input: {
   const titulo = input.titulo.trim();
   if (!titulo) throw new Error("Indique o título do material.");
 
-  const url = await uploadMedia(input.ficheiro, "docencia");
+  let url: string;
+  if (typeof input.ficheiro === "string") {
+    url = input.ficheiro.trim();
+    if (input.tipo !== "link" || !/^https?:\/\/\S+$/i.test(url)) throw new Error("Indique um endereço que comece por http:// ou https://");
+  } else {
+    url = await uploadMedia(input.ficheiro, "docencia");
+  }
 
   const { data, error } = await supabase
     .from("docencia_materiais")
