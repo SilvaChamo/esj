@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { useEffect, useState, type ChangeEvent } from "react";
+import { Upload, X } from "lucide-react";
 import { listarNotasDaPauta, listarTodasAsPautas, type PautaResumo } from "@/lib/notas";
 import { pdfDaPauta } from "@/lib/pauta-pdf";
 import { ANO_LECTIVO } from "@/lib/admissao";
@@ -24,6 +24,15 @@ export default function PautasDirector({
   const [pautas, setPautas] = useState<PautaResumo[] | null>(null);
   const [aberta, setAberta] = useState<{ pauta: PautaResumo; url: string } | null>(null);
   const [busy, setBusy] = useState("");
+  // Imagem da assinatura do Director: encaixa-se no canto inferior direito da pauta
+  const [assinatura, setAssinatura] = useState<string | null>(null);
+  useEffect(() => {
+    if (!podeAprovar) return;
+    fetch("/api/documentos-direccao?assinatura=1")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setAssinatura(d?.imagem ?? null))
+      .catch(() => {});
+  }, [podeAprovar]);
 
   const carregar = () => {
     listarTodasAsPautas()
@@ -41,21 +50,44 @@ export default function PautasDirector({
     setAberta(null);
   };
 
-  const abrir = async (p: PautaResumo) => {
+  const abrir = async (p: PautaResumo, assin: string | null = assinatura) => {
     setBusy(chave(p));
     try {
       const logo = await fetch("/esj-logo-mark.png").then((r) => r.arrayBuffer());
       const blob = await pdfDaPauta(
         { titulo: TIPOS[p.tipoPauta], curso: tituloDoCurso(p.curso), cadeira: p.cadeiraNome, ano: p.ano, semestre: p.semestre, regime: p.regime, anoLectivo: ANO_LECTIVO },
         await listarNotasDaPauta(p),
-        logo
+        logo,
+        podeAprovar ? assin : null
       );
+      if (aberta) URL.revokeObjectURL(aberta.url);
       setAberta({ pauta: p, url: URL.createObjectURL(blob) });
     } catch {
       onAction("Não foi possível abrir a pauta");
     } finally {
       setBusy("");
     }
+  };
+
+  const carregarAssinatura = (e: ChangeEvent<HTMLInputElement>) => {
+    const ficheiro = e.target.files?.[0];
+    e.target.value = "";
+    if (!ficheiro || !aberta) return;
+    const leitor = new FileReader();
+    leitor.onload = async () => {
+      const imagem = String(leitor.result);
+      const res = await fetch("/api/documentos-direccao", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ acao: "assinatura", imagem }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return onAction(data.error || "Não foi possível guardar a assinatura");
+      setAssinatura(imagem);
+      onAction("Assinatura guardada");
+      void abrir(aberta.pauta, imagem);
+    };
+    leitor.readAsDataURL(ficheiro);
   };
 
   const aprovar = async (p: PautaResumo) => {
@@ -112,6 +144,13 @@ export default function PautasDirector({
           <div className="w-full max-w-5xl h-[92vh] bg-white flex flex-col" role="dialog" aria-modal="true" aria-label={aberta.pauta.cadeiraNome}>
             <div className="flex items-center justify-end gap-3 border-b border-navy-100 px-3 py-2">
               <div className="flex items-center gap-2">
+                {podeAprovar && (
+                  <label className="h-9 inline-flex cursor-pointer items-center gap-2 whitespace-nowrap border border-navy-100 px-4 text-xs font-bold text-navy-900">
+                    <Upload size={14} />
+                    {assinatura ? "Mudar assinatura" : "Carregar assinatura"}
+                    <input type="file" accept="image/png,image/jpeg" className="hidden" onChange={carregarAssinatura} />
+                  </label>
+                )}
                 {podeAprovar && aberta.pauta.publicadas < aberta.pauta.total && (
                 <button
                   type="button"

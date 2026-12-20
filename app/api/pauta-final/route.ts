@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { deLinha } from "@/lib/notas";
-import { eSuperAdmin } from "@/lib/gestao-auth";
+import { eSuperAdmin, eDocente } from "@/lib/gestao-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -26,8 +26,8 @@ export async function POST(request: Request) {
   if (!user) return recusa("Entre no portal para ver a pauta", 401);
   // Só app_metadata: user_metadata pode ser alterado pelo próprio utilizador.
   const numero = String(user.app_metadata?.esj_numero_estudante || "").trim().toUpperCase();
-  // O administrador vê qualquer pauta inteira, sem ligação a um número de estudante
-  const gestor = eSuperAdmin(user);
+  // Administração e docentes vêem qualquer pauta inteira; só o estudante precisa do número
+  const gestor = eSuperAdmin(user) || eDocente(user);
   if (!numero && !gestor) {
     const pedido = await getSupabaseAdmin()?.from("pedidos_turma").select("estado").eq("user_id", user.id).maybeSingle();
     return recusa(

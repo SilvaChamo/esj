@@ -53,7 +53,8 @@ const colunas = (comExame: boolean): Coluna[] => {
   ];
 };
 
-export async function pdfDaPauta(c: CabecalhoPauta, linhas: NotaEstudante[], logo?: ArrayBuffer): Promise<Blob> {
+/** `assinaturaDP`: imagem (data URL PNG ou JPEG) do Director Pedagógico, encaixada na linha «Coordenação Pedagógica». */
+export async function pdfDaPauta(c: CabecalhoPauta, linhas: NotaEstudante[], logo?: ArrayBuffer, assinaturaDP?: string | null): Promise<Blob> {
   const doc = await PDFDocument.create();
   const normal = await doc.embedFont(StandardFonts.TimesRoman);
   const forte = await doc.embedFont(StandardFonts.TimesRomanBold);
@@ -130,7 +131,7 @@ export async function pdfDaPauta(c: CabecalhoPauta, linhas: NotaEstudante[], log
     celulas(cols.map((col) => col.valor(e, i)), passo, normal, 8);
   });
 
-  if (y < 110) novaPagina();
+  if (y < 130) novaPagina();
   const entrega = linhas.map((e) => e.updatedAt).filter(Boolean).sort().pop();
   escrever(`Data de entrega  ${entrega ? new Date(entrega).toLocaleDateString("pt-PT") : ""}`, margem + 90, y - 45, 9, forte);
   const assina = largura - margem - 170;
@@ -138,7 +139,12 @@ export async function pdfDaPauta(c: CabecalhoPauta, linhas: NotaEstudante[], log
   risco(assina + 20, y - 40, assina + 150, y - 40);
   if (docente) escrever(docente, assina + 85 - largo(docente, 9, normal) / 2, y - 50, 9);
   escrever("Coordenação Pedagógica", assina + 35, y - 66, 9);
-  risco(assina + 20, y - 86, assina + 150, y - 86);
+  if (assinaturaDP) {
+    const img = assinaturaDP.startsWith("data:image/png") ? await doc.embedPng(assinaturaDP) : await doc.embedJpg(assinaturaDP);
+    const { width, height } = img.scaleToFit(130, 34);
+    pagina.drawImage(img, { x: assina + 85 - width / 2, y: y - 104, width, height });
+  }
+  risco(assina + 20, y - 106, assina + 150, y - 106);
 
   return new Blob([(await doc.save()) as BlobPart], { type: "application/pdf" });
 }

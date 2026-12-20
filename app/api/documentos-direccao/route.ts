@@ -52,6 +52,12 @@ export async function GET(request: Request) {
     .order("id", { ascending: false });
   if (error) return falha(error.message);
   const dp = user.app_metadata?.esj_dp === true;
+  // A imagem da assinatura só é entregue ao próprio Director, para a pôr nas pautas
+  if (new URL(request.url).searchParams.has("assinatura")) {
+    if (!dp) return falha("Só o Director Pedagógico assina", 403);
+    const { data: a } = await admin.from("assinaturas").select("imagem").eq("user_id", user.id).maybeSingle();
+    return NextResponse.json({ imagem: a?.imagem ?? null });
+  }
   const temAssinatura = dp && Boolean((await admin.from("assinaturas").select("user_id").eq("user_id", user.id).maybeSingle()).data);
   return NextResponse.json({ documentos: data, dp, temAssinatura });
 }
