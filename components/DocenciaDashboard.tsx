@@ -1177,81 +1177,26 @@ export default function DocenciaDashboard({
               {!materiais || materiais.length === 0 ? (
                 <p className="text-sm text-navy-900/60">Ainda não foram publicados ficheiros.</p>
               ) : (
-                <>
-                <div className="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-px bg-navy-100 border border-navy-100">
-                  {materiais.map((m) => (
-                    <div key={m.id} className="bg-white px-3 py-3 text-xs space-y-1.5">
-                      <p className="font-semibold text-navy-900">{m.titulo}</p>
-                      <div className="flex flex-wrap items-center gap-1.5 text-navy-900/70">
-                        <span>{m.curso.toUpperCase()}</span>
-                        <span>· {m.cadeira}</span>
-                        <span className="px-2 py-0.5 bg-sky/10 text-sky font-bold rounded">
-                          {labelTipoMaterial(m.tipo)}
+                <div className="overflow-x-auto">
+                  <div className="min-w-[900px] space-y-2">
+                    {materiais.map((m, i) => (
+                      <div
+                        key={m.id}
+                        className={`grid h-12 w-full grid-cols-[minmax(0,2.2fr)_minmax(0,1.3fr)_minmax(0,1.3fr)_110px_minmax(0,1fr)_110px] items-center gap-4 border border-navy-100 px-4 text-xs text-navy-900 ${i % 2 ? "bg-cream/60" : "bg-white"}`}
+                      >
+                        <span className="truncate font-semibold" title={m.titulo}>{m.titulo}</span>
+                        <span className="truncate text-navy-900/70">{m.curso.toUpperCase()}</span>
+                        <span className="truncate text-navy-900/70" title={m.cadeira}>{m.cadeira}</span>
+                        <span className="w-fit whitespace-nowrap bg-sky/10 px-2 py-0.5 font-bold text-sky">{labelTipoMaterial(m.tipo)}</span>
+                        <span className="truncate text-navy-900/70">{m.autor || "Docente"}</span>
+                        <span className="space-x-3 text-right">
+                          <button type="button" onClick={() => abrirMaterial(m)} className="font-bold text-sky hover:underline">Ver</button>
+                          <button type="button" onClick={() => eliminarMaterial(m)} className="font-bold text-crimson hover:underline">Eliminar</button>
                         </span>
                       </div>
-                      <p className="text-navy-900/50">{m.autor || "Docente"}</p>
-                      <div className="space-x-3">
-                        <button type="button" onClick={() => abrirMaterial(m)} className="text-sky hover:underline font-bold">
-                          Ver
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => eliminarMaterial(m)}
-                          className="text-crimson hover:underline font-bold"
-                        >
-                          Eliminar
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-
-                <div className="hidden lg:block overflow-x-auto">
-                  <table className="w-full text-left text-xs text-navy-900 border-collapse">
-                    <thead>
-                      <tr className="border-b border-navy-100 bg-cream/60">
-                        <th className="p-3 font-bold">Título</th>
-                        <th className="p-3 font-bold">Curso</th>
-                        <th className="p-3 font-bold">Cadeira</th>
-                        <th className="p-3 font-bold">Tipo</th>
-                        <th className="p-3 font-bold">Autor</th>
-                        <th className="p-3 font-bold text-right">Acções</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-navy-100">
-                      {materiais.map((m) => (
-                        <tr key={m.id} className="hover:bg-cream/30 transition-colors">
-                          <td className="p-3 font-semibold">{m.titulo}</td>
-                          <td className="p-3 text-navy-900/70">{m.curso.toUpperCase()}</td>
-                          <td className="p-3 text-navy-900/70">{m.cadeira}</td>
-                          <td className="p-3">
-                            <span className="px-2 py-0.5 bg-sky/10 text-sky font-bold rounded">
-                              {labelTipoMaterial(m.tipo)}
-                            </span>
-                          </td>
-                          <td className="p-3 text-navy-900/70">{m.autor || "Docente"}</td>
-                          <td className="p-3 text-right space-x-2">
-                            <button
-                              type="button"
-                              onClick={() => abrirMaterial(m)}
-                              className="text-sky hover:underline font-bold"
-                            >
-                              Ver
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => eliminarMaterial(m)}
-                              className="text-crimson hover:underline font-bold"
-                            >
-                              Eliminar
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                </>
               )}
             </div>
           </div>

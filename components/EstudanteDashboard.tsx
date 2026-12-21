@@ -634,7 +634,7 @@ export default function EstudanteDashboard({
         </div>
 
         {/* Navegação Principal */}
-        <nav className="flex-1 py-4 px-3 space-y-1.5 overflow-y-auto">
+        <nav className="flex-1 py-4 overflow-y-auto">
           {/* DASHBOARD & Situação Académica */}
           <button
             type="button"
@@ -642,12 +642,12 @@ export default function EstudanteDashboard({
               setSection("conta");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "conta"
-              ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300 font-bold"
+            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "conta"
+              ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
               : "text-white/80 hover:bg-white/5 hover:text-white"
               }`}
           >
-            <UserCheck size={20} className="shrink-0 text-sky" />
+            <UserCheck size={17} className="shrink-0 text-sky" />
             {!isSidebarCollapsed && <span>DASHBOARD</span>}
           </button>
 
@@ -658,12 +658,12 @@ export default function EstudanteDashboard({
               setSection("materiais");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "materiais" || section.startsWith("curso-")
-              ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300 font-bold"
-              : "text-white/70 hover:bg-white/5 hover:text-white"
+            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "materiais" || section.startsWith("curso-")
+              ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
+              : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <BookOpen size={20} className="shrink-0" />
+            <BookOpen size={17} className="shrink-0" />
             {!isSidebarCollapsed && <span>Material de Estudo</span>}
           </button>
 
@@ -674,12 +674,12 @@ export default function EstudanteDashboard({
               setSection("cadeiras");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "cadeiras"
-              ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
-              : "text-white/70 hover:bg-white/5 hover:text-white"
+            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "cadeiras"
+              ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
+              : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <GraduationCap size={20} className="shrink-0" />
+            <GraduationCap size={17} className="shrink-0" />
             {!isSidebarCollapsed && <span>Cadeiras & Docentes</span>}
           </button>
 
@@ -690,12 +690,12 @@ export default function EstudanteDashboard({
               setSection("pautas");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "pautas"
-              ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
-              : "text-white/70 hover:bg-white/5 hover:text-white"
+            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "pautas"
+              ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
+              : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <ClipboardList size={20} className="shrink-0" />
+            <ClipboardList size={17} className="shrink-0" />
             {!isSidebarCollapsed && <span>Pautas Eletrónicas</span>}
           </button>
 
@@ -705,12 +705,12 @@ export default function EstudanteDashboard({
               setSection("doc-minutas");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "doc-minutas"
-              ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
-              : "text-white/70 hover:bg-white/5 hover:text-white"
+            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "doc-minutas"
+              ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
+              : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <FileText size={20} className="shrink-0" />
+            <FileText size={17} className="shrink-0" />
             {!isSidebarCollapsed && <span>Minutas</span>}
           </button>
 
@@ -720,12 +720,12 @@ export default function EstudanteDashboard({
               setSection("doc-requerimentos");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "doc-requerimentos"
-              ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
-              : "text-white/70 hover:bg-white/5 hover:text-white"
+            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "doc-requerimentos"
+              ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
+              : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <FileText size={20} className="shrink-0" />
+            <FileText size={17} className="shrink-0" />
             {!isSidebarCollapsed && <span>Requerimentos</span>}
           </button>
 
@@ -735,12 +735,12 @@ export default function EstudanteDashboard({
               setSection("configuracoes");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "configuracoes"
-              ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
-              : "text-white/70 hover:bg-white/5 hover:text-white"
+            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "configuracoes"
+              ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
+              : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <Settings size={20} className="shrink-0" />
+            <Settings size={17} className="shrink-0" />
             {!isSidebarCollapsed && <span>Configurações</span>}
           </button>
 

@@ -936,7 +936,7 @@ export default function ContasDocentes({
                       className="w-3 h-3 rounded-[2px] border-navy-300 accent-sky cursor-pointer"
                     />
                   </th>
-                  <th className="px-3 py-2.5 w-44 border-r border-navy-100/60">Nome do Docente</th>
+                  <th className="px-3 py-2.5 w-44 whitespace-nowrap border-r border-navy-100/60">Nome do Docente</th>
                   <th className="px-3 py-2.5 whitespace-nowrap">Email</th>
                   <th className="pl-4 pr-1.5 py-2.5 min-w-[140px]">Cursos</th>
                   <th className="pl-1.5 pr-4 py-2.5 min-w-[380px]">Cadeira(s)</th>

@@ -308,12 +308,10 @@ const NAV: NavEntry[] = [
 ];
 
 const NAV_DIRECTOR: NavEntry[] = [
-  ...DIRECCAO.children,
-  { id: "calendario-datas", label: "Calendário Académico", icon: CalendarCheck },
-  { id: "docentes", label: "Docentes", icon: GraduationCap },
-  { id: "cadeiras", label: "Cadeiras", icon: BookPlus },
-  { id: "est-situacao", label: "Situação", icon: UserCheck },
-  { id: "est-estatistica", label: "Estatística", icon: BarChart3 },
+  DIRECCAO,
+  { label: "Ano lectivo", icon: GraduationCap, children: [{ id: "calendario-datas", label: "Calendário Académico", icon: CalendarCheck }] },
+  { label: "Estudante", icon: UserRound, children: [{ id: "est-situacao", label: "Situação", icon: UserCheck }, { id: "est-estatistica", label: "Estatística", icon: BarChart3 }] },
+  { label: "Docência", icon: BookOpen, children: [{ id: "cadeiras", label: "Cadeiras", icon: BookPlus }, { id: "docentes", label: "Docentes", icon: GraduationCap }] },
 ];
 
 function sectionLabel(section: Section): string {
@@ -623,7 +621,7 @@ export default function GestaoDashboard({ ficha, secaoInicial }: { ficha?: strin
         </nav>
 
         <div
-          className={`${soDireccao ? "" : "border-t border-white/10"} ${SIDEBAR_MUTED} flex items-center gap-2 ${
+          className={`border-t border-white/10 ${SIDEBAR_MUTED} flex items-center gap-2 ${
             isCollapsed ? "justify-center px-2 py-4" : "px-5 py-4"
           }`}
         >
