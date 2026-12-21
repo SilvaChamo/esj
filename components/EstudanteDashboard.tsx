@@ -16,6 +16,7 @@ import {
   Download,
   ExternalLink,
   Eye,
+  EyeOff,
   FileText,
   GraduationCap,
   Lock,
@@ -143,6 +144,7 @@ export default function EstudanteDashboard({
   const [senhaAtualForm, setSenhaAtualForm] = useState("");
   const [novaSenhaForm, setNovaSenhaForm] = useState("");
   const [confirmarSenhaForm, setConfirmarSenhaForm] = useState("");
+  const [verSenha, setVerSenha] = useState({ atual: false, nova: false, confirmar: false });
 
   const [sucessoConfig, setSucessoConfig] = useState<string | null>(null);
   const [erroConfig, setErroConfig] = useState<string | null>(null);
@@ -634,7 +636,7 @@ export default function EstudanteDashboard({
         </div>
 
         {/* Navegação Principal */}
-        <nav className="flex-1 py-4 overflow-y-auto">
+        <nav className="flex-1 pb-4 overflow-y-auto">
           {/* DASHBOARD & Situação Académica */}
           <button
             type="button"
@@ -644,10 +646,10 @@ export default function EstudanteDashboard({
             }}
             className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "conta"
               ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
-              : "text-white/80 hover:bg-white/5 hover:text-white"
+              : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <UserCheck size={17} className="shrink-0 text-sky" />
+            <UserCheck size={17} className="shrink-0" />
             {!isSidebarCollapsed && <span>DASHBOARD</span>}
           </button>
 
@@ -1537,41 +1539,71 @@ export default function EstudanteDashboard({
                       <label className="block text-xs font-bold text-navy-900 mb-1.5">
                         Palavra-passe Atual
                       </label>
+                      <div className="relative">
                       <input
-                        type="password"
+                        type={verSenha.atual ? "text" : "password"}
                         placeholder="••••••••"
                         value={senhaAtualForm}
                         onChange={(e) => setSenhaAtualForm(e.target.value)}
-                        className="w-full p-3 bg-white border border-navy-100 rounded-lg text-xs font-medium text-navy-900 focus:outline-none focus:border-sky"
+                        className="w-full p-3 bg-white border border-navy-100 rounded-lg text-xs font-medium text-navy-900 focus:outline-none focus:border-sky pr-10"
                       />
+                      <button
+                        type="button"
+                        onClick={() => setVerSenha((v) => ({ ...v, atual: !v.atual }))}
+                        aria-label={verSenha.atual ? "Esconder palavra-passe" : "Mostrar palavra-passe"}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-navy-900/55 hover:text-navy-900"
+                      >
+                        {verSenha.atual ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                      </div>
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold text-navy-900 mb-1.5">
                         Nova Palavra-passe *
                       </label>
+                      <div className="relative">
                       <input
-                        type="password"
+                        type={verSenha.nova ? "text" : "password"}
                         required
                         placeholder="Mínimo 6 caracteres"
                         value={novaSenhaForm}
                         onChange={(e) => setNovaSenhaForm(e.target.value)}
-                        className="w-full p-3 bg-white border border-navy-100 rounded-lg text-xs font-medium text-navy-900 focus:outline-none focus:border-sky"
+                        className="w-full p-3 bg-white border border-navy-100 rounded-lg text-xs font-medium text-navy-900 focus:outline-none focus:border-sky pr-10"
                       />
+                      <button
+                        type="button"
+                        onClick={() => setVerSenha((v) => ({ ...v, nova: !v.nova }))}
+                        aria-label={verSenha.nova ? "Esconder palavra-passe" : "Mostrar palavra-passe"}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-navy-900/55 hover:text-navy-900"
+                      >
+                        {verSenha.nova ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                      </div>
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold text-navy-900 mb-1.5">
                         Confirmar Nova Palavra-passe *
                       </label>
+                      <div className="relative">
                       <input
-                        type="password"
+                        type={verSenha.confirmar ? "text" : "password"}
                         required
                         placeholder="Repita a nova palavra-passe"
                         value={confirmarSenhaForm}
                         onChange={(e) => setConfirmarSenhaForm(e.target.value)}
-                        className="w-full p-3 bg-white border border-navy-100 rounded-lg text-xs font-medium text-navy-900 focus:outline-none focus:border-sky"
+                        className="w-full p-3 bg-white border border-navy-100 rounded-lg text-xs font-medium text-navy-900 focus:outline-none focus:border-sky pr-10"
                       />
+                      <button
+                        type="button"
+                        onClick={() => setVerSenha((v) => ({ ...v, confirmar: !v.confirmar }))}
+                        aria-label={verSenha.confirmar ? "Esconder palavra-passe" : "Mostrar palavra-passe"}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-navy-900/55 hover:text-navy-900"
+                      >
+                        {verSenha.confirmar ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                      </div>
                     </div>
 
                     <button

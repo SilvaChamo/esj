@@ -525,7 +525,7 @@ export default function DocenciaDashboard({
         </div>
 
         {/* Navegação principal */}
-        <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
+        <nav className="flex-1 pb-4 overflow-y-auto">
           {cursosPermitidos.map((c) => (
             <button
               key={c.slug}
@@ -535,13 +535,13 @@ export default function DocenciaDashboard({
                 setSection("materiais");
                 setIsMobileMenuOpen(false);
               }}
-              className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${curso === c.slug && section === "materiais"
-                  ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
-                  : "text-white/70 hover:bg-white/5 hover:text-white"
+              className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${curso === c.slug && section === "materiais"
+                  ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
+                  : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
                 }`}
             >
-              <BookOpen size={20} className="shrink-0" />
-              {!isSidebarCollapsed && <span>{c.titulo}</span>}
+              <BookOpen size={17} className="shrink-0" />
+              {!isSidebarCollapsed && <span className="truncate">{c.titulo}</span>}
             </button>
           ))}
 
@@ -551,13 +551,13 @@ export default function DocenciaDashboard({
               setSection("cadeiras");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "cadeiras"
-                ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
-                : "text-white/70 hover:bg-white/5 hover:text-white"
+            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "cadeiras"
+                ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
+                : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <GraduationCap size={20} className="shrink-0" />
-            {!isSidebarCollapsed && <span>Minhas Cadeiras</span>}
+            <GraduationCap size={17} className="shrink-0" />
+            {!isSidebarCollapsed && <span className="truncate">Minhas Cadeiras</span>}
           </button>
 
           <button
@@ -567,13 +567,13 @@ export default function DocenciaDashboard({
               setSection("notas");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "notas" && tipoPautaSel === "admissao"
-                ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
-                : "text-white/70 hover:bg-white/5 hover:text-white"
+            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "notas" && tipoPautaSel === "admissao"
+                ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
+                : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <ClipboardList size={20} className="shrink-0" />
-            {!isSidebarCollapsed && <span>Pauta de Admissão</span>}
+            <ClipboardList size={17} className="shrink-0" />
+            {!isSidebarCollapsed && <span className="truncate">Pauta de Admissão</span>}
           </button>
 
           <button
@@ -583,13 +583,13 @@ export default function DocenciaDashboard({
               setSection("notas");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "notas" && tipoPautaSel === "frequencia"
-                ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
-                : "text-white/70 hover:bg-white/5 hover:text-white"
+            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "notas" && tipoPautaSel === "frequencia"
+                ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
+                : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <ClipboardList size={20} className="shrink-0" />
-            {!isSidebarCollapsed && <span>Pauta de Frequência</span>}
+            <ClipboardList size={17} className="shrink-0" />
+            {!isSidebarCollapsed && <span className="truncate">Pauta de Frequência</span>}
           </button>
 
           <button
@@ -599,13 +599,13 @@ export default function DocenciaDashboard({
               setSection("notas");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "notas" && tipoPautaSel === "semestral"
-                ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
-                : "text-white/70 hover:bg-white/5 hover:text-white"
+            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "notas" && tipoPautaSel === "semestral"
+                ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
+                : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <ClipboardList size={20} className="shrink-0" />
-            {!isSidebarCollapsed && <span>Pauta Semestral</span>}
+            <ClipboardList size={17} className="shrink-0" />
+            {!isSidebarCollapsed && <span className="truncate">Pauta Semestral</span>}
           </button>
 
           <button
@@ -615,13 +615,13 @@ export default function DocenciaDashboard({
               setSection("notas");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "notas" && tipoPautaSel === "exame_final"
-                ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
-                : "text-white/70 hover:bg-white/5 hover:text-white"
+            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "notas" && tipoPautaSel === "exame_final"
+                ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
+                : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <ClipboardList size={20} className="shrink-0" />
-            {!isSidebarCollapsed && <span>Pauta de Exame Final</span>}
+            <ClipboardList size={17} className="shrink-0" />
+            {!isSidebarCollapsed && <span className="truncate">Pauta de Exame Final</span>}
           </button>
 
           <button
@@ -630,13 +630,13 @@ export default function DocenciaDashboard({
               setSection("partilhar");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "partilhar"
-                ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
-                : "text-white/70 hover:bg-white/5 hover:text-white"
+            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "partilhar"
+                ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
+                : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <Upload size={20} className="shrink-0" />
-            {!isSidebarCollapsed && <span>Partilhar Ficheiro</span>}
+            <Upload size={17} className="shrink-0" />
+            {!isSidebarCollapsed && <span className="truncate">Partilhar Ficheiro</span>}
           </button>
 
           <button
@@ -645,13 +645,13 @@ export default function DocenciaDashboard({
               setSection("gerir");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "gerir"
-                ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
-                : "text-white/70 hover:bg-white/5 hover:text-white"
+            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "gerir"
+                ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
+                : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <Folder size={20} className="shrink-0" />
-            {!isSidebarCollapsed && <span>Gerir Ficheiros</span>}
+            <Folder size={17} className="shrink-0" />
+            {!isSidebarCollapsed && <span className="truncate">Gerir Ficheiros</span>}
           </button>
         </nav>
 
@@ -950,7 +950,7 @@ export default function DocenciaDashboard({
         {/* A pauta de admissão é do exame, não de uma cadeira */}
         {section === "notas" && tipoPautaSel === "admissao" && (
           <div className="p-4 sm:p-5 space-y-6">
-            <PautaAdmissaoDocente />
+            <PautaAdmissaoDocente docente={autor} />
           </div>
         )}
 
