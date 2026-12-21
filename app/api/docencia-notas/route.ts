@@ -23,6 +23,28 @@ function sessaoSupabase() {
   });
 }
 
+/** O docente escreve o nome que aparece na pauta pública: actualiza-o em todas as linhas dele nesta pauta */
+export async function PATCH(request: Request) {
+  const supabase = sessaoSupabase();
+  const user = (await supabase.auth.getUser()).data.user;
+  if (!user) return NextResponse.json({ error: "Sessão expirada. Inicie sessão novamente." }, { status: 401 });
+  const body = await request.json().catch(() => null);
+  const curso = String(body?.curso || "");
+  const cadeiraCodigo = String(body?.cadeiraCodigo || "");
+  const regime = body?.regime === "pos-laboral" ? "pos-laboral" : "diurno";
+  const nome = String(body?.docenteNome || "").trim().slice(0, 80);
+  if (!curso || !cadeiraCodigo || !nome) return NextResponse.json({ error: "Escreva o nome do docente." }, { status: 400 });
+  if (!eSuperAdmin(user)) {
+    const { data: atribuicao } = await supabase.from("docencia_cadeiras").select("id").eq("docente_id", user.id).eq("curso", curso).eq("cadeira_codigo", cadeiraCodigo).maybeSingle();
+    if (!atribuicao) return NextResponse.json({ error: "Esta cadeira não lhe está atribuída." }, { status: 403 });
+  }
+  const admin = getSupabaseAdmin();
+  if (!admin) return NextResponse.json({ error: "Chave de serviço do Supabase não configurada no servidor." }, { status: 503 });
+  const { error } = await admin.from("estudantes_notas").update({ docente_nome: nome }).eq("docente_id", user.id).eq("curso", curso).eq("cadeira_codigo", cadeiraCodigo).eq("regime", regime);
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  return NextResponse.json({ ok: true });
+}
+
 function numOuNull(v: unknown): number | null {
   const n = Number(v);
   if (!Number.isFinite(n)) return null;
@@ -139,7 +161,7 @@ export async function POST(request: Request) {
         media_final: mediaFinal,
         resultado: resVal,
         docente_id: user.id,
-        docente_nome: rotuloAutorConta(user),
+        docente_nome: String(body?.docenteNome || "").trim().slice(0, 80) || rotuloAutorConta(user),
         // Frequência actualiza em tempo real no painel do estudante; a pauta
         // final (e /pautas público) só depois da aprovação do DP (publicado).
         // Cada novo lançamento/alteração do docente volta a exigir aprovação.

@@ -19,32 +19,44 @@ async function comoDocente() {
     cookies: { getAll: () => cookies().getAll(), setAll: () => {} },
   });
   const { data } = await supabase.auth.getUser();
-  if (!eDocente(data.user) && !eSuperAdmin(data.user)) return null;
-  return getSupabaseAdmin();
+  const user = data.user;
+  if (!eDocente(user) && !eSuperAdmin(user)) return null;
+  const admin = getSupabaseAdmin();
+  if (!admin || !user) return null;
+  // Cada docente só vê e lança a disciplina do exame que lecciona (pelo nome das cadeiras que lhe estão atribuídas); o super-admin vê as duas
+  let campos = CAMPOS;
+  if (!eSuperAdmin(user)) {
+    const { data: cadeiras } = await admin.from("docencia_cadeiras").select("cadeira_nome").eq("docente_id", user.id);
+    const nomes = (cadeiras ?? []).map((c) => String(c.cadeira_nome).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase());
+    campos = CAMPOS.filter((c) => nomes.some((n) => n.includes(c === "nota_portugues" ? "portugu" : "histor")));
+  }
+  return { admin, campos };
 }
 
 export async function GET(request: Request) {
-  const admin = await comoDocente();
-  if (!admin) return erro("Sem permissão", 403);
+  const acesso = await comoDocente();
+  if (!acesso) return erro("Sem permissão", 403);
+  const { admin, campos } = acesso;
   const { searchParams } = new URL(request.url);
   const { data, error } = await admin
     .from("pauta_admissao")
-    .select("id, apelido, nome, nota_portugues, nota_historia, updated_at")
+    .select(`id, apelido, nome, updated_at, ${campos.join(", ")}`)
     .eq("ano_lectivo", ANO_LECTIVO)
     .eq("curso", searchParams.get("curso") || "")
     .eq("regime", searchParams.get("regime") || "")
     .order("apelido")
     .order("nome");
   if (error) return erro(error.message, 400);
-  return NextResponse.json({ linhas: data });
+  return NextResponse.json({ linhas: data, campos });
 }
 
 /** Só muda uma nota de uma linha que já existe: não cria linhas nem contas */
 export async function POST(request: Request) {
-  const admin = await comoDocente();
-  if (!admin) return erro("Sem permissão", 403);
+  const acesso = await comoDocente();
+  if (!acesso) return erro("Sem permissão", 403);
+  const { admin, campos } = acesso;
   const { id, campo, valor } = (await request.json().catch(() => ({}))) as Record<string, unknown>;
-  if (!CAMPOS.includes(String(campo)) || typeof valor !== "number" || !(valor >= 0 && valor <= 20)) {
+  if (!campos.includes(String(campo)) || typeof valor !== "number" || !(valor >= 0 && valor <= 20)) {
     return erro("Indique uma nota entre 0 e 20", 400);
   }
   const { data, error } = await admin

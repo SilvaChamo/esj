@@ -10,6 +10,7 @@ export type EstudanteTurma = {
   curso?: CursoDocenciaSlug;
   regime?: RegimeCurso;
   ano?: number;
+  turma?: string | null;
   /** Candidatura que deu origem à conta: liga às notas do exame de admissão */
   candidaturaProtocolo?: string | null;
 };
@@ -58,7 +59,7 @@ export async function listarTurma(
   const supabase = createBrowserSupabase();
   const { data, error } = await supabase
     .from("turma_estudantes")
-    .select("id, numero_estudante, nome")
+    .select("id, numero_estudante, nome, turma")
     .eq("curso", curso)
     .eq("regime", regime)
     .eq("ano", ano)
@@ -71,6 +72,7 @@ export async function listarTurma(
     id: r.id,
     numeroEstudante: r.numero_estudante,
     nome: r.nome,
+    turma: r.turma ?? null,
   }));
 }
 

@@ -2,9 +2,9 @@
 
 import BaixarPdf from "@/components/BaixarPdf";
 import PautaCabecalho from "@/components/PautaCabecalho";
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { AlertTriangle, CheckCircle2, Upload } from "lucide-react";
-import { reduzirImagem } from "@/lib/imagem-assinatura";
+import AssinaturaDocente from "@/components/docencia/AssinaturaDocente";
+import { useEffect, useRef, useState } from "react";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { CURSOS_DOCENCIA, type CursoDocenciaSlug } from "@/lib/docencia";
 import type { RegimeCurso } from "@/lib/curriculo";
 import { listarPautaCadeira, type NotaEstudante, type ResultadoNota } from "@/lib/notas";
@@ -15,6 +15,7 @@ type LinhaPauta = {
   apelido: string;
   primeiroNome: string;
   regime: RegimeCurso;
+  turma: string | null;
   estudanteId: string | null;
   teste1: string;
   teste2: string;
@@ -73,29 +74,14 @@ export default function PautaCadeira({
 }) {
   const [linhas, setLinhas] = useState<LinhaPauta[] | null>(null);
   const [carregando, setCarregando] = useState(true);
+  // Nome do docente que aparece na pauta pública (escreve-o ele)
+  const [nomeDocente, setNomeDocente] = useState("");
+  const [turmaSel, setTurmaSel] = useState("");
+  const guardarNomeDocente = () => {
+    if (nomeDocente.trim()) void fetch("/api/docencia-notas", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ curso, cadeiraCodigo, regime, docenteNome: nomeDocente }) });
+  };
   // «Por aprovar» ou «Aprovada», conforme o Director Pedagógico
   const [estadoPauta, setEstadoPauta] = useState("");
-  // Assinatura do docente: aparece à esquerda, no fim da pauta (a imagem é reduzida a menos de 100 KB)
-  const [assinaturaDocente, setAssinaturaDocente] = useState<string | null>(null);
-  useEffect(() => {
-    fetch("/api/docencia-assinatura")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => setAssinaturaDocente(d?.imagem ?? null))
-      .catch(() => {});
-  }, []);
-  const carregarAssinaturaDocente = (e: ChangeEvent<HTMLInputElement>) => {
-    const ficheiro = e.target.files?.[0];
-    e.target.value = "";
-    if (!ficheiro) return;
-    const leitor = new FileReader();
-    leitor.onload = async () => {
-      const imagem = await reduzirImagem(String(leitor.result), ficheiro.type);
-      if (!imagem) return;
-      const res = await fetch("/api/docencia-assinatura", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ imagem }) });
-      if (res.ok) setAssinaturaDocente(imagem);
-    };
-    leitor.readAsDataURL(ficheiro);
-  };
   const [erroCarregar, setErroCarregar] = useState<string | null>(null);
 
   const debounceTimers = useRef<Record<string, NodeJS.Timeout>>({});
@@ -128,6 +114,7 @@ export default function PautaCadeira({
             apelido,
             primeiroNome,
             regime: aluno.regime,
+            turma: aluno.turma ?? null,
             estudanteId: existente?.estudanteId ?? null,
             teste1: existente?.teste1 !== null && existente?.teste1 !== undefined ? String(existente.teste1) : "",
             teste2: existente?.teste2 !== null && existente?.teste2 !== undefined ? String(existente.teste2) : "",
@@ -145,6 +132,7 @@ export default function PautaCadeira({
         );
 
         setLinhas(linhasIniciais);
+        setNomeDocente((notas ?? []).find((n) => n.docenteNome)?.docenteNome ?? "");
         const daTurma = linhasIniciais.flatMap((l) => porNumero.get(l.numeroEstudante) ?? []);
         setEstadoPauta(daTurma.length ? (daTurma.every((n) => n.publicado) ? "Aprovada" : "Por aprovar") : "");
       })
@@ -232,6 +220,7 @@ export default function PautaCadeira({
           exameNormal: linha.exame || null,
           mediaFinal: calc.mediaFinal,
           resultado: calc.resultado,
+          docenteNome: nomeDocente,
         }),
       });
       const json = await res.json().catch(() => ({}));
@@ -297,6 +286,11 @@ export default function PautaCadeira({
     );
   }
 
+  // Mais de uma turma: separadores com as turmas e a pauta de cada uma
+  const turmas = [...new Set((linhas ?? []).map((l) => l.turma).filter((t): t is string => Boolean(t)))].sort();
+  const turmaActiva = turmas.includes(turmaSel) ? turmaSel : turmas[0] ?? "";
+  const visiveis = turmas.length > 1 ? (linhas ?? []).filter((l) => l.turma === turmaActiva) : linhas ?? [];
+
   if (!linhas || linhas.length === 0) {
     return (
       <div className="p-8 text-center border border-navy-100 rounded bg-cream/40">
@@ -321,19 +315,36 @@ export default function PautaCadeira({
           ano={ano ?? undefined}
           semestre={semestre ?? undefined}
           regime={regime}
+          docenteEditavel={{ valor: nomeDocente, onChange: setNomeDocente, onGuardar: guardarNomeDocente }}
         />
       </div>
+      {turmas.length > 1 && (
+        <div className="flex border-b border-navy-100" role="tablist">
+          {turmas.map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={t === turmaActiva}
+              onClick={() => setTurmaSel(t)}
+              className={`px-5 py-2 text-xs font-bold ${t === turmaActiva ? "border-b-2 border-sky text-sky" : "text-navy-900/60 hover:text-navy-900"}`}
+            >
+              Turma {t}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="px-5 py-3 border-b border-navy-100 flex items-center gap-3">
         {estadoPauta && (
           <span className={`whitespace-nowrap text-xs font-bold ${estadoPauta === "Aprovada" ? "text-leaf" : "text-amber-600"}`}>{estadoPauta}</span>
         )}
         <span className="text-navy-900/50 font-sans font-normal text-xs ml-auto">
-          {linhas.length} estudante{linhas.length !== 1 ? "s" : ""}
+          {visiveis.length} estudante{visiveis.length !== 1 ? "s" : ""}
         </span>
         <BaixarPdf
           titulo={`Pauta · ${cadeiraNome} · ${tituloRegime}`}
           colunas={["#", "Nº Estudante", "Apelido", "Nome", "1º Teste", "2º Teste", "Trabalho", "Exame", "Média", "Resultado"]}
-          linhas={linhas.map((l, i) => {
+          linhas={visiveis.map((l, i) => {
             const calc = calcularResultadoPauta(l.teste1, l.teste2, l.trabalho, l.exame);
             return [i + 1, l.numeroEstudante, l.apelido, l.primeiroNome, l.teste1 || "-", l.teste2 || "-", l.trabalho || "-", l.exame || "-", calc.mediaFinal?.toFixed(1) ?? "-", calc.resultado];
           })}
@@ -358,7 +369,7 @@ export default function PautaCadeira({
             </tr>
           </thead>
           <tbody className="divide-y divide-navy-100 text-navy-900">
-            {linhas.map((l, idx) => {
+            {visiveis.map((l, idx) => {
               const calc = calcularResultadoPauta(l.teste1, l.teste2, l.trabalho, l.exame);
 
               return (
@@ -465,16 +476,7 @@ export default function PautaCadeira({
           </tbody>
         </table>
       </div>
-      <div className="px-5 py-4 text-center text-[11px] sm:w-1/2">
-        <p>Assinatura do Docente</p>
-        {assinaturaDocente && <img src={assinaturaDocente} alt="Assinatura do docente" className="mx-auto mt-2 h-36 w-56 object-contain" />}
-        <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-[11px] text-sky hover:underline">
-          <Upload size={14} />
-          {assinaturaDocente ? "Substituir assinatura" : "Carregar assinatura"}
-          <input type="file" accept="image/png,image/jpeg" className="hidden" onChange={carregarAssinaturaDocente} />
-        </label>
-        <div className="mx-auto mt-1 w-48 border-t border-black" />
-      </div>
+      <AssinaturaDocente nome={nomeDocente} />
     </div>
   );
 }

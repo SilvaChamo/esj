@@ -9,6 +9,7 @@ export default function PautaCabecalho({
   semestre,
   regime,
   docente,
+  docenteEditavel,
 }: {
   titulo: string;
   curso: string;
@@ -17,6 +18,8 @@ export default function PautaCabecalho({
   semestre?: number;
   regime: "diurno" | "pos-laboral";
   docente?: string | null;
+  /** Só nas pautas do docente: caixa onde ele escreve o nome que aparece na pauta pública */
+  docenteEditavel?: { valor: string; onChange: (v: string) => void; onGuardar: () => void };
 }) {
   return (
     <div className="text-black">
@@ -31,7 +34,19 @@ export default function PautaCabecalho({
         <div className="space-y-0.5 sm:order-1 order-2">
           <p><strong>CURSO:</strong> {curso.toUpperCase()}</p>
           {ano ? <p><strong>ANO LECTIVO:</strong> {ano}º ANO</p> : null}
-          {docente ? <p><strong>DOCENTE:</strong> <span className="underline">{docente}</span></p> : null}
+          {docenteEditavel ? (
+            <p className="flex items-center gap-1">
+              <strong>DOCENTE:</strong>
+              <input
+                value={docenteEditavel.valor}
+                onChange={(e) => docenteEditavel.onChange(e.target.value)}
+                onBlur={docenteEditavel.onGuardar}
+                placeholder="Escreva o seu nome"
+                maxLength={80}
+                className="w-56 max-w-full border-0 border-b border-black bg-transparent px-0 py-0 text-[11px] outline-none focus:border-sky"
+              />
+            </p>
+          ) : docente ? <p><strong>DOCENTE:</strong> <span className="underline">{docente}</span></p> : null}
         </div>
         <div className="text-center font-bold sm:order-2 order-1">
           {cadeira ? <>DISCIPLINA:<p className="mt-0.5 py-1 text-xs font-bold">{cadeira}</p></> : null}
