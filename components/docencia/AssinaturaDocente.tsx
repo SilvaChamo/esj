@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState, type ChangeEvent } from "react";
+import { Upload } from "lucide-react";
 import { reduzirImagem } from "@/lib/imagem-assinatura";
 
-/** Fim da pauta, à direita: assinatura do docente (imagem reduzida a menos de 100 KB) e botão «Assinar» */
+/** Fim da pauta, à direita, como o bloco do docente na pauta que o Director vê: imagem da assinatura (reduzida a menos de 100 KB), linha e nome; «Carregar assinatura» enquanto não há imagem, ícone para a substituir ao passar o rato */
 export default function AssinaturaDocente({ nome }: { nome?: string }) {
   const [imagem, setImagem] = useState<string | null>(null);
   useEffect(() => {
@@ -29,13 +30,27 @@ export default function AssinaturaDocente({ nome }: { nome?: string }) {
     <div className="flex justify-end px-5 py-4">
       <div className="w-fit text-center text-[11px]">
         <p>Assinatura do Docente</p>
-        {imagem && <img src={imagem} alt="Assinatura do docente" className="mx-auto mt-2 h-36 w-56 object-contain" />}
-        <div className={`mx-auto w-48 border-t border-black ${imagem ? "mt-1" : "mt-8"}`} />
-        {nome && <p className="mt-1">{nome}</p>}
-        <label className="mt-4 ml-auto flex h-9 w-fit cursor-pointer items-center whitespace-nowrap bg-navy-900 px-4 text-xs font-bold text-white">
-          Assinar
-          <input type="file" accept="image/png,image/jpeg" className="hidden" onChange={carregar} />
-        </label>
+        {imagem && (
+          <div className="group relative mx-auto mt-2 h-36 w-56">
+            <img src={imagem} alt="Assinatura do docente" className="h-full w-full object-contain" />
+            <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100 print:hidden">
+              <label title="Substituir assinatura" className="inline-flex h-7 w-7 cursor-pointer items-center justify-center border border-navy-100 bg-white text-sky hover:text-crimson">
+                <Upload size={14} />
+                <input type="file" accept="image/png,image/jpeg" className="hidden" onChange={carregar} />
+              </label>
+            </div>
+          </div>
+        )}
+        {!imagem && (
+          <div className="mt-2 print:hidden">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-[11px] text-sky hover:underline">
+              <Upload size={14} />
+              Carregar assinatura
+              <input type="file" accept="image/png,image/jpeg" className="hidden" onChange={carregar} />
+            </label>
+          </div>
+        )}
+        <div className={`mx-auto w-48 border-t border-black pt-1 ${imagem ? "mt-1" : "mt-6"}`}>{nome}</div>
       </div>
     </div>
   );

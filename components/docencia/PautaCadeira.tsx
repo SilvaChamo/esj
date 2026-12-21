@@ -353,9 +353,9 @@ export default function PautaCadeira({
 
       {/* Tabela com cabeçalho fixo – scroll feito pela página */}
       <div className="overflow-x-auto">
-        <table className="pauta-tabela w-full min-w-[960px] text-left text-xs border-collapse">
+        <table className="pauta-tabela w-full min-w-[960px] text-left text-[11px] border-collapse">
           <thead className="sticky top-0 z-20">
-            <tr className="bg-cream border-b-2 border-navy-100 text-navy-900/70 text-[11px] font-bold uppercase tracking-wider">
+            <tr className="bg-cream border-b-2 border-navy-100 text-navy-900/70 text-[10px] font-bold uppercase tracking-wider">
               <th className="p-2.5 text-center w-10 whitespace-nowrap">#</th>
               <th className="p-2.5 w-36 whitespace-nowrap">Nº Estudante</th>
               <th className="p-2.5 w-36 whitespace-nowrap">Apelido</th>
@@ -380,7 +380,7 @@ export default function PautaCadeira({
                   }`}
                 >
                   {/* Nº de ordem */}
-                  <td className="p-2 text-center font-mono text-navy-900/40 text-[11px] select-none">
+                  <td className="p-2 text-center font-mono text-navy-900/40 text-[13px] select-none">
                     {idx + 1}
                   </td>
                   {/* Nº de estudante */}
@@ -458,7 +458,7 @@ export default function PautaCadeira({
                   </td>
 
                   {/* Média Calculada */}
-                  <td className="p-2 text-center font-mono font-bold text-xs">
+                  <td className="p-2 text-center font-mono font-bold text-[11px]">
                     {calc.mediaFinal !== null ? (
                       <span className={calc.mediaFinal >= 10 ? "text-leaf font-bold" : "text-crimson font-bold"}>
                         {calc.mediaFinal.toFixed(1)}

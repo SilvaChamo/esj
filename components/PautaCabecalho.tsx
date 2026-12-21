@@ -10,6 +10,7 @@ export default function PautaCabecalho({
   regime,
   docente,
   docenteEditavel,
+  juriEditavel,
 }: {
   titulo: string;
   curso: string;
@@ -20,6 +21,8 @@ export default function PautaCabecalho({
   docente?: string | null;
   /** Só nas pautas do docente: caixa onde ele escreve o nome que aparece na pauta pública */
   docenteEditavel?: { valor: string; onChange: (v: string) => void; onGuardar: () => void };
+  /** Só na pauta de admissão do docente: caixa onde ele escreve o número do júri */
+  juriEditavel?: { valor: string; onChange: (v: string) => void; onGuardar: () => void };
 }) {
   return (
     <div className="text-black">
@@ -47,6 +50,19 @@ export default function PautaCabecalho({
               />
             </p>
           ) : docente ? <p><strong>DOCENTE:</strong> <span className="underline">{docente}</span></p> : null}
+          {juriEditavel && (
+            <p className="flex items-center gap-1">
+              <strong>Nº DE JÚRI:</strong>
+              <input
+                value={juriEditavel.valor}
+                onChange={(e) => juriEditavel.onChange(e.target.value)}
+                onBlur={juriEditavel.onGuardar}
+                placeholder="Escreva o número"
+                maxLength={20}
+                className="w-40 max-w-full border-0 border-b border-black bg-transparent px-0 py-0 text-[11px] outline-none focus:border-sky"
+              />
+            </p>
+          )}
         </div>
         <div className="text-center font-bold sm:order-2 order-1">
           {cadeira ? <>DISCIPLINA:<p className="mt-0.5 py-1 text-xs font-bold">{cadeira}</p></> : null}

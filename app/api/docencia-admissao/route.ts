@@ -6,11 +6,12 @@ import { createServerClient } from "@supabase/ssr";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase-env";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { eDocente, eSuperAdmin } from "@/lib/gestao-auth";
-import { ANO_LECTIVO } from "@/lib/admissao";
+import { ANO_LECTIVO, classificacao, mediaFinal } from "@/lib/admissao";
 
 export const dynamic = "force-dynamic";
 
 const CAMPOS = ["nota_portugues", "nota_historia"];
+const chaveJuri = (curso: string, regime: string) => `juri-admissao:${ANO_LECTIVO}:${curso}:${regime}`;
 const erro = (error: string, status: number) => NextResponse.json({ error }, { status });
 
 /** Pauta do exame de admissão para quem lança as notas: docentes e super-admin */
@@ -38,16 +39,25 @@ export async function GET(request: Request) {
   if (!acesso) return erro("Sem permissão", 403);
   const { admin, campos } = acesso;
   const { searchParams } = new URL(request.url);
+  const { data: j } = await admin.from("definicoes").select("valor").eq("chave", chaveJuri(searchParams.get("curso") || "", searchParams.get("regime") || "")).maybeSingle();
+  const juri = typeof j?.valor === "string" ? j.valor : "";
   const { data, error } = await admin
     .from("pauta_admissao")
-    .select(`id, apelido, nome, updated_at, ${campos.join(", ")}`)
+    .select("id, apelido, nome, updated_at, nota_portugues, nota_historia")
     .eq("ano_lectivo", ANO_LECTIVO)
     .eq("curso", searchParams.get("curso") || "")
     .eq("regime", searchParams.get("regime") || "")
     .order("apelido")
     .order("nome");
   if (error) return erro(error.message, 400);
-  return NextResponse.json({ linhas: data, campos });
+  // A média e o resultado vêm das duas notas; o docente só recebe a nota da disciplina que lecciona
+  const linhas = data.map((l: Record<string, any>) => {
+    const media = mediaFinal(Number(l.nota_portugues ?? 0), Number(l.nota_historia ?? 0));
+    const linha: Record<string, unknown> = { id: l.id, apelido: l.apelido, nome: l.nome, updated_at: l.updated_at, media, resultado: classificacao(media) };
+    for (const c of campos) linha[c] = l[c];
+    return linha;
+  });
+  return NextResponse.json({ linhas, campos, juri });
 }
 
 /** Só muda uma nota de uma linha que já existe: não cria linhas nem contas */
@@ -55,7 +65,12 @@ export async function POST(request: Request) {
   const acesso = await comoDocente();
   if (!acesso) return erro("Sem permissão", 403);
   const { admin, campos } = acesso;
-  const { id, campo, valor } = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  const { id, campo, valor, juri, curso, regime } = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  // Nº de júri da pauta (um por curso e regime)
+  if (typeof juri === "string") {
+    const { error } = await admin.from("definicoes").upsert({ chave: chaveJuri(String(curso || ""), String(regime || "")), valor: juri.trim().slice(0, 20), updated_at: new Date().toISOString() });
+    return error ? erro(error.message, 400) : NextResponse.json({ ok: true });
+  }
   if (!campos.includes(String(campo)) || typeof valor !== "number" || !(valor >= 0 && valor <= 20)) {
     return erro("Indique uma nota entre 0 e 20", 400);
   }
