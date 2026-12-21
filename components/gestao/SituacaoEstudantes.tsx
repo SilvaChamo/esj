@@ -13,6 +13,7 @@ import {
   isMissingTable,
 } from "@/lib/cms";
 import SchemaInstall from "@/components/gestao/SchemaInstall";
+import Select from "@/components/Select";
 
 const REGIMES = [
   { valor: "diurno", label: "Diurno" },
@@ -101,14 +102,14 @@ export default function SituacaoEstudantes({
         ].map((f) => (
           <label key={f.rotulo} className="block">
             <span className="block text-xs font-bold text-navy-900 mb-1">{f.rotulo}</span>
-            <select className="esj-field" value={f.valor} onChange={(e) => f.mudar(e.target.value)}>
+            <Select className="esj-field" value={f.valor} onChange={(e) => f.mudar(e.target.value)}>
               <option value="">{f.todos}</option>
               {f.opcoes.map((o) => (
                 <option key={o.valor} value={o.valor}>
                   {o.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         ))}
         {pesquisa === undefined && (

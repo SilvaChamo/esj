@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import GestaoDashboard from "@/components/gestao/GestaoDashboard";
 
 export const metadata = {
@@ -6,5 +7,6 @@ export const metadata = {
 };
 
 export default function GestaoPage() {
-  return <GestaoDashboard />;
+  // «Entrar como» deixa aqui a secção da conta, para o servidor já a desenhar (sem passar pelo painel inicial)
+  return <GestaoDashboard secaoInicial={cookies().get("esj-secao")?.value} />;
 }

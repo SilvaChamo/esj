@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import ImageSelector from "@/components/gestao/ImageSelector";
 import { paraHtmlEditor, sanitizarHtmlNoticia } from "@/lib/html-noticia";
+import Select from "@/components/Select";
 
 type Props = {
   value: string;
@@ -110,7 +111,7 @@ export default function NoticiaEditor({ value, onChange, placeholder }: Props) {
         <Sep />
         <label className="relative mx-0.5">
           <span className="sr-only">Tamanho da letra</span>
-          <select
+          <Select
             value={tamanho}
             onMouseDown={(e) => e.stopPropagation()}
             onChange={(e) => {
@@ -125,7 +126,7 @@ export default function NoticiaEditor({ value, onChange, placeholder }: Props) {
                 {t.label}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <Sep />
         <Tool label="Alinhar à esquerda" onClick={() => comando("justifyLeft")}>

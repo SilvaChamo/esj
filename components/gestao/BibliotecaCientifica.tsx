@@ -19,6 +19,7 @@ import {
   listBibliotecaCientifica,
   type BibliotecaCientificaRow,
 } from "@/lib/biblioteca-cientifica-cms";
+import Select from "@/components/Select";
 
 const TIPOS = TIPOS_PROJECTO.filter((t) => t.id !== "todos") as {
   id: TipoProjecto;
@@ -468,7 +469,7 @@ export default function BibliotecaCientificaGestao({
       )}
 
       {ler && (
-        <div className="fixed inset-0 z-[180] bg-black/50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
           <div className="w-full max-w-5xl h-[85vh] bg-white border border-navy-100 flex flex-col overflow-hidden">
             <ProjectoCientificoPainel
               projecto={rowParaProjecto(ler)}
@@ -479,7 +480,7 @@ export default function BibliotecaCientificaGestao({
       )}
 
       {abrir && (
-        <div className="fixed inset-0 z-[180] bg-black/50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
           <form
             onSubmit={(e) => void onSubmit(e)}
             className="w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white border border-navy-100 p-6 md:p-8"
@@ -503,7 +504,7 @@ export default function BibliotecaCientificaGestao({
 
               <div className="grid sm:grid-cols-2 gap-5">
                 <Campo label="CURSO">
-                  <select
+                  <Select
                     value={form.curso}
                     onChange={(e) =>
                       setForm((f) => ({
@@ -520,10 +521,10 @@ export default function BibliotecaCientificaGestao({
                         {c.titulo}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </Campo>
                 <Campo label="TIPO DE PROJECTO">
-                  <select
+                  <Select
                     value={form.tipo}
                     onChange={(e) =>
                       setForm((f) => ({ ...f, tipo: e.target.value as TipoProjecto }))
@@ -535,7 +536,7 @@ export default function BibliotecaCientificaGestao({
                         {t.label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </Campo>
               </div>
 

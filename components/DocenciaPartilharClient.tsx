@@ -18,6 +18,7 @@ import {
   type TipoMaterialDocencia,
 } from "@/lib/docencia";
 import SchemaInstall from "@/components/gestao/SchemaInstall";
+import Select from "@/components/Select";
 
 type Acesso = "a-verificar" | "negado" | "permitido";
 
@@ -146,7 +147,7 @@ export default function DocenciaPartilharClient() {
             <label className="block text-[11px] font-bold uppercase tracking-widest text-navy-900/40 mb-1.5">
               Curso
             </label>
-            <select
+            <Select
               value={curso}
               onChange={(e) => setCurso(e.target.value as CursoDocenciaSlug)}
               className="w-full border border-navy-100 px-3 h-11 text-sm outline-none focus:border-sky bg-white"
@@ -156,7 +157,7 @@ export default function DocenciaPartilharClient() {
                   {c.titulo}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-widest text-navy-900/40 mb-1.5">
@@ -179,7 +180,7 @@ export default function DocenciaPartilharClient() {
             <label className="block text-[11px] font-bold uppercase tracking-widest text-navy-900/40 mb-1.5">
               Tipo de material
             </label>
-            <select
+            <Select
               value={tipo}
               onChange={(e) => setTipo(e.target.value as TipoMaterialDocencia)}
               className="w-full border border-navy-100 px-3 h-11 text-sm outline-none focus:border-sky bg-white"
@@ -189,7 +190,7 @@ export default function DocenciaPartilharClient() {
                   {t.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-widest text-navy-900/40 mb-1.5">

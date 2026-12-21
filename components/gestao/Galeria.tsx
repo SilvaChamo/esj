@@ -32,6 +32,7 @@ import {
   type MediaFile,
 } from "@/lib/cms";
 import SchemaInstall from "@/components/gestao/SchemaInstall";
+import Select from "@/components/Select";
 
 // Galeria de multimédia do painel — porta directa da galeria do projecto
 // "basededadosagro" (por sua vez herdada de "entrecampos"): lista o próprio
@@ -437,7 +438,7 @@ export default function Galeria() {
                 <LayoutGrid className="w-5 h-5" />
               </button>
 
-              <select
+              <Select
                 className="h-8 text-[13px] border border-[#ccd0d4] bg-white px-2"
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value)}
@@ -448,7 +449,7 @@ export default function Galeria() {
                     {year}
                   </option>
                 ))}
-              </select>
+              </Select>
             </>
           )}
 

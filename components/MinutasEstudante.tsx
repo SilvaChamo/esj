@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { ANEXO_MAX, ANEXO_TIPOS, COMUNS, MINUTAS_ELECTRONICAS, minutaPorSlug, numeroPedido, type Campo, type EstadoMinuta } from "@/lib/minutas";
+import Select from "@/components/Select";
 
 export type PedidoMinuta = {
   id: number;
@@ -96,14 +97,14 @@ export default function MinutasEstudante({
         {c.tipo === "texto" ? (
           <textarea name={c.nome} rows={4} maxLength={2000} required defaultValue={valor} className="esj-field-area" />
         ) : c.tipo === "select" ? (
-          <select name={c.nome} required defaultValue={valor} className="esj-field">
+          <Select name={c.nome} required defaultValue={valor} className="esj-field">
             <option value="">Escolher</option>
             {c.opcoes?.map((o) => (
               <option key={o} value={o}>
                 {o}
               </option>
             ))}
-          </select>
+          </Select>
         ) : (
           <input name={c.nome} type={c.tipo ?? "text"} maxLength={200} required defaultValue={valor} className="esj-field" />
         )}

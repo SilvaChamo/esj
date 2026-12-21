@@ -6,7 +6,7 @@ import CalendarioPublico, { contarPalavras } from "@/components/CalendarioPublic
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { CSSProperties, FormEvent, KeyboardEvent, useEffect, useState } from "react";
+import { useLayoutEffect, CSSProperties, FormEvent, KeyboardEvent, useEffect, useState } from "react";
 import {
   AlertTriangle,
   Bell,
@@ -68,6 +68,7 @@ import {
   type Categoria,
 } from "@/lib/publicacao";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
+import Select from "@/components/Select";
 import { COURSES } from "@/lib/inscricao";
 import {
   ANO_INSCRICOES,
@@ -306,7 +307,14 @@ const NAV: NavEntry[] = [
   },
 ];
 
-const NAV_DIRECTOR: NavEntry[] = [DIRECCAO];
+const NAV_DIRECTOR: NavEntry[] = [
+  ...DIRECCAO.children,
+  { id: "calendario-datas", label: "Calendário Académico", icon: CalendarCheck },
+  { id: "docentes", label: "Docentes", icon: GraduationCap },
+  { id: "cadeiras", label: "Cadeiras", icon: BookPlus },
+  { id: "est-situacao", label: "Situação", icon: UserCheck },
+  { id: "est-estatistica", label: "Estatística", icon: BarChart3 },
+];
 
 function sectionLabel(section: Section): string {
   return folhas(NAV).find((leaf) => contem(leaf, section))?.label ?? "";
@@ -316,14 +324,14 @@ function groupOf(section: Section): NavGroup | undefined {
   return NAV.find((entry): entry is NavGroup => isNavGroup(entry) && entry.children.some((c) => contem(c, section)));
 }
 
-export default function GestaoDashboard({ ficha }: { ficha?: string }) {
+export default function GestaoDashboard({ ficha, secaoInicial }: { ficha?: string; secaoInicial?: string }) {
   const router = useRouter();
-  const [section, setSection] = useState<Section>(ficha ? "est-situacao" : "painel");
+  const [section, setSection] = useState<Section>(ficha ? "est-situacao" : secaoInicial === "dp" || secaoInicial === "direccao" ? "aprovacoes" : "painel");
   const [pautasTab, setPautasTab] = useState<"pautas" | "frequencia" | "candidatura">("pautas");
   // O Director Pedagógico só tem as pautas por aprovar
-  const [director, setDirector] = useState(false);
+  const [director, setDirector] = useState(secaoInicial === "dp");
   // Área da conta (direccao | secretaria); sem área, administrador com tudo
-  const [area, setArea] = useState<string | null>(null);
+  const [area, setArea] = useState<string | null>(secaoInicial === "dp" ? "direccao" : secaoInicial === "direccao" || secaoInicial === "secretaria" ? secaoInicial : null);
   // A Direcção só vê o menu da Direcção; a Secretaria vê tudo menos a Direcção
   const soDireccao = director || area === "direccao";
   const menu = soDireccao ? NAV_DIRECTOR : area === "secretaria" ? NAV.filter((e) => e !== DIRECCAO) : NAV;
@@ -409,7 +417,8 @@ export default function GestaoDashboard({ ficha }: { ficha?: string }) {
     setSection("estudantes");
   };
 
-  useEffect(() => {
+  // Antes de a página ser pintada, para não se ver o painel inicial antes da secção certa
+  useLayoutEffect(() => {
     // Só depois de a página se ter recarregado sozinha (código antigo): volta onde estava
     const seccao = sessionStorage.getItem("esj-seccao") as Section | null;
     const recarregada = Date.now() - Number(sessionStorage.getItem("esj-recarregou") || 0) < 30000;
@@ -614,7 +623,7 @@ export default function GestaoDashboard({ ficha }: { ficha?: string }) {
         </nav>
 
         <div
-          className={`border-t border-white/10 ${SIDEBAR_MUTED} flex items-center gap-2 ${
+          className={`${soDireccao ? "" : "border-t border-white/10"} ${SIDEBAR_MUTED} flex items-center gap-2 ${
             isCollapsed ? "justify-center px-2 py-4" : "px-5 py-4"
           }`}
         >
@@ -1090,7 +1099,7 @@ function Painel({ onGo, userEmail }: { onGo: (s: Section) => void; userEmail: st
           Olá, {userEmail || "utilizador"}. Este é o seu painel de gestão
         </p>
 
-        <div className="mt-6 pt-6 border-t border-navy-100 grid md:grid-cols-2 xl:grid-cols-[auto_1fr_1fr_1fr] gap-5">
+        <div className="mt-6 pt-6 border-t border-navy-100 grid md:grid-cols-2 xl:grid-cols-4 gap-4">
           <div>
             <p className="text-[10px] font-bold tracking-widest text-sky">INTRODUÇÃO</p>
             <p className="mt-2 text-xs text-navy-900/65">Veja todas as notícias ou</p>
@@ -1370,8 +1379,8 @@ function Edital({ onAction }: { onAction: (m: string) => void }) {
       )}
 
       {abrir && (
-        <div className="fixed inset-0 z-[180] bg-black/50 flex items-center justify-center p-4">
-          <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto bg-white border border-navy-100 p-8">
+        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+          <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto bg-white border border-navy-100 p-[15px]">
             <div className="flex items-center justify-between gap-4 mb-6">
               <h2 className="font-serif text-lg lg:text-xl font-bold text-navy-900">
                 {editar ? "Editar edital" : "Adicionar edital"}
@@ -1830,8 +1839,8 @@ function Videos({ onAction }: { onAction: (m: string) => void }) {
       )}
 
       {abrir && (
-        <div className="fixed inset-0 z-[180] bg-black/50 flex items-center justify-center p-4">
-          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white border border-navy-100 p-8">
+        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white border border-navy-100 p-[15px]">
             <div className="flex items-center justify-between gap-4 mb-6">
               <h2 className="font-serif text-lg lg:text-xl font-bold text-navy-900">
                 {editar ? "Editar vídeo" : "Adicionar vídeos"}
@@ -2302,7 +2311,7 @@ function Candidaturas() {
       <div className="gestao-list-header flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex flex-wrap items-center gap-3">
           Candidatura
-          <select
+          <Select
             value={anoSelecionado}
             onChange={(e) => {
               setAnoSelecionado(e.target.value);
@@ -2315,8 +2324,8 @@ function Candidaturas() {
                 {ano}
               </option>
             ))}
-          </select>
-          <select
+          </Select>
+          <Select
             value={cursoSelecionado}
             onChange={(e) => {
               setCursoSelecionado(e.target.value);
@@ -2330,7 +2339,7 @@ function Candidaturas() {
                 {curso.nome}
               </option>
             ))}
-          </select>
+          </Select>
           {falhasEmail.length > 0 && (
             <button
               type="button"
@@ -2479,8 +2488,8 @@ function Candidaturas() {
         falhou, para nunca se perder uma senha só porque a seguinte
         aprovação sobrescreveu o aviso de uma linha. */}
     {modalFalhasAberto && (
-      <div className="fixed inset-0 z-[180] bg-black/50 flex items-center justify-center p-4">
-        <div className="bg-white rounded-lg shadow-xl border border-navy-100 w-full max-w-2xl p-6 space-y-4 animate-scale-in">
+      <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+        <div className="bg-white border border-navy-100 w-full max-w-2xl p-[15px] space-y-4 animate-scale-in">
           <div className="flex items-center justify-between border-b border-navy-100 pb-3">
             <h3 className="font-serif font-bold text-navy-900 text-base flex items-center gap-2">
               <AlertTriangle size={16} className="text-crimson" /> Falhas de envio ({falhasEmail.length})
@@ -2950,7 +2959,7 @@ function Anuncios({
         )}
         <label className="block">
           <span className="block text-sm font-bold text-navy-900 mb-1.5">Destinatários</span>
-          <select
+          <Select
             name="destinatarios"
             className="esj-field"
             value={destinatarios}
@@ -2963,7 +2972,7 @@ function Anuncios({
             <option>Licenciatura em Relações Públicas</option>
             <option>Licenciatura em Biblioteconomia e Documentação</option>
             <option>Subscritores</option>
-          </select>
+          </Select>
           <span className="mt-1.5 block text-xs text-navy-900/55">
             {numeros.length} telemóvel(eis) neste grupo
           </span>

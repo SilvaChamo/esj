@@ -51,6 +51,7 @@ import PautaAdmissaoDocente from "@/components/docencia/PautaAdmissaoDocente";
 import { listarPautaCadeira, type NotaEstudante, type ResultadoNota } from "@/lib/notas";
 import SchemaInstall from "@/components/gestao/SchemaInstall";
 import LeitorDocumento from "@/components/LeitorDocumento";
+import Select from "@/components/Select";
 
 type Section = "materiais" | "partilhar" | "gerir" | "cadeiras" | "notas";
 type Acesso = "a-verificar" | "negado" | "permitido" | "erro";
@@ -525,44 +526,24 @@ export default function DocenciaDashboard({
 
         {/* Navegação principal */}
         <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
-          {/* MENU PAI: Materiais Académicos com Submenus de Cursos */}
-          <div>
+          {cursosPermitidos.map((c) => (
             <button
+              key={c.slug}
               type="button"
-              onClick={() => setMenuMateriaisAberto((v) => !v)}
-              className="w-full flex items-center justify-between px-3 py-3 text-sm font-semibold rounded-lg text-white/80 hover:bg-white/5 hover:text-white transition-colors"
+              onClick={() => {
+                setCurso(c.slug);
+                setSection("materiais");
+                setIsMobileMenuOpen(false);
+              }}
+              className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${curso === c.slug && section === "materiais"
+                  ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
+                  : "text-white/70 hover:bg-white/5 hover:text-white"
+                }`}
             >
-              <div className="flex items-center gap-3">
-                <BookOpen size={20} className="shrink-0 text-sky" />
-                {!isSidebarCollapsed && <span>Materiais Académicos</span>}
-              </div>
-              {!isSidebarCollapsed &&
-                (menuMateriaisAberto ? <ChevronDown size={16} /> : <ChevronRight size={16} />)}
+              <BookOpen size={20} className="shrink-0" />
+              {!isSidebarCollapsed && <span>{c.titulo}</span>}
             </button>
-
-            {menuMateriaisAberto && !isSidebarCollapsed && (
-              <div className="ml-4 pl-3 border-l border-white/15 space-y-1 mt-1">
-                {cursosPermitidos.map((c) => (
-                  <button
-                    key={c.slug}
-                    type="button"
-                    onClick={() => {
-                      setCurso(c.slug);
-                      setSection("materiais");
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className={`w-full text-left py-2 px-3 text-xs font-semibold rounded transition-colors ${
-                      curso === c.slug && section === "materiais"
-                        ? "bg-sky/20 text-sky-300 font-bold"
-                        : "text-white/60 hover:text-white"
-                    }`}
-                  >
-                    {c.titulo}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          ))}
 
           <button
             type="button"
@@ -579,84 +560,69 @@ export default function DocenciaDashboard({
             {!isSidebarCollapsed && <span>Minhas Cadeiras</span>}
           </button>
 
-          <div>
-            <button
-              type="button"
-              onClick={() => setMenuNotasAberto((v) => !v)}
-              className={`w-full flex items-center justify-between px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "notas"
-                  ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
-                  : "text-white/70 hover:bg-white/5 hover:text-white"
-                }`}
-            >
-              <div className="flex items-center gap-3">
-                <ClipboardList size={20} className="shrink-0" />
-                {!isSidebarCollapsed && <span>Lançar Notas</span>}
-              </div>
-              {!isSidebarCollapsed &&
-                (menuNotasAberto ? <ChevronDown size={16} /> : <ChevronRight size={16} />)}
-            </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTipoPautaSel("admissao");
+              setSection("notas");
+              setIsMobileMenuOpen(false);
+            }}
+            className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "notas" && tipoPautaSel === "admissao"
+                ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
+                : "text-white/70 hover:bg-white/5 hover:text-white"
+              }`}
+          >
+            <ClipboardList size={20} className="shrink-0" />
+            {!isSidebarCollapsed && <span>Pauta de Admissão</span>}
+          </button>
 
-            {menuNotasAberto && !isSidebarCollapsed && (
-              <div className="ml-4 pl-3 border-l border-white/15 space-y-1 mt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTipoPautaSel("admissao");
-                    setSection("notas");
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`w-full text-left px-3 py-2 text-xs font-semibold rounded transition-colors ${section === "notas" && tipoPautaSel === "admissao"
-                      ? "bg-sky/20 text-sky-300"
-                      : "text-white/60 hover:bg-white/5 hover:text-white"
-                    }`}
-                >
-                  Pauta de Admissão
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTipoPautaSel("frequencia");
-                    setSection("notas");
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`w-full text-left px-3 py-2 text-xs font-semibold rounded transition-colors ${section === "notas" && tipoPautaSel === "frequencia"
-                      ? "bg-sky/20 text-sky-300"
-                      : "text-white/60 hover:bg-white/5 hover:text-white"
-                    }`}
-                >
-                  Pauta de Frequência
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTipoPautaSel("semestral");
-                    setSection("notas");
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`w-full text-left px-3 py-2 text-xs font-semibold rounded transition-colors ${section === "notas" && tipoPautaSel === "semestral"
-                      ? "bg-sky/20 text-sky-300"
-                      : "text-white/60 hover:bg-white/5 hover:text-white"
-                    }`}
-                >
-                  Pauta Semestral
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTipoPautaSel("exame_final");
-                    setSection("notas");
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`w-full text-left px-3 py-2 text-xs font-semibold rounded transition-colors ${section === "notas" && tipoPautaSel === "exame_final"
-                      ? "bg-sky/20 text-sky-300"
-                      : "text-white/60 hover:bg-white/5 hover:text-white"
-                    }`}
-                >
-                  Pauta de Exame Final
-                </button>
-              </div>
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setTipoPautaSel("frequencia");
+              setSection("notas");
+              setIsMobileMenuOpen(false);
+            }}
+            className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "notas" && tipoPautaSel === "frequencia"
+                ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
+                : "text-white/70 hover:bg-white/5 hover:text-white"
+              }`}
+          >
+            <ClipboardList size={20} className="shrink-0" />
+            {!isSidebarCollapsed && <span>Pauta de Frequência</span>}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setTipoPautaSel("semestral");
+              setSection("notas");
+              setIsMobileMenuOpen(false);
+            }}
+            className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "notas" && tipoPautaSel === "semestral"
+                ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
+                : "text-white/70 hover:bg-white/5 hover:text-white"
+              }`}
+          >
+            <ClipboardList size={20} className="shrink-0" />
+            {!isSidebarCollapsed && <span>Pauta Semestral</span>}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setTipoPautaSel("exame_final");
+              setSection("notas");
+              setIsMobileMenuOpen(false);
+            }}
+            className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "notas" && tipoPautaSel === "exame_final"
+                ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
+                : "text-white/70 hover:bg-white/5 hover:text-white"
+              }`}
+          >
+            <ClipboardList size={20} className="shrink-0" />
+            {!isSidebarCollapsed && <span>Pauta de Exame Final</span>}
+          </button>
 
           <button
             type="button"
@@ -690,7 +656,7 @@ export default function DocenciaDashboard({
         </nav>
 
         {/* Rodapé da Sidebar (Utilizador com botão de expandir / colapsar) */}
-        <div className="p-4 border-t border-white/10 bg-black/20 flex items-center justify-between gap-3">
+        <div className="p-4 bg-black/20 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="h-9 w-9 rounded-full bg-sky flex items-center justify-center text-navy-900 font-bold text-xs shrink-0">
               {autor ? autor[0].toUpperCase() : "D"}
@@ -1009,7 +975,7 @@ export default function DocenciaDashboard({
                       <label className="block text-xs font-bold text-navy-900 mb-1.5">
                         Cadeira *
                       </label>
-                      <select
+                      <Select
                         value={cadeiraNotaSel}
                         onChange={(e) => setCadeiraNotaSel(e.target.value)}
                         className="w-full p-3 bg-white border border-navy-100 rounded text-sm text-navy-900 focus:outline-none focus:border-sky"
@@ -1020,20 +986,20 @@ export default function DocenciaDashboard({
                             {c.cadeiraNome} ({c.cadeiraCodigo}) — {CURSOS_DOCENCIA.find((cur) => cur.slug === c.curso)?.titulo}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-navy-900 mb-1.5">
                         Regime
                       </label>
-                      <select
+                      <Select
                         value={regimeNotaSel}
                         onChange={(e) => setRegimeNotaSel(e.target.value as "diurno" | "pos-laboral")}
                         className="w-full p-3 bg-white border border-navy-100 rounded text-sm text-navy-900 focus:outline-none focus:border-sky"
                       >
-                        <option value="diurno">Laboral (Diurno)</option>
+                        <option value="diurno">Laboral</option>
                         <option value="pos-laboral">Pós-Laboral</option>
-                      </select>
+                      </Select>
                     </div>
                   </div>
                 </div>
@@ -1072,7 +1038,7 @@ export default function DocenciaDashboard({
                     <label className="block text-xs font-bold text-navy-900 mb-1.5">
                       Curso *
                     </label>
-                    <select
+                    <Select
                       value={curso}
                       onChange={(e) => {
                         setCurso(e.target.value as CursoDocenciaSlug);
@@ -1085,14 +1051,14 @@ export default function DocenciaDashboard({
                           {c.titulo}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
 
                   <div>
                     <label className="block text-xs font-bold text-navy-900 mb-1.5">
                       Tipo de Material *
                     </label>
-                    <select
+                    <Select
                       value={tipoForm}
                       onChange={(e) => setTipoForm(e.target.value as TipoMaterialDocencia)}
                       className="w-full p-3 bg-white border border-navy-100 rounded text-sm text-navy-900 focus:outline-none focus:border-sky"
@@ -1102,7 +1068,7 @@ export default function DocenciaDashboard({
                           {t.label}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                 </div>
 
@@ -1111,7 +1077,7 @@ export default function DocenciaDashboard({
                     Nome da Cadeira / Cursso *
                   </label>
                   {minhasCadeirasDoCurso.length > 0 ? (
-                    <select
+                    <Select
                       required
                       value={cadeiraForm}
                       onChange={(e) => setCadeiraForm(e.target.value)}
@@ -1123,7 +1089,7 @@ export default function DocenciaDashboard({
                           {c.cadeiraNome} ({c.cadeiraCodigo})
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   ) : (
                     <input
                       type="text"
@@ -1323,8 +1289,8 @@ export default function DocenciaDashboard({
 
         {/* Modal de Edição de Plano Analítico */}
         {modalPlanoAberto && cadeiraEditando && (
-          <div className="fixed inset-0 z-[190] bg-black/50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-lg shadow-xl border border-navy-100 w-full max-w-2xl p-6 space-y-4">
+          <div className="fixed inset-0 z-[190] flex items-center justify-center p-4">
+            <div className="bg-white border border-navy-100 w-full max-w-2xl p-[15px] space-y-4">
               <div className="flex items-center justify-between border-b border-navy-100 pb-3">
                 <h3 className="font-serif font-bold text-navy-900 text-base flex items-center gap-2">
                   <Pencil size={18} className="text-sky" />

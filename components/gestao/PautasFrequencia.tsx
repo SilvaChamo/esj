@@ -5,6 +5,7 @@ import { listarTodasAsPautas, type PautaResumo } from "@/lib/notas";
 import { listarCadeirasExtras, listarCadeirasOverrides, montarCatalogo, type GrupoCadeiras } from "@/lib/docencia-cadeiras";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
 import { CURSOS_POR_NIVEL, NIVEIS } from "@/lib/admissao";
+import Select from "@/components/Select";
 
 /** Todas as cadeiras e as notas de frequência já lançadas; quem preenche é o docente, no painel dele. */
 export default function PautasFrequencia() {
@@ -43,39 +44,39 @@ export default function PautasFrequencia() {
   return (
     <div className="space-y-6">
       <div className="grid sm:grid-cols-3 xl:grid-cols-5 gap-3">
-        <select value={nivel} onChange={(e) => { setNivel(e.target.value); setCurso(""); }} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+        <Select value={nivel} onChange={(e) => { setNivel(e.target.value); setCurso(""); }} className="border border-navy-100 bg-white px-3 py-2 text-sm">
           <option value="">Todos os níveis</option>
           {NIVEIS.map((n) => (
             <option key={n} value={n}>
               {n}
             </option>
           ))}
-        </select>
-        <select value={curso} onChange={(e) => setCurso(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+        </Select>
+        <Select value={curso} onChange={(e) => setCurso(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
           <option value="">Todos os cursos</option>
           {(nivel === "Pós-Graduação" ? CURSOS_POR_NIVEL[nivel] : CURSOS_DOCENCIA).map((c) => (
             <option key={c.slug} value={c.slug}>
               {c.titulo}
             </option>
           ))}
-        </select>
-        <select value={regime} onChange={(e) => setRegime(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
-          <option value="diurno">Diurno</option>
+        </Select>
+        <Select value={regime} onChange={(e) => setRegime(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+          <option value="diurno">Laboral</option>
           <option value="pos-laboral">Pós-laboral</option>
-        </select>
-        <select value={ano} onChange={(e) => setAno(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+        </Select>
+        <Select value={ano} onChange={(e) => setAno(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
           <option value="">Todos os anos</option>
           {[1, 2, 3, 4].map((n) => (
             <option key={n} value={n}>
               {n}º ano
             </option>
           ))}
-        </select>
-        <select value={semestre} onChange={(e) => setSemestre(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+        </Select>
+        <Select value={semestre} onChange={(e) => setSemestre(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
           <option value="">Todos os semestres</option>
           <option value="1">1º semestre</option>
           <option value="2">2º semestre</option>
-        </select>
+        </Select>
       </div>
 
       {!linhas ? (

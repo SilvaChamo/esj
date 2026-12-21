@@ -2,6 +2,7 @@
 
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import { Plus, X } from "lucide-react";
+import Select from "@/components/Select";
 
 type Documento = {
   id: number;
@@ -147,8 +148,8 @@ export default function DocumentosDireccao({ tipo, onAction }: { tipo: Documento
       )}
 
       {(rascunho || aVer) && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 p-2 sm:p-4">
-          <div className="flex max-h-[92vh] w-full max-w-3xl flex-col bg-white" role="dialog" aria-modal="true" aria-label="Documento">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-2 sm:p-4">
+          <div className="flex max-h-[92vh] w-full max-w-3xl flex-col bg-white border border-navy-100" role="dialog" aria-modal="true" aria-label="Documento">
             <div className="flex items-center justify-between gap-3 border-b border-navy-100 px-4 py-2">
               <h2 className="font-serif text-base font-bold text-navy-900">{aVer ? TIPOS[tipo] : `${rascunho?.id ? "Editar" : "Novo"} ${nome}`}</h2>
               <button type="button" onClick={() => (setRascunho(null), setAVer(null))} aria-label="Fechar" className="flex h-9 w-9 items-center justify-center border border-navy-100 text-navy-900">
@@ -191,10 +192,10 @@ export default function DocumentosDireccao({ tipo, onAction }: { tipo: Documento
                       Guardar
                     </button>
                     {dp && temAssinatura && (
-                      <select aria-label="Assinatura" className="esj-field !w-60" value={comImagem ? "imagem" : ""} onChange={(e) => setComImagem(e.target.value === "imagem")}>
+                      <Select aria-label="Assinatura" className="esj-field !w-60" value={comImagem ? "imagem" : ""} onChange={(e) => setComImagem(e.target.value === "imagem")}>
                         <option value="">Assinatura electrónica</option>
                         <option value="imagem">Com imagem da assinatura</option>
-                      </select>
+                      </Select>
                     )}
                     {dp && (
                       <button type="button" disabled={busy || !rascunho.titulo.trim() || !rascunho.texto.trim()} onClick={assinar} className={`${botao} bg-navy-900 text-white`}>

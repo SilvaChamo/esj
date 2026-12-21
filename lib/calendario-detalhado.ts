@@ -94,10 +94,10 @@ export const CALENDARIO_2026_DEFAULT: CalendarioAcademicoAnual = {
       categoria: "academico",
       dataInicio: "2026-03-02",
       dataRepresentativa: "2 de Março de 2026",
-      descricao: "Início das aulas para os regimes Diurno e Pós-Laboral",
+      descricao: "Início das aulas para os regimes Laboral e Pós-Laboral",
       destaque: true,
       consideracaoEsj:
-        "Arrancam as aulas do 1º Semestre para os regimes Diurno e Pós-Laboral, segundo o horário definido por curso e ano",
+        "Arrancam as aulas do 1º Semestre para os regimes Laboral e Pós-Laboral, segundo o horário definido por curso e ano",
       imagemFundo: "/esj-2026.webp",
     },
     {

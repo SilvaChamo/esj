@@ -61,9 +61,11 @@ import {
 import { obterMinhaTurma, pedirLigacaoDaConta, type EstadoLigacao } from "@/lib/turma";
 import { slugify } from "@/lib/cms";
 import { separarNome } from "@/lib/admissao";
+import { prazoPassou } from "@/lib/prazo-propinas";
 import { getPerfilActual, savePerfilActual, clearPerfilActual, type PerfilUtilizador } from "@/lib/auth-perfil";
 import { getSituacaoEstudante } from "@/lib/cms";
 import LeitorDocumento from "@/components/LeitorDocumento";
+import Select from "@/components/Select";
 
 type Section =
   | "conta"
@@ -508,8 +510,9 @@ export default function EstudanteDashboard({
     [cadeirasCurriculo, cadeiraPautaCodigo]
   );
 
-  // Pós-laboral com mensalidades por regularizar (situação marcada pela secretaria).
-  const bloqueioDivida = regime === "pos-laboral" && perfil?.regularizado === false;
+  // Pós-laboral com mensalidades por regularizar; no laboral, só depois do dia 15 (fim do prazo de pagamento)
+  const numeroProprio = perfil?.numeroEstudante;
+  const bloqueioDivida = prazoPassou(regime) && perfil?.regularizado === false;
 
   useEffect(() => {
     if (!cadeiraPautaInfo || bloqueioDivida) {
@@ -524,10 +527,15 @@ export default function EstudanteDashboard({
       body: JSON.stringify({ curso, regime, frequencia: true }),
     })
       .then(async (res) => (res.ok ? ((await res.json()).linhas as NotaEstudante[]) : []))
-      .then((linhas) => setPautaCadeiraAtual(linhas.filter((l) => l.cadeiraCodigo === cadeiraPautaInfo.codigo)))
+      // No painel o estudante só vê as suas notas; a pauta geral está só nas pautas finais
+      .then((linhas) =>
+        setPautaCadeiraAtual(
+          linhas.filter((l) => l.cadeiraCodigo === cadeiraPautaInfo.codigo && l.numeroEstudante.toUpperCase() === (numeroProprio || "").toUpperCase())
+        )
+      )
       .catch(() => setPautaCadeiraAtual([]))
       .finally(() => setCarregandoPauta(false));
-  }, [curso, regime, cadeiraPautaInfo, bloqueioDivida]);
+  }, [curso, regime, cadeiraPautaInfo, bloqueioDivida, numeroProprio]);
 
   const materiaisFiltrados = useMemo(() => {
     let lista = (materiais ?? []).filter((m) => m.curso === curso);
@@ -691,91 +699,55 @@ export default function EstudanteDashboard({
             {!isSidebarCollapsed && <span>Pautas Eletrónicas</span>}
           </button>
 
-          {/* MENU PAI: Documentos com Submenus Minutas e Requerimentos */}
-          <div>
-            <button
-              type="button"
-              onClick={() => setMenuDocumentosAberto((v) => !v)}
-              className="w-full flex items-center justify-between px-3 py-3 text-sm font-semibold rounded-lg text-white/80 hover:bg-white/5 hover:text-white transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                <FileText size={20} className="shrink-0" />
-                {!isSidebarCollapsed && <span>Documentos</span>}
-              </div>
-              {!isSidebarCollapsed &&
-                (menuDocumentosAberto ? <ChevronDown size={16} /> : <ChevronRight size={16} />)}
-            </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSection("doc-minutas");
+              setIsMobileMenuOpen(false);
+            }}
+            className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "doc-minutas"
+              ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
+              : "text-white/70 hover:bg-white/5 hover:text-white"
+              }`}
+          >
+            <FileText size={20} className="shrink-0" />
+            {!isSidebarCollapsed && <span>Minutas</span>}
+          </button>
 
-            {menuDocumentosAberto && !isSidebarCollapsed && (
-              <div className="ml-4 pl-3 border-l border-white/15 space-y-1 mt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSection("doc-minutas");
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`w-full text-left py-2 px-3 text-xs font-semibold rounded transition-colors ${section === "doc-minutas"
-                    ? "bg-sky/20 text-sky-300 font-bold"
-                    : "text-white/60 hover:text-white"
-                    }`}
-                >
-                  Minutas
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSection("doc-requerimentos");
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`w-full text-left py-2 px-3 text-xs font-semibold rounded transition-colors ${section === "doc-requerimentos"
-                    ? "bg-sky/20 text-sky-300 font-bold"
-                    : "text-white/60 hover:text-white"
-                    }`}
-                >
-                  Requerimentos
-                </button>
-              </div>
-            )}
-          </div>
-                  {/* MENU PAI: MINHA CONTA */}
-          <div>
-            <button
-              type="button"
-              onClick={() => setMenuContaAberto((v) => !v)}
-              className="w-full flex items-center justify-between px-3 py-3 text-sm font-semibold rounded-lg text-white/80 hover:bg-white/5 hover:text-white transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                <User size={20} className="shrink-0 text-sky-300" />
-                {!isSidebarCollapsed && <span>Minha Conta</span>}
-              </div>
-              {!isSidebarCollapsed &&
-                (menuContaAberto ? <ChevronDown size={16} /> : <ChevronRight size={16} />)}
-            </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSection("doc-requerimentos");
+              setIsMobileMenuOpen(false);
+            }}
+            className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "doc-requerimentos"
+              ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
+              : "text-white/70 hover:bg-white/5 hover:text-white"
+              }`}
+          >
+            <FileText size={20} className="shrink-0" />
+            {!isSidebarCollapsed && <span>Requerimentos</span>}
+          </button>
 
-            {menuContaAberto && !isSidebarCollapsed && (
-              <div className="ml-4 pl-3 border-l border-white/15 space-y-1 mt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSection("configuracoes");
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`w-full text-left py-2 px-3 text-xs font-semibold rounded transition-colors flex items-center gap-2 ${section === "configuracoes"
-                    ? "bg-sky/20 text-sky-300 font-bold"
-                    : "text-white/60 hover:text-white"
-                    }`}
-                >
-                  <Settings size={14} className="shrink-0" />
-                  <span>Configurações</span>
-                </button>
-              </div>
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setSection("configuracoes");
+              setIsMobileMenuOpen(false);
+            }}
+            className={`w-full flex items-center gap-3 px-3 py-3 text-sm font-semibold rounded-lg transition-colors text-left ${section === "configuracoes"
+              ? "bg-sky/15 text-sky-300 border-l-4 border-sky-300"
+              : "text-white/70 hover:bg-white/5 hover:text-white"
+              }`}
+          >
+            <Settings size={20} className="shrink-0" />
+            {!isSidebarCollapsed && <span>Configurações</span>}
+          </button>
 
         </nav>
 
         {/* Rodapé da Sidebar (Conta do Estudante com Botão de Expandir / Colapsar) */}
-        <div className="p-4 border-t border-white/10 bg-black/20 flex items-center justify-between gap-3">
+        <div className="p-4 bg-black/20 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="h-9 w-9 rounded-full bg-leaf flex items-center justify-center text-white font-bold text-xs shrink-0 overflow-hidden">
               {perfil?.avatar_url ? (
@@ -998,7 +970,7 @@ export default function EstudanteDashboard({
                     <span className="text-xs font-bold text-navy-900 flex items-center gap-1">
                       Semestre <span className="text-sky font-bold">→</span>
                     </span>
-                    <select
+                    <Select
                       value={semestreSelecionado}
                       onChange={(e) => setSemestreSelecionado(Number(e.target.value))}
                       className="bg-cream/70 border border-navy-100 text-navy-900 text-xs font-bold py-1 px-2 rounded focus:outline-none focus:border-sky cursor-pointer"
@@ -1006,7 +978,7 @@ export default function EstudanteDashboard({
                       <option value={0}>Todos os Semestres</option>
                       <option value={1}>1º Semestre</option>
                       <option value={2}>2º Semestre</option>
-                    </select>
+                    </Select>
                   </div>
 
                   {/* Seletor de Ano (DEPOIS) */}
@@ -1647,7 +1619,7 @@ export default function EstudanteDashboard({
                 />
               </div>
 
-              <select
+              <Select
                 value={cadeiraFiltro}
                 onChange={(e) => setCadeiraFiltro(e.target.value)}
                 aria-label="Cadeira"
@@ -1662,7 +1634,7 @@ export default function EstudanteDashboard({
                       {c.nome}
                     </option>
                   ))}
-              </select>
+              </Select>
 
               <div className="flex items-center gap-1 bg-white p-1 border border-navy-100 rounded">
                 <button
@@ -1822,7 +1794,7 @@ export default function EstudanteDashboard({
                     className={`px-3 py-1.5 text-xs font-bold rounded transition-colors ${regime === "diurno" ? "bg-navy-900 text-white" : "text-navy-900/60"
                       }`}
                   >
-                    Diurno
+                    Laboral
                   </button>
                   <button
                     type="button"
@@ -1899,7 +1871,7 @@ export default function EstudanteDashboard({
                   </p>
                 </div>
 
-                <select
+                <Select
                   value={cadeiraPautaCodigo}
                   onChange={(e) => setCadeiraPautaCodigo(e.target.value)}
                   className="bg-white border border-navy-100 text-navy-900 text-xs font-bold py-2.5 px-3 rounded focus:outline-none focus:border-sky cursor-pointer min-w-[220px]"
@@ -1909,7 +1881,7 @@ export default function EstudanteDashboard({
                       {c.nome} ({c.codigo})
                     </option>
                   ))}
-                </select>
+                </Select>
 
                 {cadeiraPautaInfo && (
                   <button
@@ -1958,7 +1930,7 @@ export default function EstudanteDashboard({
                 <div className="p-8 text-center border border-crimson/40 rounded bg-crimson/5">
                   <p className="text-sm font-bold text-crimson">Não pode ver a pauta</p>
                   <p className="text-xs text-navy-900/70 mt-1">
-                    Tem mensalidades do curso pós-laboral por pagar. Regularize a situação na Secretaria Académica para voltar a ver a pauta
+                    Tem propinas por pagar. Regularize a situação na Secretaria Académica para voltar a ver a pauta
                   </p>
                 </div>
               ) : !pautaCadeiraAtual || pautaCadeiraAtual.length === 0 ? (

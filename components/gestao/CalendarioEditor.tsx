@@ -11,6 +11,7 @@ import {
   type CategoriaEventoCalendario,
   type EventoCalendarioDetalhado,
 } from "@/lib/calendario-detalhado";
+import Select from "@/components/Select";
 
 export default function CalendarioEditor() {
   const [data, setData] = useState<CalendarioAcademicoAnual>(() => readCalendarioDetalhado());
@@ -120,7 +121,7 @@ export default function CalendarioEditor() {
 
             <div>
               <label className="block text-xs font-bold text-navy-900 mb-1">Categoria *</label>
-              <select
+              <Select
                 value={categoria}
                 onChange={(e) => setCategoria(e.target.value as CategoriaEventoCalendario)}
                 className="w-full p-2.5 bg-white border border-navy-100 rounded text-sm text-navy-900 focus:border-sky focus:outline-none"
@@ -131,7 +132,7 @@ export default function CalendarioEditor() {
                 <option value="ferias">Férias Académicas</option>
                 <option value="inscricao">Inscrições & Matrículas</option>
                 <option value="academico">Actividade Académica</option>
-              </select>
+              </Select>
             </div>
           </div>
 

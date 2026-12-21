@@ -5,6 +5,7 @@ import { createServerClient } from "@supabase/ssr";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase-env";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { eSuperAdmin } from "@/lib/gestao-auth";
+import { limparImagens } from "@/lib/assinaturas";
 
 export const dynamic = "force-dynamic";
 
@@ -91,9 +92,10 @@ export async function POST(request: Request) {
 
   if (acao === "assinatura") {
     const imagem = String(body?.imagem || "");
-    if (imagem.length > 400_000 || !IMAGEM.test(imagem)) return falha("Escolha uma imagem PNG ou JPEG até 300 KB");
+    if (imagem.length > 140_000 || !IMAGEM.test(imagem)) return falha("Escolha uma imagem PNG ou JPEG");
     const { error } = await admin.from("assinaturas").upsert({ user_id: user.id, imagem });
     if (error) return falha(error.message);
+    limparImagens();
     return NextResponse.json({ ok: true });
   }
 

@@ -6,7 +6,7 @@ import { CURSOS_DOCENCIA } from "@/lib/docencia";
 import PautasSidebar, { useFiltroPautas } from "@/components/PautasSidebar";
 
 const REGIME_LABEL: Record<string, string> = {
-  diurno: "Diurno (laboral)",
+  diurno: "Laboral",
   "pos-laboral": "Pós-laboral",
 };
 

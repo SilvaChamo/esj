@@ -12,6 +12,7 @@ import { savePerfilActual, type PerfilUtilizador } from "@/lib/auth-perfil";
 import { CURSOS_DOCENCIA, type CursoDocenciaSlug } from "@/lib/docencia";
 import type { RegimeCurso } from "@/lib/curriculo";
 import { pedirLigacaoDaConta, pedirLigacaoTurma } from "@/lib/turma";
+import Select from "@/components/Select";
 
 const floatingLabelClass =
   "absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-navy-900/55 transition-all duration-150 pointer-events-none" +
@@ -471,7 +472,7 @@ export default function EntrarPage() {
                     <label className="block text-xs font-bold text-navy-900 mb-1">
                       Curso que Frequenta *
                     </label>
-                    <select
+                    <Select
                       value={cursoRegisto}
                       onChange={(e) => setCursoRegisto(e.target.value as CursoDocenciaSlug)}
                       className="w-full p-3 bg-white border border-navy-100 rounded text-sm text-navy-900 focus:outline-none focus:border-sky"
@@ -481,7 +482,7 @@ export default function EntrarPage() {
                           {c.titulo}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
 
                   <div>
@@ -495,7 +496,7 @@ export default function EntrarPage() {
                           onChange={() => setRegimeRegisto("diurno")}
                           className="accent-leaf"
                         />
-                        Diurno
+                        Laboral
                       </label>
                       <label className="flex items-center gap-2 text-xs font-bold text-navy-900">
                         <input
@@ -512,7 +513,7 @@ export default function EntrarPage() {
 
                   <div>
                     <label className="block text-xs font-bold text-navy-900 mb-1">Ano que Frequenta *</label>
-                    <select
+                    <Select
                       value={anoRegisto}
                       onChange={(e) => setAnoRegisto(Number(e.target.value) as 1 | 2 | 3 | 4)}
                       className="w-full p-3 bg-white border border-navy-100 rounded text-sm text-navy-900 focus:outline-none focus:border-sky"
@@ -522,7 +523,7 @@ export default function EntrarPage() {
                           {ano}º Ano
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                 </>
               ) : (
@@ -530,7 +531,7 @@ export default function EntrarPage() {
                   <label className="block text-xs font-bold text-navy-900 mb-1">
                     Curso que Lecciona *
                   </label>
-                  <select
+                  <Select
                     value={departamento}
                     onChange={(e) => setDepartamento(e.target.value)}
                     className="w-full p-3 bg-white border border-navy-100 rounded text-sm text-navy-900 focus:outline-none focus:border-sky"
@@ -540,7 +541,7 @@ export default function EntrarPage() {
                         {c.titulo}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               )}
 

@@ -6,6 +6,7 @@ import { estadoReal, listarSituacaoCompleta, type Defesa, type EstudanteSituacao
 import { cmsError, saveSituacaoEstudante, type MatriculaEstado } from "@/lib/cms";
 import { gestorSessao } from "@/lib/gestao-auth";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
+import Select from "@/components/Select";
 
 const SEPARADORES = ["Situação", "Propinas", "Cadeiras e notas", "Pedidos"] as const;
 type Propina = { ano: number; semestre: number; estado: "" | "pago" | "falta"; valor: string; recibo: string; data: string };
@@ -195,17 +196,17 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
               <input type="checkbox" checked={regularizado} onChange={(e) => setRegularizado(e.target.checked)} className="accent-leaf" />
               Pagamento regularizado
             </label>
-            <select aria-label="Matrícula" value={matricula} onChange={(e) => setMatricula(e.target.value as MatriculaEstado)} className={`${campo} sm:!w-40`}>
+            <Select aria-label="Matrícula" value={matricula} onChange={(e) => setMatricula(e.target.value as MatriculaEstado)} className={`${campo} sm:!w-40`}>
               <option value="activo">Activo</option>
               <option value="trancado">Trancado</option>
               <option value="desistiu">Desistiu</option>
-            </select>
+            </Select>
             {row.defesa !== undefined && (
-              <select aria-label="Defesa" disabled={matricula !== "activo"} value={defesa} onChange={(e) => setDefesa(e.target.value as Defesa)} className={`${campo} sm:!w-40`}>
+              <Select aria-label="Defesa" disabled={matricula !== "activo"} value={defesa} onChange={(e) => setDefesa(e.target.value as Defesa)} className={`${campo} sm:!w-40`}>
                 <option value="">Defesa</option>
                 <option value="falta">Falta defender</option>
                 <option value="defendeu">Defendeu</option>
-              </select>
+              </Select>
             )}
             <input aria-label="Observação" value={observacao} onChange={(e) => setObservacao(e.target.value)} placeholder="Observação (ex.: n.º do recibo, data)" className={`${campo} sm:!w-40 sm:flex-1`} />
             {botaoGravar()}
@@ -234,11 +235,11 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
                       <td className="px-2 py-1.5 font-semibold text-navy-900 whitespace-nowrap">{s.ano}º ano</td>
                       <td className="px-2 py-1.5 text-navy-900/70 whitespace-nowrap">{s.semestre}º semestre</td>
                       <td className="px-2 py-1.5">
-                        <select aria-label={`Estado, ${nome}`} value={p.estado} onChange={(e) => mudarPropina(p, { estado: e.target.value as Propina["estado"] })} className={`${campo} !w-32`}>
+                        <Select aria-label={`Estado, ${nome}`} value={p.estado} onChange={(e) => mudarPropina(p, { estado: e.target.value as Propina["estado"] })} className={`${campo} !w-32`}>
                           <option value="">—</option>
                           <option value="pago">Pago</option>
                           <option value="falta">Em falta</option>
-                        </select>
+                        </Select>
                       </td>
                       <td className="px-2 py-1.5">
                         <input aria-label={`Valor, ${nome}`} inputMode="decimal" value={p.valor} onChange={(e) => mudarPropina(p, { valor: e.target.value })} className={`${campo} !w-28`} />
@@ -261,11 +262,11 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
 
       {sep === "Cadeiras e notas" && (
         <div className="space-y-3">
-          <select aria-label="Ano do curso" value={anoVisto} onChange={(e) => setAnoVisto(Number(e.target.value))} className={`${campo} !w-40`}>
+          <Select aria-label="Ano do curso" value={anoVisto} onChange={(e) => setAnoVisto(Number(e.target.value))} className={`${campo} !w-40`}>
             {anos.map((a) => (
               <option key={a} value={a}>{a}º ano</option>
             ))}
-          </select>
+          </Select>
           <div className="grid gap-3 xl:grid-cols-2">
             {[1, 2].map((sem) => {
               const doSemestre = row.plano.filter((c) => c.ano === anoVisto && c.semestre === sem);

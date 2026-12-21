@@ -30,9 +30,9 @@ export const apelidoNome = (nome: string) => {
   return partes.length ? `${apelido.toUpperCase()}, ${partes.join(" ")}` : apelido.toUpperCase();
 };
 
-type Coluna = { titulo: string; largura: number; valor: (e: NotaEstudante, i: number) => string; centro?: boolean };
+export type Coluna = { titulo: string; largura: number; valor: (e: NotaEstudante, i: number) => string; centro?: boolean };
 
-const colunas = (comExame: boolean): Coluna[] => {
+export const colunas = (comExame: boolean): Coluna[] => {
   const n = (titulo: string, largura: number, valor: Coluna["valor"]): Coluna => ({ titulo, largura, valor, centro: true });
   return [
     n("Ord.", 22, (_, i) => String(i + 1)),

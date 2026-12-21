@@ -35,7 +35,7 @@ export default function PautaExames({ lugares }: { lugares: LugarExame[] }) {
         <BaixarPdf
           titulo="Pauta de exames de admissão"
           colunas={["Nº Candidatura", "Nome", "Curso", "Regime", "Escola", "Júri", "Sala"]}
-          linhas={visiveis.map((l) => [l.protocolo, l.nome, l.curso ?? "-", l.regime ?? "-", l.escola, l.juri, l.sala])}
+          linhas={visiveis.map((l) => [l.protocolo, l.nome, l.curso ?? "-", l.regime === "Diurno" ? "Laboral" : l.regime ?? "-", l.escola, l.juri, l.sala])}
         />
       )}
       </div>
@@ -59,7 +59,7 @@ export default function PautaExames({ lugares }: { lugares: LugarExame[] }) {
                   <td className="px-2 py-2 font-mono whitespace-nowrap">{l.protocolo}</td>
                   <td className="px-2 py-2 font-semibold">{l.nome}</td>
                   <td className="px-2 py-2">{l.curso}</td>
-                  <td className="px-2 py-2">{l.regime}</td>
+                  <td className="px-2 py-2">{l.regime === "Diurno" ? "Laboral" : l.regime}</td>
                   <td className="px-2 py-2">{l.escola}</td>
                   <td className="px-2 py-2">{l.juri}</td>
                   <td className="px-2 py-2">{l.sala}</td>

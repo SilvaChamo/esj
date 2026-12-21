@@ -29,6 +29,7 @@ import {
 } from "@/lib/cms";
 import { criarContaEstudante } from "@/lib/estudante-conta";
 import SchemaInstall from "@/components/gestao/SchemaInstall";
+import Select from "@/components/Select";
 
 type Linha = {
   id: string;
@@ -231,7 +232,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
         <div className="p-4 grid sm:grid-cols-3 gap-3">
           <label className="block">
             <span className="block text-xs font-bold text-navy-900 mb-1">Nível</span>
-            <select
+            <Select
               className="esj-field"
               value={nivel}
               onChange={(e) => setNivel(e.target.value as Nivel | "todos")}
@@ -242,22 +243,22 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
                   {n}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label className="block">
             <span className="block text-xs font-bold text-navy-900 mb-1">Curso</span>
-            <select className="esj-field" value={curso} onChange={(e) => setCurso(e.target.value)}>
+            <Select className="esj-field" value={curso} onChange={(e) => setCurso(e.target.value)}>
               <option value="todos">Todos os cursos</option>
               {cursos.map((c) => (
                 <option key={c.slug} value={c.nome}>
                   {c.nome}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label className="block">
             <span className="block text-xs font-bold text-navy-900 mb-1">Regime</span>
-            <select
+            <Select
               className="esj-field"
               value={regime}
               onChange={(e) => setRegime(e.target.value as Regime | "todos")}
@@ -268,7 +269,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
                   {REGIME_LABEL[r]}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         </div>
       </div>

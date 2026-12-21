@@ -4,7 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { RegimeCurso } from "@/lib/curriculo";
 
 const REGIMES: { valor: RegimeCurso; label: string }[] = [
-  { valor: "diurno", label: "Diurno (laboral)" },
+  { valor: "diurno", label: "Laboral" },
   { valor: "pos-laboral", label: "Pós-laboral" },
 ];
 

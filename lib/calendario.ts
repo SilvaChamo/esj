@@ -14,7 +14,7 @@ export const DEFAULT_CALENDARIO: Calendario = {
   inscricoes:
     "Pré-inscrição aberta para os exames de admissão de Português e História",
   exames:
-    "Provas de Português e História, para todas as licenciaturas, nos regimes diurno e pós-laboral, em data e local a anunciar no edital do próximo ciclo de admissão.",
+    "Provas de Português e História, para todas as licenciaturas, nos regimes laboral e pós-laboral, em data e local a anunciar no edital do próximo ciclo de admissão.",
   resultados:
     "Divulgados pela Secretaria Académica através deste portal, após a correcção dos exames de admissão.",
   inicioAno:

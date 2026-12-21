@@ -9,6 +9,8 @@ export type { ResultadoNota } from "@/lib/notas-formula";
 export type TipoPauta = "admissao" | "frequencia" | "semestral" | "exame_final";
 
 export type NotaEstudante = {
+  /** Turma do estudante dentro do curso (A, B…); vazio quando o curso só tem uma */
+  turma?: string | null;
   id: string;
   estudanteId: string;
   numeroEstudante: string;
@@ -39,6 +41,7 @@ export type NotaEstudante = {
 };
 
 type NotaRow = {
+  turma?: string | null;
   id: string;
   estudante_id: string;
   numero_estudante: string;
@@ -73,6 +76,7 @@ export function deLinha(row: NotaRow): NotaEstudante {
     participacao: row.participacao,
   });
   return {
+    turma: row.turma ?? null,
     id: row.id,
     estudanteId: row.estudante_id,
     numeroEstudante: row.numero_estudante,
@@ -215,6 +219,9 @@ export type PautaResumo = {
   semestre: number;
   total: number;
   publicadas: number;
+  anoLectivo: string;
+  /** Data da assinatura do Director Pedagógico (a mais recente das linhas) */
+  assinadaEm: string | null;
 };
 
 /** Uma linha por curso, regime, tipo e cadeira, com o número de notas e de aprovadas. */
@@ -225,7 +232,7 @@ export async function listarTodasAsPautas(): Promise<PautaResumo[] | null> {
   for (let de = 0; ; de += 1000) {
     const { data, error } = await supabase
       .from("estudantes_notas")
-      .select("curso, regime, tipo_pauta, cadeira_codigo, cadeira_nome, ano, semestre, publicado")
+      .select("curso, regime, tipo_pauta, cadeira_codigo, cadeira_nome, ano, semestre, publicado, ano_lectivo, assinada_em")
       .order("id")
       .range(de, de + 999);
     if (error) {
@@ -233,7 +240,7 @@ export async function listarTodasAsPautas(): Promise<PautaResumo[] | null> {
       throw error;
     }
     for (const row of data ?? []) {
-      const chave = [row.curso, row.regime, row.tipo_pauta, row.cadeira_codigo].join("|");
+      const chave = [row.ano_lectivo, row.curso, row.regime, row.tipo_pauta, row.cadeira_codigo].join("|");
       const pauta = porPauta.get(chave) ?? {
         curso: row.curso,
         regime: row.regime,
@@ -244,9 +251,12 @@ export async function listarTodasAsPautas(): Promise<PautaResumo[] | null> {
         semestre: row.semestre,
         total: 0,
         publicadas: 0,
+        anoLectivo: row.ano_lectivo,
+        assinadaEm: null,
       };
       pauta.total += 1;
       if (row.publicado) pauta.publicadas += 1;
+      if (row.assinada_em && (!pauta.assinadaEm || row.assinada_em > pauta.assinadaEm)) pauta.assinadaEm = row.assinada_em;
       porPauta.set(chave, pauta);
     }
     if (!data || data.length < 1000) break;
@@ -265,6 +275,7 @@ export async function listarNotasDaPauta(p: PautaResumo): Promise<NotaEstudante[
     .eq("regime", p.regime)
     .eq("tipo_pauta", p.tipoPauta)
     .eq("cadeira_codigo", p.cadeiraCodigo)
+    .eq("ano_lectivo", p.anoLectivo)
     .order("nome_estudante", { ascending: true });
   if (error) throw error;
   return (data ?? []).map(deLinha);

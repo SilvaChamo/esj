@@ -183,8 +183,8 @@ export default function FolhaAcademica({ onAction }: { onAction: (m: string) => 
       )}
 
       {abrir && (
-        <div className="fixed inset-0 z-[180] bg-black/50 flex items-center justify-center p-4">
-          <div className="w-full max-w-xl bg-white border border-navy-100 p-8">
+        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+          <div className="w-full max-w-xl bg-white border border-navy-100 p-[15px]">
             <div className="flex items-center justify-between gap-4 mb-6">
               <h2 className="font-serif text-lg lg:text-xl font-bold text-navy-900">
                 {editar ? "Editar edição" : "Nova edição"}

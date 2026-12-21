@@ -23,6 +23,7 @@ import {
   type EventoTipo,
   type ProgramaItem,
 } from "@/lib/eventos-esj";
+import Select from "@/components/Select";
 
 type Modo = "lista" | "form";
 
@@ -384,7 +385,7 @@ export default function EventosEsjGestao({
           <div className="grid sm:grid-cols-2 gap-4">
             <label className="block">
               <span className="text-xs font-bold text-navy-900/70">Estado</span>
-              <select
+              <Select
                 className="mt-1 w-full border border-navy-100 px-3 py-2 text-sm"
                 value={form.estado}
                 onChange={(e) =>
@@ -393,7 +394,7 @@ export default function EventosEsjGestao({
               >
                 <option value="proximo">Próximo</option>
                 <option value="realizado">Realizado</option>
-              </select>
+              </Select>
             </label>
             <label className="flex items-end gap-2 pb-2">
               <input

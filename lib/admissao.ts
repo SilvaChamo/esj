@@ -10,7 +10,7 @@ export type Nivel = (typeof NIVEIS)[number];
 export type Regime = (typeof REGIMES)[number];
 
 export const REGIME_LABEL: Record<Regime, string> = {
-  Diurno: "Diurno (laboral)",
+  Diurno: "Laboral",
   "Pós-laboral": "Pós-laboral",
 };
 

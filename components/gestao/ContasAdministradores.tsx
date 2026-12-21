@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { separarNome } from "@/lib/admissao";
+import Select from "@/components/Select";
 
 type ContaAdministrador = {
   id: string;
@@ -344,7 +345,6 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
                       <UserCheck size={11} /> Ativa
                     </span>
                   )}
-                  {c.director && <span className="block mt-1 text-[11px] font-bold text-navy-900 whitespace-nowrap">Director Pedagógico</span>}
                 </div>
               );
             })}
@@ -423,7 +423,6 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
                             <UserCheck size={11} /> Ativa
                           </span>
                         )}
-                        {c.director && <span className="block mt-1 text-[11px] font-bold text-navy-900 whitespace-nowrap">Director Pedagógico</span>}
                       </td>
 
                       <td className="p-2 text-left whitespace-nowrap">
@@ -480,8 +479,8 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
 
     {/* MODAL: Criar Nova Conta de Administrador */}
     {modalCriarAberto && (
-        <div className="fixed inset-0 z-[180] bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl border border-navy-100 w-full max-w-md p-6 space-y-4 animate-scale-in">
+        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+          <div className="bg-white border border-navy-100 w-full max-w-md p-[15px] space-y-4 animate-scale-in">
             <div className="flex items-center justify-between border-b border-navy-100 pb-3">
               <h3 className="font-serif font-bold text-navy-900 text-base flex items-center gap-2">
                 <UserPlus size={18} className="text-sky" /> {nivel ? `Criar conta da ${nivel}` : "Criar Conta de Administrador"}
@@ -536,14 +535,14 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
               {podeDarCargo && area !== "secretaria" && (
                 <div>
                   <label className="block text-xs font-bold text-navy-900 mb-1">Cargo</label>
-                  <select
+                  <Select
                     value={director ? "director" : "secretaria"}
                     onChange={(e) => setDirector(e.target.value === "director")}
                     className="w-full p-2 bg-cream/40 border border-navy-100 rounded text-xs text-navy-900 focus:outline-none focus:border-sky"
                   >
                     <option value="secretaria">Secretaria</option>
                     <option value="director">Director Pedagógico</option>
-                  </select>
+                  </Select>
                 </div>
               )}
 
@@ -570,8 +569,8 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
 
       {/* MODAL: Editar Conta de Administrador */}
       {contaEditando && (
-        <div className="fixed inset-0 z-[180] bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl border border-navy-100 w-full max-w-md p-6 space-y-4 animate-scale-in">
+        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+          <div className="bg-white border border-navy-100 w-full max-w-md p-[15px] space-y-4 animate-scale-in">
             <div className="flex items-center justify-between border-b border-navy-100 pb-3">
               <h3 className="font-serif font-bold text-navy-900 text-base flex items-center gap-2">
                 <Pencil size={16} className="text-sky" /> {nivel ? `Editar conta da ${nivel}` : "Editar Administrador"}
@@ -622,7 +621,7 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
               {podeDarCargo && !contaEditando.souEu && (
                 <div>
                   <label className="block text-xs font-bold text-navy-900 mb-1">Papel</label>
-                  <select
+                  <Select
                     value={editPapel}
                     onChange={(e) => setEditPapel(e.target.value)}
                     className="w-full p-2 bg-cream/40 border border-navy-100 rounded text-xs text-navy-900 focus:outline-none focus:border-sky"
@@ -632,7 +631,7 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
                     <option value="direccao">Direcção</option>
                     <option value="secretaria">Secretaria</option>
                     <option value="docente">Docente</option>
-                  </select>
+                  </Select>
                 </div>
               )}
 
@@ -659,8 +658,8 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
 
       {/* MODAL: Eliminar Único */}
       {contaEliminando && (
-        <div className="fixed inset-0 z-[180] bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl border border-navy-100 w-full max-w-sm p-6 space-y-4 animate-scale-in">
+        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+          <div className="bg-white border border-navy-100 w-full max-w-sm p-[15px] space-y-4 animate-scale-in">
             <div className="flex items-center gap-3 text-crimson">
               <AlertTriangle size={24} />
               <h3 className="font-serif font-bold text-base text-navy-900">{nivel ? `Eliminar conta da ${nivel}` : "Eliminar Administrador"}</h3>
@@ -693,8 +692,8 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
 
       {/* MODAL: Eliminar em Lote */}
       {confirmarEliminarLote && (
-        <div className="fixed inset-0 z-[180] bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl border border-navy-100 w-full max-w-sm p-6 space-y-4 animate-scale-in">
+        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+          <div className="bg-white border border-navy-100 w-full max-w-sm p-[15px] space-y-4 animate-scale-in">
             <div className="flex items-center gap-3 text-crimson">
               <AlertTriangle size={24} />
               <h3 className="font-serif font-bold text-base text-navy-900">Eliminar em Lote</h3>

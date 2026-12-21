@@ -3,6 +3,8 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { deLinha } from "@/lib/notas";
 import { eSuperAdmin, eDocente } from "@/lib/gestao-auth";
+import { imagensPorRotulo } from "@/lib/assinaturas";
+import { prazoPassou } from "@/lib/prazo-propinas";
 
 export const dynamic = "force-dynamic";
 
@@ -55,13 +57,13 @@ export async function POST(request: Request) {
   }
 
   const devedores = new Set<string>();
-  if (regime === "pos-laboral" && !gestor) {
+  if (prazoPassou(regime) && !gestor) {
     const situacao = await admin.from("situacao_estudante").select("numero_estudante").eq("regularizado", false);
     if (situacao.error) return falha();
     for (const d of situacao.data) devedores.add(String(d.numero_estudante).toUpperCase());
     if (devedores.has(numero)) {
       return recusa(
-        "Não pode ver a pauta porque tem mensalidades do curso pós-laboral por pagar. Regularize a situação na Secretaria Académica",
+        "Não pode ver a pauta porque tem propinas por pagar. Regularize a situação na Secretaria Académica",
         403
       );
     }
@@ -82,9 +84,33 @@ export async function POST(request: Request) {
     if (data.length < 1000) break;
   }
 
+  // Assinatura (imagem) do Director que aprovou cada pauta, para sair no fim dela
+  // Cada imagem segue uma só vez em «imagens»; as pautas apontam para ela pelo índice
+  const imagens: string[] = [];
+  const indice = (imagem: string) => (imagens.includes(imagem) ? imagens.indexOf(imagem) : imagens.push(imagem) - 1);
+  const assinaturas: Record<string, number> = {};
+  const assinaturasDocente: Record<string, number> = {};
+  const director = new Map<string, string>();
+  const docente = new Map<string, string>();
+  for (const l of linhas) {
+    if (l.publicado) director.set(l.cadeira_codigo, l.assinada_por || "");
+    if (l.publicado && l.docente_nome) docente.set(l.cadeira_codigo, l.docente_nome);
+  }
+  if (director.size || docente.size) {
+    const imagemDe = await imagensPorRotulo(admin);
+    director.forEach((autor, codigo) => {
+      const imagem = (autor && imagemDe.director.get(autor)) || imagemDe.directorUnico;
+      if (imagem) assinaturas[codigo] = indice(imagem);
+    });
+    docente.forEach((nome, codigo) => imagemDe.docente.has(nome) && (assinaturasDocente[codigo] = indice(imagemDe.docente.get(nome)!)));
+  }
+
   const semNotas = { teste1: null, teste2: null, trabalho: null, trabalho2: null, participacao: null, notaFrequencia: null, estadoFrequencia: null };
   const semFinal = { exameNormal: null, exameRecorrencia: null, mediaFinal: null };
   return NextResponse.json({
+    imagens,
+    assinaturas,
+    assinaturasDocente,
     linhas: linhas.map(deLinha).map((l) => {
       if (devedores.has(l.numeroEstudante.toUpperCase())) return { ...l, ...semNotas, ...semFinal, resultado: "Bloqueado", bloqueado: true };
       return l.publicado ? l : { ...l, ...semFinal, resultado: "Em Frequência" };

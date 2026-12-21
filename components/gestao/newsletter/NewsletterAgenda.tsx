@@ -240,7 +240,7 @@ export function EmailPreview({ item, editable, onRemove, onMove, onlyAds }: { it
       </div>
 
       {spaces && (
-        <div role="dialog" aria-modal="true" aria-label="Espaços de publicidade" className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-3 sm:p-8" onClick={() => setSpaces(false)}>
+        <div role="dialog" aria-modal="true" aria-label="Espaços de publicidade" className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-3 sm:p-8" onClick={() => setSpaces(false)}>
           <div className="relative w-full max-w-[760px]" onClick={(e) => e.stopPropagation()}>
             <AdSpacesPopup
               prices={prices}

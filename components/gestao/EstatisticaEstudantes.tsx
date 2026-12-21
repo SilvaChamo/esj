@@ -6,6 +6,7 @@ import { ANO_LECTIVO } from "@/lib/admissao";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
 import { estadoReal, listarSituacaoCompleta, type EstudanteSituacao } from "@/lib/situacao";
 import { listarTodasAsPautas, type PautaResumo } from "@/lib/notas";
+import Select from "@/components/Select";
 
 export type SeccaoEstudante =
   | "est-situacao"
@@ -74,14 +75,14 @@ export default function EstatisticaEstudantes({ onGo }: { onGo: (s: SeccaoEstuda
         <p className="font-serif text-base font-bold text-navy-900">
           Ano lectivo {ANO_LECTIVO} · {ano ? `${ano}º ano` : "Todos os anos"}
         </p>
-        <select aria-label="Ano" className="esj-field !w-40" value={ano} onChange={(e) => setAno(Number(e.target.value))}>
+        <Select aria-label="Ano" className="esj-field !w-40" value={ano} onChange={(e) => setAno(Number(e.target.value))}>
           <option value={0}>Todos os anos</option>
           {ANOS.map((a) => (
             <option key={a} value={a}>
               {a}º ano
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">

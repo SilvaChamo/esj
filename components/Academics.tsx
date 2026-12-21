@@ -230,7 +230,7 @@ export default function Academics() {
                     </p>
                     <ul className="mt-4 space-y-2">
                       {[
-                        "Licenciaturas em regime diurno e pós-laboral",
+                        "Licenciaturas em regime laboral e pós-laboral",
                         "Apoio na obtenção de visto de estudante",
                         "Alojamento e serviços sociais disponíveis",
                         "Reconhecimento de graus académicos estrangeiros",

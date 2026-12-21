@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
 import { separarNome } from "@/lib/admissao";
+import Select from "@/components/Select";
 
 type ItemEstudante = {
   id: string;
@@ -343,15 +344,15 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
             <label className="block text-[11px] font-bold uppercase tracking-wider text-navy-900/70 mb-1">
               Regime
             </label>
-            <select
+            <Select
               value={regimeFiltro}
               onChange={(e) => setRegimeFiltro(e.target.value)}
               className="esj-field !text-xs"
             >
               <option value="todos">Todos os Regimes</option>
-              <option value="diurno">Laboral (Diurno)</option>
+              <option value="diurno">Laboral</option>
               <option value="pos-laboral">Pós-Laboral</option>
-            </select>
+            </Select>
           </div>
 
           {/* Filtro Curso */}
@@ -359,7 +360,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
             <label className="block text-[11px] font-bold uppercase tracking-wider text-navy-900/70 mb-1">
               Curso
             </label>
-            <select
+            <Select
               value={cursoFiltro}
               onChange={(e) => setCursoFiltro(e.target.value)}
               className="esj-field !text-xs"
@@ -370,7 +371,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                   {c.titulo}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           {/* Filtro Ano */}
@@ -378,7 +379,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
             <label className="block text-[11px] font-bold uppercase tracking-wider text-navy-900/70 mb-1">
               Ano
             </label>
-            <select
+            <Select
               value={anoFiltro}
               onChange={(e) => setAnoFiltro(e.target.value)}
               className="esj-field !text-xs"
@@ -388,7 +389,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
               <option value="2">2º Ano</option>
               <option value="3">3º Ano</option>
               <option value="4">4º Ano</option>
-            </select>
+            </Select>
           </div>
 
           {/* Filtro Matrícula */}
@@ -396,7 +397,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
             <label className="block text-[11px] font-bold uppercase tracking-wider text-navy-900/70 mb-1">
               Matrícula
             </label>
-            <select
+            <Select
               value={matriculaFiltro}
               onChange={(e) => setMatriculaFiltro(e.target.value)}
               className="esj-field !text-xs"
@@ -405,7 +406,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
               <option value="trancado">Trancados</option>
               <option value="desistiu">Desistentes</option>
               <option value="todos">Todos</option>
-            </select>
+            </Select>
           </div>
 
           {/* Pesquisa */}
@@ -442,7 +443,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                   setTurmaActiva(t.chave);
                   setSelecionados(new Set());
                 }}
-                className={`esj-separador !mb-0 !border-b ${activa ? "esj-separador-activo !bg-white !border-b-white" : "!border-b-navy-100"}`}
+                className={`esj-separador sm:!text-[13px] !mb-0 !border-b ${activa ? "esj-separador-activo !bg-white !border-b-white" : "!border-b-navy-100"}`}
               >
                 {t.etiqueta}
               </button>
@@ -459,9 +460,9 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
             bloco que empurre o resto da página. */}
         {!carregando && estudantes.length > 0 && (
           <div className="px-4 py-2.5 border-b border-navy-100 bg-cream/40 flex items-center justify-between gap-3">
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-navy-900/70">Contas de estudante</h2>
+            <h2 className="text-[10px] font-bold uppercase tracking-wider text-navy-900/70">Contas de estudante</h2>
             {selecionados.size > 0 ? (
-              <div className="flex items-center gap-3 text-xs">
+              <div className="flex items-center gap-3 text-[11px]">
                 <span className="text-navy-900/70 font-semibold">
                   {selecionados.size} selecionado{selecionados.size === 1 ? "" : "s"}
                 </span>
@@ -481,16 +482,16 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                 </button>
               </div>
             ) : (
-              <span className="text-xs font-semibold text-navy-900/50">
+              <span className="text-[11px] font-semibold text-navy-900/50">
                 {visiveis.length} estudante{visiveis.length === 1 ? "" : "s"}
               </span>
             )}
           </div>
         )}
         {carregando ? (
-          <div className="p-8 text-center text-sm text-navy-900/60">A carregar lista de estudantes…</div>
+          <div className="p-8 text-center text-[13px] text-navy-900/60">A carregar lista de estudantes…</div>
         ) : estudantes.length === 0 ? (
-          <div className="p-8 text-center text-sm text-navy-900/60">
+          <div className="p-8 text-center text-[13px] text-navy-900/60">
             Nenhum estudante encontrado com os filtros selecionados.
           </div>
         ) : (
@@ -518,18 +519,18 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                         className="mt-1 w-3.5 h-3.5 rounded-[2px] border-navy-300 accent-sky cursor-pointer shrink-0"
                       />
                       <div className="min-w-0">
-                        <p className="font-mono font-bold text-sky text-sm">{std.numeroEstudante}</p>
-                        <p className="font-bold text-navy-900 uppercase text-sm truncate">
+                        <p className="font-mono font-bold text-sky text-[13px]">{std.numeroEstudante}</p>
+                        <p className="font-bold text-navy-900 uppercase text-[13px] truncate">
                           {apelidoUpper} {primeiroNome && <span className="font-normal normal-case">{primeiroNome}</span>}
                         </p>
-                        <p className="font-mono text-xs text-navy-900/60 truncate">{std.email}</p>
+                        <p className="font-mono text-[11px] text-navy-900/60 truncate">{std.email}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       <Link
                             href={`/gestao/estudante/${encodeURIComponent(std.numeroEstudante)}`}
                             onClick={() => sessionStorage.setItem("esj-voltar", "estudantes")}
-                            className="px-1 text-xs font-bold text-sky hover:underline"
+                            className="px-1 text-[11px] font-bold text-sky hover:underline"
                           >
                             Ver
                           </Link>
@@ -553,14 +554,14 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-navy-900/5 text-navy-900/70 border border-navy-100">
+                    <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-navy-900/5 text-navy-900/70 border border-navy-100">
                       {nomeCurso}
                     </span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-navy-900/5 text-navy-900/70 border border-navy-100">
+                    <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-navy-900/5 text-navy-900/70 border border-navy-100">
                       {std.ano}º ano
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                      className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase ${
                         std.regime === "diurno"
                           ? "bg-sky/10 text-sky border border-sky/20"
                           : "bg-navy-900/10 text-navy-900 border border-navy-900/20"
@@ -569,17 +570,17 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                       {labelRegime}
                     </span>
                     {std.temConta ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-leaf/10 text-leaf border border-leaf/30 rounded text-[10px] font-bold uppercase">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-leaf/10 text-leaf border border-leaf/30 rounded text-[9px] font-bold uppercase">
                         <UserCheck size={11} /> Ativa
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-500/10 text-amber-600 border border-amber-500/30 rounded text-[10px] font-bold uppercase">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-500/10 text-amber-600 border border-amber-500/30 rounded text-[9px] font-bold uppercase">
                         <AlertTriangle size={11} /> Pendente
                       </span>
                     )}
                     {std.matriculaEstado !== "activo" && (
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border border-current/30 ${corMatricula(
+                        className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase border border-current/30 ${corMatricula(
                           std.matriculaEstado
                         )}`}
                       >
@@ -593,9 +594,9 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
           </div>
 
           <div className="hidden lg:block overflow-x-auto">
-            <table className="pauta-tabela w-full text-left text-xs border-collapse">
+            <table className="pauta-tabela w-full text-left text-[11px] border-collapse">
               <thead>
-                <tr className="bg-cream border-b-2 border-navy-100 text-navy-900/70 text-[11px] font-bold uppercase tracking-wider">
+                <tr className="bg-cream border-b-2 border-navy-100 text-navy-900/70 text-[10px] font-bold uppercase tracking-wider">
                   {/* Line after checkbox */}
                   <th className="p-2 text-center w-7 border-r border-navy-100/60">
                     <input
@@ -655,12 +656,12 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                       </td>
 
                       {/* # Ordem (tamanho do número aumentado) */}
-                      <td className="p-2 text-center font-mono font-bold text-navy-900 text-sm select-none">
+                      <td className="p-2 text-center font-mono font-bold text-navy-900 text-[13px] select-none">
                         {idx + 1}
                       </td>
 
                       {/* Nº Estudante dentro de duas linhas verticais + tamanho aumentado */}
-                      <td className="p-2 text-left font-mono font-bold text-sky text-sm whitespace-nowrap border-l border-r border-navy-100/60 px-3">
+                      <td className="p-2 text-left font-mono font-bold text-sky text-[13px] whitespace-nowrap border-l border-r border-navy-100/60 px-3">
                         {std.numeroEstudante}
                       </td>
 
@@ -675,7 +676,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                       </td>
 
                       {/* Email com pl-3 a seguir à linha vertical do NOME */}
-                      <td className="p-2 text-left font-mono text-xs text-navy-900/70 whitespace-nowrap pl-3 hidden min-[1366px]:table-cell">
+                      <td className="p-2 text-left font-mono text-[11px] text-navy-900/70 whitespace-nowrap pl-3 hidden min-[1366px]:table-cell">
                         {std.email}
                       </td>
 
@@ -688,7 +689,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                       {/* Regime (Single line / whitespace-nowrap) */}
                       <td className="p-2 text-left whitespace-nowrap">
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase whitespace-nowrap inline-block ${
+                          className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase whitespace-nowrap inline-block ${
                             std.regime === "diurno"
                               ? "bg-sky/10 text-sky border border-sky/20"
                               : "bg-navy-900/10 text-navy-900 border border-navy-900/20"
@@ -701,11 +702,11 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                       {/* Estado */}
                       <td className="p-2 text-left whitespace-nowrap">
                         {std.temConta ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-leaf/10 text-leaf border border-leaf/30 rounded text-[11px] font-bold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-leaf/10 text-leaf border border-leaf/30 rounded text-[10px] font-bold">
                             <UserCheck size={11} /> Ativa
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-500/10 text-amber-600 border border-amber-500/30 rounded text-[11px] font-bold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-500/10 text-amber-600 border border-amber-500/30 rounded text-[10px] font-bold">
                             <AlertTriangle size={11} /> Pendente
                           </span>
                         )}
@@ -717,7 +718,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                           <Link
                             href={`/gestao/estudante/${encodeURIComponent(std.numeroEstudante)}`}
                             onClick={() => sessionStorage.setItem("esj-voltar", "estudantes")}
-                            className="px-1 text-xs font-bold text-sky hover:underline"
+                            className="px-1 text-[11px] font-bold text-sky hover:underline"
                           >
                             Ver
                           </Link>
@@ -771,8 +772,8 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
 
     {/* MODAL: Criar Nova Conta de Estudante */}
     {modalCriarAberto && (
-        <div className="fixed inset-0 z-[180] bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl border border-navy-100 w-full max-w-md p-6 space-y-4 animate-scale-in">
+        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+          <div className="bg-white border border-navy-100 w-full max-w-md p-[15px] space-y-4 animate-scale-in">
             <div className="flex items-center justify-between border-b border-navy-100 pb-3">
               <h3 className="font-serif font-bold text-navy-900 text-base flex items-center gap-2">
                 <UserPlus size={18} className="text-sky" /> Criar Conta de Estudante
@@ -827,7 +828,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-navy-900 mb-1">Curso</label>
-                  <select
+                  <Select
                     value={formCurso}
                     onChange={(e) => setFormCurso(e.target.value)}
                     className="w-full p-2 bg-cream/40 border border-navy-100 rounded text-xs text-navy-900 focus:outline-none focus:border-sky"
@@ -837,19 +838,19 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                         {c.titulo}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-navy-900 mb-1">Regime</label>
-                  <select
+                  <Select
                     value={formRegime}
                     onChange={(e) => setFormRegime(e.target.value as "diurno" | "pos-laboral")}
                     className="w-full p-2 bg-cream/40 border border-navy-100 rounded text-xs text-navy-900 focus:outline-none focus:border-sky"
                   >
                     <option value="diurno">Laboral</option>
                     <option value="pos-laboral">Pós-Laboral</option>
-                  </select>
+                  </Select>
                 </div>
               </div>
 
@@ -892,8 +893,8 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
 
       {/* MODAL: Editar Estudante (REGRA 6: permite trocar o e-mail) */}
       {estudanteEditando && (
-        <div className="fixed inset-0 z-[180] bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl border border-navy-100 w-full max-w-md p-6 space-y-4 animate-scale-in">
+        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+          <div className="bg-white border border-navy-100 w-full max-w-md p-[15px] space-y-4 animate-scale-in">
             <div className="flex items-center justify-between border-b border-navy-100 pb-3">
               <h3 className="font-serif font-bold text-navy-900 text-base flex items-center gap-2">
                 <Pencil size={16} className="text-sky" /> Editar Estudante ({estudanteEditando.numeroEstudante})
@@ -947,7 +948,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-navy-900 mb-1">Curso</label>
-                  <select
+                  <Select
                     value={formCurso}
                     onChange={(e) => setFormCurso(e.target.value)}
                     className="w-full p-2 bg-cream/40 border border-navy-100 rounded text-xs text-navy-900 focus:outline-none focus:border-sky"
@@ -957,19 +958,19 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                         {c.titulo}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-navy-900 mb-1">Regime</label>
-                  <select
+                  <Select
                     value={formRegime}
                     onChange={(e) => setFormRegime(e.target.value as "diurno" | "pos-laboral")}
                     className="w-full p-2 bg-cream/40 border border-navy-100 rounded text-xs text-navy-900 focus:outline-none focus:border-sky"
                   >
                     <option value="diurno">Laboral</option>
                     <option value="pos-laboral">Pós-Laboral</option>
-                  </select>
+                  </Select>
                 </div>
               </div>
 
@@ -1007,8 +1008,8 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
 
       {/* MODAL: Eliminar Único */}
       {estudanteEliminando && (
-        <div className="fixed inset-0 z-[180] bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl border border-navy-100 w-full max-w-sm p-6 space-y-4 animate-scale-in">
+        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+          <div className="bg-white border border-navy-100 w-full max-w-sm p-[15px] space-y-4 animate-scale-in">
             <div className="flex items-center gap-3 text-crimson">
               <AlertTriangle size={24} />
               <h3 className="font-serif font-bold text-base text-navy-900">Eliminar Estudante</h3>
@@ -1040,8 +1041,8 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
 
       {/* MODAL: Eliminar em Lote */}
       {confirmarEliminarLote && (
-        <div className="fixed inset-0 z-[180] bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl border border-navy-100 w-full max-w-sm p-6 space-y-4 animate-scale-in">
+        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+          <div className="bg-white border border-navy-100 w-full max-w-sm p-[15px] space-y-4 animate-scale-in">
             <div className="flex items-center gap-3 text-crimson">
               <AlertTriangle size={24} />
               <h3 className="font-serif font-bold text-base text-navy-900">Eliminar em Lote</h3>

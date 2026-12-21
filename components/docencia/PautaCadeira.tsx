@@ -2,8 +2,9 @@
 
 import BaixarPdf from "@/components/BaixarPdf";
 import PautaCabecalho from "@/components/PautaCabecalho";
-import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { AlertTriangle, CheckCircle2, Upload } from "lucide-react";
+import { reduzirImagem } from "@/lib/imagem-assinatura";
 import { CURSOS_DOCENCIA, type CursoDocenciaSlug } from "@/lib/docencia";
 import type { RegimeCurso } from "@/lib/curriculo";
 import { listarPautaCadeira, type NotaEstudante, type ResultadoNota } from "@/lib/notas";
@@ -34,105 +35,8 @@ function splitNome(nomeCompleto: string): { apelido: string; primeiroNome: strin
   };
 }
 
-export type AvaliacaoResultado = {
-  mf: number | null;
-  mediaFinal: number | null;
-  resultado: ResultadoNota;
-  podeExame: boolean;
-};
-
-/**
- * Calcula a situação académica do estudante segundo o regulamento do ESJ:
- * - 3 notas de frequência (T1 30%, T2 30%, Trabalho 40%)
- * - MF >= 14.0: DISPENSADO (sem exame)
- * - 10.0 <= MF < 14.0: ADMITIDO ao Exame
- * - 7.0 <= MF < 10.0: RECORRÊNCIA
- * - MF < 7.0: EXCLUÍDO
- * - Com Exame: Média Final = 50% MF + 50% Exame (Aprovado se MF >= 10 e Exame >= 10)
- */
-export function calcularResultadoPauta(
-  t1Str: string,
-  t2Str: string,
-  trStr: string,
-  exStr: string
-): AvaliacaoResultado {
-  const n1 = t1Str.trim() !== "" ? Number(t1Str) : null;
-  const n2 = t2Str.trim() !== "" ? Number(t2Str) : null;
-  const n3 = trStr.trim() !== "" ? Number(trStr) : null;
-  const nEx = exStr.trim() !== "" ? Number(exStr) : null;
-
-  const hasT1 = n1 !== null && !isNaN(n1) && Number.isFinite(n1);
-  const hasT2 = n2 !== null && !isNaN(n2) && Number.isFinite(n2);
-  const hasTr = n3 !== null && !isNaN(n3) && Number.isFinite(n3);
-  const hasEx = nEx !== null && !isNaN(nEx) && Number.isFinite(nEx);
-
-  if (!hasT1 || !hasT2 || !hasTr) {
-    return {
-      mf: null,
-      mediaFinal: null,
-      resultado: "Em Frequência",
-      podeExame: false,
-    };
-  }
-
-  const mf = Math.round(((n1 as number) * 0.3 + (n2 as number) * 0.3 + (n3 as number) * 0.4) * 10) / 10;
-
-  if (mf >= 14.0) {
-    return {
-      mf,
-      mediaFinal: mf,
-      resultado: "Dispensado",
-      podeExame: false,
-    };
-  }
-
-  if (mf >= 10.0) {
-    if (hasEx) {
-      const exVal = nEx as number;
-      const mediaFinal = Math.round((mf * 0.5 + exVal * 0.5) * 10) / 10;
-      const pass = mediaFinal >= 10.0 && exVal >= 10.0;
-      return {
-        mf,
-        mediaFinal,
-        resultado: pass ? "Aprovado" : "Reprovado",
-        podeExame: true,
-      };
-    }
-    return {
-      mf,
-      mediaFinal: mf,
-      resultado: "Admitido",
-      podeExame: true,
-    };
-  }
-
-  if (mf >= 7.0) {
-    if (hasEx) {
-      const exVal = nEx as number;
-      const mediaFinal = Math.round((mf * 0.5 + exVal * 0.5) * 10) / 10;
-      const pass = mediaFinal >= 10.0 && exVal >= 10.0;
-      return {
-        mf,
-        mediaFinal,
-        resultado: pass ? "Aprovado" : "Reprovado",
-        podeExame: true,
-      };
-    }
-    return {
-      mf,
-      mediaFinal: mf,
-      resultado: "Recorrência",
-      podeExame: true,
-    };
-  }
-
-  return {
-    mf,
-    mediaFinal: mf,
-    resultado: "Excluído",
-    podeExame: false,
-  };
-}
+export { calcularResultadoPauta, type AvaliacaoResultado } from "@/lib/resultado-pauta";
+import { calcularResultadoPauta, type AvaliacaoResultado } from "@/lib/resultado-pauta";
 
 /** Badge do resultado — partilhado entre a tabela (desktop) e os cartões (telemóvel). */
 function badgeResultado(resultado: ResultadoNota) {
@@ -171,6 +75,27 @@ export default function PautaCadeira({
   const [carregando, setCarregando] = useState(true);
   // «Por aprovar» ou «Aprovada», conforme o Director Pedagógico
   const [estadoPauta, setEstadoPauta] = useState("");
+  // Assinatura do docente: aparece à esquerda, no fim da pauta (a imagem é reduzida a menos de 100 KB)
+  const [assinaturaDocente, setAssinaturaDocente] = useState<string | null>(null);
+  useEffect(() => {
+    fetch("/api/docencia-assinatura")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setAssinaturaDocente(d?.imagem ?? null))
+      .catch(() => {});
+  }, []);
+  const carregarAssinaturaDocente = (e: ChangeEvent<HTMLInputElement>) => {
+    const ficheiro = e.target.files?.[0];
+    e.target.value = "";
+    if (!ficheiro) return;
+    const leitor = new FileReader();
+    leitor.onload = async () => {
+      const imagem = await reduzirImagem(String(leitor.result), ficheiro.type);
+      if (!imagem) return;
+      const res = await fetch("/api/docencia-assinatura", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ imagem }) });
+      if (res.ok) setAssinaturaDocente(imagem);
+    };
+    leitor.readAsDataURL(ficheiro);
+  };
   const [erroCarregar, setErroCarregar] = useState<string | null>(null);
 
   const debounceTimers = useRef<Record<string, NodeJS.Timeout>>({});
@@ -539,6 +464,16 @@ export default function PautaCadeira({
             })}
           </tbody>
         </table>
+      </div>
+      <div className="px-5 py-4 text-center text-[11px] sm:w-1/2">
+        <p>Assinatura do Docente</p>
+        {assinaturaDocente && <img src={assinaturaDocente} alt="Assinatura do docente" className="mx-auto mt-2 h-36 w-56 object-contain" />}
+        <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-[11px] text-sky hover:underline">
+          <Upload size={14} />
+          {assinaturaDocente ? "Substituir assinatura" : "Carregar assinatura"}
+          <input type="file" accept="image/png,image/jpeg" className="hidden" onChange={carregarAssinaturaDocente} />
+        </label>
+        <div className="mx-auto mt-1 w-48 border-t border-black" />
       </div>
     </div>
   );

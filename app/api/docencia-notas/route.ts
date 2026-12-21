@@ -4,18 +4,10 @@ import { createServerClient } from "@supabase/ssr";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase-env";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { eSuperAdmin, rotuloAutorConta } from "@/lib/gestao-auth";
+import { ANO_LECTIVO } from "@/lib/admissao";
+import { calcularResultadoPauta } from "@/lib/resultado-pauta";
 
 export const dynamic = "force-dynamic";
-
-const RESULTADOS_VALIDOS = [
-  "Dispensado",
-  "Admitido",
-  "Recorrência",
-  "Aprovado",
-  "Em Frequência",
-  "Reprovado",
-  "Excluído",
-];
 
 function sessaoSupabase() {
   const cookieStore = cookies();
@@ -61,13 +53,9 @@ export async function POST(request: Request) {
   const regime = body?.regime === "pos-laboral" ? "pos-laboral" : "diurno";
   const ano = Number(body?.ano) || null;
   const semestre = Number(body?.semestre) || null;
-  const resultado = String(body?.resultado || "Em Frequência");
 
   if (!numeroEstudante || !nomeEstudante || !curso || !cadeiraCodigo || !cadeiraNome) {
     return NextResponse.json({ error: "Preencha o estudante e a cadeira." }, { status: 400 });
-  }
-  if (!RESULTADOS_VALIDOS.includes(resultado)) {
-    return NextResponse.json({ error: "Resultado inválido." }, { status: 400 });
   }
 
   if (!eSuperAdmin(user)) {
@@ -122,19 +110,15 @@ export async function POST(request: Request) {
   const teste2 = numOuNull(body?.teste2);
   const trabalho = numOuNull(body?.trabalho);
   const exameNormal = numOuNull(body?.exameNormal);
-  const mediaInformada = numOuNull(body?.mediaFinal);
 
-  const mf =
-    teste1 !== null && teste2 !== null && trabalho !== null
-      ? Math.round((teste1 * 0.3 + teste2 * 0.3 + trabalho * 0.4) * 10) / 10
-      : null;
+  // Tudo automático: média e resultado saem sempre das notas do docente, nunca de valores enviados
+  const calculo = calcularResultadoPauta(...[teste1, teste2, trabalho, exameNormal].map((n) => (n === null ? "" : String(n))) as [string, string, string, string]);
+  const mediaFinal = calculo.mediaFinal;
+  const resultado: string = calculo.resultado;
 
-  const mediaCalculada =
-    exameNormal !== null && mf !== null
-      ? Math.round((mf * 0.5 + exameNormal * 0.5) * 10) / 10
-      : mf;
-
-  const mediaFinal = mediaInformada ?? mediaCalculada;
+  // A turma do estudante dentro do curso (vazia quando só há uma)
+  const { data: naTurma } = await admin.from("turma_estudantes").select("turma").eq("numero_estudante", numeroEstudante).limit(1);
+  const turmaEstudante = naTurma?.[0]?.turma ?? null;
 
   const tentarUpsert = async (resVal: string) => {
     return await admin.from("estudantes_notas").upsert(
@@ -160,9 +144,13 @@ export async function POST(request: Request) {
         // final (e /pautas público) só depois da aprovação do DP (publicado).
         // Cada novo lançamento/alteração do docente volta a exigir aprovação.
         publicado: false,
+        assinada_em: null,
+        assinada_por: null,
+        ano_lectivo: ANO_LECTIVO,
+        turma: turmaEstudante,
         updated_at: new Date().toISOString(),
       },
-      { onConflict: "estudante_id,curso,cadeira_codigo" }
+      { onConflict: "estudante_id,curso,cadeira_codigo,ano_lectivo" }
     );
   };
 

@@ -14,6 +14,7 @@ import {
   type CadeiraOverride,
 } from "@/lib/docencia-cadeiras";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
+import Select from "@/components/Select";
 
 type ContaDocente = {
   id: string;
@@ -132,7 +133,7 @@ function SeletorCadeiras({
   return (
     <div className="space-y-3">
       <div className="flex flex-col lg:flex-row lg:items-center gap-2">
-        <select
+        <Select
           aria-label="Curso"
           value={cursoFiltro}
           onChange={(e) => {
@@ -147,24 +148,24 @@ function SeletorCadeiras({
               {c.titulo}
             </option>
           ))}
-        </select>
-        <select aria-label="Ano" value={ano} onChange={(e) => setAno(e.target.value)} className="esj-field lg:!w-28 shrink-0">
+        </Select>
+        <Select aria-label="Ano" value={ano} onChange={(e) => setAno(e.target.value)} className="esj-field lg:!w-28 shrink-0">
           <option value="">Ano</option>
           {[1, 2, 3, 4].map((a) => (
             <option key={a} value={a}>
               {a}º ano
             </option>
           ))}
-        </select>
-        <select aria-label="Semestre" value={semestre} onChange={(e) => setSemestre(e.target.value)} className="esj-field lg:!w-36 shrink-0">
+        </Select>
+        <Select aria-label="Semestre" value={semestre} onChange={(e) => setSemestre(e.target.value)} className="esj-field lg:!w-36 shrink-0">
           <option value="">Semestre</option>
           {[1, 2].map((n) => (
             <option key={n} value={n}>
               {n}º semestre
             </option>
           ))}
-        </select>
-        <select
+        </Select>
+        <Select
           aria-label="Cadeira"
           value=""
           onChange={(e) => {
@@ -186,7 +187,7 @@ function SeletorCadeiras({
                 ))}
             </optgroup>
           ))}
-        </select>
+        </Select>
         {cursoFiltro !== "todos" && (
           <button
             type="button"
@@ -235,7 +236,7 @@ function SeletorCadeiras({
             </div>
             <div>
               <label className="block text-[10px] font-bold text-navy-900/45 mb-1">Ano</label>
-              <select
+              <Select
                 value={novoAno}
                 onChange={(e) => setNovoAno(e.target.value)}
                 className="w-full border border-navy-100 px-2 h-9 text-xs outline-none focus:border-sky"
@@ -245,11 +246,11 @@ function SeletorCadeiras({
                     {a}º ano
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label className="block text-[10px] font-bold text-navy-900/45 mb-1">Semestre</label>
-              <select
+              <Select
                 value={novoSemestre}
                 onChange={(e) => setNovoSemestre(e.target.value)}
                 className="w-full border border-navy-100 px-2 h-9 text-xs outline-none focus:border-sky"
@@ -259,7 +260,7 @@ function SeletorCadeiras({
                     {s}º semestre
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           </div>
           <div className="flex items-center gap-3 pt-1">
@@ -1043,8 +1044,8 @@ export default function ContasDocentes({
         "fixed inset-0" não herdar margin-top do container e deixar uma
         faixa no topo sem o fundo transparente. */}
     {modalCriarAberto && (
-        <div className="fixed inset-0 z-[180] bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl border border-navy-100 w-full max-w-4xl max-h-[90vh] overflow-y-auto p-6 space-y-4 animate-scale-in">
+        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+          <div className="bg-white border border-navy-100 w-full max-w-4xl max-h-[90vh] overflow-y-auto p-[15px] space-y-4 animate-scale-in">
             <div className="flex items-center justify-between border-b border-navy-100 pb-3">
               <h3 className="font-serif font-bold text-navy-900 text-base flex items-center gap-2">
                 <UserPlus size={18} className="text-sky" /> Criar Conta de Docente

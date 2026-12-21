@@ -74,7 +74,7 @@ export default function PautasAcademicas({ onAction }: { onAction: (m: string) =
         </AdminSelect>
         <AdminSelect value={regime} onChange={(e) => setRegime(e.target.value)} className="h-9 px-3 text-sm">
           <option value="">Todos os regimes</option>
-          <option value="diurno">Diurno</option>
+          <option value="diurno">Laboral</option>
           <option value="pos-laboral">Pós-laboral</option>
         </AdminSelect>
         <AdminSelect value={ano} onChange={(e) => setAno(e.target.value)} className="h-9 px-3 text-sm">

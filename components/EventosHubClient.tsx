@@ -33,6 +33,7 @@ import {
   type EventoTipo,
   eventoMissingTable,
 } from "@/lib/eventos-esj";
+import Select from "@/components/Select";
 
 // Rich dataset for all 3 ESJ event categories
 const DEFAULT_EVENTS_DATA = {
@@ -758,8 +759,8 @@ export default function EventosHubClient() {
 
       {/* Modal de Inscrição */}
       {eventoInscricao && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-900/80 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white rounded-sm shadow-2xl max-w-md w-full overflow-hidden border border-navy-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fadeIn">
+          <div className="bg-white max-w-md w-full overflow-hidden border border-navy-100">
             <div className="bg-navy-900 text-white p-5 relative">
               <button
                 type="button"
@@ -835,7 +836,7 @@ export default function EventosHubClient() {
                     <label className="block text-[11px] font-bold text-navy-900 uppercase mb-1">
                       Categoria
                     </label>
-                    <select
+                    <Select
                       value={formData.category}
                       onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                       className="esj-field bg-white"
@@ -844,7 +845,7 @@ export default function EventosHubClient() {
                       <option>Docente / Investigador</option>
                       <option>Profissional dos Media</option>
                       <option>Público Geral</option>
-                    </select>
+                    </Select>
                   </div>
                 </div>
 
@@ -893,8 +894,8 @@ export default function EventosHubClient() {
 
       {/* Modal de Programa Completo */}
       {showScheduleModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-900/80 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white rounded-sm shadow-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden border border-navy-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fadeIn">
+          <div className="bg-white max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden border border-navy-100">
             <div className="bg-navy-900 text-white p-5 flex justify-between items-center shrink-0">
               <div>
                 <h3 className="font-serif text-lg font-bold">Programa Completo do Evento</h3>

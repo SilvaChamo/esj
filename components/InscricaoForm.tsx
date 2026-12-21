@@ -20,6 +20,7 @@ import {
   cursosDoNivel,
 } from "@/lib/admissao";
 import { useFiltroAdmissao } from "@/components/AdmissaoSidebar";
+import Select from "@/components/Select";
 
 type FileMap = Record<string, File | null>;
 
@@ -198,7 +199,7 @@ export default function InscricaoForm() {
               </Field>
             ) : (
               <Field label="Nível" required>
-                <select
+                <Select
                   name="nivel"
                   required={step === 0}
                   value={nivelLocal}
@@ -210,7 +211,7 @@ export default function InscricaoForm() {
                       {n}
                     </option>
                   ))}
-                </select>
+                </Select>
               </Field>
             )}
             {lock.curso ? (
@@ -219,7 +220,7 @@ export default function InscricaoForm() {
               </Field>
             ) : (
               <Field label="Primeira opção" required>
-                <select
+                <Select
                   name="curso1"
                   required={step === 0}
                   value={course1}
@@ -232,19 +233,19 @@ export default function InscricaoForm() {
                       {c}
                     </option>
                   ))}
-                </select>
+                </Select>
               </Field>
             )}
             {!lock.curso && (
               <Field label="Segunda opção" required>
-                <select name="curso2" required={step === 0} className="esj-field">
+                <Select name="curso2" required={step === 0} className="esj-field">
                   <option value="">Seleccione o curso</option>
                   {courses.filter((c) => c !== course1).map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
                   ))}
-                </select>
+                </Select>
               </Field>
             )}
             {lock.regime ? (
@@ -256,27 +257,27 @@ export default function InscricaoForm() {
               </Field>
             ) : (
               <Field label="Regime" required>
-                <select name="turno" required={step === 0} defaultValue={filtro.regime} className="esj-field">
+                <Select name="turno" required={step === 0} defaultValue={filtro.regime} className="esj-field">
                   <option value="">Seleccione</option>
                   {REGIMES.map((s) => (
                     <option key={s} value={s}>
                       {REGIME_LABEL[s]}
                     </option>
                   ))}
-                </select>
+                </Select>
               </Field>
             )}
             <Field label="Ano lectivo">
               <input className="esj-field bg-cream" value={ANO_INSCRICOES} readOnly />
             </Field>
             <Field label="Delegação" className="md:col-span-2">
-              <select name="delegacao" defaultValue={DELEGACOES[0]} className="esj-field">
+              <Select name="delegacao" defaultValue={DELEGACOES[0]} className="esj-field">
                 {DELEGACOES.map((d) => (
                   <option key={d} value={d}>
                     {d}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
           </div>
         </div>
@@ -293,24 +294,24 @@ export default function InscricaoForm() {
               <input name="mae" required={step === 1} className="esj-field" />
             </Field>
             <Field label="Sexo" required>
-              <select name="sexo" required={step === 1} className="esj-field">
+              <Select name="sexo" required={step === 1} className="esj-field">
                 <option value="">Seleccione</option>
                 {SEXOS.map((s) => (
                   <option key={s} value={s}>
                     {s}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
             <Field label="Estado civil" required>
-              <select name="estadoCivil" required={step === 1} className="esj-field">
+              <Select name="estadoCivil" required={step === 1} className="esj-field">
                 <option value="">Seleccione</option>
                 {ESTADOS_CIVIS.map((s) => (
                   <option key={s} value={s}>
                     {s}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
             <Field label="Data de nascimento" required>
               <input name="nascimento" type="date" required={step === 1} className="esj-field" />
@@ -324,14 +325,14 @@ export default function InscricaoForm() {
               />
             </Field>
             <Field label="Naturalidade (província)" required>
-              <select name="naturalidade" required={step === 1} className="esj-field">
+              <Select name="naturalidade" required={step === 1} className="esj-field">
                 <option value="">Seleccione</option>
                 {PROVINCIAS.map((p) => (
                   <option key={p} value={p}>
                     {p}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
             <Field label="N.º do BI ou Passaporte" required>
               <input name="bi" required={step === 1} className="esj-field" />
@@ -358,14 +359,14 @@ export default function InscricaoForm() {
               <input name="email" type="email" required={step === 2} autoComplete="email" className="esj-field" />
             </Field>
             <Field label="Província de residência" required>
-              <select name="provincia" required={step === 2} className="esj-field">
+              <Select name="provincia" required={step === 2} className="esj-field">
                 <option value="">Seleccione</option>
                 {PROVINCIAS.map((p) => (
                   <option key={p} value={p}>
                     {p}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
             <Field label="Distrito / município" required>
               <input name="distrito" required={step === 2} className="esj-field" />

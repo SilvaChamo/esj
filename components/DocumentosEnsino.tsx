@@ -154,7 +154,7 @@ export default function DocumentosEnsino() {
       </div>
 
       {ler?.href && (
-        <div className="fixed inset-0 z-[200] bg-black/50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
           <div className="w-full max-w-5xl h-[85vh] bg-white border border-navy-100 flex flex-col overflow-hidden">
             {eWordUrl(ler.href) ? (
               <LeitorDocumento

@@ -20,6 +20,7 @@ import {
   type CategoriaEventoCalendario,
   type EventoCalendarioDetalhado,
 } from "@/lib/calendario-detalhado";
+import Select from "@/components/Select";
 
 const CATEGORIAS: { value: CategoriaEventoCalendario; label: string }[] = [
   { value: "exame", label: "Exames & Avaliações" },
@@ -454,7 +455,7 @@ export default function CalendarioAcademicoGestao({ onAction }: { onAction: (m: 
       </aside>
 
       {diaModal && (
-        <div className="fixed inset-0 z-[180] bg-black/50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
           <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white border border-navy-100">
             <div className="px-6 sm:px-8 pt-6 sm:pt-8 pb-4 border-b border-navy-100/70">
               <div className="flex items-center justify-between gap-4 mb-1">
@@ -523,7 +524,7 @@ export default function CalendarioAcademicoGestao({ onAction }: { onAction: (m: 
               <div className="grid sm:grid-cols-2 gap-4">
                 <label className="block">
                   <span className="block text-sm font-bold text-navy-900 mb-1.5">Categoria *</span>
-                  <select
+                  <Select
                     value={formCategoria}
                     onChange={(e) => setFormCategoria(e.target.value)}
                     className="esj-field"
@@ -534,7 +535,7 @@ export default function CalendarioAcademicoGestao({ onAction }: { onAction: (m: 
                       </option>
                     ))}
                     <option value={CATEGORIA_OUTRA}>Outra categoria…</option>
-                  </select>
+                  </Select>
                   {formCategoria === CATEGORIA_OUTRA && (
                     <input
                       value={formCategoriaOutra}

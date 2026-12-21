@@ -14,6 +14,7 @@ import {
   type CadeiraRemovida,
 } from "@/lib/docencia-cadeiras";
 import { proximoCodigo } from "@/lib/codigos-cadeiras";
+import Select from "@/components/Select";
 
 type ContaDocente = { id: string; email: string | null; nome: string | null };
 type CadeiraAtribuidaRow = { curso: string; cadeira_codigo: string };
@@ -516,7 +517,7 @@ export default function Cadeiras() {
             {/* Selectores sem largura fixa — mostram sempre o texto completo
                 (nomes de cursos mais longos, como "Biblioteconomia e
                 Documentação", deixavam de caber). */}
-            <select
+            <Select
               value={cursoFiltro}
               onChange={(e) => setCursoFiltro(e.target.value)}
               className="min-w-0 border border-navy-100 px-3 h-9 text-xs outline-none focus:border-sky bg-white"
@@ -526,8 +527,8 @@ export default function Cadeiras() {
                   {c.titulo}
                 </option>
               ))}
-            </select>
-            <select
+            </Select>
+            <Select
               value={anoFiltro}
               onChange={(e) => setAnoFiltro(e.target.value)}
               className="min-w-0 border border-navy-100 px-3 h-9 text-xs outline-none focus:border-sky bg-white"
@@ -538,8 +539,8 @@ export default function Cadeiras() {
                   {a}º ano
                 </option>
               ))}
-            </select>
-            <select
+            </Select>
+            <Select
               value={semestreFiltro}
               onChange={(e) => setSemestreFiltro(e.target.value)}
               className="min-w-0 border border-navy-100 px-3 h-9 text-xs outline-none focus:border-sky bg-white"
@@ -550,7 +551,7 @@ export default function Cadeiras() {
                   {s}º semestre
                 </option>
               ))}
-            </select>
+            </Select>
             {/* Botão "ver eliminadas" tirado de entre os selectores — fica no
                 fim da barra de filtros. */}
             <button
@@ -781,8 +782,8 @@ export default function Cadeiras() {
 
     {/* MODAL: Adicionar/Editar Cadeira — fora do space-y-6, ver nota em ContasDocentes.tsx */}
     {modalAberto && (
-        <div className="fixed inset-0 z-[180] bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl border border-navy-100 w-full max-w-xl p-6 space-y-4 animate-scale-in">
+        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+          <div className="bg-white border border-navy-100 w-full max-w-xl p-[15px] space-y-4 animate-scale-in">
             <div className="flex items-center justify-between border-b border-navy-100 pb-3">
               <h3 className="font-serif font-bold text-navy-900 text-base flex items-center gap-2">
                 {editando ? <Pencil size={18} className="text-sky" /> : <BookPlus size={18} className="text-sky" />}
@@ -800,7 +801,7 @@ export default function Cadeiras() {
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-bold text-navy-900 mb-1">Curso *</label>
-                <select
+                <Select
                   value={cursoNovo}
                   disabled={editando?.tipo === "base"}
                   onChange={(e) => {
@@ -814,7 +815,7 @@ export default function Cadeiras() {
                       {c.titulo}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div>
@@ -842,7 +843,7 @@ export default function Cadeiras() {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-navy-900 mb-1">Ano</label>
-                  <select
+                  <Select
                     value={anoNovo}
                     onChange={(e) => {
                       setAnoNovo(e.target.value);
@@ -855,11 +856,11 @@ export default function Cadeiras() {
                         {a}º ano
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-navy-900 mb-1">Semestre</label>
-                  <select
+                  <Select
                     value={semestreNovo}
                     onChange={(e) => {
                       setSemestreNovo(e.target.value);
@@ -872,7 +873,7 @@ export default function Cadeiras() {
                         {s}º semestre
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               </div>
 

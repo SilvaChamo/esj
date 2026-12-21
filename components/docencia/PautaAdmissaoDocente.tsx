@@ -12,6 +12,7 @@ import {
   mediaFinal,
   type Regime,
 } from "@/lib/admissao";
+import Select from "@/components/Select";
 
 type Linha = {
   id: string;
@@ -48,19 +49,19 @@ export default function PautaAdmissaoDocente() {
       <div className="bg-white border border-navy-100 p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
         <label className="block">
           <span className="block text-xs font-bold text-navy-900 mb-1.5">Curso</span>
-          <select className="esj-field" value={curso} onChange={(e) => setCurso(e.target.value)}>
+          <Select className="esj-field" value={curso} onChange={(e) => setCurso(e.target.value)}>
             {CURSOS_POR_NIVEL.Licenciatura.map((c) => (
               <option key={c.slug} value={c.nome}>{c.nome}</option>
             ))}
-          </select>
+          </Select>
         </label>
         <label className="block">
           <span className="block text-xs font-bold text-navy-900 mb-1.5">Regime</span>
-          <select className="esj-field" value={regime} onChange={(e) => setRegime(e.target.value as Regime)}>
+          <Select className="esj-field" value={regime} onChange={(e) => setRegime(e.target.value as Regime)}>
             {REGIMES.map((r) => (
               <option key={r} value={r}>{REGIME_LABEL[r]}</option>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
 
