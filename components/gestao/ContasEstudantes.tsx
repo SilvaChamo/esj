@@ -861,7 +861,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                   required
                   value={formEmail}
                   onChange={(e) => setFormEmail(e.target.value)}
-                  placeholder="o e-mail que o estudante usa mesmo"
+                  placeholder="O e-mail que o estudante usa mesmo"
                   className="w-full p-2 bg-cream/40 border border-navy-100 rounded text-xs font-mono text-navy-900 focus:outline-none focus:border-sky"
                 />
                 <p className="mt-1 text-[11px] text-navy-900/50">
