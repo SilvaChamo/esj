@@ -126,11 +126,11 @@ export default function SituacaoEstudantes({
         </div>
       ) : (
         <div className="gestao-list-card overflow-x-auto [container-type:inline-size]">
-          <table className="pauta-tabela w-full min-w-[880px] text-[13px]">
+          <table className="pauta-tabela w-full min-w-[880px] text-[12px]">
             <thead>
               <tr className="gestao-list-header text-left">
                 {["#", "Nº", "Apelido", "Nome", "Curso", "Regime", "Ano", ...(comEstado ? ["Estado"] : []), "Situação", "Cadeiras", ""].map((c) => (
-                  <th key={c} className="px-1 py-2 text-[14px] whitespace-nowrap">
+                  <th key={c} className="px-1 py-2 text-[13px] whitespace-nowrap">
                     {c}
                   </th>
                 ))}
