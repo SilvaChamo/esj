@@ -19,24 +19,28 @@ export default function PautaCabecalho({
   docente?: string | null;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 min-w-0">
-      <img src="/esj-logo-mark.webp" alt="Escola Superior de Jornalismo" className="h-16 w-16 object-contain rounded-sm shrink-0" />
-      <div className="min-w-0">
-        <h3 className="font-serif font-bold text-lg sm:text-xl text-navy-900 leading-tight">{titulo}</h3>
-        <p className="text-[9px] font-bold tracking-widest text-sky">ESCOLA SUPERIOR DE JORNALISMO</p>
-        <p className="text-[9px] font-bold tracking-widest text-navy-900/50">DIRECÇÃO CIENTÍFICO E PEDAGÓGICA · DEPARTAMENTO PEDAGÓGICO</p>
+    <div className="text-black">
+      <div className="text-center">
+        <img src="/esj-logo-mark.webp" alt="Escola Superior de Jornalismo" className="mx-auto h-16 w-auto object-contain" />
+        <p className="mt-2 text-[8px] min-[400px]:text-[9px] sm:text-[11px] font-bold tracking-widest text-sky">ESCOLA SUPERIOR DE JORNALISMO</p>
+        <p className="text-[8px] min-[400px]:text-[9px] sm:text-[11px] font-bold tracking-widest text-navy-900/50">DIRECÇÃO CIENTÍFICO E PEDAGÓGICA</p>
+        <p className="text-[8px] min-[400px]:text-[9px] sm:text-[11px] font-bold tracking-widest text-navy-900/50">DEPARTAMENTO PEDAGÓGICO</p>
+        <p className="mt-2 font-serif text-lg sm:text-xl font-bold text-navy-900 leading-tight">{titulo}</p>
       </div>
-      <div className="min-w-0 text-xs text-navy-900/70 space-y-0.5">
-        <p>
-          Ano lectivo {ANO_LECTIVO}
-          {semestre ? ` · ${semestre}º Semestre` : ""} · {regime === "diurno" ? "Diurno (laboral)" : "Pós-laboral"}
-        </p>
-        <p>
-          Curso: <strong>{curso}</strong>
-          {ano ? ` · ${ano}º Ano` : ""}
-          {cadeira ? <> · Disciplina: <strong>{cadeira}</strong></> : null}
-          {docente ? <> · Docente: <strong>{docente}</strong></> : null}
-        </p>
+      <div className="mt-5 grid gap-4 text-[11px] sm:grid-cols-[1fr_auto_1fr] sm:items-start">
+        <div className="space-y-0.5 sm:order-1 order-2">
+          <p><strong>CURSO:</strong> {curso.toUpperCase()}</p>
+          {ano ? <p><strong>ANO LECTIVO:</strong> {ano}º ANO</p> : null}
+          {docente ? <p><strong>DOCENTE:</strong> <span className="underline">{docente}</span></p> : null}
+        </div>
+        <div className="text-center font-bold sm:order-2 order-1">
+          {cadeira ? <>DISCIPLINA:<p className="mt-0.5 py-1 text-xs font-bold">{cadeira}</p></> : null}
+        </div>
+        <div className="space-y-0.5 sm:order-3 order-3 sm:justify-self-end">
+          <p>ANO LECTIVO - {ANO_LECTIVO}</p>
+          {semestre ? <p className="sm:pl-5">{semestre === 2 ? "II" : "I"} - SEMESTRE</p> : null}
+          <p className="sm:pl-6 underline">{regime === "diurno" ? "LABORAL" : "PÓS-LABORAL"}</p>
+        </div>
       </div>
     </div>
   );

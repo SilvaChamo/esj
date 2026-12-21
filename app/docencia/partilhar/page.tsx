@@ -1,7 +1,7 @@
 import DocenciaDashboard from "@/components/DocenciaDashboard";
 
 export const metadata = {
-  title: "Publicar Material | Docência | ESJ",
+  title: "Partilhar Material | Docência | ESJ",
   description: "Publicação de pautas, livros e recursos de ensino para os cursos da ESJ.",
 };
 

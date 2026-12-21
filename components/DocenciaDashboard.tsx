@@ -636,7 +636,7 @@ export default function DocenciaDashboard({
               }`}
           >
             <Upload size={20} className="shrink-0" />
-            {!isSidebarCollapsed && <span>Publicar Ficheiro</span>}
+            {!isSidebarCollapsed && <span>Partilhar Ficheiro</span>}
           </button>
 
           <button
@@ -687,7 +687,7 @@ export default function DocenciaDashboard({
           <div>
             <h2 className="font-serif font-bold text-lg lg:text-xl text-navy-900 leading-tight">
               {section === "materiais" && `Materiais Académicos — ${CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo || "Todos os Cursos"}`}
-              {section === "partilhar" && "Publicar Novo Material de Ensino"}
+              {section === "partilhar" && "Partilhar Novo Material de Ensino"}
               {section === "gerir" && "Gestão e Remoção de Ficheiros"}
               {section === "cadeiras" && "Minhas Cadeiras Leccionadas"}
               {section === "notas" && `Lançamento de Notas — ${tipoPautaSel === "admissao" ? "Pauta de Admissão" : tipoPautaSel === "frequencia" ? "Pauta de Frequência" : tipoPautaSel === "semestral" ? "Pauta Semestral" : "Pauta de Exame Final"}`}
@@ -705,7 +705,7 @@ export default function DocenciaDashboard({
                 className="inline-flex items-center gap-2 bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 py-2.5 rounded transition-colors shadow-sm"
               >
                 <Plus size={16} />
-                <span>Publicar Material</span>
+                <span>Partilhar Material</span>
               </button>
             )}
             <button
@@ -804,7 +804,7 @@ export default function DocenciaDashboard({
                   className="mt-4 inline-flex items-center gap-2 bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 py-2.5 rounded transition-colors"
                 >
                   <Plus size={16} />
-                  <span>Publicar o Primeiro Ficheiro</span>
+                  <span>Partilhar o Primeiro Ficheiro</span>
                 </button>
               </div>
             ) : (
@@ -848,7 +848,7 @@ export default function DocenciaDashboard({
                                 {m.titulo}
                               </h4>
                               <p className="text-xs text-navy-900/55 mt-0.5">
-                                Publicado por: <span className="font-medium text-navy-900/80">{m.autor || "Docente"}</span>
+                                Partilhado por: <span className="font-medium text-navy-900/80">{m.autor || "Docente"}</span>
                               </p>
                             </div>
                           </div>
@@ -1151,7 +1151,7 @@ export default function DocenciaDashboard({
                     className="inline-flex items-center gap-2 bg-leaf hover:bg-crimson text-white text-xs font-bold px-6 py-3 rounded transition-colors disabled:opacity-50"
                   >
                     <Upload size={16} />
-                    <span>{busy ? "A guardar…" : "Publicar Material"}</span>
+                    <span>{busy ? "A guardar…" : "Partilhar Material"}</span>
                   </button>
                   <button
                     type="button"
@@ -1171,7 +1171,7 @@ export default function DocenciaDashboard({
           <div className="p-4 sm:p-5 space-y-6">
             <div className="bg-white border border-navy-100 rounded-lg p-6 shadow-sm">
               <h3 className="font-serif font-bold text-lg text-navy-900 mb-4">
-                Todos os Ficheiros Publicados ({materiais?.length ?? 0})
+                Todos os Ficheiros Partilhados ({materiais?.length ?? 0})
               </h3>
 
               {!materiais || materiais.length === 0 ? (

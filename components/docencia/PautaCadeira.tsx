@@ -313,7 +313,7 @@ export default function PautaCadeira({
   return (
     <div className="bg-white border border-navy-100 rounded-lg shadow-sm overflow-hidden">
       {/* Cabeçalho da pauta */}
-      <div className="px-5 py-4 bg-cream/70 border-b border-navy-100">
+      <div className="px-5 py-4 border-b border-navy-100">
         <PautaCabecalho
           titulo="Pauta final"
           curso={CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo ?? curso}
