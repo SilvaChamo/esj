@@ -88,7 +88,7 @@ export default function AdminSelect({ value, onChange, className = '', disabled,
         <ul
           ref={list}
           role="listbox"
-          className={`absolute top-full z-50 max-h-72 w-max min-w-full max-w-[calc(100vw-24px)] overflow-y-auto border border-t-0 border-[#ccd0d4] bg-white shadow-md ${alignRight ? 'right-0' : 'left-0'}`}
+          className={`absolute top-full z-50 max-h-72 w-max min-w-full max-w-[calc(100vw-24px)] overflow-y-auto border border-t-0 border-[#ccd0d4] bg-white shadow-lg ${alignRight ? 'right-0' : 'left-0'}`}
         >
           {options.map((o) => (
             <li key={o.value} role="option" aria-selected={o.value === chosen}>

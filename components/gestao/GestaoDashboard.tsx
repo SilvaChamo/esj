@@ -1,5 +1,9 @@
 "use client";
 
+import useLarguraLateral from "@/components/useLarguraLateral";
+
+import MenuUtilizador from "@/components/MenuUtilizador";
+
 import { useRouter } from "next/navigation";
 import { voltarSeImpersonar } from "@/lib/impersonar-cliente";
 import CalendarioPublico, { contarPalavras } from "@/components/CalendarioPublico";
@@ -212,8 +216,6 @@ function isBibSection(section: Section): section is keyof typeof BIB_SECTION {
 
 /** Mesmo fundo da zona da conta (avatar) no fundo da barra lateral. */
 const SIDEBAR_MUTED = "bg-black/20";
-const LARGURA_LATERAL = 260;
-const limitarLargura = (px: number) => Math.min(420, Math.max(220, Math.round(px)));
 
 // A área do Director Pedagógico: o que ele assina e publica
 const DIRECCAO: NavGroup = {
@@ -341,18 +343,8 @@ export default function GestaoDashboard({ ficha, secaoInicial }: { ficha?: strin
   const [userEmail, setUserEmail] = useState("");
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const { aside, largura, aArrastar, alca } = useLarguraLateral("esj-gestao-lateral", isCollapsed);
   // Largura da barra lateral: arrasta-se pela borda direita e fica guardada.
-  const [largura, setLargura] = useState(LARGURA_LATERAL);
-  const [aArrastar, setAArrastar] = useState(false);
-  useEffect(() => {
-    const guardada = Number(window.localStorage.getItem("esj-gestao-lateral"));
-    if (guardada) setLargura(limitarLargura(guardada));
-  }, []);
-  const redimensionar = (px: number) => {
-    const nova = limitarLargura(px);
-    setLargura(nova);
-    window.localStorage.setItem("esj-gestao-lateral", String(nova));
-  };
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [smsBloqueado, setSmsBloqueado] = useState<{ telefones: string[] } | null>(null);
   /** Separador em que a Newsletter abre: «agenda» quando se vem de «Definir horário» */
@@ -499,6 +491,7 @@ export default function GestaoDashboard({ ficha, secaoInicial }: { ficha?: strin
       )}
 
       <aside
+        ref={aside}
         style={{ "--lateral": `${largura}px` } as CSSProperties}
         className={`fixed inset-y-0 left-0 z-[80] lg:z-30 bg-navy-900 text-white border-r border-white/10 flex flex-col transition-all duration-300 transform
           ${isCollapsed ? "w-20" : "w-[var(--lateral)]"} ${aArrastar ? "!transition-none select-none" : ""}
@@ -535,14 +528,14 @@ export default function GestaoDashboard({ ficha, secaoInicial }: { ficha?: strin
                   onClick={() => goToLeaf(id)}
                   title={label}
                   className={`w-full flex items-center gap-3 text-sm leading-snug text-left transition-colors ${
-                    isCollapsed ? "justify-center px-2 py-2" : "px-5 py-2.5"
+                    isCollapsed ? "justify-center px-0 py-2.5" : "px-5 py-2.5"
                   } ${
                     section === id
                       ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
                       : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
                   }`}
                 >
-                  <Icon size={17} className="shrink-0" />
+                  <Icon size={21} className="shrink-0" />
                   {!isCollapsed && <span className="truncate">{label}</span>}
                 </button>
               );
@@ -559,11 +552,11 @@ export default function GestaoDashboard({ ficha, secaoInicial }: { ficha?: strin
                   type="button"
                   onClick={() => goToGroup(entry.label, entry.children[0].id)}
                   title={entry.label}
-                  className={`w-full flex items-center justify-center px-2 py-2 transition-colors ${
+                  className={`w-full flex items-center justify-center px-0 py-2.5 transition-colors ${
                     hasActiveChild ? "relative text-sky-300 before:absolute before:inset-y-0 before:left-0 before:w-1.5 before:rounded-r-md before:bg-sky-300" : "text-white/70 hover:bg-white/5 hover:text-white"
                   }`}
                 >
-                  <GroupIcon size={17} className="shrink-0" />
+                  <GroupIcon size={21} className="shrink-0" />
                 </button>
               );
             }
@@ -583,7 +576,7 @@ export default function GestaoDashboard({ ficha, secaoInicial }: { ficha?: strin
                     aria-expanded={isOpen}
                     className="flex-1 min-w-0 flex items-center gap-3 px-5 py-2.5 text-sm leading-snug font-bold text-left hover:text-white transition-colors"
                   >
-                    <GroupIcon size={17} className="shrink-0" />
+                    <GroupIcon size={21} className="shrink-0" />
                     <span className="truncate">{entry.label}</span>
                   </button>
                 </div>
@@ -599,7 +592,7 @@ export default function GestaoDashboard({ ficha, secaoInicial }: { ficha?: strin
                           type="button"
                           onClick={() => goToLeaf(child.id)}
                           title={child.label}
-                          className={`relative w-full flex items-center gap-3 pl-11 pr-5 py-2 text-[12.5px] text-left transition-colors ${
+                          className={`relative w-full flex items-center gap-3 pl-11 pr-5 py-2 text-xs text-left transition-colors ${
                             active
                               ? "text-sky-300 font-bold"
                               : "text-white/60 hover:bg-white/5 hover:text-white"
@@ -622,7 +615,7 @@ export default function GestaoDashboard({ ficha, secaoInicial }: { ficha?: strin
 
         <div
           className={`border-t border-white/10 ${SIDEBAR_MUTED} flex items-center gap-2 ${
-            isCollapsed ? "justify-center px-2 py-4" : "px-5 py-4"
+            isCollapsed ? "flex-col justify-center !gap-3 px-0 py-4" : "px-5 py-4"
           }`}
         >
           <div className="h-9 w-9 shrink-0 rounded-full bg-sky flex items-center justify-center text-sm font-bold text-navy-900">
@@ -637,38 +630,11 @@ export default function GestaoDashboard({ ficha, secaoInicial }: { ficha?: strin
             className="hidden lg:block shrink-0 text-white/50 hover:text-white transition-colors p-1.5"
             title={isCollapsed ? "Expandir" : "Colapsar"}
           >
-            {isCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            {isCollapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={18} />}
           </button>
         </div>
 
-        {!isCollapsed && (
-          <div
-            role="separator"
-            aria-orientation="vertical"
-            aria-label="Largura da barra lateral"
-            aria-valuenow={largura}
-            aria-valuemin={220}
-            aria-valuemax={420}
-            tabIndex={0}
-            title="Arraste para mudar a largura"
-            onPointerDown={(e) => {
-              e.preventDefault();
-              e.currentTarget.setPointerCapture(e.pointerId);
-              setAArrastar(true);
-            }}
-            onPointerMove={(e) => aArrastar && redimensionar(e.clientX)}
-            onPointerUp={() => setAArrastar(false)}
-            onPointerCancel={() => setAArrastar(false)}
-            onDoubleClick={() => redimensionar(LARGURA_LATERAL)}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowLeft") redimensionar(largura - 10);
-              if (e.key === "ArrowRight") redimensionar(largura + 10);
-            }}
-            className={`hidden lg:block absolute inset-y-0 right-0 w-1.5 cursor-col-resize touch-none hover:bg-sky-300/60 focus-visible:bg-sky-300/60 outline-none ${
-              aArrastar ? "bg-sky-300/60" : ""
-            }`}
-          />
-        )}
+        {alca}
       </aside>
 
       <div
@@ -916,7 +882,7 @@ export default function GestaoDashboard({ ficha, secaoInicial }: { ficha?: strin
           </div>
         )}
 
-        <main className="flex-1 p-4 sm:p-5">
+        <main className="painel-conteudo flex-1 p-4 sm:p-5">
           {needsSchema && <SchemaInstall />}
           {ficha && <FichaEstudante numero={ficha} onAction={showNote} />}
           {section === "painel" && (
@@ -1023,55 +989,6 @@ const CARD_COLORS = [
 ];
 
 /** Ícone de quem tem a sessão iniciada, com as opções do painel. */
-function MenuUtilizador({ email, onPainel, onSair }: { email: string; onPainel: () => void; onSair: () => void }) {
-  const [aberto, setAberto] = useState(false);
-  const item = "w-full flex items-center gap-2.5 px-3 py-2 text-[12px] text-left text-white/80 hover:bg-white/10 hover:text-white";
-
-  return (
-    <div className="relative" onKeyDown={(e) => e.key === "Escape" && setAberto(false)}>
-      <button
-        type="button"
-        onClick={() => setAberto((v) => !v)}
-        aria-label="Conta do utilizador"
-        aria-haspopup="menu"
-        aria-expanded={aberto}
-        className="h-11 px-1 flex items-center justify-center gap-1 text-white/80 hover:text-white transition-colors"
-      >
-        <UserRound size={22} />
-        <ChevronDown size={16} className={`transition-transform ${aberto ? "rotate-180" : ""}`} />
-      </button>
-      {aberto && (
-        <>
-          <div className="fixed inset-0 z-10" onClick={() => setAberto(false)} />
-          <div role="menu" className="absolute right-0 top-full z-20 mt-2 w-52 bg-navy-900 border border-white/10 rounded shadow-lg py-1">
-            <p className="px-3 py-2 text-[11px] text-white/50 truncate border-b border-white/10">{email || "Utilizador"}</p>
-            <button
-              type="button"
-              role="menuitem"
-              className={item}
-              onClick={() => {
-                setAberto(false);
-                onPainel();
-              }}
-            >
-              <LayoutDashboard size={14} className="shrink-0" /> Painel
-            </button>
-            <a role="menuitem" href="/" target="_blank" rel="noopener noreferrer" className={item} onClick={() => setAberto(false)}>
-              <ExternalLink size={14} className="shrink-0" /> Ver o sítio
-            </a>
-            <a role="menuitem" href="/redefinir-senha" className={item}>
-              <KeyRound size={14} className="shrink-0" /> Alterar a senha
-            </a>
-            <button type="button" role="menuitem" className={`${item} border-t border-white/10`} onClick={onSair}>
-              <LogOut size={14} className="shrink-0" /> Sair
-            </button>
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
-
 function Painel({ onGo, userEmail }: { onGo: (s: Section) => void; userEmail: string }) {
   const [stats, setStats] = useState<{ total: number; porCurso: { curso: string; total: number }[] }>({
     total: 0,

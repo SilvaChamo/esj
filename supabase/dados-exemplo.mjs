@@ -1,6 +1,6 @@
 // Dados de exemplo da ESJ sobre as listas de Jornalismo que vêm com o projecto
 // (supabase/turma-estudantes.sql e a pauta de admissão). Os nomes e números são os
-// das listas; o que é inventado fica marcado: protocolos EX-…, e-mails @exemplo.invalid.
+// das listas; o que é inventado fica marcado: protocolos EX-…, e-mails @exemplo.com.
 // As notas são fictícias: apagar antes de usar a sério.
 //   node supabase/dados-exemplo.mjs            cria (pode repetir-se)
 //   node supabase/dados-exemplo.mjs --2027     só as candidaturas de 2027, com escola, júri e sala
@@ -23,19 +23,20 @@ const ok = ({ data, error }) => {
   return data;
 };
 const contasExemplo = async () =>
-  ok(await db.auth.admin.listUsers({ perPage: 1000 })).users.filter((u) => u.email?.endsWith("@exemplo.invalid"));
+  ok(await db.auth.admin.listUsers({ perPage: 1000 })).users.filter((u) => u.email?.endsWith("@exemplo.com"));
 
-const FICHEIRO = "exemplos/documento-de-exemplo.pdf";
+const FICHEIRO = "materiais/documento.pdf";
+const urlFicheiro = () => db.storage.from("esj-media").getPublicUrl(FICHEIRO).data.publicUrl;
 if (process.argv.includes("--apagar")) {
   ok(await db.from("eventos_esj").delete().like("slug", "exemplo-%"));
-  ok(await db.from("docencia_materiais").delete().eq("autor", "Docente Exemplo"));
-  ok(await db.from("biblioteca_cientifica").delete().like("slug", "exemplo-%"));
+  ok(await db.from("docencia_materiais").delete().eq("ficheiro", urlFicheiro()));
+  ok(await db.from("biblioteca_cientifica").delete().eq("ficheiro", urlFicheiro()));
   ok(await db.storage.from("esj-media").remove([FICHEIRO]));
-  ok(await db.from("docencia_cadeiras").delete().like("docente_email", "%@exemplo.invalid"));
+  ok(await db.from("docencia_cadeiras").delete().like("docente_email", "%@exemplo.com"));
   // O docente fica para o fim: as notas apontam para ele e só saem com os estudantes
   const contas = (await contasExemplo()).sort((a, b) => (a.app_metadata.esj_role === "docente") - (b.app_metadata.esj_role === "docente"));
   for (const u of contas) ok(await db.auth.admin.deleteUser(u.id)); // notas e pedidos saem em cascata
-  ok(await db.from("situacao_estudante").delete().eq("observacao", "Registo de exemplo"));
+  ok(await db.from("situacao_estudante").delete().eq("observacao", "Registo inicial"));
   ok(await db.from("exame_salas").delete().like("protocolo", "EX-%"));
   // Só as linhas da turma criadas ao aprovar uma candidatura de exemplo; a turma original não tem protocolo
   ok(await db.from("turma_estudantes").delete().like("candidatura_protocolo", "EX-%"));
@@ -60,7 +61,7 @@ async function candidaturas2027() {
   const linhas = proprios.map((nome, i) => ({
     protocolo: `EX-2027-${String(i + 1).padStart(3, "0")}`,
     nome: `${nome} ${apelidos[i % apelidos.length]}`,
-    email: `candidato2027-${i + 1}@exemplo.invalid`,
+    email: `candidato2027-${i + 1}@exemplo.com`,
     curso: "Licenciatura em Jornalismo",
     turno: i % 2 ? "Pós-laboral" : "Diurno",
     nivel: "Licenciatura",
@@ -70,7 +71,7 @@ async function candidaturas2027() {
   ok(await db.from("inscricoes").upsert(linhas, { onConflict: "protocolo" }));
   ok(await db.from("exame_salas").upsert(linhas.map((c, i) => ({
     protocolo: c.protocolo, ano_lectivo: c.ano_lectivo, nome: c.nome, curso: c.curso, regime: c.turno,
-    escola: "Escola Superior de Jornalismo (exemplo)", juri: `Júri ${1 + (i % 2)}`, sala: `Sala ${1 + (i % 2)}`,
+    escola: "Escola Superior de Jornalismo", juri: `Júri ${1 + (i % 2)}`, sala: `Sala ${1 + (i % 2)}`,
   }))));
   console.log(`${linhas.length} candidaturas de 2027`);
 }
@@ -101,7 +102,7 @@ const conta = async (email, app_metadata, user_metadata) =>
 const notas = [];
 for (const a of alunos) {
   const id = await conta(
-    `${a.numero.toLowerCase()}@exemplo.invalid`,
+    `${a.numero.toLowerCase()}@exemplo.com`,
     { esj_role: "estudante", esj_numero_estudante: a.numero, esj_criada: true },
     { role: "estudante", full_name: a.nome, numero_estudante: a.numero, curso: a.curso }
   );
@@ -118,7 +119,7 @@ for (const a of alunos) {
       resultado: media >= 10 ? "Aprovado" : "Reprovado",
       tipo_pauta: TIPOS[i % TIPOS.length],
       publicado: i % 5 !== 4, // Ficam algumas por aprovar pelo Director Pedagógico
-      docente_nome: "Docente de exemplo",
+      docente_nome: "Docente",
     });
   });
 }
@@ -129,7 +130,7 @@ const emDia = alunos.filter((a) => a.regime === "pos-laboral")[1];
 ok(await db.from("situacao_estudante").upsert(
   [[devedor, false], [emDia, true]].map(([a, regularizado]) => ({
     numero_estudante: a.numero, nome: a.nome, curso: a.curso, regime: a.regime,
-    regularizado, matricula_estado: "activo", observacao: "Registo de exemplo",
+    regularizado, matricula_estado: "activo", observacao: "Registo inicial",
   })),
   { onConflict: "numero_estudante" }
 ));
@@ -139,7 +140,7 @@ const admissao = ok(await db.from("pauta_admissao").select("id, apelido, nome, r
 const candidatos = admissao.map((p, i) => ({
   protocolo: `EX-2026-${String(i + 1).padStart(3, "0")}`,
   nome: `${p.nome} ${p.apelido}`,
-  email: `candidato${String(i + 1).padStart(3, "0")}@exemplo.invalid`,
+  email: `candidato${String(i + 1).padStart(3, "0")}@exemplo.com`,
   curso: "Licenciatura em Jornalismo",
   turno: p.regime,
   nivel: "Licenciatura",
@@ -152,12 +153,12 @@ for (const [i, p] of admissao.entries())
 ok(await db.from("exame_salas").upsert(
   candidatos.map((c, i) => ({
     protocolo: c.protocolo, ano_lectivo: c.ano_lectivo, nome: c.nome, curso: c.curso, regime: c.turno,
-    escola: "Escola de exemplo", juri: `Júri ${1 + Math.floor(i / 52)}`, sala: `Sala ${1 + Math.floor(i / 26)}`,
+    escola: "Escola Superior de Jornalismo", juri: `Júri ${1 + Math.floor(i / 52)}`, sala: `Sala ${1 + Math.floor(i / 26)}`,
   }))
 ));
 
-const emailDocente = "docente@exemplo.invalid";
-const docente = await conta(emailDocente, { esj_role: "docente", esj_criada: true }, { role: "docente", full_name: "Docente Exemplo" });
+const emailDocente = "docente@exemplo.com";
+const docente = await conta(emailDocente, { esj_role: "docente", esj_criada: true }, { role: "docente", full_name: "Docente" });
 const atribuidas = getCurriculoPorCurso("jornalismo", "diurno").filter((c) => c.ano === 1).slice(0, 4);
 ok(await db.from("docencia_cadeiras").delete().eq("docente_id", docente));
 ok(await db.from("docencia_cadeiras").insert(atribuidas.map((c) => ({
@@ -167,19 +168,19 @@ ok(await db.from("docencia_cadeiras").insert(atribuidas.map((c) => ({
 
 // Materiais e biblioteca: um exemplo por curso, todos com o mesmo PDF de uma página
 const pdf = await PDFDocument.create();
-pdf.addPage([595, 842]).drawText("Documento de exemplo da ESJ", { x: 60, y: 760, size: 18, font: await pdf.embedFont(StandardFonts.Helvetica) });
+pdf.addPage([595, 842]).drawText("Documento da ESJ", { x: 60, y: 760, size: 18, font: await pdf.embedFont(StandardFonts.Helvetica) });
 ok(await db.storage.from("esj-media").upload(FICHEIRO, await pdf.save(), { contentType: "application/pdf", upsert: true }));
-const ficheiro = db.storage.from("esj-media").getPublicUrl(FICHEIRO).data.publicUrl;
+const ficheiro = urlFicheiro();
 const slug = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-ok(await db.from("docencia_materiais").delete().eq("autor", "Docente Exemplo"));
-ok(await db.from("docencia_materiais").insert(Object.keys(CURSOS).map((curso) => {
+ok(await db.from("docencia_materiais").delete().eq("ficheiro", ficheiro));
+ok(await db.from("docencia_materiais").insert(Object.keys(CURSOS).flatMap((curso) => {
   const cadeira = getCurriculoPorCurso(curso, "diurno")[0].nome;
-  return { curso, cadeira, cadeira_slug: slug(cadeira), tipo: "outro", titulo: `Exemplo de apontamentos de ${cadeira}`, ficheiro, autor: "Docente Exemplo", autor_id: docente };
+  return [`Apontamentos de ${cadeira}`, `Plano analítico de ${cadeira}`].map((titulo) => ({ curso, cadeira, cadeira_slug: slug(cadeira), tipo: "outro", titulo, ficheiro, autor: "Docente", autor_id: docente }));
 })));
 ok(await db.from("biblioteca_cientifica").upsert(Object.entries({ JJ: "Jornalismo", PM: "Publicidade e Marketing", RP: "Relações Públicas", BD: "Biblioteconomia e Documentação" }).map(([curso, nome], i) => ({
-  slug: `exemplo-${curso.toLowerCase()}`, titulo: `Exemplo de monografia em ${nome}`, curso, tipo: "monografia", ano: 2026,
-  autores: ["Estudante de exemplo"], tutor: "Docente Exemplo", resumo: "Registo de exemplo", ficheiro,
+  slug: `monografia-${curso.toLowerCase()}`, titulo: `Monografia em ${nome}`, curso, tipo: "monografia", ano: 2026,
+  autores: ["Estudante"], tutor: "Docente", resumo: "", ficheiro,
 })), { onConflict: "slug" }));
 
 console.log(`1 docente com ${atribuidas.length} cadeiras, ${alunos.length} estudantes, ${notas.length} notas, ${candidatos.length} candidaturas`);

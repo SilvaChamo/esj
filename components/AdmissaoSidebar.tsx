@@ -31,16 +31,16 @@ export default function AdmissaoSidebar({ inscricoesHref = false }: Props) {
       <div className="bg-white border border-navy-100 p-5">
         <p className="text-[11px] font-bold tracking-widest text-sky">FILTROS</p>
         <h2 className="font-serif font-bold text-navy-900 mt-1">Inscrições {ANO_INSCRICOES}</h2>
-        <p className="mt-2 text-sm text-navy-900/65 leading-relaxed">
+        <p className="mt-2 text-[11px] lg:text-xs text-navy-900/65 leading-relaxed">
           Escolha o nível e o regime. Os mesmos dados passam para o boletim de
           pré-inscrição e para a pauta de resultados
         </p>
 
         <fieldset className="mt-5">
-          <legend className="text-sm font-bold text-navy-900 mb-2">Nível</legend>
+          <legend className="text-[11px] lg:text-xs font-bold text-navy-900 mb-2">Nível</legend>
           <div className="space-y-2">
             {NIVEIS.map((nivel) => (
-              <label key={nivel} className="flex items-center gap-2 text-sm text-navy-900/80">
+              <label key={nivel} className="flex items-center gap-2 text-[11px] lg:text-xs text-navy-900/80">
                 <input
                   type="radio"
                   name="filtro-nivel"
@@ -55,10 +55,10 @@ export default function AdmissaoSidebar({ inscricoesHref = false }: Props) {
         </fieldset>
 
         <fieldset className="mt-5">
-          <legend className="text-sm font-bold text-navy-900 mb-2">Regime</legend>
+          <legend className="text-[11px] lg:text-xs font-bold text-navy-900 mb-2">Regime</legend>
           <div className="space-y-2">
             {REGIMES.map((regime) => (
-              <label key={regime} className="flex items-center gap-2 text-sm text-navy-900/80">
+              <label key={regime} className="flex items-center gap-2 text-[11px] lg:text-xs text-navy-900/80">
                 <input
                   type="radio"
                   name="filtro-regime"

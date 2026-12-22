@@ -185,7 +185,7 @@ export default function Academics() {
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`relative px-4 py-2.5 text-sm font-bold tracking-wide transition-colors ${
+              className={`esj-tab ${tab === t.id ? "esj-tab-activo " : ""}relative px-4 py-2.5 text-sm font-bold tracking-wide transition-colors ${
                 tab === t.id
                   ? "z-10 -mb-px bg-white text-crimson border-t border-l border-r border-navy-100"
                   : "bg-cream text-navy-900/45 hover:text-navy-900/70"

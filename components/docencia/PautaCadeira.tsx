@@ -327,7 +327,7 @@ export default function PautaCadeira({
               role="tab"
               aria-selected={t === turmaActiva}
               onClick={() => setTurmaSel(t)}
-              className={`px-5 py-2 text-xs font-bold ${t === turmaActiva ? "border-b-2 border-sky text-sky" : "text-navy-900/60 hover:text-navy-900"}`}
+              className={`px-5 py-2 text-xs font-bold ${t === turmaActiva ? "text-sky" : "text-navy-900/60 hover:text-navy-900"}`}
             >
               Turma {t}
             </button>

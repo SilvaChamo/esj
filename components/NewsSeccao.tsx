@@ -37,7 +37,7 @@ export default function NewsSeccao({
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`relative -mt-px px-6 py-2.5 text-sm font-bold tracking-wide transition-colors ${
+              className={`esj-tab ${tab === t.id ? "esj-tab-activo " : ""}relative -mt-px px-6 py-2.5 text-sm font-bold tracking-wide transition-colors ${
                 tab === t.id
                   ? "z-10 bg-cream text-navy-900 border-l border-r border-b border-navy-100"
                   : "bg-white text-navy-900/60 hover:text-navy-900 border-t border-navy-100"

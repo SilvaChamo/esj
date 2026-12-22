@@ -41,9 +41,18 @@ const STEPS = [
   { title: "Declaração", tab: "Declaração", docs: ["pagamento"] },
 ];
 
+// shortcut: valor e conta inventados para a apresentação, trocar pelos reais da ESJ antes de publicar
+const TAXA = "500,00 MT";
+const CONTA_BANCARIA = ["Banco: Millennium BIM", "Conta: 123456789", "NIB: 0001 0000 12345678901 54", "Titular: Escola Superior de Jornalismo"];
+const FORMAS = ["M-Pesa", "Transferência bancária"];
+
 export default function InscricaoForm() {
   const { filtro, lock } = useFiltroAdmissao();
   const [step, setStep] = useState(0);
+  const [forma, setForma] = useState("");
+  const [telMpesa, setTelMpesa] = useState("");
+  const [refMpesa, setRefMpesa] = useState("");
+  const [aPagar, setAPagar] = useState(false);
   const [files, setFiles] = useState<FileMap>(emptyFiles);
   const [course1, setCourse1] = useState("");
   const [nivelLocal, setNivelLocal] = useState(filtro.nivel);
@@ -93,10 +102,33 @@ export default function InscricaoForm() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const pagarMpesa = async () => {
+    setError("");
+    setAPagar(true);
+    try {
+      const res = await fetch("/api/pagamento-mpesa", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ telefone: telMpesa }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error);
+      setRefMpesa(json.referencia);
+    } catch (err) {
+      setError(cmsError(err));
+    } finally {
+      setAPagar(false);
+    }
+  };
+
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!last) {
       goNext();
+      return;
+    }
+    if (forma === "M-Pesa" && !refMpesa) {
+      setError("Confirme o pagamento M-Pesa antes de registar");
       return;
     }
     setError("");
@@ -115,25 +147,25 @@ export default function InscricaoForm() {
   if (submitted) {
     return (
       <div className="border border-navy-100 bg-white p-5 sm:p-8 md:p-12 min-w-0">
-        <p className="text-leaf font-semibold text-sm">Pré-inscrição recebida</p>
+        <p className="text-leaf font-semibold text-[11px] lg:text-xs">Pré-inscrição recebida</p>
         <h2 className="font-serif text-2xl sm:text-3xl font-bold text-navy-900 mt-2">
           Guarde o número de protocolo
         </h2>
         <p className="mt-6 font-serif text-2xl text-sky">{submitted}</p>
-        <p className="mt-4 text-sm text-navy-900/70 leading-relaxed max-w-xl">
+        <p className="mt-4 text-[11px] lg:text-xs text-navy-900/70 leading-relaxed max-w-xl">
           A Secretaria Académica vai conferir os documentos. Use este número em
           qualquer contacto sobre a candidatura ao ano lectivo {ANO_INSCRICOES}
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
             href="/edital"
-            className="esj-btn-hover bg-navy-800 text-white font-semibold text-xs tracking-wide px-5 py-3 transition-colors"
+            className="esj-btn-hover bg-navy-800 text-white font-semibold text-[11px] lg:text-xs tracking-wide px-5 py-3 transition-colors"
           >
             VOLTAR AO EDITAL
           </Link>
           <Link
             href="/"
-            className="esj-btn-hover border border-navy-800 text-navy-800 hover:text-white font-semibold text-xs tracking-wide px-5 py-3 transition-colors"
+            className="esj-btn-hover border border-navy-800 text-navy-800 hover:text-white font-semibold text-[11px] lg:text-xs tracking-wide px-5 py-3 transition-colors"
           >
             IR AO INÍCIO
           </Link>
@@ -145,7 +177,7 @@ export default function InscricaoForm() {
   return (
     <div className="min-w-0 max-w-full overflow-x-hidden">
       <nav aria-label="Etapas da pré-inscrição" className="mb-8">
-        <p className="text-xs font-semibold text-navy-900/55 sm:hidden mb-4">
+        <p className="text-[11px] lg:text-xs font-semibold text-navy-900/55 sm:hidden mb-4">
           Etapa {step + 1} de {STEPS.length} — {STEPS[step].title}
         </p>
         <ol className="relative flex justify-between">
@@ -165,7 +197,7 @@ export default function InscricaoForm() {
                 }}
                 aria-current={i === step ? "step" : undefined}
                 aria-label={item.tab}
-                className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-sm font-bold border-2 transition-colors ${
+                className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-[11px] lg:text-xs font-bold border-2 transition-colors ${
                   i === step
                     ? "bg-leaf border-leaf text-white"
                     : i < step
@@ -187,7 +219,7 @@ export default function InscricaoForm() {
         </ol>
       </nav>
 
-      <form onSubmit={onSubmit} className="border border-navy-100 bg-white min-w-0">
+      <form noValidate /* TEMPORÁRIO: sem campos obrigatórios, só para apresentar — retirar */ onSubmit={onSubmit} className="boletim border border-navy-100 bg-white min-w-0">
         <div className="px-4 sm:px-6 md:px-10 py-8 md:py-6 md:py-8 min-w-0">
         <h2 className="font-serif text-lg md:text-xl lg:text-2xl font-bold text-navy-900 mb-6">{STEPS[step].title}</h2>
 
@@ -251,7 +283,7 @@ export default function InscricaoForm() {
             {lock.regime ? (
               <Field label="Regime">
                 <input name="turno" value={filtro.regime} readOnly className="esj-field bg-cream" />
-                <span className="mt-1 block text-xs text-navy-900/50">
+                <span className="mt-1 block text-[11px] lg:text-xs text-navy-900/50">
                   {REGIME_LABEL[filtro.regime]}
                 </span>
               </Field>
@@ -270,7 +302,7 @@ export default function InscricaoForm() {
             <Field label="Ano lectivo">
               <input className="esj-field bg-cream" value={ANO_INSCRICOES} readOnly />
             </Field>
-            <Field label="Delegação" className="md:col-span-2">
+            <Field label="Delegação">
               <Select name="delegacao" defaultValue={DELEGACOES[0]} className="esj-field">
                 {DELEGACOES.map((d) => (
                   <option key={d} value={d}>
@@ -403,7 +435,7 @@ export default function InscricaoForm() {
                 className="esj-field"
               />
             </Field>
-            <p className="md:col-span-2 text-sm text-navy-900/65 leading-relaxed">
+            <p className="md:col-span-2 text-[11px] lg:text-xs text-navy-900/65 leading-relaxed">
               Os exames de admissão da ESJ são em Português e História, para todas as licenciaturas
             </p>
           </div>
@@ -411,18 +443,73 @@ export default function InscricaoForm() {
         </div>
 
         <div data-step="4" className={step === 4 ? "space-y-6" : "hidden"}>
-          <label className="flex items-start gap-3 text-sm text-navy-900/80 leading-relaxed">
+          <label className="flex items-start gap-3 text-[11px] lg:text-xs text-navy-900/80 leading-relaxed">
             <input type="checkbox" required={step === 4} className="mt-1 accent-leaf shrink-0" />
             <span>
               Declaro que os dados e documentos apresentados são verdadeiros e assumo as
               consequências legais de qualquer falsidade, nos termos do edital de admissão da ESJ
             </span>
           </label>
-          <Attachments ids={STEPS[4].docs} files={files} onFile={onFile} active={step === 4} />
+          <fieldset className="space-y-2">
+            <legend className="text-[11px] lg:text-xs font-semibold text-navy-900">Forma de pagamento da taxa *</legend>
+            {FORMAS.map((f) => (
+              <label key={f} className="flex items-center gap-3 text-[11px] lg:text-xs text-navy-900/80">
+                <input type="radio" name="formaPagamento" value={f} checked={forma === f} onChange={() => setForma(f)} required={step === 4} className="accent-leaf shrink-0" />
+                {f}
+              </label>
+            ))}
+            {forma === "Transferência bancária" && (
+              <ul className="mt-3 w-fit max-w-full border border-navy-100 bg-navy-50/40 px-3 py-2 text-[11px] lg:text-xs text-navy-900/80 space-y-0.5">
+                {[...CONTA_BANCARIA, `Valor: ${TAXA}`].map((l) => (
+                  <li key={l}>{l}</li>
+                ))}
+              </ul>
+            )}
+            {forma === "M-Pesa" && (
+              <div className="mt-3 space-y-2">
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <input
+                    name="mpesaTelefone"
+                    type="tel"
+                    inputMode="numeric"
+                    aria-label="Número de telemóvel M-Pesa"
+                    placeholder="Número M-Pesa (84 ou 85)"
+                    className="esj-field sm:max-w-xs"
+                    value={telMpesa}
+                    disabled={aPagar}
+                    readOnly={Boolean(refMpesa)}
+                    onChange={(e) => setTelMpesa(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key !== "Enter") return;
+                      e.preventDefault();
+                      if (!refMpesa) pagarMpesa();
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={pagarMpesa}
+                    disabled={aPagar || Boolean(refMpesa)}
+                    className="esj-btn-hover h-11 shrink-0 whitespace-nowrap bg-sky disabled:opacity-60 text-white font-semibold text-[11px] lg:text-xs tracking-wide px-6 transition-colors"
+                  >
+                    {refMpesa ? "PAGO" : aPagar ? "A AGUARDAR…" : `PAGAR ${TAXA}`}
+                  </button>
+                </div>
+                <input type="hidden" name="mpesaReferencia" value={refMpesa} />
+                <p className={`text-[11px] lg:text-xs ${refMpesa ? "text-leaf font-semibold" : "text-navy-900/60"}`} role="status">
+                  {refMpesa
+                    ? `Pagamento confirmado · Referência ${refMpesa}`
+                    : aPagar
+                    ? "Confirme no seu telemóvel, escrevendo o PIN M-Pesa"
+                    : "Vai receber no telemóvel o pedido de confirmação"}
+                </p>
+              </div>
+            )}
+          </fieldset>
+          <Attachments ids={forma === "M-Pesa" ? [] : STEPS[4].docs} files={files} onFile={onFile} active={step === 4} />
         </div>
 
         {error && (
-          <p className="mt-6 text-sm text-crimson" role="alert">
+          <p className="mt-6 text-[11px] lg:text-xs text-crimson" role="alert">
             {error}
           </p>
         )}
@@ -432,7 +519,7 @@ export default function InscricaoForm() {
             <button
               type="button"
               onClick={goBack}
-              className="esj-btn-hover w-full sm:w-auto border border-navy-800 text-navy-800 hover:text-white font-semibold text-xs tracking-wide px-6 py-3.5 transition-colors"
+              className="esj-btn-hover w-full sm:w-auto border border-navy-800 text-navy-800 hover:text-white font-semibold text-[11px] lg:text-xs tracking-wide px-6 py-3.5 transition-colors"
             >
               ANTERIOR
             </button>
@@ -441,21 +528,21 @@ export default function InscricaoForm() {
             <button
               type="submit"
               disabled={busy}
-              className="esj-btn-hover w-full sm:w-auto bg-sky disabled:opacity-60 text-white font-semibold text-xs tracking-wide px-8 py-3.5 transition-colors"
+              className="esj-btn-hover w-full sm:w-auto bg-sky disabled:opacity-60 text-white font-semibold text-[11px] lg:text-xs tracking-wide px-8 py-3.5 transition-colors"
             >
               {busy ? "A REGISTAR…" : "REGISTAR"}
             </button>
           ) : (
             <button
               type="submit"
-              className="esj-btn-hover w-full sm:w-auto bg-sky text-white font-semibold text-xs tracking-wide px-8 py-3.5 transition-colors"
+              className="esj-btn-hover w-full sm:w-auto bg-sky text-white font-semibold text-[11px] lg:text-xs tracking-wide px-8 py-3.5 transition-colors"
             >
               SEGUINTE
             </button>
           )}
           <Link
             href="/edital"
-            className="text-sm text-navy-800 hover:text-crimson underline-offset-4 hover:underline"
+            className="text-[11px] lg:text-xs text-navy-800 hover:text-crimson underline-offset-4 hover:underline"
           >
             Voltar ao edital
           </Link>
@@ -483,15 +570,15 @@ function Attachments({
   return (
     <div className="border-t border-navy-100 pt-6 min-w-0">
       <h3 className="font-serif text-lg font-bold text-navy-900 mb-1">Anexos desta página</h3>
-      <p className="text-sm text-navy-900/60 mb-4">PDF, JPG ou PNG até 5 MB</p>
+      <p className="text-[11px] lg:text-xs text-navy-900/60 mb-4">PDF, JPG ou PNG até 5 MB</p>
       <div className="space-y-4">
         {docs.map((doc) => (
           <label key={doc.id} className="block">
-            <span className="block text-sm font-bold text-navy-900 mb-1">
+            <span className="block text-[11px] lg:text-xs font-bold text-navy-900 mb-1">
               {doc.label}
               {doc.required ? " *" : " (facultativo)"}
             </span>
-            <span className="block text-xs text-navy-900/55 mb-2">{doc.hint}</span>
+            <span className="block text-[11px] lg:text-xs text-navy-900/55 mb-2">{doc.hint}</span>
             <input
               type="file"
               accept=".pdf,.jpg,.jpeg,.png"
@@ -500,7 +587,7 @@ function Attachments({
               onChange={(e) => onFile(doc.id, e.target.files?.[0] ?? null)}
             />
             {files[doc.id] && (
-              <span className="mt-1 block text-xs text-leaf">{files[doc.id]?.name}</span>
+              <span className="mt-1 block text-[11px] lg:text-xs text-leaf">{files[doc.id]?.name}</span>
             )}
           </label>
         ))}
@@ -522,7 +609,7 @@ function Field({
 }) {
   return (
     <label className={`block min-w-0 ${className}`}>
-      <span className="block text-sm font-bold text-navy-900 mb-1.5">
+      <span className="block text-[11px] lg:text-xs font-bold text-navy-900 mb-1.5">
         {label}
         {required ? " *" : ""}
       </span>

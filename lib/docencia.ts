@@ -20,6 +20,8 @@ export type MaterialDocencia = {
   autor: string | null;
   autorId: string | null;
   createdAt: string;
+  regime?: "diurno" | "pos-laboral" | null;
+  ano?: number | null;
 };
 
 export type CadeiraDocencia = {
@@ -61,6 +63,8 @@ type MaterialRow = {
   autor: string | null;
   autor_id: string | null;
   created_at: string;
+  regime?: "diurno" | "pos-laboral" | null;
+  ano?: number | null;
 };
 
 function deLinha(row: MaterialRow): MaterialDocencia {
@@ -75,6 +79,8 @@ function deLinha(row: MaterialRow): MaterialDocencia {
     autor: row.autor,
     autorId: row.autor_id,
     createdAt: row.created_at,
+    regime: row.regime,
+    ano: row.ano,
   };
 }
 
@@ -120,6 +126,8 @@ export async function adicionarMaterialDocencia(input: {
   ficheiro: File | string;
   autor: string | null;
   autorId: string | null;
+  regime?: "diurno" | "pos-laboral";
+  ano?: number;
 }): Promise<string> {
   const supabase = createBrowserSupabase();
   const cadeira = input.cadeira.trim();
@@ -130,7 +138,7 @@ export async function adicionarMaterialDocencia(input: {
   let url: string;
   if (typeof input.ficheiro === "string") {
     url = input.ficheiro.trim();
-    if (input.tipo !== "link" || !/^https?:\/\/\S+$/i.test(url)) throw new Error("Indique um endereço que comece por http:// ou https://");
+    if ((input.tipo !== "link" && input.tipo !== "livro") || !/^https?:\/\/\S+$/i.test(url)) throw new Error("Indique um endereço que comece por http:// ou https://");
   } else {
     url = await uploadMedia(input.ficheiro, "docencia");
   }
@@ -146,11 +154,34 @@ export async function adicionarMaterialDocencia(input: {
       ficheiro: url,
       autor: input.autor,
       autor_id: input.autorId,
+      regime: input.regime ?? null,
+      ano: input.ano ?? null,
     })
     .select("id")
     .single();
   if (error) throw error;
   return data.id as string;
+}
+
+/** O mesmo ficheiro para outra turma (ano) e regime: fica um registo novo, o original não muda */
+export async function partilharComTurma(
+  m: MaterialDocencia,
+  destino: { ano: number; regime: "diurno" | "pos-laboral"; autor: string | null; autorId: string | null }
+) {
+  const supabase = createBrowserSupabase();
+  const { error } = await supabase.from("docencia_materiais").insert({
+    curso: m.curso,
+    cadeira: m.cadeira,
+    cadeira_slug: m.cadeiraSlug,
+    tipo: m.tipo,
+    titulo: m.titulo,
+    ficheiro: m.ficheiro,
+    autor: destino.autor,
+    autor_id: destino.autorId,
+    ano: destino.ano,
+    regime: destino.regime,
+  });
+  if (error) throw error;
 }
 
 export async function eliminarMaterialDocencia(id: string) {

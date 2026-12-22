@@ -208,7 +208,7 @@ export default function MinutasEstudante({
                     setSlug(p.tipo);
                     setAviso("");
                   }}
-                  className="h-9 whitespace-nowrap border border-navy-900 px-4 text-xs font-bold text-navy-900"
+                  className="botao-card h-9 whitespace-nowrap border border-navy-900 px-4 text-xs font-bold text-navy-900"
                 >
                   Corrigir e reenviar
                 </button>

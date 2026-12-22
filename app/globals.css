@@ -6,8 +6,14 @@ html {
   scroll-behavior: smooth;
 }
 
+:root { --texto: 11px; }
+@media (min-width: 1024px) {
+  :root { --texto: 12px; }
+}
+
 body {
   color: #1c2331;
+  font-size: var(--texto);
 }
 
 .esj-field {
@@ -102,7 +108,7 @@ body {
 .noticia-editor-area figcaption,
 .noticia-corpo figcaption {
   margin-top: 0.4em;
-  font-size: 0.85rem;
+  font-size: var(--texto);
   color: #5c6570;
   text-align: center;
 }
@@ -227,7 +233,7 @@ body {
   letter-spacing: 0.12em;
   font-weight: 600;
   text-transform: uppercase;
-  font-size: 0.85rem;
+  font-size: var(--texto);
   color: #ffffff;
   text-shadow: 0 1px 3px rgba(12, 29, 59, 0.65), 0 0 16px rgba(12, 29, 59, 0.4);
 }
@@ -479,32 +485,25 @@ table.pauta-tabela td { white-space: nowrap; }
 
 /* Portal do estudante no computador: a composição do ecrã grande (1600px) encolhe com a janela; telemóvel e tablet ficam como estão */
 @media (min-width: 1024px) {
-  .lateral-portal h1 { font-size: clamp(12px, 1vw, 16px); }
-  .lateral-portal h1 + p { font-size: clamp(9px, 0.6875vw, 11px); }
-  .lateral-portal nav button { font-size: clamp(11px, 0.875vw, 14px); padding-top: clamp(5px, 0.45vw, 8px); padding-bottom: clamp(5px, 0.45vw, 8px); }
-  .lateral-portal nav button.text-xs,
-  .lateral-portal nav div div button { font-size: clamp(10px, 0.75vw, 12px); }
-  .lateral-portal nav svg { width: clamp(16px, 1.25vw, 20px); height: auto; }
-
   .indicadores > div { font-size: clamp(12px, 1vw, 16px); padding: 1.25em; gap: 1em; }
   .indicadores > div > div:first-child { padding: 0.75em; }
   .indicadores svg { width: 1.5em; height: 1.5em; }
   .indicadores > div p { font-size: 0.6875em; line-height: 1.45; }
   .indicadores > div p:first-child { font-size: 0.6875em; letter-spacing: normal; }
-  .indicadores > div p:nth-child(2) { font-size: 1.5em; line-height: 1.35; }
-  .indicadores > div p:nth-child(2) span { font-size: 0.5em; }
+  .indicadores > div p:last-child { font-size: 1.5em; line-height: 1.35; }
+  .indicadores > div p:last-child span { font-size: 0.5em; }
 }
 
 /* Separadores com contorno, só no painel de gestão (modelo das Pautas) */
 .esj-separador {
-  @apply -mb-px whitespace-nowrap border border-b-0 border-transparent px-1 py-[5px] sm:px-5 sm:py-[7px] text-[9.5px] min-[375px]:text-[11px] sm:text-sm font-bold tracking-wide text-navy-900/55 transition-colors;
+  @apply -mb-px whitespace-nowrap border border-b-0 border-transparent px-1 py-[5px] sm:px-5 sm:py-[7px] text-sm font-bold tracking-wide text-navy-900/55 transition-colors;
 }
 .esj-separador:hover { @apply text-navy-900; }
 .esj-separador-activo { @apply border-navy-100 bg-cream text-navy-900; }
 
 /* Painel de gestão: letras, espaços e margens conforme o ecrã. O computador (1024px ou mais) fica como está; o menor ecrã é o de 320px */
 @media (max-width: 1023px) {
-  html:has(.gestao-painel) :is(.text-\[9px\], .text-\[9\.5px\], .text-\[10px\], .text-\[11px\]) { font-size: 12px; }
+  html:has(.gestao-painel) :is(.text-\[9px\], .text-\[9\.5px\], .text-\[10px\]) { font-size: 11px; }
   /* Os títulos das colunas são sempre maiores do que o texto da tabela, e os nomes não ficam cortados: a tabela desliza */
   html:has(.gestao-painel) main table thead :is(tr, th, th *) { font-size: 13px !important; }
   html:has(.gestao-painel) main table tbody :is(td, td *) { font-size: 12px !important; }
@@ -515,7 +514,6 @@ table.pauta-tabela td { white-space: nowrap; }
   html:has(.gestao-painel) { --esp: clamp(10px, 3.2vw, 12px); }
 
   /* Letras */
-  html:has(.gestao-painel) :is(.text-sm, .text-\[13px\], .text-\[15px\], .text-base) { font-size: clamp(13px, 3.73vw, 14px); }
   html:has(.gestao-painel) main :is(h2, h3):is(.text-sm, .text-base) { font-size: clamp(14px, 4.3vw, 16px); }
   html:has(.gestao-painel) .text-lg { font-size: clamp(15px, 4.6vw, 18px); }
   html:has(.gestao-painel) .text-xl { font-size: clamp(16px, 5vw, 18px); }
@@ -544,4 +542,263 @@ table.pauta-tabela td { white-space: nowrap; }
   .gestao-painel .painel > header > div:first-child { flex: 1 1 200px; min-width: 0; }
   .gestao-painel .painel > header > div:last-child { flex-shrink: 1; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; max-width: 100%; }
   .gestao-painel .painel > header h1 { white-space: nowrap; }
+}
+
+/* REGRA RIGOROSA: todos os botões com texto têm 36px, a altura do botão SAIR.
+   Ficam de fora os de ícone, os passos numerados e as opções dos popups */
+:is(button, a)[class*="px-"]:is([class*="py-"], [class*="h-8"], [class*="h-9"], [class*="h-10"], [class*="h-11"], [class*="h-12"]):not([role="option"], [role="combobox"], [role="menuitem"], [class*="writing"]),
+.esj-btn-hover {
+  height: 36px;
+  min-height: 36px;
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: 1.2;
+}
+a[class*="px-"][class*="py-"]:not([class*="hidden"], [class*="block"], [class*="flex"]),
+a.esj-btn-hover:not([class*="hidden"], [class*="flex"]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* REGRA RIGOROSA: todos os campos têm 36px, como os botões (áreas de texto ficam de fora) */
+input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="color"], [type="file"]),
+select:not([multiple], [aria-hidden]),
+[role="combobox"]:not(textarea),
+.esj-field-file {
+  height: 36px;
+  min-height: 36px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.esj-field-file { padding-top: 3px; padding-bottom: 3px; }
+.esj-field-file::file-selector-button {
+  display: inline-block;
+  margin: 0 12px 0 0;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+/* REGRA: nos separadores, linha por baixo no hover e no activo, só da largura das letras */
+:is(.esj-tab, .esj-separador, [role="tab"]):hover,
+:is(.esj-tab-activo, .esj-separador-activo, [role="tab"][aria-selected="true"]) {
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+/* Uma só letra: o texto corrido, seja qual for a classe, usa --texto. Títulos (h e serif a negrito) ficam */
+:is([class*="text-xs"], [class*="text-sm"], [class*="text-base"], [class*="text-[13px]"], [class*="text-[14px]"], [class*="text-[15px]"], [class*="text-[16px]"], .esj-field, .esj-field-file, .esj-field-area):not(h1, h2, h3, h4, thead *, .font-serif.font-bold),
+p:is([class~="text-lg"], [class~="md:text-lg"], [class~="sm:text-lg"]):not(.font-bold) {
+  font-size: var(--texto);
+}
+/* Títulos pequenos continuam maiores do que o texto */
+:where(h2, h3, h4) { font-size: 16px; }
+:is(h2, h3, h4):is(.text-sm, .text-xs) { font-size: 14px; }
+h2.text-base, h3.text-base, h4.text-base { font-size: 16px; }
+thead th, thead th * { font-size: 12px; }
+
+/* Botões sem px- (menu lateral, separadores, largura total) e campo de ficheiro: também 36px */
+aside nav.flex-1 button,
+button.esj-separador,
+button[class*="w-full"][class*="py-"][class*="font-bold"],
+input[type="file"] {
+  height: 36px;
+  min-height: 36px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+input[type="file"] { padding-top: 3px; padding-bottom: 3px; }
+
+/* Portal do estudante: título dos indicadores ligeiramente menor */
+.indicadores > div p:first-child { font-size: 12px !important; }
+.indicadores > div p:nth-child(2) { font-size: 11px !important; }
+
+/* REGRA: texto e ícone sempre centrados na vertical em todos os botões */
+:is(button, [role="button"], a.esj-btn-hover, a[class*="px-"][class*="py-"]):not([class*="flex-col"]) {
+  align-items: center;
+  align-content: center;
+}
+:is(button, a):has(> svg):is([class*="px-"], .esj-btn-hover):not([class*="flex"], [class*="hidden"], [class*="block"], [class*="grid"]) {
+  display: inline-flex;
+  justify-content: center;
+  column-gap: 6px;
+}
+
+/* REGRA: dentro das secções (caixas), margens interiores e intervalos de 12px, na horizontal e na vertical.
+   Por fora das secções fica como estava */
+:is(
+  :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]),
+  :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]) :is(div, section, article, fieldset, form, ul, ol, li),
+  td, th):is(
+  [class~="p-4"],
+  [class~="p-5"],
+  [class~="p-6"],
+  [class~="p-7"],
+  [class~="p-8"],
+  [class~="sm:p-4"],
+  [class~="sm:p-5"],
+  [class~="sm:p-6"],
+  [class~="sm:p-7"],
+  [class~="sm:p-8"],
+  [class~="md:p-4"],
+  [class~="md:p-5"],
+  [class~="md:p-6"],
+  [class~="md:p-7"],
+  [class~="md:p-8"],
+  [class~="lg:p-4"],
+  [class~="lg:p-5"],
+  [class~="lg:p-6"],
+  [class~="lg:p-7"],
+  [class~="lg:p-8"],
+  [class~="xl:p-4"],
+  [class~="xl:p-5"],
+  [class~="xl:p-6"],
+  [class~="xl:p-7"],
+  [class~="xl:p-8"]) { padding: 12px; }
+:is(
+  :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]),
+  :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]) :is(div, section, article, fieldset, form, ul, ol, li),
+  td, th):is(
+  [class~="px-4"],
+  [class~="px-5"],
+  [class~="px-6"],
+  [class~="px-7"],
+  [class~="px-8"],
+  [class~="sm:px-4"],
+  [class~="sm:px-5"],
+  [class~="sm:px-6"],
+  [class~="sm:px-7"],
+  [class~="sm:px-8"],
+  [class~="md:px-4"],
+  [class~="md:px-5"],
+  [class~="md:px-6"],
+  [class~="md:px-7"],
+  [class~="md:px-8"],
+  [class~="lg:px-4"],
+  [class~="lg:px-5"],
+  [class~="lg:px-6"],
+  [class~="lg:px-7"],
+  [class~="lg:px-8"],
+  [class~="xl:px-4"],
+  [class~="xl:px-5"],
+  [class~="xl:px-6"],
+  [class~="xl:px-7"],
+  [class~="xl:px-8"]) { padding-left: 12px; padding-right: 12px; }
+:is(
+  :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]),
+  :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]) :is(div, section, article, fieldset, form, ul, ol, li),
+  td, th):is(
+  [class~="py-4"],
+  [class~="py-5"],
+  [class~="py-6"],
+  [class~="py-7"],
+  [class~="py-8"],
+  [class~="sm:py-4"],
+  [class~="sm:py-5"],
+  [class~="sm:py-6"],
+  [class~="sm:py-7"],
+  [class~="sm:py-8"],
+  [class~="md:py-4"],
+  [class~="md:py-5"],
+  [class~="md:py-6"],
+  [class~="md:py-7"],
+  [class~="md:py-8"],
+  [class~="lg:py-4"],
+  [class~="lg:py-5"],
+  [class~="lg:py-6"],
+  [class~="lg:py-7"],
+  [class~="lg:py-8"],
+  [class~="xl:py-4"],
+  [class~="xl:py-5"],
+  [class~="xl:py-6"],
+  [class~="xl:py-7"],
+  [class~="xl:py-8"]) { padding-top: 12px; padding-bottom: 12px; }
+:is(
+  :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]),
+  :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]) :is(div, section, article, fieldset, form, ul, ol, li),
+  td, th):is(
+  [class~="gap-3"],
+  [class~="gap-4"],
+  [class~="gap-5"],
+  [class~="gap-6"],
+  [class~="gap-8"],
+  [class~="sm:gap-3"],
+  [class~="sm:gap-4"],
+  [class~="sm:gap-5"],
+  [class~="sm:gap-6"],
+  [class~="sm:gap-8"],
+  [class~="md:gap-3"],
+  [class~="md:gap-4"],
+  [class~="md:gap-5"],
+  [class~="md:gap-6"],
+  [class~="md:gap-8"],
+  [class~="lg:gap-3"],
+  [class~="lg:gap-4"],
+  [class~="lg:gap-5"],
+  [class~="lg:gap-6"],
+  [class~="lg:gap-8"],
+  [class~="xl:gap-3"],
+  [class~="xl:gap-4"],
+  [class~="xl:gap-5"],
+  [class~="xl:gap-6"],
+  [class~="xl:gap-8"]) { gap: 12px; }
+:is(
+  :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]),
+  :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]) :is(div, section, article, fieldset, form, ul, ol, li),
+  td, th):is(
+  [class~="space-y-3"],
+  [class~="space-y-4"],
+  [class~="space-y-5"],
+  [class~="space-y-6"],
+  [class~="space-y-8"],
+  [class~="sm:space-y-3"],
+  [class~="sm:space-y-4"],
+  [class~="sm:space-y-5"],
+  [class~="sm:space-y-6"],
+  [class~="sm:space-y-8"],
+  [class~="md:space-y-3"],
+  [class~="md:space-y-4"],
+  [class~="md:space-y-5"],
+  [class~="md:space-y-6"],
+  [class~="md:space-y-8"],
+  [class~="lg:space-y-3"],
+  [class~="lg:space-y-4"],
+  [class~="lg:space-y-5"],
+  [class~="lg:space-y-6"],
+  [class~="lg:space-y-8"],
+  [class~="xl:space-y-3"],
+  [class~="xl:space-y-4"],
+  [class~="xl:space-y-5"],
+  [class~="xl:space-y-6"],
+  [class~="xl:space-y-8"]) > :not([hidden]) ~ :not([hidden]) { margin-top: 12px; }
+
+/* REGRA: nos três painéis, título da página e das secções a 16px; título de cartão com a letra do texto.
+   Fica de fora o que se escreve nos editores e o corpo das notícias */
+.painel-conteudo :is(h1, h2, h3):not([contenteditable] *, .corpo-noticia *) { font-size: 16px !important; }
+.painel-conteudo h4:not([contenteditable] *, .corpo-noticia *) { font-size: var(--texto) !important; }
+.painel-conteudo .esj-separador { font-size: var(--texto) !important; }
+
+/* REGRA: etiquetas todas com a mesma altura (26px), em todo o site */
+span:is([class*="py-0.5"], [class~="py-1"]):is([class*="rounded"]):is([class*="bg-"], [class~="border"]):not([class*="hidden"]),
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px !important;
+  min-height: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* Na mesma linha de um botão, a etiqueta tem a altura do botão (36px) */
+:is(button, a)[class*="px-"] ~ span:is([class*="py-0.5"], [class~="py-1"]):is([class*="rounded"]):is([class*="bg-"], [class~="border"]):not([class*="hidden"]),
+span:is([class*="py-0.5"], [class~="py-1"]):is([class*="rounded"]):is([class*="bg-"], [class~="border"]):not([class*="hidden"]):has(~ :is(button, a)[class*="px-"]) {
+  height: 36px !important;
+}
+
+/* Botões dentro das linhas de um cartão comprido: 30px */
+html body .botao-card.botao-card.botao-card.botao-card.botao-card.botao-card.botao-card {
+  height: 30px !important;
+  min-height: 0 !important;
 }

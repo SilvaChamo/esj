@@ -565,7 +565,7 @@ export default function ContasDocentes({
           title={`${cad.cadeira_codigo} — ver estudantes desta cadeira`}
           onClick={() => ano !== null && onVerEstudantesCadeira?.(cad.curso, ano)}
           disabled={ano === null || !onVerEstudantesCadeira}
-          className="shrink-0 whitespace-nowrap inline-block px-2 py-0.5 bg-leaf/10 text-leaf text-[11px] font-semibold rounded border border-leaf/30 hover:bg-leaf/20 hover:underline disabled:hover:no-underline disabled:cursor-default transition-colors"
+          className="etiqueta shrink-0 whitespace-nowrap inline-block px-2 py-0.5 bg-leaf/10 text-leaf text-[11px] font-semibold rounded border border-leaf/30 hover:bg-leaf/20 hover:underline disabled:hover:no-underline disabled:cursor-default transition-colors"
         >
           {nomeCadeira(catalogo, cad.curso, cad.cadeira_codigo)}
         </button>

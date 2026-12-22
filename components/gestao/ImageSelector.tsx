@@ -168,8 +168,8 @@ export default function ImageSelector({
           type="button"
           disabled={uploading}
           onClick={() => setTab("upload")}
-          className={`px-6 py-3 text-[13px] font-medium transition-all disabled:opacity-50 ${
-            tab === "upload" ? "border-b-2 border-[#2271b1] text-[#2271b1]" : "text-[#50575e] hover:text-[#2271b1]"
+          className={`esj-tab px-6 py-3 text-[13px] font-medium transition-all disabled:opacity-50 ${
+            tab === "upload" ? "esj-tab-activo text-[#2271b1]" : "text-[#50575e] hover:text-[#2271b1]"
           }`}
         >
           Carregar do computador
@@ -178,8 +178,8 @@ export default function ImageSelector({
           type="button"
           disabled={uploading}
           onClick={() => setTab("galeria")}
-          className={`px-6 py-3 text-[13px] font-medium transition-all disabled:opacity-50 ${
-            tab === "galeria" ? "border-b-2 border-[#2271b1] text-[#2271b1]" : "text-[#50575e] hover:text-[#2271b1]"
+          className={`esj-tab px-6 py-3 text-[13px] font-medium transition-all disabled:opacity-50 ${
+            tab === "galeria" ? "esj-tab-activo text-[#2271b1]" : "text-[#50575e] hover:text-[#2271b1]"
           }`}
         >
           {rotuloBiblioteca}

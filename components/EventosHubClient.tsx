@@ -698,7 +698,7 @@ export default function EventosHubClient() {
                     key={item.year}
                     type="button"
                     onClick={() => setSelectedYear(item.year)}
-                    className={`flex-1 py-1.5 text-xs font-bold transition ${selectedYear === item.year
+                    className={`esj-tab ${selectedYear === item.year ? "esj-tab-activo " : ""}flex-1 h-9 text-xs font-bold transition ${selectedYear === item.year
                         ? "bg-navy-900 text-white shadow-sm"
                         : "bg-white text-navy-900 border border-navy-100 hover:bg-navy-50"
                       }`}

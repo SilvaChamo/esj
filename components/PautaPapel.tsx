@@ -195,7 +195,7 @@ function Seletor({ aria, opcoes, valor, onChange }: { aria: string; opcoes: { va
         <ChevronDown size={16} className="absolute right-2.5 top-1/2 -translate-y-1/2" />
       </button>
       {aberto && (
-        <div className="absolute left-1/2 top-full z-50 mt-1 w-full -translate-x-1/2 border border-navy-100 bg-white px-[15px] py-[10px] text-left font-normal">
+        <div className="absolute left-1/2 top-full z-50 mt-1 w-full -translate-x-1/2 border border-navy-100 bg-white px-[15px] py-[10px] text-left font-normal shadow-lg">
           <ul role="listbox" aria-label={aria} className="max-h-64 overflow-y-auto">
             {opcoes.map((o) => (
               <li key={o.valor} role="option" aria-selected={o.valor === valor}>

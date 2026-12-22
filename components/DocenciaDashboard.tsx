@@ -1,5 +1,13 @@
 "use client";
 
+import { slugify } from "@/lib/cms";
+
+import { getCurriculoPorCurso } from "@/lib/curriculo";
+
+import useLarguraLateral from "@/components/useLarguraLateral";
+
+import MenuUtilizador from "@/components/MenuUtilizador";
+
 import { voltarSeImpersonar } from "@/lib/impersonar-cliente";
 import Image from "next/image";
 import Link from "next/link";
@@ -40,6 +48,7 @@ import {
   eliminarMaterialDocencia,
   isMissingTable,
   labelTipoMaterial,
+  partilharComTurma,
   listMateriaisDocencia,
   type CursoDocenciaSlug,
   type MaterialDocencia,
@@ -79,6 +88,7 @@ export default function DocenciaDashboard({
   const [souSuperAdmin, setSouSuperAdmin] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const { aside, largura, aArrastar, alca } = useLarguraLateral("esj-docente-lateral", isSidebarCollapsed);
   const [menuMateriaisAberto, setMenuMateriaisAberto] = useState(true);
 
   // Lista de materiais
@@ -102,6 +112,8 @@ export default function DocenciaDashboard({
   const [toast, setToast] = useState<string | null>(null);
   const [cadeiraForm, setCadeiraForm] = useState("");
   const [tipoForm, setTipoForm] = useState<TipoMaterialDocencia>("pauta");
+  const [anoForm, setAnoForm] = useState(1);
+  const [regimeForm, setRegimeForm] = useState<"diurno" | "pos-laboral">("diurno");
   const [tituloForm, setTituloForm] = useState("");
   const [ficheiroForm, setFicheiroForm] = useState<File | null>(null);
   const [linkForm, setLinkForm] = useState("");
@@ -365,9 +377,10 @@ export default function DocenciaDashboard({
   const submeterPartilha = async (e: FormEvent) => {
     e.preventDefault();
     setToast(null);
-    const eLink = tipoForm === "link";
+    // Um livro sugere-se com o ficheiro ou só com o link
+    const eLink = tipoForm === "link" || (tipoForm === "livro" && !ficheiroForm && Boolean(linkForm.trim()));
     if (eLink ? !linkForm.trim() : !ficheiroForm) {
-      setToast(eLink ? "Indique o endereço do link." : "Por favor selecione um ficheiro.");
+      setToast(eLink ? "Indique o endereço do link." : tipoForm === "livro" ? "Seleccione um ficheiro ou indique o link do livro" : "Por favor selecione um ficheiro.");
       return;
     }
     if (!cadeiraForm.trim() || !tituloForm.trim()) {
@@ -380,6 +393,8 @@ export default function DocenciaDashboard({
         curso,
         cadeira: cadeiraForm.trim(),
         tipo: tipoForm,
+        ano: anoForm,
+        regime: regimeForm,
         titulo: tituloForm.trim(),
         ficheiro: eLink ? linkForm : ficheiroForm!,
         autor: autor || "Docente ESJ",
@@ -404,7 +419,52 @@ export default function DocenciaDashboard({
   };
 
   // Os links abrem noutro separador; os ficheiros, no leitor
-  const abrirMaterial = (m: MaterialDocencia) => (m.tipo === "link" ? window.open(m.ficheiro, "_blank", "noopener") : setLer(m));
+  const abrirMaterial = (m: MaterialDocencia) => (m.tipo === "link" || !m.ficheiro.includes("/storage/v1/object/") ? window.open(m.ficheiro, "_blank", "noopener") : setLer(m));
+
+  // Janela «Partilhar» de um ficheiro já publicado
+  const [aPartilhar, setAPartilhar] = useState<MaterialDocencia | null>(null);
+  const [anoDestino, setAnoDestino] = useState(1);
+  const [regimeDestino, setRegimeDestino] = useState<"diurno" | "pos-laboral">("diurno");
+  const [avisoDestino, setAvisoDestino] = useState("");
+
+  const anoDaCadeira = (m: MaterialDocencia) =>
+    getCurriculoPorCurso(m.curso, "diurno").find((c) => slugify(c.nome) === m.cadeiraSlug)?.ano;
+
+  const abrirPartilha = (m: MaterialDocencia) => {
+    setAPartilhar(m);
+    setAnoDestino(m.ano ?? anoDaCadeira(m) ?? 1);
+    setRegimeDestino(m.regime ?? "diurno");
+    setAvisoDestino("");
+  };
+
+  const confirmarPartilha = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!aPartilhar) return;
+    const jaTem = (materiais ?? []).some(
+      (x) =>
+        x.curso === aPartilhar.curso &&
+        x.cadeiraSlug === aPartilhar.cadeiraSlug &&
+        x.titulo === aPartilhar.titulo &&
+        x.ficheiro === aPartilhar.ficheiro &&
+        (!x.regime || x.regime === regimeDestino) &&
+        (x.ano ?? anoDaCadeira(x)) === anoDestino
+    );
+    if (jaTem) {
+      setAvisoDestino("Essa turma já tem este material");
+      return;
+    }
+    setBusy(true);
+    try {
+      await partilharComTurma(aPartilhar, { ano: anoDestino, regime: regimeDestino, autor: autor || "Docente ESJ", autorId });
+      setAPartilhar(null);
+      setToast("Material partilhado com a turma");
+      carregarMateriais();
+    } catch (err) {
+      setAvisoDestino(cmsError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const eliminarMaterial = async (m: MaterialDocencia) => {
     if (!window.confirm(`Tem a certeza que deseja eliminar «${m.titulo}»?`)) return;
@@ -502,11 +562,13 @@ export default function DocenciaDashboard({
 
       {/* Sidebar de Administração para Docentes */}
       <aside
-        className={`fixed inset-y-0 left-0 z-[80] lg:z-30 lg:static bg-navy-900 text-white shrink-0 flex flex-col transition-all duration-300 transform ${isMobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-          } ${isSidebarCollapsed ? "lg:w-[76px]" : "lg:w-[260px]"} w-[260px]`}
+        ref={aside}
+        style={{ "--lateral": `${largura}px` } as React.CSSProperties}
+        className={`fixed inset-y-0 left-0 z-[80] lg:z-30 lg:sticky lg:top-0 lg:h-screen lg:self-start bg-navy-900 text-white border-r border-white/10 shrink-0 flex flex-col transition-all duration-300 transform ${aArrastar ? "!transition-none select-none" : ""} ${isMobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+          } ${isSidebarCollapsed ? "lg:w-20" : "lg:w-[var(--lateral)]"} w-[260px]`}
       >
         {/* Topo da Sidebar */}
-        <div className="p-4 border-b border-white/10 flex items-center gap-3">
+        <div className="h-16 shrink-0 px-5 border-b border-white/10 flex items-center gap-3">
           <Image
             src="/esj-logo-mark.webp"
             alt="ESJ Logo"
@@ -535,12 +597,12 @@ export default function DocenciaDashboard({
                 setSection("materiais");
                 setIsMobileMenuOpen(false);
               }}
-              className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${curso === c.slug && section === "materiais"
+              className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${curso === c.slug && section === "materiais"
                   ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
                   : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
                 }`}
             >
-              <BookOpen size={17} className="shrink-0" />
+              <BookOpen size={21} className="shrink-0" />
               {!isSidebarCollapsed && <span className="truncate">{c.titulo}</span>}
             </button>
           ))}
@@ -551,12 +613,12 @@ export default function DocenciaDashboard({
               setSection("cadeiras");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "cadeiras"
+            className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${section === "cadeiras"
                 ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
                 : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <GraduationCap size={17} className="shrink-0" />
+            <GraduationCap size={21} className="shrink-0" />
             {!isSidebarCollapsed && <span className="truncate">Minhas Cadeiras</span>}
           </button>
 
@@ -567,12 +629,12 @@ export default function DocenciaDashboard({
               setSection("notas");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "notas" && tipoPautaSel === "admissao"
+            className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${section === "notas" && tipoPautaSel === "admissao"
                 ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
                 : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <ClipboardList size={17} className="shrink-0" />
+            <ClipboardList size={21} className="shrink-0" />
             {!isSidebarCollapsed && <span className="truncate">Pauta de Admissão</span>}
           </button>
 
@@ -583,12 +645,12 @@ export default function DocenciaDashboard({
               setSection("notas");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "notas" && tipoPautaSel === "frequencia"
+            className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${section === "notas" && tipoPautaSel === "frequencia"
                 ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
                 : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <ClipboardList size={17} className="shrink-0" />
+            <ClipboardList size={21} className="shrink-0" />
             {!isSidebarCollapsed && <span className="truncate">Pauta de Frequência</span>}
           </button>
 
@@ -599,12 +661,12 @@ export default function DocenciaDashboard({
               setSection("notas");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "notas" && tipoPautaSel === "semestral"
+            className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${section === "notas" && tipoPautaSel === "semestral"
                 ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
                 : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <ClipboardList size={17} className="shrink-0" />
+            <ClipboardList size={21} className="shrink-0" />
             {!isSidebarCollapsed && <span className="truncate">Pauta Semestral</span>}
           </button>
 
@@ -615,12 +677,12 @@ export default function DocenciaDashboard({
               setSection("notas");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "notas" && tipoPautaSel === "exame_final"
+            className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${section === "notas" && tipoPautaSel === "exame_final"
                 ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
                 : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <ClipboardList size={17} className="shrink-0" />
+            <ClipboardList size={21} className="shrink-0" />
             {!isSidebarCollapsed && <span className="truncate">Pauta de Exame Final</span>}
           </button>
 
@@ -630,12 +692,12 @@ export default function DocenciaDashboard({
               setSection("partilhar");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "partilhar"
+            className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${section === "partilhar"
                 ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
                 : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <Upload size={17} className="shrink-0" />
+            <Upload size={21} className="shrink-0" />
             {!isSidebarCollapsed && <span className="truncate">Partilhar Ficheiro</span>}
           </button>
 
@@ -645,18 +707,18 @@ export default function DocenciaDashboard({
               setSection("gerir");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "gerir"
+            className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${section === "gerir"
                 ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
                 : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <Folder size={17} className="shrink-0" />
+            <Folder size={21} className="shrink-0" />
             {!isSidebarCollapsed && <span className="truncate">Gerir Ficheiros</span>}
           </button>
         </nav>
 
         {/* Rodapé da Sidebar (Utilizador com botão de expandir / colapsar) */}
-        <div className="p-4 bg-black/20 flex items-center justify-between gap-3">
+        <div className={`p-4 bg-black/20 flex items-center gap-3 ${isSidebarCollapsed ? "lg:flex-col lg:px-0 justify-between lg:justify-center" : "justify-between"}`}>
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="h-9 w-9 rounded-full bg-sky flex items-center justify-center text-navy-900 font-bold text-xs shrink-0">
               {autor ? autor[0].toUpperCase() : "D"}
@@ -675,17 +737,18 @@ export default function DocenciaDashboard({
             title={isSidebarCollapsed ? "Expandir barra lateral" : "Colapsar barra lateral"}
             className="hidden lg:flex p-2 text-white/60 hover:text-white hover:bg-white/10 rounded transition-colors shrink-0"
           >
-            {isSidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            {isSidebarCollapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={18} />}
           </button>
         </div>
+        {alca}
       </aside>
 
       {/* Conteúdo Principal do Dashboard */}
-      <main className="flex-1 min-w-0 pt-16 lg:pt-0">
+      <main className="painel-conteudo flex-1 min-w-0 pt-16 lg:pt-0">
         {/* Barra superior de navegação interna */}
-        <header className="bg-white border-b border-navy-100 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 min-h-[64px] lg:h-16 bg-navy-900 text-white border-b border-white/10 px-4 sm:px-5 py-2 flex items-center justify-between gap-4 shadow-sm">
           <div>
-            <h2 className="font-serif font-bold text-lg lg:text-xl text-navy-900 leading-tight">
+            <h2 className="font-serif text-lg lg:text-xl font-bold text-white">
               {section === "materiais" && `Materiais Académicos — ${CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo || "Todos os Cursos"}`}
               {section === "partilhar" && "Partilhar Novo Material de Ensino"}
               {section === "gerir" && "Gestão e Remoção de Ficheiros"}
@@ -708,14 +771,7 @@ export default function DocenciaDashboard({
                 <span>Partilhar Material</span>
               </button>
             )}
-            <button
-              type="button"
-              onClick={sair}
-              className="inline-flex items-center gap-1.5 border border-red-200 hover:border-red-400 hover:bg-red-50 text-red-700 text-xs font-bold px-3 py-2.5 rounded transition-colors"
-            >
-              <LogOut size={14} />
-              <span>Sair</span>
-            </button>
+            <MenuUtilizador email={userEmail ?? ""} onPainel={() => setSection("materiais")} onSair={sair} />
           </div>
         </header>
 
@@ -857,7 +913,7 @@ export default function DocenciaDashboard({
                             <button
                               type="button"
                               onClick={() => abrirMaterial(m)}
-                              className="inline-flex items-center gap-1.5 bg-navy-900 hover:bg-sky text-white text-xs font-bold px-3.5 py-2 rounded transition-colors"
+                              className="botao-card inline-flex items-center gap-1.5 bg-navy-900 hover:bg-sky text-white text-xs font-bold px-3.5 py-2 rounded transition-colors"
                             >
                               <Eye size={14} />
                               <span>Visualizar</span>
@@ -866,7 +922,7 @@ export default function DocenciaDashboard({
                               href={m.ficheiro}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 border border-navy-100 hover:border-sky text-navy-900 text-xs font-semibold px-3.5 py-2 rounded transition-colors"
+                              className="botao-card inline-flex items-center gap-1.5 border border-navy-100 hover:border-sky text-navy-900 text-xs font-semibold px-3.5 py-2 rounded transition-colors"
                             >
                               <span>Baixar</span>
                             </a>
@@ -930,12 +986,12 @@ export default function DocenciaDashboard({
                           type="button"
                           onClick={() => abrirModalPlano(c)}
                           title="Editar Plano Analítico"
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky/10 text-sky text-[11px] font-bold rounded border border-sky/30 hover:bg-sky/20 transition-colors"
+                          className="botao-card inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky/10 text-sky text-[11px] font-bold rounded border border-sky/30 hover:bg-sky/20 transition-colors"
                         >
                           <Pencil size={12} />
                           <span>Plano Analítico</span>
                         </button>
-                        <span className="shrink-0 px-2.5 py-1 bg-leaf/10 text-leaf text-[11px] font-bold rounded border border-leaf/30">
+                        <span className="botao-card shrink-0 px-2.5 py-1 bg-leaf/10 text-leaf text-[11px] font-bold rounded border border-leaf/30">
                           Atribuída
                         </span>
                       </div>
@@ -1033,7 +1089,7 @@ export default function DocenciaDashboard({
               </div>
 
               <form onSubmit={submeterPartilha} className="space-y-5">
-                <div className="grid sm:grid-cols-2 gap-5">
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   <div>
                     <label className="block text-xs font-bold text-navy-900 mb-1.5">
                       Curso *
@@ -1070,6 +1126,35 @@ export default function DocenciaDashboard({
                       ))}
                     </Select>
                   </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-navy-900 mb-1.5">
+                      Turma *
+                    </label>
+                    <Select
+                      value={anoForm}
+                      onChange={(e) => setAnoForm(Number(e.target.value))}
+                      className="w-full p-3 bg-white border border-navy-100 rounded text-sm text-navy-900 focus:outline-none focus:border-sky"
+                    >
+                      <option value="1">1º Ano</option>
+                      <option value="2">2º Ano</option>
+                      <option value="3">3º Ano</option>
+                      <option value="4">4º Ano</option>
+                    </Select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-navy-900 mb-1.5">
+                      Regime *
+                    </label>
+                    <Select
+                      value={regimeForm}
+                      onChange={(e) => setRegimeForm(e.target.value as "diurno" | "pos-laboral")}
+                      className="w-full p-3 bg-white border border-navy-100 rounded text-sm text-navy-900 focus:outline-none focus:border-sky"
+                    >
+                      <option value="diurno">Laboral</option>
+                      <option value="pos-laboral">Pós-Laboral</option>
+                    </Select>
+                  </div>
                 </div>
 
                 <div>
@@ -1080,7 +1165,12 @@ export default function DocenciaDashboard({
                     <Select
                       required
                       value={cadeiraForm}
-                      onChange={(e) => setCadeiraForm(e.target.value)}
+                      onChange={(e) => {
+                        setCadeiraForm(e.target.value);
+                        // a turma acompanha o ano da cadeira escolhida
+                        const ano = minhasCadeirasDoCurso.find((c) => c.cadeiraNome === e.target.value)?.ano;
+                        if (ano) setAnoForm(ano);
+                      }}
                       className="w-full p-3 bg-white border border-navy-100 rounded text-sm text-navy-900 focus:outline-none focus:border-sky"
                     >
                       <option value="">— Selecione a cadeira —</option>
@@ -1104,12 +1194,12 @@ export default function DocenciaDashboard({
 
                 <div>
                   <label className="block text-xs font-bold text-navy-900 mb-1.5">
-                    Título do Material / Pauta *
+                    {tipoForm === "link" ? "Nome do link *" : tipoForm === "livro" ? "Nome do livro *" : "Título do Material / Pauta *"}
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="Ex: Pauta do 1º Teste — Diurno, Guia de Estudo Cap. 3…"
+                    placeholder={tipoForm === "link" || tipoForm === "livro" ? "Ex: História Geral de África (UNESCO)" : "Ex: Pauta do 1º Teste — Diurno, Guia de Estudo Cap. 3…"}
                     value={tituloForm}
                     onChange={(e) => setTituloForm(e.target.value)}
                     className="w-full p-3 bg-white border border-navy-100 rounded text-sm text-navy-900 focus:outline-none focus:border-sky"
@@ -1131,17 +1221,33 @@ export default function DocenciaDashboard({
                     />
                   </div>
                 ) : (
+                <>
+                {tipoForm === "livro" && (
+                  <div>
+                    <label className="block text-xs font-bold text-navy-900 mb-1.5">
+                      Link do livro (ou anexe o ficheiro)
+                    </label>
+                    <input
+                      type="url"
+                      placeholder="Https://…"
+                      value={linkForm}
+                      onChange={(e) => setLinkForm(e.target.value)}
+                      className="w-full p-3 bg-white border border-navy-100 rounded text-sm text-navy-900 focus:outline-none focus:border-sky"
+                    />
+                  </div>
+                )}
                 <div>
                   <label className="block text-xs font-bold text-navy-900 mb-1.5">
-                    Ficheiro Anexo (PDF, Word, Excel, Imagem) *
+                    Ficheiro Anexo (PDF, Word, Excel, Imagem){tipoForm === "livro" ? "" : " *"}
                   </label>
                   <input
                     type="file"
-                    required
+                    required={tipoForm !== "livro"}
                     onChange={(e) => setFicheiroForm(e.target.files?.[0] ?? null)}
                     className="w-full p-2.5 bg-cream border border-navy-100 rounded text-xs text-navy-900 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-xs file:font-bold file:bg-navy-900 file:text-white hover:file:bg-sky cursor-pointer"
                   />
                 </div>
+                </>
                 )}
 
                 <div className="pt-4 flex items-center gap-3">
@@ -1182,15 +1288,19 @@ export default function DocenciaDashboard({
                     {materiais.map((m, i) => (
                       <div
                         key={m.id}
-                        className={`grid h-12 w-full grid-cols-[minmax(0,2.2fr)_minmax(0,1.3fr)_minmax(0,1.3fr)_110px_minmax(0,1fr)_110px] items-center gap-4 border border-navy-100 px-4 text-xs text-navy-900 ${i % 2 ? "bg-cream/60" : "bg-white"}`}
+                        className={`grid h-12 w-full grid-cols-[minmax(0,2.2fr)_minmax(0,1.3fr)_minmax(0,1.3fr)_110px_minmax(0,1fr)_170px] items-center gap-4 border border-navy-100 px-4 text-xs text-navy-900 ${i % 2 ? "bg-cream/60" : "bg-white"}`}
                       >
                         <span className="truncate font-semibold" title={m.titulo}>{m.titulo}</span>
                         <span className="truncate text-navy-900/70">{m.curso.toUpperCase()}</span>
                         <span className="truncate text-navy-900/70" title={m.cadeira}>{m.cadeira}</span>
                         <span className="w-fit whitespace-nowrap bg-sky/10 px-2 py-0.5 font-bold text-sky">{labelTipoMaterial(m.tipo)}</span>
-                        <span className="truncate text-navy-900/70">{m.autor || "Docente"}</span>
+                        <span className="truncate text-navy-900/70">
+                          {m.autor || "Docente"}
+                          {(m.ano || m.regime) && ` · ${[m.ano && `${m.ano}º Ano`, m.regime && (m.regime === "diurno" ? "Laboral" : "Pós-Laboral")].filter(Boolean).join(" · ")}`}
+                        </span>
                         <span className="space-x-3 text-right">
                           <button type="button" onClick={() => abrirMaterial(m)} className="font-bold text-sky hover:underline">Ver</button>
+                          <button type="button" onClick={() => abrirPartilha(m)} className="font-bold text-leaf hover:underline">Partilhar</button>
                           <button type="button" onClick={() => eliminarMaterial(m)} className="font-bold text-crimson hover:underline">Eliminar</button>
                         </span>
                       </div>
@@ -1229,6 +1339,59 @@ export default function DocenciaDashboard({
                 onClose={() => setLer(null)}
               />
             </div>
+          </div>
+        )}
+
+        {aPartilhar && (
+          <div
+            className="fixed inset-0 z-[190] flex items-center justify-center p-4 bg-navy-900/40"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Partilhar material"
+            onKeyDown={(e) => e.key === "Escape" && setAPartilhar(null)}
+          >
+            <form onSubmit={confirmarPartilha} className="bg-white border border-navy-100 shadow-lg w-full max-w-sm p-3 space-y-3">
+              <div className="-mx-3 -mt-3 !mb-5 px-3 py-3 bg-cream/70 border-b border-navy-100">
+                <h3 className="font-serif font-bold leading-tight text-navy-900">Partilhar material</h3>
+                <p className="leading-tight text-xs text-navy-900/70">{aPartilhar.titulo}</p>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-navy-900 mb-1.5">Turma</label>
+                  <Select
+                    value={anoDestino}
+                    onChange={(e) => { setAnoDestino(Number(e.target.value)); setAvisoDestino(""); }}
+                    aria-label="Turma"
+                    className="w-full p-3 bg-white border border-navy-100 rounded text-sm text-navy-900 focus:outline-none focus:border-sky"
+                  >
+                    {[1, 2, 3, 4].map((n) => (
+                      <option key={n} value={n}>{n}º Ano</option>
+                    ))}
+                  </Select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-navy-900 mb-1.5">Regime</label>
+                  <Select
+                    value={regimeDestino}
+                    onChange={(e) => { setRegimeDestino(e.target.value as "diurno" | "pos-laboral"); setAvisoDestino(""); }}
+                    aria-label="Regime"
+                    className="w-full p-3 bg-white border border-navy-100 rounded text-sm text-navy-900 focus:outline-none focus:border-sky"
+                  >
+                    <option value="diurno">Laboral</option>
+                    <option value="pos-laboral">Pós-Laboral</option>
+                  </Select>
+                </div>
+              </div>
+              {avisoDestino && <p className="text-xs font-bold text-crimson" role="alert">{avisoDestino}</p>}
+              <div className="flex justify-end gap-3">
+                <button type="button" onClick={() => setAPartilhar(null)} className="border border-navy-100 text-navy-900 text-xs font-semibold px-4 py-2.5 rounded hover:bg-cream">
+                  Cancelar
+                </button>
+                <button type="submit" disabled={busy} className="bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 py-2.5 rounded disabled:opacity-50">
+                  {busy ? "A partilhar…" : "Partilhar"}
+                </button>
+              </div>
+            </form>
           </div>
         )}
 

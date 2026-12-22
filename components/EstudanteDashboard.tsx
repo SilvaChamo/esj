@@ -1,5 +1,9 @@
 "use client";
 
+import useLarguraLateral from "@/components/useLarguraLateral";
+
+import MenuUtilizador from "@/components/MenuUtilizador";
+
 import { voltarSeImpersonar } from "@/lib/impersonar-cliente";
 import { classificacao, mediaFinal } from "@/lib/admissao";
 import Image from "next/image";
@@ -37,7 +41,6 @@ import {
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import {
   CURSOS_DOCENCIA,
-  agruparPorCadeira,
   labelTipoMaterial,
   listMateriaisDocencia,
   type CursoDocenciaSlug,
@@ -100,6 +103,7 @@ export default function EstudanteDashboard({
   const [estadoLigacao, setEstadoLigacao] = useState<EstadoLigacao>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const { aside, largura, aArrastar, alca } = useLarguraLateral("esj-estudante-lateral", isSidebarCollapsed);
 
   // Estados dos menus sanfona
   const [menuContaAberto, setMenuContaAberto] = useState(false);
@@ -118,7 +122,7 @@ export default function EstudanteDashboard({
   const [anoFrequencia, setAnoFrequencia] = useState<1 | 2 | 3 | 4>(1);
   const [filtroTipo, setFiltroTipo] = useState<"todos" | TipoMaterialDocencia>("todos");
   const [anoSelecionado, setAnoSelecionado] = useState<1 | 2 | 3 | 4>(1);
-  const [semestreSelecionado, setSemestreSelecionado] = useState<number>(0);
+  const [semestreSelecionado, setSemestreSelecionado] = useState<number>(1);
   const [cadeirasExpandidas, setCadeirasExpandidas] = useState<Record<string, boolean>>({});
   const [ler, setLer] = useState<MaterialDocencia | null>(null);
 
@@ -152,6 +156,14 @@ export default function EstudanteDashboard({
 
   // Calendário (partilhado com a gestão)
   const [calendario, setCalendario] = useState<CalendarioAcademicoAnual>(() => readCalendarioDetalhado());
+
+  const guardarConsulta = (ano: number, semestre: number) => {
+    try {
+      if (perfil?.id) localStorage.setItem(`esj-consulta-${perfil.id}`, JSON.stringify({ ano, semestre }));
+    } catch {
+      /* armazenamento indisponível */
+    }
+  };
 
   // Calcula o semestre académico actual com base na data real do sistema
   // Calendário ESJ: 1º Sem (Fev–Jul) · 2º Sem (Ago–Jan)
@@ -254,6 +266,15 @@ export default function EstudanteDashboard({
       }
 
       if (cancelled) return;
+
+      // A última consulta do estudante vale mais do que o ano da turma e o 1º semestre
+      try {
+        const c = JSON.parse(localStorage.getItem(`esj-consulta-${user.id}`) || "null");
+        if ([1, 2, 3, 4].includes(c?.ano)) setAnoSelecionado(c.ano);
+        if ([0, 1, 2].includes(c?.semestre)) setSemestreSelecionado(c.semestre);
+      } catch {
+        /* armazenamento indisponível */
+      }
 
       const perfilActualizado: PerfilUtilizador = {
         id: user.id,
@@ -539,9 +560,18 @@ export default function EstudanteDashboard({
       .finally(() => setCarregandoPauta(false));
   }, [curso, regime, cadeiraPautaInfo, bloqueioDivida, numeroProprio]);
 
+  // O que o docente partilhou com a turma do estudante aparece mesmo que a cadeira seja de outro ano
+  const paraMim = (m: MaterialDocencia) => m.curso === curso && (!m.regime || m.regime === regime) && (!m.ano || m.ano === anoFrequencia);
+  const partilhadas = (materiais ?? []).filter((m) => m.ano && paraMim(m)).map((m) => m.cadeiraSlug);
+  const cadeirasDaLista = cadeirasCurriculo.filter((c) => c.ano === anoFrequencia || partilhadas.includes(slugify(c.nome)));
+  const slugsDoAno = cadeirasDaLista.map((c) => slugify(c.nome));
+  const cadeiraActiva = slugsDoAno.includes(cadeiraFiltro)
+    ? cadeiraFiltro
+    : slugsDoAno.find((slug) => (materiais ?? []).some((m) => paraMim(m) && m.cadeiraSlug === slug)) ?? slugsDoAno[0] ?? "";
+
   const materiaisFiltrados = useMemo(() => {
     let lista = (materiais ?? []).filter((m) => m.curso === curso);
-    if (cadeiraFiltro) lista = lista.filter((m) => m.cadeiraSlug === cadeiraFiltro);
+    lista = lista.filter((m) => m.cadeiraSlug === cadeiraActiva && paraMim(m));
     if (filtroTipo !== "todos") {
       lista = lista.filter((m) => m.tipo === filtroTipo);
     }
@@ -553,12 +583,7 @@ export default function EstudanteDashboard({
         m.cadeira.toLowerCase().includes(q) ||
         (m.autor && m.autor.toLowerCase().includes(q))
     );
-  }, [materiais, curso, filtroTipo, termoBusca, cadeiraFiltro]);
-
-  const cadeirasComMateriais = useMemo(
-    () => agruparPorCadeira(materiaisFiltrados),
-    [materiaisFiltrados]
-  );
+  }, [materiais, curso, filtroTipo, termoBusca, cadeiraActiva, regime, anoFrequencia]);
 
   const sair = async () => {
     if (await voltarSeImpersonar()) return;
@@ -613,11 +638,13 @@ export default function EstudanteDashboard({
 
       {/* Sidebar de Navegação para Estudantes */}
       <aside
-        className={`lateral-portal fixed inset-y-0 left-0 z-[80] lg:z-30 lg:static bg-navy-900 text-white shrink-0 flex flex-col transition-all duration-300 transform ${isSidebarCollapsed ? "lg:w-20" : "lg:w-[260px]"
+        ref={aside}
+        style={{ "--lateral": `${largura}px` } as React.CSSProperties}
+        className={`lateral-portal fixed inset-y-0 left-0 z-[80] lg:z-30 lg:sticky lg:top-0 lg:h-screen lg:self-start bg-navy-900 text-white border-r border-white/10 shrink-0 flex flex-col transition-all duration-300 transform ${aArrastar ? "!transition-none select-none" : ""} ${isSidebarCollapsed ? "lg:w-20" : "lg:w-[var(--lateral)]"
           } ${isMobileMenuOpen ? "translate-x-0 w-[260px]" : "-translate-x-full lg:translate-x-0"}`}
       >
         {/* Topo da Sidebar */}
-        <div className="p-5 border-b border-white/10 flex items-center gap-3">
+        <div className="h-16 shrink-0 px-5 border-b border-white/10 flex items-center gap-3">
           <Image
             src="/esj-logo-mark.webp"
             alt="ESJ Logo"
@@ -644,12 +671,12 @@ export default function EstudanteDashboard({
               setSection("conta");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "conta"
+            className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${section === "conta"
               ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
               : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <UserCheck size={17} className="shrink-0" />
+            <UserCheck size={21} className="shrink-0" />
             {!isSidebarCollapsed && <span>DASHBOARD</span>}
           </button>
 
@@ -660,12 +687,12 @@ export default function EstudanteDashboard({
               setSection("materiais");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "materiais" || section.startsWith("curso-")
+            className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${section === "materiais" || section.startsWith("curso-")
               ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
               : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <BookOpen size={17} className="shrink-0" />
+            <BookOpen size={21} className="shrink-0" />
             {!isSidebarCollapsed && <span>Material de Estudo</span>}
           </button>
 
@@ -676,12 +703,12 @@ export default function EstudanteDashboard({
               setSection("cadeiras");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "cadeiras"
+            className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${section === "cadeiras"
               ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
               : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <GraduationCap size={17} className="shrink-0" />
+            <GraduationCap size={21} className="shrink-0" />
             {!isSidebarCollapsed && <span>Cadeiras & Docentes</span>}
           </button>
 
@@ -692,13 +719,13 @@ export default function EstudanteDashboard({
               setSection("pautas");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "pautas"
+            className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${section === "pautas"
               ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
               : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <ClipboardList size={17} className="shrink-0" />
-            {!isSidebarCollapsed && <span>Pautas Eletrónicas</span>}
+            <ClipboardList size={21} className="shrink-0" />
+            {!isSidebarCollapsed && <span>Notas de Frequência</span>}
           </button>
 
           <button
@@ -707,12 +734,12 @@ export default function EstudanteDashboard({
               setSection("doc-minutas");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "doc-minutas"
+            className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${section === "doc-minutas"
               ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
               : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <FileText size={17} className="shrink-0" />
+            <FileText size={21} className="shrink-0" />
             {!isSidebarCollapsed && <span>Minutas</span>}
           </button>
 
@@ -722,12 +749,12 @@ export default function EstudanteDashboard({
               setSection("doc-requerimentos");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "doc-requerimentos"
+            className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${section === "doc-requerimentos"
               ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
               : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <FileText size={17} className="shrink-0" />
+            <FileText size={21} className="shrink-0" />
             {!isSidebarCollapsed && <span>Requerimentos</span>}
           </button>
 
@@ -737,25 +764,25 @@ export default function EstudanteDashboard({
               setSection("configuracoes");
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm leading-snug text-left transition-colors ${section === "configuracoes"
+            className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${section === "configuracoes"
               ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
               : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
-            <Settings size={17} className="shrink-0" />
+            <Settings size={21} className="shrink-0" />
             {!isSidebarCollapsed && <span>Configurações</span>}
           </button>
 
         </nav>
 
         {/* Rodapé da Sidebar (Conta do Estudante com Botão de Expandir / Colapsar) */}
-        <div className="p-4 bg-black/20 flex items-center justify-between gap-3">
+        <div className={`p-4 bg-black/20 flex items-center gap-3 ${isSidebarCollapsed ? "lg:flex-col lg:px-0 justify-between lg:justify-center" : "justify-between"}`}>
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="h-9 w-9 rounded-full bg-leaf flex items-center justify-center text-white font-bold text-xs shrink-0 overflow-hidden">
-              {perfil?.avatar_url ? (
-                <img src={perfil.avatar_url} alt={perfil.nome} className="h-full w-full object-cover" />
-              ) : (
-                <span>{perfil?.nome ? perfil.nome[0].toUpperCase() : "E"}</span>
+            <div className="relative h-9 w-9 rounded-full bg-leaf flex items-center justify-center text-white font-bold text-xs shrink-0 overflow-hidden">
+              <span>{perfil?.nome ? perfil.nome[0].toUpperCase() : "E"}</span>
+              {/* Se a fotografia falhar, fica a inicial por baixo */}
+              {perfil?.avatar_url && (
+                <img key={perfil.avatar_url} src={perfil.avatar_url} alt="" onError={(e) => (e.currentTarget.style.display = "none")} className="absolute inset-0 h-full w-full object-cover" />
               )}
             </div>
             {!isSidebarCollapsed && (
@@ -776,15 +803,16 @@ export default function EstudanteDashboard({
             {isSidebarCollapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
           </button>
         </div>
+        {alca}
       </aside>
 
       {/* Conteúdo Principal do Dashboard do Estudante */}
-      <main className="flex-1 min-w-0 pt-16 lg:pt-0">
+      <main className="painel-conteudo flex-1 min-w-0 pt-16 lg:pt-0">
         {/* Barra Superior */}
-        <header className="bg-white border-b border-navy-100 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 min-h-[64px] lg:h-16 bg-navy-900 text-white border-b border-white/10 px-4 sm:px-5 py-2 flex items-center justify-between gap-4 shadow-sm">
+          {section === "conta" ? <span /> : (
           <div>
-            <h2 className="font-serif font-[800] text-lg md:text-xl lg:text-2xl text-navy-900 tracking-tight" style={{ fontWeight: 800 }}>
-              {section === "conta" && "DASHBOARD"}
+            <h2 className="font-serif text-lg lg:text-xl font-bold text-white">
               {section === "configuracoes" && "Configurações da Conta & Segurança"}
               {(section.startsWith("curso-") || section === "materiais") && `Material de Estudo — ${CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo || "Meu Curso"}`}
               {section === "cadeiras" && `Cadeiras e Docentes Leccionadores (${regime.toUpperCase()})`}
@@ -793,31 +821,12 @@ export default function EstudanteDashboard({
               {section === "doc-minutas" && "Documentos — Minutas Académicas"}
               {section === "doc-requerimentos" && "Documentos — Requerimentos Oficiais"}
             </h2>
-            <div className="flex items-center gap-2 flex-wrap mt-1">
-              <span className="text-[11px] font-bold tracking-widest text-sky uppercase">
-                Portal do Estudante · ESJ
-              </span>
-              <span className="px-2 py-0.5 bg-sky/10 border border-sky/30 text-sky text-[10px] font-extrabold uppercase tracking-wider rounded">
-                {regime.toUpperCase()}
-              </span>
-            </div>
+            <p className="mt-0.5 text-[11px] font-bold tracking-widest text-sky uppercase">Portal do Estudante · ESJ</p>
           </div>
+          )}
 
-          <div className="flex items-center gap-3">
-            <div className="inline-flex items-center gap-2 bg-leaf/10 border border-leaf/30 text-leaf text-xs font-bold px-3 py-1.5 rounded">
-              <UserCheck size={14} />
-              <span>Nº {perfil?.numeroEstudante || "—"}</span>
-            </div>
-
-            {/* Botão Sair no topo */}
-            <button
-              type="button"
-              onClick={sair}
-              className="inline-flex items-center gap-1.5 bg-crimson/10 hover:bg-crimson text-crimson hover:text-white text-xs font-bold px-3.5 py-1.5 rounded transition-colors"
-            >
-              <LogOut size={14} />
-              <span>Sair</span>
-            </button>
+          <div className="flex items-center gap-3 shrink-0">
+            <MenuUtilizador email={perfil?.email || ""} onPainel={() => setSection("conta")} onSair={sair} />
           </div>
         </header>
 
@@ -829,23 +838,22 @@ export default function EstudanteDashboard({
               const isRegularizado = perfil?.regularizado !== false;
               return (
                 <div
-                  className={`rounded-xl p-6 sm:p-8 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-5 transition-all ${isRegularizado
-                      ? "bg-gradient-to-r from-navy-900 to-navy-800 text-white border border-navy-800"
-                      : "bg-gradient-to-r from-navy-900 via-crimson/30 to-navy-900 text-white border-2 border-crimson/60 shadow-crimson/20"
+                  className={`-mx-4 -mt-4 sm:-mx-5 sm:-mt-5 px-4 sm:px-5 py-4 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-5 transition-all ${isRegularizado
+                      ? "bg-gradient-to-r from-[#1b3158] to-[#27426f] text-white"
+                      : "bg-gradient-to-r from-[#1b3158] via-crimson/30 to-[#27426f] text-white border-b-2 border-crimson/60 shadow-crimson/20"
                     }`}
                 >
                   <div className="flex items-center gap-5">
                     <div className="relative h-16 w-16 rounded-full bg-leaf flex items-center justify-center text-white font-bold text-2xl shadow-inner border-2 border-white/20 shrink-0 overflow-hidden">
-                      {perfil?.avatar_url ? (
-                        <img src={perfil.avatar_url} alt={perfil.nome} className="h-full w-full object-cover" />
-                      ) : (
-                        <span>{perfil?.nome ? perfil.nome[0].toUpperCase() : "E"}</span>
+                      <span>{perfil?.nome ? perfil.nome[0].toUpperCase() : "E"}</span>
+                      {perfil?.avatar_url && (
+                        <img key={perfil.avatar_url} src={perfil.avatar_url} alt="" onError={(e) => (e.currentTarget.style.display = "none")} className="absolute inset-0 h-full w-full object-cover" />
                       )}
                     </div>
                     <div>
-                      <h3 className="font-serif font-bold text-lg md:text-xl lg:text-2xl text-white">
+                      <p className="font-serif font-bold !text-lg md:!text-xl text-white">
                         {perfil?.nome || "Estudante"}
-                      </h3>
+                      </p>
                       <div className="text-xs text-white/70 mt-2 space-y-1">
                         <div>N.º de Estudante: <strong className="text-sky-300 font-mono text-sm">{perfil?.numeroEstudante || "—"}</strong></div>
                         <div className="text-emerald-400 text-xs font-bold tracking-wide mt-0.5">{semestreActual}</div>
@@ -855,7 +863,7 @@ export default function EstudanteDashboard({
 
                   <div className="border-t md:border-t-0 md:border-l border-white/15 pt-4 md:pt-0 md:pl-6 space-y-1 shrink-0 text-xs">
                     <p className="text-white/60">Curso Frequentado:</p>
-                    <p className="font-serif font-bold text-white text-sm md:text-base">
+                    <p className="font-serif font-bold text-white text-xs">
                       {CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo || "Jornalismo"}
                     </p>
                     <p className="text-white/70 mt-1.5">
@@ -876,50 +884,50 @@ export default function EstudanteDashboard({
               const media = finais.length ? finais.reduce((a, b) => a + b, 0) / finais.length : null;
               return (
             <div className="indicadores grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white p-5 rounded-lg border border-navy-100 shadow-sm flex items-center gap-4">
+              <div className="bg-white p-5 rounded-lg border border-navy-100 shadow-sm flex items-start gap-4">
                 <div className="p-3 bg-leaf/10 text-leaf rounded-lg shrink-0">
                   <CheckCircle2 size={24} />
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-navy-900/60 uppercase tracking-wider">Cadeiras Aprovadas</p>
-                  <p className="font-serif font-bold text-2xl text-navy-900 mt-0.5">{aprovadas}</p>
                   <p className="text-[11px] text-leaf font-bold">Pauta final aprovada</p>
+                  <p className="font-serif font-bold text-2xl text-navy-900 mt-0.5">{aprovadas}</p>
                 </div>
               </div>
 
-              <div className="bg-white p-5 rounded-lg border border-navy-100 shadow-sm flex items-center gap-4">
+              <div className="bg-white p-5 rounded-lg border border-navy-100 shadow-sm flex items-start gap-4">
                 <div className="p-3 bg-sky/10 text-sky rounded-lg shrink-0">
                   <Clock size={24} />
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-navy-900/60 uppercase tracking-wider">Em Frequência</p>
-                  <p className="font-serif font-bold text-2xl text-navy-900 mt-0.5">{emFreq}</p>
                   <p className="text-[11px] text-sky font-bold">Notas de frequência</p>
+                  <p className="font-serif font-bold text-2xl text-navy-900 mt-0.5">{emFreq}</p>
                 </div>
               </div>
 
-              <div className="bg-white p-5 rounded-lg border border-navy-100 shadow-sm flex items-center gap-4">
+              <div className="bg-white p-5 rounded-lg border border-navy-100 shadow-sm flex items-start gap-4">
                 <div className="p-3 bg-crimson/10 text-crimson rounded-lg shrink-0">
                   <AlertTriangle size={24} />
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-navy-900/60 uppercase tracking-wider">Chumbadas / Reprovadas</p>
-                  <p className="font-serif font-bold text-2xl text-navy-900 mt-0.5">{reprovadas}</p>
+                  <p className="text-xs font-semibold text-navy-900/60 uppercase tracking-wider">Reprovadas</p>
                   <p className="text-[11px] text-crimson font-bold">Pauta final</p>
+                  <p className="font-serif font-bold text-2xl text-navy-900 mt-0.5">{reprovadas}</p>
                 </div>
               </div>
 
-              <div className="bg-white p-5 rounded-lg border border-navy-100 shadow-sm flex items-center gap-4">
+              <div className="bg-white p-5 rounded-lg border border-navy-100 shadow-sm flex items-start gap-4">
                 <div className="p-3 bg-navy-900/10 text-navy-900 rounded-lg shrink-0">
                   <GraduationCap size={24} />
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-navy-900/60 uppercase tracking-wider">Média Acumulada</p>
+                  <p className="text-[11px] text-navy-900/70 font-bold">Só cadeiras aprovadas</p>
                   <p className="font-serif font-bold text-2xl text-navy-900 mt-0.5">
                     {media != null ? media.toFixed(1) : "—"}{" "}
                     <span className="text-xs font-sans font-normal text-navy-900/50">/ 20 V</span>
                   </p>
-                  <p className="text-[11px] text-navy-900/70 font-bold">Só cadeiras aprovadas pelo DP</p>
                 </div>
               </div>
             </div>
@@ -968,14 +976,17 @@ export default function EstudanteDashboard({
 
                 <div className="flex flex-wrap items-center gap-3">
                   {/* Seletor de Semestre com Dropdown (PRIMEIRO) */}
-                  <div className="inline-flex items-center gap-2 bg-white px-3 py-1.5 border border-navy-100 rounded h-10">
+                  <div className="inline-flex items-center gap-2 bg-white pl-3 border border-navy-100 rounded h-9">
                     <span className="text-xs font-bold text-navy-900 flex items-center gap-1">
                       Semestre <span className="text-sky font-bold">→</span>
                     </span>
                     <Select
                       value={semestreSelecionado}
-                      onChange={(e) => setSemestreSelecionado(Number(e.target.value))}
-                      className="bg-cream/70 border border-navy-100 text-navy-900 text-xs font-bold py-1 px-2 rounded focus:outline-none focus:border-sky cursor-pointer"
+                      onChange={(e) => {
+                        setSemestreSelecionado(Number(e.target.value));
+                        guardarConsulta(anoSelecionado, Number(e.target.value));
+                      }}
+                      className="!h-[34px] !min-h-0 bg-cream/70 border-l border-navy-100 text-navy-900 text-xs font-bold px-2 rounded focus:outline-none focus:border-sky cursor-pointer"
                     >
                       <option value={0}>Todos os Semestres</option>
                       <option value={1}>1º Semestre</option>
@@ -984,14 +995,17 @@ export default function EstudanteDashboard({
                   </div>
 
                   {/* Seletor de Ano (DEPOIS) */}
-                  <div className="inline-flex items-center gap-1 bg-white p-1 border border-navy-100 rounded h-10">
+                  <div className="inline-flex items-center gap-1 bg-white px-0 border border-navy-100 rounded h-9">
                     <span className="text-[11px] font-bold text-navy-900/60 px-2 uppercase tracking-wider">Ano:</span>
                     {([1, 2, 3, 4] as const).map((ano) => (
                       <button
                         key={ano}
                         type="button"
-                        onClick={() => setAnoSelecionado(ano)}
-                        className={`px-3 py-1.5 text-xs font-bold rounded transition-colors ${anoSelecionado === ano
+                        onClick={() => {
+                          setAnoSelecionado(ano);
+                          guardarConsulta(ano, semestreSelecionado);
+                        }}
+                        className={`!h-[34px] !min-h-0 px-3 py-1.5 text-xs font-bold rounded transition-colors ${anoSelecionado === ano
                           ? "bg-navy-900 text-white shadow-sm"
                           : "text-navy-900/60 hover:text-navy-900 hover:bg-cream"
                           }`}
@@ -1182,7 +1196,7 @@ export default function EstudanteDashboard({
                                   : ""
                               }`}
                             >
-                              <td className="p-4 font-bold font-serif text-sm flex items-center gap-2">
+                              <td className="px-4 py-2 font-bold font-serif text-sm flex items-center gap-2">
                                 <button
                                   type="button"
                                   className="p-1 text-navy-900/60 hover:text-sky"
@@ -1198,7 +1212,7 @@ export default function EstudanteDashboard({
                                   ({cad.codigo})
                                 </span>
                               </td>
-                              <td className="p-4">
+                              <td className="px-4 py-2">
                                 {lancadaPeloDocente && (
                                   <span
                                     title="Nota lançada pelo docente"
@@ -1208,11 +1222,11 @@ export default function EstudanteDashboard({
                                   </span>
                                 )}
                               </td>
-                              <td className="p-4 text-navy-900/70">
+                              <td className="px-4 py-2 text-navy-900/70">
                                 {cad.ano}º Ano · {cad.semestre}º Semestre
                               </td>
                               <td
-                                className={`p-4 text-center font-bold text-sm font-mono ${
+                                className={`px-4 py-2 text-center font-bold text-sm font-mono ${
                                   isReprovado
                                     ? "text-crimson"
                                     : isFrequencia
@@ -1222,7 +1236,7 @@ export default function EstudanteDashboard({
                               >
                                 {notaStr}
                               </td>
-                              <td className="p-4 text-center">
+                              <td className="px-4 py-2 text-center">
                                 {isAprovado && (
                                   <span className="inline-flex items-center gap-1 bg-leaf/10 border border-leaf/30 text-leaf font-bold px-2.5 py-1 rounded text-[11px]">
                                     <CheckCircle2 size={12} /> Aprovado
@@ -1240,7 +1254,7 @@ export default function EstudanteDashboard({
                                 )}
                               </td>
                               <td
-                                className={`p-4 text-right font-bold font-sans ${
+                                className={`px-4 py-2 text-right font-bold font-sans ${
                                   isReprovado
                                     ? "text-crimson"
                                     : isFrequencia
@@ -1273,7 +1287,7 @@ export default function EstudanteDashboard({
                               >
                                 <td
                                   colSpan={6}
-                                  className="p-4 pl-10 border-t border-navy-100/60"
+                                  className="px-4 py-2 pl-10 border-t border-navy-100/60"
                                 >
                                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                                     <div className="p-3 bg-white rounded border border-navy-100 shadow-sm">
@@ -1366,7 +1380,7 @@ export default function EstudanteDashboard({
                   </p>
                 </div>
               </div>
-              <div className="px-3.5 py-2 bg-white/10 rounded-lg text-xs font-semibold text-sky-300 border border-white/15 shrink-0">
+              <div className="px-3.5 h-9 flex items-center bg-white/10 rounded-lg text-xs font-semibold text-sky-300 border border-white/15 shrink-0">
                 N.º de Estudante: {perfil?.numeroEstudante || "—"}
               </div>
             </div>
@@ -1636,8 +1650,8 @@ export default function EstudanteDashboard({
           <div className="p-4 sm:p-5 space-y-6">
 
             {/* Barra de Pesquisa */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-              <div className="relative max-w-md flex-1">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div className="relative sm:w-72">
                 <Search
                   size={16}
                   className="absolute left-3.5 top-1/2 -translate-y-1/2 text-navy-900/40"
@@ -1652,15 +1666,13 @@ export default function EstudanteDashboard({
               </div>
 
               <Select
-                value={cadeiraFiltro}
+                value={cadeiraActiva}
                 onChange={(e) => setCadeiraFiltro(e.target.value)}
                 aria-label="Cadeira"
-                className="w-full sm:w-72 appearance-none bg-white border border-navy-100 rounded py-2.5 pl-3 pr-10 text-sm text-navy-900 focus:outline-none focus:border-sky"
+                className="w-full sm:w-56 appearance-none bg-white border border-navy-100 rounded py-2.5 pl-3 pr-10 text-sm text-navy-900 focus:outline-none focus:border-sky"
                 style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23162a4a' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right 12px center" }}
               >
-                <option value="">Todas as cadeiras do {anoFrequencia}º ano</option>
-                {cadeirasCurriculo
-                  .filter((c) => c.ano === anoFrequencia)
+                {cadeirasDaLista
                   .map((c) => (
                     <option key={c.id} value={slugify(c.nome)}>
                       {c.nome}
@@ -1668,11 +1680,11 @@ export default function EstudanteDashboard({
                   ))}
               </Select>
 
-              <div className="flex items-center gap-1 bg-white p-1 border border-navy-100 rounded">
+              <div className="sm:ml-auto flex items-center gap-1 bg-white px-0 h-9 border border-navy-100 rounded">
                 <button
                   type="button"
                   onClick={() => setFiltroTipo("todos")}
-                  className={`px-3 py-1.5 text-xs font-bold rounded transition-colors ${filtroTipo === "todos"
+                  className={`!h-[34px] !min-h-0 px-3 py-1.5 text-xs font-bold rounded transition-colors ${filtroTipo === "todos"
                     ? "bg-sky/20 text-navy-900"
                     : "text-navy-900/60 hover:text-navy-900"
                     }`}
@@ -1681,18 +1693,8 @@ export default function EstudanteDashboard({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setFiltroTipo("pauta")}
-                  className={`px-3 py-1.5 text-xs font-bold rounded transition-colors ${filtroTipo === "pauta"
-                    ? "bg-sky/20 text-navy-900"
-                    : "text-navy-900/60 hover:text-navy-900"
-                    }`}
-                >
-                  Pautas
-                </button>
-                <button
-                  type="button"
                   onClick={() => setFiltroTipo("livro")}
-                  className={`px-3 py-1.5 text-xs font-bold rounded transition-colors ${filtroTipo === "livro"
+                  className={`!h-[34px] !min-h-0 px-3 py-1.5 text-xs font-bold rounded transition-colors ${filtroTipo === "livro"
                     ? "bg-sky/20 text-navy-900"
                     : "text-navy-900/60 hover:text-navy-900"
                     }`}
@@ -1702,7 +1704,7 @@ export default function EstudanteDashboard({
                 <button
                   type="button"
                   onClick={() => setFiltroTipo("link")}
-                  className={`px-3 py-1.5 text-xs font-bold rounded transition-colors ${filtroTipo === "link"
+                  className={`!h-[34px] !min-h-0 px-3 py-1.5 text-xs font-bold rounded transition-colors ${filtroTipo === "link"
                     ? "bg-sky/20 text-navy-900"
                     : "text-navy-900/60 hover:text-navy-900"
                     }`}
@@ -1717,56 +1719,52 @@ export default function EstudanteDashboard({
               <div className="bg-white border border-navy-100 p-8 text-center text-sm text-navy-900/60">
                 A carregar materiais de estudo…
               </div>
-            ) : cadeirasComMateriais.length === 0 ? (
+            ) : materiaisFiltrados.length === 0 ? (
               <div className="bg-white border border-navy-100 p-12 text-center">
                 <BookOpen size={36} className="mx-auto text-navy-900/30 mb-3" />
                 <p className="text-sm md:text-base font-serif font-bold text-navy-900">
                   Nenhum material disponível
                 </p>
                 <p className="mt-1 text-sm text-navy-900/60">
-                  Ainda não há materiais partilhados para este curso.
+                  Ainda não há materiais partilhados para esta cadeira
                 </p>
               </div>
             ) : (
-              <div className="space-y-6">
-                {cadeirasComMateriais.map((cadeira) => (
-                  <div
-                    key={cadeira.slug}
-                    className="bg-white border border-navy-100 rounded shadow-sm overflow-hidden"
-                  >
-                    <div className="px-6 py-4 border-b border-navy-100 bg-cream/70 flex items-center justify-between">
+              <div className="bg-white border border-navy-100 rounded shadow-sm overflow-hidden">
+                    <div className="px-6 py-4 border-b border-navy-100 bg-cream/70 flex items-center justify-between gap-3">
                       <h3 className="font-serif text-lg font-bold text-navy-900">
-                        {cadeira.nome}
+                        {cadeirasCurriculo.find((c) => slugify(c.nome) === cadeiraActiva)?.nome}
                       </h3>
-                      <span className="text-xs font-bold text-navy-900/50 bg-white px-2.5 py-1 rounded border border-navy-100">
-                        {cadeira.materiais.length} {cadeira.materiais.length === 1 ? "recurso" : "recursos"}
+                      <span className="shrink-0 text-xs font-bold text-navy-900/50 bg-white px-2.5 py-1 rounded border border-navy-100">
+                        {materiaisFiltrados.length} {materiaisFiltrados.length === 1 ? "recurso" : "recursos"}
                       </span>
                     </div>
-
                     <ul className="divide-y divide-navy-100">
-                      {cadeira.materiais.map((m) => (
+                      {materiaisFiltrados.map((m) => (
                         <li
                           key={m.id}
                           className="px-4 py-2 hover:bg-cream/40 transition-colors flex items-center justify-between gap-3"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <FileText size={16} className="text-sky shrink-0" />
-                            <span className="shrink-0 px-2 py-0.5 bg-sky/10 text-sky text-[10px] font-bold uppercase tracking-wider rounded">
+                            {m.tipo !== "outro" && (
+                              <span className="shrink-0 px-2 py-0.5 bg-sky/10 text-sky text-[10px] font-bold uppercase tracking-wider rounded">
                               {labelTipoMaterial(m.tipo)}
                             </span>
-                            <h4 className="font-serif text-sm font-bold text-navy-900 truncate">{m.titulo}</h4>
+                            )}
+                            <h4 className="font-serif !text-[length:var(--texto)] font-bold text-navy-900 truncate">{m.titulo}</h4>
                             <span className="hidden md:inline text-xs text-navy-900/55 truncate shrink-0">
                               {m.autor || "ESJ Docência"}
                             </span>
                           </div>
 
                           <div className="flex items-center gap-2 shrink-0">
-                            {m.tipo === "link" ? (
+                            {m.tipo === "link" || !m.ficheiro.includes("/storage/v1/object/") ? (
                               <a
                                 href={m.ficheiro}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap bg-navy-900 hover:bg-sky text-white text-xs font-bold px-3 rounded transition-colors"
+                                className="botao-card inline-flex items-center gap-1.5 whitespace-nowrap bg-navy-900 hover:bg-sky text-white text-xs font-bold px-3 rounded transition-colors"
                               >
                                 <ExternalLink size={14} />
                                 <span>Abrir link</span>
@@ -1776,7 +1774,7 @@ export default function EstudanteDashboard({
                                 <button
                                   type="button"
                                   onClick={() => setLer(m)}
-                                  className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap bg-navy-900 hover:bg-sky text-white text-xs font-bold px-3 rounded transition-colors"
+                                  className="botao-card inline-flex items-center gap-1.5 whitespace-nowrap bg-navy-900 hover:bg-sky text-white text-xs font-bold px-3 rounded transition-colors"
                                 >
                                   <Eye size={14} />
                                   <span>Ler</span>
@@ -1785,7 +1783,7 @@ export default function EstudanteDashboard({
                                   href={m.ficheiro}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap border border-navy-100 hover:border-sky text-navy-900 text-xs font-semibold px-3 rounded transition-colors"
+                                  className="botao-card inline-flex items-center gap-1.5 whitespace-nowrap border border-navy-100 hover:border-sky text-navy-900 text-xs font-semibold px-3 rounded transition-colors"
                                 >
                                   <Download size={14} />
                                   <span>Baixar</span>
@@ -1796,8 +1794,6 @@ export default function EstudanteDashboard({
                         </li>
                       ))}
                     </ul>
-                  </div>
-                ))}
               </div>
             )}
           </div>
@@ -1809,7 +1805,7 @@ export default function EstudanteDashboard({
             <div className="bg-white border border-navy-100 rounded-lg p-6 shadow-sm">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>
-                  <h3 className="font-serif font-bold text-lg lg:text-xl text-navy-900">
+                  <h3 className="font-serif font-bold !text-base text-navy-900">
                     Plano de Estudos do Curso — {CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo}
                   </h3>
                   <p className="text-xs text-navy-900/60 mt-1">
@@ -1818,7 +1814,7 @@ export default function EstudanteDashboard({
                 </div>
 
                 {/* Alternar Regime */}
-                <div className="flex items-center gap-2 bg-cream p-1 rounded border border-navy-100">
+                <div className="flex items-center gap-2 bg-cream px-1 h-9 rounded border border-navy-100">
                   <button
                     type="button"
                     onClick={() => setRegime("diurno")}
@@ -1844,7 +1840,11 @@ export default function EstudanteDashboard({
                 <p className="text-sm text-navy-900/60 p-4">Sem cadeiras cadastradas para este regime.</p>
               ) : (
                 <div className="space-y-4">
-                  {cadeirasCurriculo.map((cad) => (
+                  {cadeirasCurriculo.map((cad) => {
+                    const plano = (materiais ?? []).find(
+                      (m) => m.curso === curso && m.cadeiraSlug === slugify(cad.nome) && /^plano anal[ií]tico/i.test(m.titulo)
+                    );
+                    return (
                     <div
                       key={cad.id}
                       className="p-5 border border-navy-100 rounded bg-cream/30 hover:border-sky transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4"
@@ -1858,7 +1858,7 @@ export default function EstudanteDashboard({
                             {cad.ano}º Ano · {cad.semestre}º Semestre
                           </span>
                         </div>
-                        <h4 className="font-serif font-bold text-lg text-navy-900">{cad.nome}</h4>
+                        <h4 className="font-serif font-bold !text-[length:var(--texto)] text-navy-900">{cad.nome}</h4>
                         <p className="text-xs text-navy-900/70">
                           Docente Responsável: <strong className="text-navy-900">{cad.docente}</strong>
                           {cad.docenteEmail && ` (${cad.docenteEmail})`}
@@ -1867,12 +1867,21 @@ export default function EstudanteDashboard({
                       </div>
 
                       <div className="shrink-0">
-                        {cad.planoAnaliticoUrl ? (
+                        {plano ? (
+                          <button
+                            type="button"
+                            onClick={() => setLer(plano)}
+                            className="botao-card inline-flex items-center gap-1.5 bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 py-2.5 rounded transition-colors shadow-sm"
+                          >
+                            <FileText size={15} />
+                            <span>Plano Analítico (PDF)</span>
+                          </button>
+                        ) : cad.planoAnaliticoUrl ? (
                           <a
                             href={cad.planoAnaliticoUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 py-2.5 rounded transition-colors shadow-sm"
+                            className="botao-card inline-flex items-center gap-1.5 bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 py-2.5 rounded transition-colors shadow-sm"
                           >
                             <FileText size={15} />
                             <span>Plano Analítico (PDF)</span>
@@ -1882,7 +1891,8 @@ export default function EstudanteDashboard({
                         )}
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>

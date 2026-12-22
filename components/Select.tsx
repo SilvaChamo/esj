@@ -50,6 +50,14 @@ export default function Select({ children, className = "", value, defaultValue, 
     if (aberto) medir();
   }, [aberto]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A lista fica numa só linha por opção, por isso pode ser mais larga que o campo: encosta-a ao ecrã se passar da margem direita
+  useLayoutEffect(() => {
+    const el = lista.current;
+    if (!pos || !el) return;
+    const r = el.getBoundingClientRect();
+    if (r.right > window.innerWidth - 8) el.style.left = `${Math.max(8, window.innerWidth - 8 - r.width)}px`;
+  }, [pos]);
+
   useEffect(() => {
     if (!aberto) return;
     const fora = (e: MouseEvent) => {
@@ -139,8 +147,8 @@ export default function Select({ children, className = "", value, defaultValue, 
             ref={lista}
             id={idLista}
             role="listbox"
-            style={{ position: "fixed", left: pos.left, top: pos.top, width: pos.width, maxHeight: pos.maxH }}
-            className="z-[500] overflow-y-auto border border-navy-100 bg-white px-[15px] py-[10px] text-left font-normal"
+            style={{ position: "fixed", left: pos.left, top: pos.top, width: "max-content", minWidth: pos.width, maxWidth: "calc(100vw - 16px)", maxHeight: pos.maxH }}
+            className="z-[500] overflow-y-auto border border-navy-100 bg-white px-[15px] py-[10px] text-left font-normal shadow-lg"
           >
             {opcoes.map((o) => (
               <button
@@ -150,7 +158,7 @@ export default function Select({ children, className = "", value, defaultValue, 
                 aria-selected={o.valor === actual}
                 disabled={o.desactivada}
                 onClick={() => escolher(o.valor)}
-                className={`block w-full py-1 text-left text-xs normal-case tracking-normal hover:text-crimson disabled:cursor-not-allowed disabled:opacity-40 ${o.valor === actual ? "font-bold text-crimson" : "text-navy-900"}`}
+                className={`block w-full whitespace-nowrap py-1 text-left text-xs normal-case tracking-normal hover:text-crimson disabled:cursor-not-allowed disabled:opacity-40 ${o.valor === actual ? "font-bold text-crimson" : "text-navy-900"}`}
               >
                 {o.nome || "\u00a0"}
               </button>
