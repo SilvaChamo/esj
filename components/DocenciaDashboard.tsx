@@ -123,6 +123,8 @@ export default function DocenciaDashboard({
   const [turmaNota, setTurmaNota] = useState("");
   // Minhas Cadeiras: semestre escolhido (vazio = o da primeira cadeira) e cadeira aberta
   const [semestreLista, setSemestreLista] = useState("");
+  const [cursoLista, setCursoLista] = useState("");
+  const [anoLista, setAnoLista] = useState("");
   const [cadeiraAberta, setCadeiraAberta] = useState("");
   const [turmasNota, setTurmasNota] = useState<string[]>([]);
   const [regimeNotaSel, setRegimeNotaSel] = useState<"diurno" | "pos-laboral">("diurno");
@@ -863,7 +865,7 @@ export default function DocenciaDashboard({
           <div className="p-4 sm:p-5 space-y-6">
 
             {/* Barra de Pesquisa */}
-            <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex flex-col sm:flex-row sm:justify-between gap-3">
             <div className="relative w-full sm:w-72">
               <Search
                 size={16}
@@ -880,10 +882,10 @@ export default function DocenciaDashboard({
               <button
                 type="button"
                 onClick={() => setSection("partilhar")}
-                className="sm:ml-auto inline-flex items-center justify-center gap-2 bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 rounded transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 h-9 rounded transition-colors whitespace-nowrap"
               >
                 <Upload size={16} />
-                <span>Partilhar Ficheiro</span>
+                <span>Partilhar Material</span>
               </button>
             </div>
 
@@ -909,17 +911,27 @@ export default function DocenciaDashboard({
                     className="bg-white border border-navy-100 rounded shadow-sm overflow-hidden"
                   >
                     <div className="px-6 py-4 border-b border-navy-100 bg-cream/70 flex items-center justify-between">
-                      <h3 className="font-serif text-lg font-bold text-navy-900">
-                        {cadeira.nome}
-                      </h3>
+                      <button
+                        type="button"
+                        onClick={() => setCadeiraAberta(cadeiraAberta === cadeira.slug ? "" : cadeira.slug)}
+                        aria-expanded={cadeiraAberta === cadeira.slug}
+                        className="flex items-center gap-2 min-w-0 text-left"
+                      >
+                        <ChevronDown size={18} className={`shrink-0 text-navy-900/60 transition-transform ${cadeiraAberta === cadeira.slug ? "" : "-rotate-90"}`} />
+                        <h3 className="font-serif text-lg font-bold text-navy-900">
+                          {cadeira.nome}
+                        </h3>
+                      </button>
                       <span className="text-xs font-bold text-navy-900/50 bg-white px-2.5 py-1 rounded border border-navy-100">
                         {cadeira.materiais.length} {cadeira.materiais.length === 1 ? "ficheiro" : "ficheiros"}
                       </span>
                     </div>
 
-                    <ul className="divide-y divide-navy-100">
-                      {cadeira.materiais.map(itemMaterial)}
-                    </ul>
+                    {cadeiraAberta === cadeira.slug && (
+                      <ul className="divide-y divide-navy-100">
+                        {cadeira.materiais.map(itemMaterial)}
+                      </ul>
+                    )}
                   </div>
                 ))}
               </div>
@@ -930,7 +942,10 @@ export default function DocenciaDashboard({
         {/* SECÇÃO: MINHAS CADEIRAS */}
         {section === "cadeiras" && (() => {
           const semestre = semestreLista || String(minhasCadeiras?.[0]?.semestre ?? "1");
-          const doSemestre = (minhasCadeiras ?? []).filter((c) => String(c.semestre) === semestre);
+          const cursoEscolhido = cursoLista || minhasCadeiras?.[0]?.curso || "";
+          const ano = anoLista || String(minhasCadeiras?.[0]?.ano ?? "1");
+          const doSemestre = (minhasCadeiras ?? []).filter((c) => c.curso === cursoEscolhido && String(c.ano) === ano && String(c.semestre) === semestre);
+          const meusCursos = CURSOS_DOCENCIA.filter((x) => minhasCadeiras?.some((c) => c.curso === x.slug));
           return (
           <div className="p-4 sm:p-5 space-y-8">
             {souSuperAdmin && (
@@ -952,34 +967,41 @@ export default function DocenciaDashboard({
             ) : (
               <div className="bg-white border border-navy-100 rounded-lg shadow-sm overflow-hidden">
                 <div className="px-6 py-4 border-b border-navy-100 bg-cream/70 flex items-center justify-between gap-3">
-                  <h3 className="font-serif text-lg font-bold text-navy-900">
-                    {doSemestre.length} cadeira{doSemestre.length === 1 ? "" : "s"} atribuída{doSemestre.length === 1 ? "" : "s"}
-                  </h3>
-                  <div className="w-48 shrink-0">
-                    <Select className="esj-field w-full" aria-label="Semestre" value={semestre} onChange={(e) => setSemestreLista(e.target.value)}>
-                      <option value="1">1º Semestre</option>
-                      <option value="2">2º Semestre</option>
-                    </Select>
+                  <div className="flex flex-wrap items-center gap-3 min-w-0">
+                    <div className="w-48 shrink-0">
+                      <Select className="esj-field w-full" aria-label="Curso" value={cursoEscolhido} onChange={(e) => setCursoLista(e.target.value)}>
+                        {meusCursos.map((x) => (
+                          <option key={x.slug} value={x.slug}>{x.titulo}</option>
+                        ))}
+                      </Select>
+                    </div>
+                    <div className="w-32 shrink-0">
+                      <Select className="esj-field w-full" aria-label="Ano" value={ano} onChange={(e) => setAnoLista(e.target.value)}>
+                        {[1, 2, 3, 4].map((n) => (
+                          <option key={n} value={String(n)}>{n}º Ano</option>
+                        ))}
+                      </Select>
+                    </div>
+                    <div className="w-48 shrink-0">
+                      <Select className="esj-field w-full" aria-label="Semestre" value={semestre} onChange={(e) => setSemestreLista(e.target.value)}>
+                        <option value="1">1º Semestre</option>
+                        <option value="2">2º Semestre</option>
+                      </Select>
+                    </div>
                   </div>
+                  <span className="text-xs font-bold text-navy-900/50 bg-white px-2.5 py-1 rounded border border-navy-100 whitespace-nowrap">
+                    {doSemestre.length} {doSemestre.length === 1 ? "cadeira" : "cadeiras"}
+                  </span>
                 </div>
                 <ul className="divide-y divide-navy-100">
-                  {doSemestre.map((c) => {
-                    const aberta = cadeiraAberta === c.id;
-                    const partilhados = (materiais ?? []).filter((m) => m.curso === c.curso && m.cadeira === c.cadeiraNome);
-                    return (
-                    <li key={c.id}>
-                      <div className="p-5 flex items-center justify-between gap-4">
-                      <div className="flex items-start gap-2 min-w-0">
-                        <button type="button" onClick={() => setCadeiraAberta(aberta ? "" : c.id)} aria-expanded={aberta} aria-label={`Materiais de ${c.cadeiraNome}`} className="shrink-0 text-navy-900/60 hover:text-sky">
-                          <ChevronDown size={18} className={`transition-transform ${aberta ? "" : "-rotate-90"}`} />
-                        </button>
+                  {doSemestre.map((c) => (
+                    <li key={c.id} className="p-5 flex items-center justify-between gap-4">
                       <div className="min-w-0">
                         <p className="font-serif font-bold text-navy-900">{c.cadeiraNome}</p>
                         <p className="text-xs text-navy-900/55 mt-0.5">
                           {CURSOS_DOCENCIA.find((cur) => cur.slug === c.curso)?.titulo} · {c.cadeiraCodigo}
                           {c.ano && c.semestre ? ` · ${c.ano}º Ano · ${c.semestre}º Semestre` : ""}
                         </p>
-                      </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         <button
@@ -992,11 +1014,8 @@ export default function DocenciaDashboard({
                           <span>Plano Analítico</span>
                         </button>
                       </div>
-                      </div>
-                      {aberta && <ul className="divide-y divide-navy-100 border-t border-navy-100">{partilhados.map(itemMaterial)}</ul>}
                     </li>
-                    );
-                  })}
+                  ))}
                 </ul>
               </div>
             )}
