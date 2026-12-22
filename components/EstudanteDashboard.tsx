@@ -70,6 +70,7 @@ import { getPerfilActual, savePerfilActual, clearPerfilActual, type PerfilUtiliz
 import { getSituacaoEstudante } from "@/lib/cms";
 import LeitorDocumento from "@/components/LeitorDocumento";
 import Select from "@/components/Select";
+import { fotoParaEnvio } from "@/lib/foto-perfil";
 
 type Section =
   | "conta"
@@ -286,7 +287,7 @@ export default function EstudanteDashboard({
         regime: regimeReal,
         anoLectivo: meta.anoLectivo || "2026",
         regularizado: meta.regularizado ?? perfilGuardado?.regularizado,
-        avatar_url: meta.avatar_url || perfilGuardado?.avatar_url,
+        avatar_url: meta.esj_foto || meta.avatar_url || meta.picture || perfilGuardado?.avatar_url,
       };
 
       savePerfilActual(perfilActualizado);
@@ -357,6 +358,27 @@ export default function EstudanteDashboard({
       if (!emergenciaTelefoneForm && (perfil as any).emergenciaTelefone) setEmergenciaTelefoneForm((perfil as any).emergenciaTelefone);
     }
   }, [perfil]);
+
+  const carregarFoto = async (ficheiro?: File) => {
+    if (!ficheiro || !perfil) return;
+    setErroConfig(null);
+    setSucessoConfig(null);
+    try {
+      const resposta = await fetch("/api/foto-perfil", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ foto: await fotoParaEnvio(ficheiro) }),
+      });
+      const corpo = await resposta.json().catch(() => ({}));
+      if (!resposta.ok) throw new Error(corpo.error || "Não foi possível guardar a foto.");
+      const novo = { ...perfil, avatar_url: corpo.url as string };
+      savePerfilActual(novo);
+      setPerfil(novo);
+      setSucessoConfig("Fotografia actualizada com sucesso!");
+    } catch (err) {
+      setErroConfig(err instanceof Error ? err.message : "Não foi possível guardar a foto.");
+    }
+  };
 
   const handleGuardarDadosPessoais = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -834,7 +856,7 @@ export default function EstudanteDashboard({
 
         {/* SECÇÃO: MINHA CONTA E SITUAÇÃO ACADÉMICA */}
         {section === "conta" && (
-          <div className="p-4 sm:p-5 space-y-8">
+          <div className="p-4 sm:p-5 space-y-5">
             {/* Cartão do Perfil do Estudante */}
             {(() => {
               const isRegularizado = perfil?.regularizado !== false;
@@ -1043,8 +1065,8 @@ export default function EstudanteDashboard({
                     const notaStr = notaMostrada != null ? `${Number(notaMostrada).toFixed(1)} V` : "—";
                     const res = r.resultado;
                     const isAprovado = res === "Aprovado" || res === "Dispensado";
-                    const isFrequencia = res === "Em Frequência" || res === "Admitido" || (!r.pautaFinalAprovada && r.temLancamento);
                     const isReprovado = res === "Reprovado" || res === "Excluído";
+                    const isFrequencia = !bloqueioDivida && !isAprovado && !isReprovado;
                     const lancadaPeloDocente = r.temLancamento;
                     const t1 = r.t1;
                     const t2 = r.t2;
@@ -1173,8 +1195,8 @@ export default function EstudanteDashboard({
                         const notaStr = notaMostrada != null ? `${Number(notaMostrada).toFixed(1)} V` : "—";
                         const res = r.resultado;
                         const isAprovado = res === "Aprovado" || res === "Dispensado";
-                        const isFrequencia = res === "Em Frequência" || res === "Admitido" || (!r.pautaFinalAprovada && r.temLancamento);
                         const isReprovado = res === "Reprovado" || res === "Excluído";
+                        const isFrequencia = !bloqueioDivida && !isAprovado && !isReprovado;
                         const lancadaPeloDocente = r.temLancamento;
 
                         const t1 = r.t1;
@@ -1362,7 +1384,7 @@ export default function EstudanteDashboard({
 
         {/* SECÇÃO: CONFIGURAÇÕES DA CONTA & SEGURANÇA */}
         {section === "configuracoes" && (
-          <div className="p-4 sm:p-5 space-y-6">
+          <div className="p-4 sm:p-5 space-y-5">
             {/* Cabeçalho do perfil */}
             <div className="bg-gradient-to-r from-navy-900 via-navy-800 to-navy-900 rounded-xl p-6 sm:p-8 text-white shadow-md border border-navy-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
               <div className="flex items-center gap-5">
@@ -1426,6 +1448,18 @@ export default function EstudanteDashboard({
 
                 <form onSubmit={handleGuardarDadosPessoais} className="space-y-6">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <label className="block sm:col-span-2">
+                      <span className="block text-xs font-bold text-navy-900 mb-1.5">Fotografia</span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={(e) => {
+                          void carregarFoto(e.target.files?.[0]);
+                          e.target.value = "";
+                        }}
+                        className="block w-full text-xs text-navy-900/70 file:mr-3 file:h-9 file:cursor-pointer file:rounded file:border file:border-navy-100 file:bg-white file:px-3 file:text-xs file:font-bold file:text-navy-900"
+                      />
+                    </label>
                     <div>
                       <label className="block text-xs font-bold text-navy-900 mb-1.5">
                         Nome Completo *
@@ -1649,7 +1683,7 @@ export default function EstudanteDashboard({
 
         {/* SECÇÃO: MATERIAL DE ESTUDO POR CURSO */}
         {(section.startsWith("curso-") || section === "materiais") && (
-          <div className="p-4 sm:p-5 space-y-6">
+          <div className="p-4 sm:p-5 space-y-5">
 
             {/* Barra de Pesquisa */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -1803,46 +1837,54 @@ export default function EstudanteDashboard({
 
         {/* SECÇÃO: CADEIRAS & DOCENTES LECCIONADORES */}
         {section === "cadeiras" && (
-          <div className="p-4 sm:p-5 space-y-6">
-            <div className="bg-white border border-navy-100 rounded-lg p-6 shadow-sm">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                <div>
-                  <h3 className="font-serif font-bold !text-base text-navy-900">
-                    Plano de Estudos do Curso — {CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo}
-                  </h3>
-                  <p className="text-xs text-navy-900/60 mt-1">
-                    Regime: <strong className="uppercase">{regime}</strong> · Docente leccionador e planos analíticos por cadeira.
-                  </p>
-                </div>
+          <div className="p-4 sm:p-5 space-y-5">
+            {/* Barra dos selectores, como no painel do docente */}
+            <div className="-mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              <label className="block">
+                <span className="block text-xs font-bold text-navy-900 mb-1.5">Ano</span>
+                <Select className="esj-field" value={anoSelecionado} onChange={(e) => {
+                  const ano = Number(e.target.value) as 1 | 2 | 3 | 4;
+                  setAnoSelecionado(ano);
+                  guardarConsulta(ano, semestreSelecionado);
+                }}>
+                  {[1, 2, 3, 4].map((a) => (
+                    <option key={a} value={a}>{a}º Ano</option>
+                  ))}
+                </Select>
+              </label>
+              <label className="block">
+                <span className="block text-xs font-bold text-navy-900 mb-1.5">Semestre</span>
+                <Select className="esj-field" value={semestreSelecionado} onChange={(e) => {
+                  setSemestreSelecionado(Number(e.target.value));
+                  guardarConsulta(anoSelecionado, Number(e.target.value));
+                }}>
+                  <option value={1}>1º Semestre</option>
+                  <option value={2}>2º Semestre</option>
+                </Select>
+              </label>
+              <label className="block">
+                <span className="block text-xs font-bold text-navy-900 mb-1.5">Regime</span>
+                {/* Com o regime confirmado na conta, o estudante não o troca */}
+                <Select className="esj-field" value={regime} disabled={Boolean(perfil?.regime)} onChange={(e) => setRegime(e.target.value as RegimeCurso)}>
+                  <option value="diurno">Laboral</option>
+                  <option value="pos-laboral">Pós-Laboral</option>
+                </Select>
+              </label>
+            </div>
 
-                {/* Alternar Regime */}
-                <div className="flex items-center gap-2 bg-cream px-1 h-9 rounded border border-navy-100">
-                  <button
-                    type="button"
-                    onClick={() => setRegime("diurno")}
-                    disabled={Boolean(perfil?.regime) && perfil?.regime !== "diurno"}
-                    className={`px-3 py-1.5 text-xs font-bold rounded transition-colors ${regime === "diurno" ? "bg-navy-900 text-white" : "text-navy-900/60"
-                      }`}
-                  >
-                    Laboral
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRegime("pos-laboral")}
-                    disabled={Boolean(perfil?.regime) && perfil?.regime !== "pos-laboral"}
-                    className={`px-3 py-1.5 text-xs font-bold rounded transition-colors ${regime === "pos-laboral" ? "bg-navy-900 text-white" : "text-navy-900/60"
-                      }`}
-                  >
-                    Pós-Laboral
-                  </button>
-                </div>
+            <div className="bg-white border border-navy-100">
+              <div className="bg-navy-100/60 border-b border-navy-100 px-4 py-3">
+                <h3 className="titulo-cadeira font-serif font-bold text-navy-900">
+                  Plano de Estudos do Curso — {CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo}
+                </h3>
+                <p className="mt-0.5 text-xs text-navy-900/60">Docente leccionador e planos analíticos por cadeira</p>
               </div>
 
-              {cadeirasCurriculo.length === 0 ? (
-                <p className="text-sm text-navy-900/60 p-4">Sem cadeiras cadastradas para este regime.</p>
+              {!cadeirasCurriculo.some((c) => c.ano === anoSelecionado && c.semestre === semestreSelecionado) ? (
+                <p className="text-sm text-navy-900/60 p-4">Sem cadeiras cadastradas neste ano e semestre</p>
               ) : (
-                <div className="space-y-4">
-                  {cadeirasCurriculo.map((cad) => {
+                <div className="space-y-4 p-4">
+                  {cadeirasCurriculo.filter((c) => c.ano === anoSelecionado && c.semestre === semestreSelecionado).map((cad) => {
                     const plano = (materiais ?? []).find(
                       (m) => m.curso === curso && (!m.regime || m.regime === regime) && m.cadeiraSlug === slugify(cad.nome) && /^plano anal[ií]tico/i.test(m.titulo)
                     );
@@ -1903,22 +1945,15 @@ export default function EstudanteDashboard({
 
         {/* SECÇÃO: PAUTAS ELETRÓNICAS E RESULTADOS */}
         {section === "pautas" && (
-          <div className="p-4 sm:p-5 space-y-6">
-            <div className="bg-white border border-navy-100 rounded-lg p-6 shadow-sm">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-serif font-bold text-lg lg:text-xl text-navy-900">
-                    Pauta Eletrónica de Avaliação
-                  </h3>
-                  <p className="text-xs text-navy-900/60 mt-1">
-                    Frequência da turma; a pauta final só depois da aprovação do Director Pedagógico
-                  </p>
-                </div>
-
+          <div className="p-4 sm:p-5 space-y-5">
+            {/* Barra dos selectores, como no painel do docente */}
+            <div className="-mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:items-end">
+              <label className="block lg:col-span-2">
+                <span className="block text-xs font-bold text-navy-900 mb-1.5">Cadeira</span>
                 <Select
                   value={cadeiraPautaCodigo}
                   onChange={(e) => setCadeiraPautaCodigo(e.target.value)}
-                  className="bg-white border border-navy-100 text-navy-900 text-xs font-bold py-2.5 px-3 rounded focus:outline-none focus:border-sky cursor-pointer min-w-[220px]"
+                  className="esj-field"
                 >
                   {cadeirasCurriculo.map((c) => (
                     <option key={c.codigo} value={c.codigo}>
@@ -1926,7 +1961,8 @@ export default function EstudanteDashboard({
                     </option>
                   ))}
                 </Select>
-
+              </label>
+              <div className="flex flex-col lg:col-span-3 lg:items-end">
                 {cadeiraPautaInfo && (
                   <button
                     type="button"
@@ -1942,25 +1978,29 @@ export default function EstudanteDashboard({
                         )
                       )
                     }
-                    className="inline-flex items-center gap-2 bg-navy-900 hover:bg-sky text-white text-xs font-bold px-4 py-2.5 rounded transition-colors shadow-sm disabled:opacity-40"
+                    className="inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap bg-navy-900 hover:bg-sky text-white text-xs font-bold px-4 rounded transition-colors shadow-sm disabled:opacity-40 lg:justify-self-end"
                   >
                     <Printer size={16} />
                     <span>Descarregar Pauta (PDF)</span>
                   </button>
                 )}
               </div>
+            </div>
 
+            <div className="bg-white border border-navy-100">
               {cadeiraPautaInfo && (
-                <p className="text-xs text-navy-900/60 mb-4">
-                  Cadeira: <strong>{cadeiraPautaInfo.codigo}</strong> · Docente: <strong>{cadeiraPautaInfo.docente}</strong> ·{" "}
-                  {cadeiraPautaInfo.ano}º Ano · {cadeiraPautaInfo.semestre}º Semestre
-                </p>
+                <div className="bg-navy-100/60 border-b border-navy-100 px-4 py-3">
+                  <h3 className="titulo-cadeira font-serif font-bold text-navy-900">{cadeiraPautaInfo.nome}</h3>
+                  <p className="mt-0.5 text-xs text-navy-900/60">
+                    {cadeiraPautaInfo.codigo} · {cadeiraPautaInfo.docente} · {cadeiraPautaInfo.ano}º Ano · {cadeiraPautaInfo.semestre}º Semestre
+                  </p>
+                </div>
               )}
 
               {carregandoPauta ? (
                 <div className="p-8 text-center text-sm text-navy-900/60">A carregar pauta…</div>
               ) : estadoLigacao === "pendente" || estadoLigacao === "recusado" ? (
-                <div className="p-8 text-center border border-navy-100 rounded bg-cream/40">
+                <div className="p-8 text-center bg-cream/40">
                   <p className="text-sm font-bold text-navy-900">
                     {estadoLigacao === "pendente" ? "Aguarda aprovação da secretaria" : "O pedido foi recusado"}
                   </p>
@@ -1971,14 +2011,14 @@ export default function EstudanteDashboard({
                   </p>
                 </div>
               ) : bloqueioDivida ? (
-                <div className="p-8 text-center border border-crimson/40 rounded bg-crimson/5">
+                <div className="p-8 text-center bg-crimson/5">
                   <p className="text-sm font-bold text-crimson">Não pode ver a pauta</p>
                   <p className="text-xs text-navy-900/70 mt-1">
                     Tem propinas por pagar. Regularize a situação na Secretaria Académica para voltar a ver a pauta
                   </p>
                 </div>
               ) : !pautaCadeiraAtual || pautaCadeiraAtual.length === 0 ? (
-                <div className="p-8 text-center border border-navy-100 rounded bg-cream/40">
+                <div className="p-8 text-center bg-cream/40">
                   <ClipboardList size={28} className="mx-auto text-navy-900/30 mb-2" />
                   <p className="text-sm font-bold text-navy-900">Ainda não há notas lançadas</p>
                   <p className="text-xs text-navy-900/60 mt-1">
@@ -1987,10 +2027,7 @@ export default function EstudanteDashboard({
                 </div>
               ) : (
                 <>
-                {!pautaCadeiraAtual.some((l) => l.publicado) && (
-                  <p className="text-sm font-bold text-navy-900">Pauta de frequência. A pauta final aparece depois da aprovação do Director Pedagógico</p>
-                )}
-                <div className="overflow-x-auto border border-navy-100 rounded">
+                <div className="overflow-x-auto">
                   <table className="pauta-tabela w-full min-w-[720px] text-left text-xs text-navy-900 border-collapse">
                     <thead>
                       <tr className="bg-cream/70 border-b border-navy-100 text-[11px] font-bold uppercase tracking-wider text-navy-900/70">
@@ -2042,7 +2079,7 @@ export default function EstudanteDashboard({
 
         {/* SECÇÃO: CALENDÁRIO ACADÉMICO DETALHADO */}
         {section === "calendario" && (
-          <div className="p-4 sm:p-5 space-y-6">
+          <div className="p-4 sm:p-5 space-y-5">
             <div className="bg-white border border-navy-100 rounded-lg p-6 shadow-sm">
               <h3 className="font-serif font-bold text-lg lg:text-xl text-navy-900 mb-1">
                 Calendário Académico Oficial {calendario.anoLectivo}
@@ -2086,7 +2123,7 @@ export default function EstudanteDashboard({
 
         {/* SECÇÃO: DOCUMENTOS — MINUTAS & REQUERIMENTOS */}
         {(section === "doc-minutas" || section === "doc-requerimentos") && (
-          <div className="p-4 sm:p-5 space-y-6">
+          <div className="p-4 sm:p-5 space-y-5">
             {section === "doc-minutas" && <MinutasEstudante key={minutaPedida} inicial={minutaPedida} />}
             <div className="bg-white border border-navy-100 rounded-lg p-6 shadow-sm">
               <h3 className="font-serif font-bold text-lg lg:text-xl text-navy-900 mb-2">

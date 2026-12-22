@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { enviarUmEmail, siteUrl } from "@/lib/email";
+import { gravarFoto, lerFoto } from "@/lib/foto-perfil-servidor";
 
 export const dynamic = "force-dynamic";
 
@@ -57,6 +58,16 @@ export async function POST(request: Request) {
   if (marca) {
     await admin.auth.admin.deleteUser(data.user.id);
     return erro("Não foi possível criar a conta.", 400);
+  }
+
+  // A foto é opcional: se falhar, a conta fica criada e envia-se depois nas Configurações
+  const foto = lerFoto(b?.foto);
+  if (foto) {
+    try {
+      await admin.auth.admin.updateUserById(data.user.id, { user_metadata: { esj_foto: await gravarFoto(admin, foto) } });
+    } catch (e) {
+      console.error("Foto do registo não gravada", e);
+    }
   }
 
   const ligacao = data.properties.action_link;

@@ -93,7 +93,7 @@ export default function SituacaoEstudantes({
     <div className="w-full space-y-6">
       {missing && <SchemaInstall />}
 
-      <div className={`bg-white border border-navy-100 p-4 grid gap-3 ${pesquisa === undefined ? "sm:grid-cols-2 lg:grid-cols-5" : "sm:grid-cols-4"}`}>
+      <div className={`-mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid gap-3 ${pesquisa === undefined ? "sm:grid-cols-2 lg:grid-cols-5" : "sm:grid-cols-4"}`}>
         {[
           { rotulo: "Nível", valor: nivel, mudar: setNivel, todos: "Todos os níveis", opcoes: NIVEIS.map((n) => ({ valor: n as string, label: n as string })) },
           { rotulo: "Curso", valor: curso, mudar: setCurso, todos: "Todos os cursos", opcoes: CURSOS_DOCENCIA.map((c) => ({ valor: c.slug as string, label: c.titulo })) },

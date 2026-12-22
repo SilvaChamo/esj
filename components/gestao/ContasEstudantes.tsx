@@ -337,7 +337,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
       <button id="btn-criar-estudante-modal" type="button" onClick={abrirCriarModal} hidden />
 
       {/* Barra de Filtros */}
-      <div className="bg-white p-4 border border-navy-100 rounded-lg shadow-sm">
+      <div className="-mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5">
         <form onSubmit={handlePesquisaSubmit} className="grid grid-cols-1 md:grid-cols-6 gap-3">
           {/* Filtro Regime */}
           <div>

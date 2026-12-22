@@ -13,6 +13,7 @@ import { CURSOS_DOCENCIA, type CursoDocenciaSlug } from "@/lib/docencia";
 import type { RegimeCurso } from "@/lib/curriculo";
 import { pedirLigacaoDaConta, pedirLigacaoTurma } from "@/lib/turma";
 import Select from "@/components/Select";
+import { fotoParaEnvio } from "@/lib/foto-perfil";
 
 const floatingLabelClass =
   "absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-navy-900/55 transition-all duration-150 pointer-events-none" +
@@ -83,6 +84,7 @@ export default function EntrarPage() {
   const [emailRegisto, setEmailRegisto] = useState("");
   const [passwordRegisto, setPasswordRegisto] = useState("");
   const [numeroEstudante, setNumeroEstudante] = useState("");
+  const [foto, setFoto] = useState("");
   const [cursoRegisto, setCursoRegisto] = useState<CursoDocenciaSlug>("jornalismo");
   const [regimeRegisto, setRegimeRegisto] = useState<RegimeCurso>("diurno");
   const [anoRegisto, setAnoRegisto] = useState<1 | 2 | 3 | 4>(1);
@@ -179,6 +181,7 @@ export default function EntrarPage() {
           regime: regimeRegisto,
           numeroEstudante: numeroEstudante.trim(),
           ano: anoRegisto,
+          foto: tipoConta === "estudante" ? foto : undefined,
         }),
       });
       const corpo = await resposta.json().catch(() => ({}));
@@ -467,6 +470,20 @@ export default function EntrarPage() {
                     value={numeroEstudante}
                     onChange={(e) => setNumeroEstudante(e.target.value)}
                   />
+
+                  <label className="block">
+                    <span className="block text-xs font-bold text-navy-900 mb-1">Fotografia</span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={(e) => {
+                        const ficheiro = e.target.files?.[0];
+                        setFoto("");
+                        if (ficheiro) fotoParaEnvio(ficheiro).then(setFoto).catch((err) => setError(err.message));
+                      }}
+                      className="block w-full text-xs text-navy-900/70 file:mr-3 file:h-9 file:cursor-pointer file:rounded file:border file:border-navy-100 file:bg-white file:px-3 file:text-xs file:font-bold file:text-navy-900"
+                    />
+                  </label>
 
                   <div>
                     <label className="block text-xs font-bold text-navy-900 mb-1">
