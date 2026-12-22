@@ -35,7 +35,7 @@ export async function PATCH(request: Request) {
   const nome = String(body?.docenteNome || "").trim().slice(0, 80);
   if (!curso || !cadeiraCodigo || !nome) return NextResponse.json({ error: "Escreva o nome do docente." }, { status: 400 });
   if (!eSuperAdmin(user)) {
-    const { data: atribuicao } = await supabase.from("docencia_cadeiras").select("id").eq("docente_id", user.id).eq("curso", curso).eq("cadeira_codigo", cadeiraCodigo).maybeSingle();
+    const { data: atribuicao } = (await getSupabaseAdmin()?.from("docencia_cadeiras").select("id").eq("docente_id", user.id).eq("curso", curso).eq("cadeira_codigo", cadeiraCodigo).limit(1).maybeSingle()) ?? {};
     if (!atribuicao) return NextResponse.json({ error: "Esta cadeira não lhe está atribuída." }, { status: 403 });
   }
   const admin = getSupabaseAdmin();
@@ -83,13 +83,15 @@ export async function POST(request: Request) {
   }
 
   if (!eSuperAdmin(user)) {
-    const { data: atribuicao, error: atribuicaoErro } = await supabase
-      .from("docencia_cadeiras")
+    // Com o cliente de serviço: o da sessão procura no esquema público e recusava todos os docentes
+    const { data: atribuicao, error: atribuicaoErro } = (await getSupabaseAdmin()
+      ?.from("docencia_cadeiras")
       .select("id")
       .eq("docente_id", user.id)
       .eq("curso", curso)
       .eq("cadeira_codigo", cadeiraCodigo)
-      .maybeSingle();
+      .limit(1)
+      .maybeSingle()) ?? { data: null, error: null };
     if (atribuicaoErro || !atribuicao) {
       return NextResponse.json(
         { error: "Esta cadeira não lhe está atribuída — peça à Gestão para a atribuir primeiro." },
