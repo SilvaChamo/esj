@@ -1,5 +1,6 @@
 "use client";
 
+import { apagarCache } from "@/lib/cache-local";
 import { NIVEIS } from "@/lib/admissao";
 import { slugify } from "@/lib/cms";
 
@@ -679,6 +680,7 @@ export default function DocenciaDashboard({
     if (await voltarSeImpersonar()) return;
     try {
       const supabase = createBrowserSupabase();
+      apagarCache("pauta:");
       await supabase.auth.signOut();
     } catch {
       /* ignore */
@@ -973,10 +975,10 @@ export default function DocenciaDashboard({
 
         {/* SECÇÃO: MATERIAIS ACADÉMICOS */}
         {section === "materiais" && (
-          <div className="p-4 sm:p-5 space-y-6">
+          <div className="p-4 sm:p-5 space-y-5">
 
             {/* Barra de filtros */}
-            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
+            <div className="-mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
               <div className="sm:flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 [&>div]:!w-auto">
               {seletorNivel}
               <div className="w-64 shrink-0">
@@ -1020,14 +1022,14 @@ export default function DocenciaDashboard({
                     key={cadeira.slug}
                     className="bg-white border border-navy-100 rounded shadow-sm overflow-hidden"
                   >
-                    <div className="px-6 py-4 border-b border-navy-100 bg-cream/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="px-6 py-4 border-b border-navy-100 bg-navy-100/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                       <button
                         type="button"
                         onClick={() => setCadeiraAberta(cadeiraAberta === cadeira.slug ? "" : cadeira.slug)}
-                        aria-expanded={cadeiraAberta === cadeira.slug}
+                        aria-expanded={cadeiras.length === 1 || cadeiraAberta === cadeira.slug}
                         className="flex items-center gap-2 min-w-0 text-left"
                       >
-                        <ChevronDown size={18} className={`shrink-0 text-navy-900/60 transition-transform ${cadeiraAberta === cadeira.slug ? "" : "-rotate-90"}`} />
+                        <ChevronDown size={18} className={`shrink-0 text-navy-900/60 transition-transform ${cadeiras.length === 1 || cadeiraAberta === cadeira.slug ? "" : "-rotate-90"}`} />
                         <h3 className="titulo-cadeira font-serif text-lg font-bold text-navy-900">
                           {cadeira.nome}
                         </h3>
@@ -1037,7 +1039,7 @@ export default function DocenciaDashboard({
                       </span>
                     </div>
 
-                    {cadeiraAberta === cadeira.slug && (
+                    {(cadeiras.length === 1 || cadeiraAberta === cadeira.slug) && (
                       <ul className="divide-y divide-navy-100">
                         {cadeira.materiais.map(itemMaterial)}
                       </ul>
@@ -1055,7 +1057,22 @@ export default function DocenciaDashboard({
           const doSemestre = (minhasCadeiras ?? []).filter((c) => nivelSel === "Licenciatura" && (cursoEscolhido === "todas" || c.curso === cursoEscolhido) && String(c.ano) === anoSel && String(c.semestre) === semestreSel);
           const meusCursos = CURSOS_DOCENCIA.filter((x) => minhasCadeiras?.some((c) => c.curso === x.slug));
           return (
-          <div className="p-4 sm:p-5 space-y-8">
+          <div className="p-4 sm:p-5 space-y-5">
+            {!!minhasCadeiras?.length && (
+              <div className="-mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 [&>div]:!w-auto">
+                    {seletorNivel}
+                    <div className="w-48 shrink-0">
+                      <Select className="esj-field w-full" aria-label="Curso" value={cursoEscolhido} onChange={(e) => { setCursoLista(e.target.value); guardarFiltro("curso", e.target.value); }}>
+                        <option value="todas">Todas as cadeiras</option>
+                        {meusCursos.map((x) => (
+                          <option key={x.slug} value={x.slug}>{x.titulo}</option>
+                        ))}
+                      </Select>
+                    </div>
+                    {selectoresTurma}
+              </div>
+            )}
+
             {souSuperAdmin && (
               <div className="p-4 bg-sky/10 border border-sky/30 rounded text-xs font-semibold text-navy-900">
                 Como administrador, tem acesso a todos os cursos e cadeiras, independentemente de atribuição.
@@ -1074,20 +1091,6 @@ export default function DocenciaDashboard({
               </div>
             ) : (
               <div className="bg-white border border-navy-100 rounded-lg shadow-sm overflow-hidden">
-                <div className="px-6 py-4 border-b border-navy-100 bg-cream/70 flex items-center justify-between gap-3">
-                  <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 [&>div]:!w-auto">
-                    {seletorNivel}
-                    <div className="w-48 shrink-0">
-                      <Select className="esj-field w-full" aria-label="Curso" value={cursoEscolhido} onChange={(e) => { setCursoLista(e.target.value); guardarFiltro("curso", e.target.value); }}>
-                        <option value="todas">Todas as cadeiras</option>
-                        {meusCursos.map((x) => (
-                          <option key={x.slug} value={x.slug}>{x.titulo}</option>
-                        ))}
-                      </Select>
-                    </div>
-                    {selectoresTurma}
-                  </div>
-                </div>
                 <ul className="divide-y divide-navy-100">
                   {doSemestre.map((c) => (
                     <li key={c.id} className="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -1120,14 +1123,14 @@ export default function DocenciaDashboard({
 
         {/* A pauta de admissão é do exame, não de uma cadeira */}
         {section === "notas" && tipoPautaSel === "admissao" && (
-          <div className="p-4 sm:p-5 space-y-6">
-            <PautaAdmissaoDocente docente={autor} />
+          <div className="p-4 sm:p-5 space-y-5">
+            <PautaAdmissaoDocente docente={autor} userId={autorId} />
           </div>
         )}
 
         {/* SECÇÃO: LANÇAR NOTAS */}
         {section === "notas" && tipoPautaSel !== "admissao" && (
-          <div className="p-4 sm:p-5 space-y-6">
+          <div className="p-4 sm:p-5 space-y-5">
             {(!minhasCadeiras || minhasCadeiras.length === 0) && !souSuperAdmin ? (
               <div className="bg-white border border-navy-100 p-12 text-center">
                 <ClipboardList size={36} className="mx-auto text-navy-900/30 mb-3" />
@@ -1203,6 +1206,7 @@ export default function DocenciaDashboard({
                     turmaSel={turmaNota}
                     tipo={tipoPautaSel as "frequencia" | "semestral" | "exame_final"}
                     onTurmas={setTurmasNota}
+                    userId={autorId}
                   />
                 )}
               </>
@@ -1429,7 +1433,7 @@ export default function DocenciaDashboard({
               ) : (
                 <div className="overflow-x-auto">
                   <div className="min-w-[900px] border border-navy-100 divide-y divide-navy-100">
-                    <div className="grid w-full grid-cols-[24px_minmax(0,2.2fr)_minmax(0,1.3fr)_minmax(0,1.3fr)_110px_minmax(0,1fr)_78px] h-10 lista-titulos items-center gap-4 bg-cream px-3 text-sm font-bold text-navy-900/70">
+                    <div className="grid w-full grid-cols-[24px_minmax(0,2.2fr)_minmax(0,1.3fr)_minmax(0,1.3fr)_110px_110px_78px] h-10 lista-titulos items-center gap-4 bg-cream px-3 text-sm font-bold text-navy-900/70">
                       <input
                         type="checkbox"
                         aria-label="Seleccionar todos desta página"
@@ -1443,13 +1447,13 @@ export default function DocenciaDashboard({
                       <span>Curso</span>
                       <span>Cadeira</span>
                       <span className="whitespace-nowrap">Tipo</span>
-                      <span>Partilhado por</span>
+                      <span className="whitespace-nowrap text-center">Partilhado por</span>
                       <span className="text-right">Acções</span>
                     </div>
                     {materiais.slice(inicioGerir, inicioGerir + 20).map((m, i) => (
                       <div
                         key={m.id}
-                        className={`grid w-full grid-cols-[24px_minmax(0,2.2fr)_minmax(0,1.3fr)_minmax(0,1.3fr)_110px_minmax(0,1fr)_78px] h-10 items-center gap-4 px-3 text-xs text-navy-900 ${i % 2 ? "bg-cream/60" : "bg-white"}`}
+                        className={`grid w-full grid-cols-[24px_minmax(0,2.2fr)_minmax(0,1.3fr)_minmax(0,1.3fr)_110px_110px_78px] h-10 items-center gap-4 px-3 text-xs text-navy-900 ${i % 2 ? "bg-cream/60" : "bg-white"}`}
                       >
                         <input
                           type="checkbox"
@@ -1458,10 +1462,10 @@ export default function DocenciaDashboard({
                           onChange={(e) => setMarcados((ids) => (e.target.checked ? [...ids, m.id] : ids.filter((id) => id !== m.id)))}
                         />
                         <span className="truncate font-semibold" title={m.titulo}>{m.titulo}</span>
-                        <span className="truncate text-navy-900/70">{m.curso.toUpperCase()}</span>
+                        <span className="truncate text-[10px] text-navy-900/70">{m.curso.toUpperCase()}</span>
                         <span className="truncate text-navy-900/70" title={m.cadeira}>{m.cadeira}</span>
-                        <span className="w-fit whitespace-nowrap bg-sky/10 px-2 py-0.5 font-bold text-sky">{labelTipoMaterial(m.tipo)}</span>
-                        <span className="truncate text-navy-900/70">
+                        <span className="w-fit whitespace-nowrap bg-sky/10 px-2 py-0.5 text-[10px] font-bold text-sky">{labelTipoMaterial(m.tipo)}</span>
+                        <span className="truncate text-center text-navy-900/70" title={[m.autor || "Docente", m.ano && `${m.ano}º Ano`, m.regime && (m.regime === "diurno" ? "Laboral" : "Pós-Laboral")].filter(Boolean).join(" · ")}>
                           {m.autor || "Docente"}
                           {(m.ano || m.regime) && ` · ${[m.ano && `${m.ano}º Ano`, m.regime && (m.regime === "diurno" ? "Laboral" : "Pós-Laboral")].filter(Boolean).join(" · ")}`}
                         </span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { gravarCache, lerCache } from "@/lib/cache-local";
 import { useCallback, useEffect, useState } from "react";
 import CampoNotaAdmissao from "@/components/docencia/CampoNotaAdmissao";
 import {
@@ -30,7 +31,7 @@ type Linha = {
 
 const memoria = new Map<string, any>();
 
-export default function PautaAdmissaoDocente({ docente }: { docente?: string | null }) {
+export default function PautaAdmissaoDocente({ docente, userId }: { docente?: string | null; userId: string | null }) {
   const [curso, setCurso] = useState(CURSOS_POR_NIVEL.Licenciatura[0].nome);
   const [regime, setRegime] = useState<Regime>(REGIMES[0]);
   const [linhas, setLinhas] = useState<Linha[] | null>(null);
@@ -53,7 +54,7 @@ export default function PautaAdmissaoDocente({ docente }: { docente?: string | n
   const visiveis = (linhas ?? []).filter((l, i) => (termo ? `${l.nome} ${l.apelido}`.toLowerCase().includes(termo) : turmaDe[i] === turmaActiva));
 
   const carregar = useCallback(async () => {
-    const chave = `${curso}:${regime}`;
+    const chave = `pauta:${userId}:admissao:${curso}:${regime}`;
     const mostrar = (json: any) => {
       setCampos(json.campos);
       setEditaveis(json.editaveis ?? []);
@@ -65,19 +66,22 @@ export default function PautaAdmissaoDocente({ docente }: { docente?: string | n
     if (!res?.ok) return setErro(json?.error || "Não foi possível carregar a pauta");
     setErro("");
     memoria.set(chave, json);
+    gravarCache(chave, json);
     mostrar(json);
     setAActualizar(false);
-  }, [curso, regime]);
+  }, [curso, regime, userId]);
 
   // Ao voltar a uma pauta já vista, aparece logo e fica bloqueada até chegarem as notas actuais
   useEffect(() => {
-    const guardado = memoria.get(`${curso}:${regime}`);
+    const chave = `pauta:${userId}:admissao:${curso}:${regime}`;
+    const guardado = memoria.get(chave) ?? lerCache<any>(chave);
     setCampos(guardado?.campos ?? []);
+    setEditaveis(guardado?.editaveis ?? []);
     setJuri(guardado?.juri ?? "");
     setLinhas(guardado?.linhas ?? null);
     setAActualizar(true);
     void carregar();
-  }, [carregar, curso, regime]);
+  }, [carregar, curso, regime, userId]);
 
   const guardarJuri = () =>
     void fetch("/api/docencia-admissao", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ juri, curso, regime }) }).then((r) => {
@@ -157,7 +161,7 @@ export default function PautaAdmissaoDocente({ docente }: { docente?: string | n
         </div>
         {linhas && linhas.length > 0 && (
           <fieldset disabled={aActualizar} className="overflow-x-auto min-w-0">
-            <table className="pauta-tabela w-full min-w-[720px] text-left text-[11px] border-collapse">
+            <table className="pauta-tabela pauta-compacta w-full min-w-[720px] text-left text-[11px] border-collapse">
               <thead>
                 <tr className="bg-cream border-b-2 border-navy-100 text-navy-900/70 text-[10px] font-bold uppercase tracking-wider">
                   <th className="p-2.5 text-center w-10 whitespace-nowrap border-r border-navy-100">Nº</th>
@@ -192,7 +196,7 @@ export default function PautaAdmissaoDocente({ docente }: { docente?: string | n
                         </td>
                       ))}
                       <td className="p-2 text-center font-semibold text-xs tabular-nums">{formatNota(l.media)}</td>
-                      <td className={`p-2 text-center whitespace-nowrap font-semibold ${corResultado(l.resultado).texto}`}><span className="inline-block rounded border border-current px-2 py-0.5">{l.resultado}</span></td>
+                      <td className={`p-2 text-center whitespace-nowrap font-semibold ${corResultado(l.resultado).texto}`}>{l.resultado}</td>
                     </tr>
                   );
                 })}

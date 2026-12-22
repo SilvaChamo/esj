@@ -536,6 +536,8 @@ export default function EstudanteDashboard({
   // Pós-laboral com mensalidades por regularizar; no laboral, só depois do dia 15 (fim do prazo de pagamento)
   const numeroProprio = perfil?.numeroEstudante;
   const bloqueioDivida = prazoPassou(regime) && perfil?.regularizado === false;
+  // Com dívida o estudante não vê nota nenhuma: nem frequência, nem finais, nem admissão
+  const notasVisiveis = bloqueioDivida ? [] : minhasNotas ?? [];
 
   useEffect(() => {
     if (!cadeiraPautaInfo || bloqueioDivida) {
@@ -876,7 +878,7 @@ export default function EstudanteDashboard({
 
             {/* Painel de Indicadores — só pautas finais aprovadas pelo DP */}
             {(() => {
-              const notas = minhasNotas ?? [];
+              const notas = notasVisiveis;
               const aprovadas = notas.filter((n) => n.publicado && n.resultado === "Aprovado").length;
               const emFreq = notas.filter((n) => !n.publicado || n.resultado === "Em Frequência" || n.resultado === "Admitido").length;
               const reprovadas = notas.filter((n) => n.publicado && (n.resultado === "Reprovado" || n.resultado === "Excluído")).length;
@@ -934,7 +936,7 @@ export default function EstudanteDashboard({
               );
             })()}
 
-            {admissao && (
+            {admissao && !bloqueioDivida && (
               <div className="bg-white border border-navy-100 rounded-lg shadow-sm overflow-hidden">
                 <div className="px-6 py-4 border-b border-navy-100 bg-cream/70">
                   <h3 className="font-serif text-lg font-bold text-navy-900">Exame de Admissão</h3>
@@ -1033,7 +1035,7 @@ export default function EstudanteDashboard({
                   }
                   return cadeirasDoPeriodo.map((cad) => {
                     const isExpanded = cadeirasExpandidas[cad.id];
-                    const notaReal = (minhasNotas ?? []).find((n) => n.cadeiraCodigo === cad.codigo);
+                    const notaReal = notasVisiveis.find((n) => n.cadeiraCodigo === cad.codigo);
                     const r = resumoNotaParaEstudante(notaReal);
                     const notaMostrada = r.pautaFinalAprovada
                       ? r.mediaFinal
@@ -1163,7 +1165,7 @@ export default function EstudanteDashboard({
                       return cadeirasDoPeriodo.map((cad) => {
                         const isExpanded = cadeirasExpandidas[cad.id];
                         // Nota lançada pelo docente (real) tem sempre prioridade sobre o histórico estático
-                        const notaReal = (minhasNotas ?? []).find((n) => n.cadeiraCodigo === cad.codigo);
+                        const notaReal = notasVisiveis.find((n) => n.cadeiraCodigo === cad.codigo);
                         const r = resumoNotaParaEstudante(notaReal);
                         const notaMostrada = r.pautaFinalAprovada
                           ? r.mediaFinal
@@ -1994,8 +1996,7 @@ export default function EstudanteDashboard({
                       <tr className="bg-cream/70 border-b border-navy-100 text-[11px] font-bold uppercase tracking-wider text-navy-900/70">
                         <th className="px-2 py-2.5 whitespace-nowrap w-10 text-center border-r border-navy-100/60">Nº</th>
                         <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nº Estudante</th>
-                        <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Apelido</th>
-                        <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nome</th>
+                        <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nome completo</th>
                         <th className="px-3 py-2.5 text-center">Teste 1</th>
                         <th className="px-3 py-2.5 text-center">Teste 2</th>
                         <th className="px-3 py-2.5 text-center">Trabalho</th>
@@ -2016,8 +2017,7 @@ export default function EstudanteDashboard({
                           >
                             <td className="px-2 py-2 text-center text-navy-900/50 font-mono border-r border-navy-100/60">{idx + 1}</td>
                             <td className="px-2 py-2 font-mono font-bold text-sky border-r border-navy-100/60">{e.numeroEstudante}</td>
-                            <td className="px-2 py-2 text-[11px] font-semibold uppercase border-r border-navy-100/60">{apelido}</td>
-                            <td className="px-2 py-2 border-r border-navy-100/60">{nome} {eEu && "(Você)"}</td>
+                            <td className="px-2 py-2 border-r border-navy-100/60">{apelido.toUpperCase()}, {nome} {eEu && "(Você)"}</td>
                             <td className="px-3 py-2 text-center">{e.teste1?.toFixed(1) ?? "-"}</td>
                             <td className="px-3 py-2 text-center">{e.teste2?.toFixed(1) ?? "-"}</td>
                             <td className="px-3 py-2 text-center">{e.trabalho?.toFixed(1) ?? "-"}</td>
@@ -2026,7 +2026,7 @@ export default function EstudanteDashboard({
                             <td
                               className={`px-3 py-2 text-center whitespace-nowrap font-semibold ${e.resultado === "Aprovado" ? "text-leaf" : e.resultado === "Reprovado" || e.resultado === "Excluído" ? "text-crimson" : "text-amber-600"}`}
                             >
-                              <span className="inline-block rounded border border-current px-2 py-0.5">{e.resultado}</span>
+                              {e.resultado}
                             </td>
                           </tr>
                         );

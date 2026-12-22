@@ -99,8 +99,7 @@ export default function PautaAdmissao({
           <thead>
             <tr className="bg-cream/70 border-b border-navy-100 text-[11px] font-bold uppercase tracking-wider text-navy-900/70">
               <th className="px-2 py-2.5 whitespace-nowrap w-10 text-center border-r border-navy-100/60">Nº</th>
-              <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Apelido</th>
-              <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nome</th>
+              <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nome completo</th>
               <th className="px-3 py-2.5 text-center">Português (50%)</th>
               <th className="px-3 py-2.5 text-center">História (50%)</th>
               <th className="px-3 py-2.5 text-center">Média final</th>
@@ -120,10 +119,7 @@ export default function PautaAdmissao({
                 <td className="px-2 py-2 text-center text-navy-900/50 font-mono border-r border-navy-100/60">
                   {ordem}
                 </td>
-                <td className="px-2 py-2 text-[11px] font-semibold text-navy-900 uppercase border-r border-navy-100/60">
-                  {linha.apelido}
-                </td>
-                <td className="px-2 py-2 text-navy-900 border-r border-navy-100/60">{linha.nome}</td>
+                <td className="px-2 py-2 text-navy-900 border-r border-navy-100/60">{linha.apelido.toUpperCase()}, {linha.nome}</td>
                 <td className="px-3 py-2 text-center tabular-nums">
                   {formatNota(linha.notaPortugues)}
                 </td>
@@ -138,7 +134,7 @@ export default function PautaAdmissao({
                     corResultado(linha.resultado).texto
                   }`}
                 >
-                  <span className="inline-block rounded border border-current px-2 py-0.5">{linha.resultado}</span>
+                  {linha.resultado}
                 </td>
               </tr>
               );

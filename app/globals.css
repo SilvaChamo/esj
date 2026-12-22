@@ -827,3 +827,13 @@ input[type="file"].campo-ficheiro::file-selector-button {
 
 /* Nome da cadeira: igual na lista e no cartão */
 .painel-conteudo .titulo-cadeira.titulo-cadeira { font-size: 14px !important; }
+
+/* Pautas do docente: linhas mais baixas (campos e resultado a 26px) */
+html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo table.pauta-compacta tbody tr td { padding-top: 3px; padding-bottom: 3px; }
+html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo table.pauta-compacta tbody tr td input,
+html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo table.pauta-compacta tbody tr td [role="combobox"],
+html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo table.pauta-compacta tbody tr td span[class*="py-"][class*="rounded"] { height: 26px !important; min-height: 0; }
+
+/* Espaço entre a linha do número e o nome do estudante */
+.pauta-tabela.pauta-compacta tr > :nth-child(2),
+.pauta-tabela.pauta-compacta tbody td.pauta-nome { padding-left: 12px !important; }

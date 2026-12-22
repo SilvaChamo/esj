@@ -1,5 +1,6 @@
 "use client";
 
+import { gravarCache, lerCache } from "@/lib/cache-local";
 import PautaCabecalho from "@/components/PautaCabecalho";
 import { dataPorExtenso } from "@/components/PautaPapel";
 import AssinaturaDocente from "@/components/docencia/AssinaturaDocente";
@@ -52,6 +53,9 @@ const COR_RESULTADO: Record<ResultadoNota, string> = {
 
 const memoria = new Map<string, [EstudanteTurma[] | null, NotaEstudante[] | null]>();
 
+// Notas digitadas e ainda por guardar, por pauta: ficam mesmo que o docente mude de pauta e volte
+const porGuardar = new Map<string, Map<string, LinhaPauta>>();
+
 const TITULOS = { frequencia: "Pauta de frequência", semestral: "Pauta semestral", exame_final: "Pauta de exame final" };
 
 export default function PautaCadeira({
@@ -64,6 +68,7 @@ export default function PautaCadeira({
   turmaSel,
   onTurmas,
   tipo,
+  userId,
 }: {
   curso: CursoDocenciaSlug;
   cadeiraCodigo: string;
@@ -75,6 +80,7 @@ export default function PautaCadeira({
   tipo: "frequencia" | "semestral" | "exame_final";
   /** As turmas desta pauta, para o selector de cima */
   onTurmas: (turmas: string[]) => void;
+  userId: string | null;
 }) {
   const [linhas, setLinhas] = useState<LinhaPauta[] | null>(null);
   const [carregando, setCarregando] = useState(true);
@@ -93,14 +99,24 @@ export default function PautaCadeira({
   const [estadoPauta, setEstadoPauta] = useState("");
   const [erroCarregar, setErroCarregar] = useState<string | null>(null);
 
-  const debounceTimers = useRef<Record<string, NodeJS.Timeout>>({});
+  const [pendentes, setPendentes] = useState(0);
+  const [aGuardar, setAGuardar] = useState(false);
+  const chaveRef = useRef("");
+
+  useEffect(() => {
+    const avisar = (e: BeforeUnloadEvent) => {
+      if ([...porGuardar.values()].some((m) => m.size)) e.preventDefault();
+    };
+    window.addEventListener("beforeunload", avisar);
+    return () => window.removeEventListener("beforeunload", avisar);
+  }, []);
 
   useEffect(() => {
     let cancelado = false;
     setErroCarregar(null);
 
     const anoTurma = ano ?? 1;
-    const chave = `${curso}:${cadeiraCodigo}:${regime}:${anoTurma}`;
+    const chave = `pauta:${userId}:${curso}:${cadeiraCodigo}:${regime}:${anoTurma}`;
     const mostrar = ([turmaRaw, notas]: [EstudanteTurma[] | null, NotaEstudante[] | null]) => {
         const turma: (EstudanteTurma & { regime: RegimeCurso })[] = (turmaRaw ?? []).map((e) => ({
           ...e,
@@ -137,14 +153,22 @@ export default function PautaCadeira({
         );
 
         repartirTurmas(linhasIniciais.map((l) => l.turma)).forEach((t, i) => (linhasIniciais[i].turma = t));
-        setLinhas(linhasIniciais);
+        const porGravar = porGuardar.get(chave);
+        setPendentes(porGravar?.size ?? 0);
+        setLinhas(
+          linhasIniciais.map((l) => {
+            const p = porGravar?.get(l.numeroEstudante);
+            return p ? { ...l, teste1: p.teste1, teste2: p.teste2, trabalho: p.trabalho, exame: p.exame } : l;
+          })
+        );
         setNomeDocente((notas ?? []).find((n) => n.docenteNome)?.docenteNome ?? "");
         setDataPauta(doTipo.map((n) => n.updatedAt).filter(Boolean).sort().pop() ?? "");
         const daTurma = tipo === "frequencia" ? [] : doTipo.filter((n) => linhasIniciais.some((l) => l.numeroEstudante === n.numeroEstudante));
         setEstadoPauta(daTurma.length ? (daTurma.every((n) => n.publicado) ? "Aprovada" : "Por aprovar") : "");
     };
 
-    const guardado = memoria.get(chave);
+    chaveRef.current = chave;
+    const guardado = memoria.get(chave) ?? lerCache<[EstudanteTurma[] | null, NotaEstudante[] | null]>(chave);
     if (guardado) mostrar(guardado);
     else setLinhas(null);
     setCarregando(!guardado);
@@ -158,6 +182,7 @@ export default function PautaCadeira({
         if (cancelado) return;
         if (dados[1] === null) throw new Error("Falta a tabela das notas na base de dados");
         memoria.set(chave, dados);
+        gravarCache(chave, dados);
         mostrar(dados);
         setAActualizar(false);
       })
@@ -172,7 +197,7 @@ export default function PautaCadeira({
     return () => {
       cancelado = true;
     };
-  }, [curso, cadeiraCodigo, ano, regime, tipo]);
+  }, [curso, cadeiraCodigo, ano, regime, tipo, userId]);
 
   useEffect(() => {
     setAssinaturaDp(null);
@@ -190,46 +215,7 @@ export default function PautaCadeira({
       )
     );
 
-    let estudanteId = linha.estudanteId;
-    if (!estudanteId) {
-      try {
-        const res = await fetch(`/api/estudantes-busca?q=${encodeURIComponent(linha.numeroEstudante)}`);
-        const json = await res.json().catch(() => ({}));
-        const encontrado = (json.estudantes ?? []).find(
-          (e: { numeroEstudante: string | null }) => e.numeroEstudante === linha.numeroEstudante
-        );
-        if (!encontrado) {
-          setLinhas((prev) =>
-            (prev ?? []).map((l) =>
-              l.numeroEstudante === linha.numeroEstudante
-                ? {
-                    ...l,
-                    guardando: false,
-                    erro: "Sem conta registada — não é possível gravar notas deste estudante.",
-                    ok: false,
-                  }
-                : l
-            )
-          );
-          return;
-        }
-        estudanteId = encontrado.id;
-      } catch {
-        setLinhas((prev) =>
-          (prev ?? []).map((l) =>
-            l.numeroEstudante === linha.numeroEstudante
-              ? {
-                  ...l,
-                  guardando: false,
-                  erro: "Não foi possível confirmar conta do estudante.",
-                  ok: false,
-                }
-              : l
-          )
-        );
-        return;
-      }
-    }
+    const estudanteId = linha.estudanteId; // sem ele, o servidor encontra a conta pelo número
 
     const calc = calcularResultadoPauta(linha.teste1, linha.teste2, linha.trabalho, linha.exame);
     const nomeCompleto = `${linha.primeiroNome} ${linha.apelido}`.trim();
@@ -238,6 +224,7 @@ export default function PautaCadeira({
       const res = await fetch("/api/docencia-notas", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(30000),
         body: JSON.stringify({
           estudanteId,
           numeroEstudante: linha.numeroEstudante,
@@ -261,6 +248,11 @@ export default function PautaCadeira({
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || "Não foi possível gravar.");
       if (tipo !== "frequencia") setEstadoPauta("Por aprovar");
+      // Só sai da lista se entretanto não se digitou outra nota nesta linha
+      const porGravar = porGuardar.get(chaveRef.current);
+      const p = porGravar?.get(linha.numeroEstudante);
+      if (p && (["teste1", "teste2", "trabalho", "exame"] as const).every((c) => p[c] === linha[c])) porGravar!.delete(linha.numeroEstudante);
+      setPendentes(porGravar?.size ?? 0);
 
       setLinhas((prev) =>
         (prev ?? []).map((l) =>
@@ -293,25 +285,22 @@ export default function PautaCadeira({
     setAEnviar(false);
   };
 
-  const actualizarLinhaEGuardar = (numeroEstudante: string, patch: Partial<LinhaPauta>) => {
-    setLinhas((prev) => {
-      const novalistas = (prev ?? []).map((l) => {
-        if (l.numeroEstudante !== numeroEstudante) return l;
-        const actualizada = { ...l, ...patch, ok: false };
+  const actualizarLinha = (numeroEstudante: string, patch: Partial<LinhaPauta>) => {
+    const actual = (linhas ?? []).find((l) => l.numeroEstudante === numeroEstudante);
+    if (!actual) return;
+    const nova = { ...actual, ...patch, ok: false };
+    const porGravar = porGuardar.get(chaveRef.current) ?? new Map<string, LinhaPauta>();
+    porGravar.set(numeroEstudante, nova);
+    porGuardar.set(chaveRef.current, porGravar);
+    setPendentes(porGravar.size);
+    setLinhas((prev) => (prev ?? []).map((l) => (l.numeroEstudante === numeroEstudante ? nova : l)));
+  };
 
-        // Limpar temporizador anterior para debouncing de autosave
-        if (debounceTimers.current[numeroEstudante]) {
-          clearTimeout(debounceTimers.current[numeroEstudante]);
-        }
-
-        debounceTimers.current[numeroEstudante] = setTimeout(() => {
-          void guardarLinhaNoServidor(actualizada);
-        }, 600);
-
-        return actualizada;
-      });
-      return novalistas;
-    });
+  const guardar = async () => {
+    setAGuardar(true);
+    const lista = [...(porGuardar.get(chaveRef.current)?.values() ?? [])];
+    for (let i = 0; i < lista.length; i += 10) await Promise.all(lista.slice(i, i + 10).map(guardarLinhaNoServidor));
+    setAGuardar(false);
   };
 
   // Antes dos retornos: é um efeito
@@ -388,13 +377,12 @@ export default function PautaCadeira({
 
       {/* Tabela com cabeçalho fixo – scroll feito pela página */}
       <fieldset disabled={aActualizar} className="overflow-x-auto min-w-0">
-        <table className="pauta-tabela w-full min-w-[960px] text-left text-[11px] border-collapse">
+        <table className="pauta-tabela pauta-compacta w-full min-w-[960px] text-left text-[11px] border-collapse">
           <thead className="sticky top-0 z-20">
             <tr className="bg-cream border-b-2 border-navy-100 text-navy-900/70 text-[10px] font-bold uppercase tracking-wider">
               <th className="p-2.5 text-center w-10 whitespace-nowrap border-r border-navy-100">#</th>
-              <th className="p-2.5 w-36 whitespace-nowrap">Nº Estudante</th>
-              <th className="p-2.5 w-36 whitespace-nowrap">Apelido</th>
-              <th className="p-2.5 whitespace-nowrap">Nome</th>
+              <th className="p-2.5 !pr-3 w-px whitespace-nowrap border-r border-navy-100" title="Número de estudante">N.º Reg.</th>
+              <th className="p-2.5 !pl-3 whitespace-nowrap">Nome completo</th>
               <th className="p-2.5 text-center w-20 whitespace-nowrap">1º Teste</th>
               <th className="p-2.5 text-center w-20 whitespace-nowrap">2º Teste</th>
               <th className="p-2.5 text-center w-20 whitespace-nowrap">Trabalho</th>
@@ -419,16 +407,11 @@ export default function PautaCadeira({
                     {idx + 1}
                   </td>
                   {/* Nº de estudante */}
-                  <td className="p-2 font-mono font-bold text-sky whitespace-nowrap text-[13px]">
+                  <td className="p-2 font-mono font-bold text-sky whitespace-nowrap text-[13px] !pr-3 border-r border-navy-100">
                     {l.numeroEstudante}
                   </td>
-                  {/* APELIDO (maiúsculas) */}
-                  <td className="p-2 font-bold text-navy-900 whitespace-nowrap uppercase tracking-wide">
-                    {l.apelido}
-                  </td>
-                  {/* Nome */}
-                  <td className="p-2 text-navy-900/80 whitespace-nowrap">
-                    {l.primeiroNome}
+                  <td className="pauta-nome p-2 text-navy-900 whitespace-nowrap">
+                    {l.apelido.toUpperCase()}, {l.primeiroNome}
                   </td>
 
                   {/* 1º Teste */}
@@ -439,7 +422,7 @@ export default function PautaCadeira({
                       max={20}
                       step={0.1}
                       value={l.teste1}
-                      onChange={(e) => actualizarLinhaEGuardar(l.numeroEstudante, { teste1: e.target.value })}
+                      onChange={(e) => actualizarLinha(l.numeroEstudante, { teste1: e.target.value })}
                       className="w-16 p-1.5 text-center bg-white border border-navy-100 rounded text-xs focus:outline-none focus:border-sky font-semibold"
                       placeholder="0-20"
                     />
@@ -453,7 +436,7 @@ export default function PautaCadeira({
                       max={20}
                       step={0.1}
                       value={l.teste2}
-                      onChange={(e) => actualizarLinhaEGuardar(l.numeroEstudante, { teste2: e.target.value })}
+                      onChange={(e) => actualizarLinha(l.numeroEstudante, { teste2: e.target.value })}
                       className="w-16 p-1.5 text-center bg-white border border-navy-100 rounded text-xs focus:outline-none focus:border-sky font-semibold"
                       placeholder="0-20"
                     />
@@ -467,7 +450,7 @@ export default function PautaCadeira({
                       max={20}
                       step={0.1}
                       value={l.trabalho}
-                      onChange={(e) => actualizarLinhaEGuardar(l.numeroEstudante, { trabalho: e.target.value })}
+                      onChange={(e) => actualizarLinha(l.numeroEstudante, { trabalho: e.target.value })}
                       className="w-16 p-1.5 text-center bg-white border border-navy-100 rounded text-xs focus:outline-none focus:border-sky font-semibold"
                       placeholder="0-20"
                     />
@@ -482,7 +465,7 @@ export default function PautaCadeira({
                       step={0.1}
                       disabled={!calc.podeExame}
                       value={l.exame}
-                      onChange={(e) => actualizarLinhaEGuardar(l.numeroEstudante, { exame: e.target.value })}
+                      onChange={(e) => actualizarLinha(l.numeroEstudante, { exame: e.target.value })}
                       className={`w-16 p-1.5 text-center rounded text-xs font-semibold focus:outline-none ${
                         calc.podeExame
                           ? "bg-white border border-sky/50 text-sky focus:border-sky shadow-sm"
@@ -504,7 +487,7 @@ export default function PautaCadeira({
                   </td>
 
                   {/* Resultado Calculado Automaticamente */}
-                  <td className={`p-2 text-center whitespace-nowrap font-semibold ${COR_RESULTADO[calc.resultado]}`}><span className="inline-block rounded border border-current px-2 py-0.5">{calc.resultado}</span></td>
+                  <td className={`p-2 text-center whitespace-nowrap font-semibold ${COR_RESULTADO[calc.resultado]}`}>{calc.resultado}</td>
                 </tr>
               );
             })}
@@ -520,16 +503,31 @@ export default function PautaCadeira({
             <img src={assinaturaDp} alt="Assinatura do Director Pedagógico" className="mx-auto mt-2 h-36 w-56 object-contain" />
           </div>
         ) : null}
+        <div className="mx-5 my-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:ml-auto">
+        {(linhas ?? []).some((l) => l.erro) && (
+          <p role="alert" className="text-xs font-semibold text-crimson">
+            Não foi possível guardar: {(linhas ?? []).find((l) => l.erro)?.erro}
+          </p>
+        )}
+          <button
+            type="button"
+            onClick={() => void guardar()}
+            disabled={!pendentes || aGuardar || aActualizar}
+            className="inline-flex items-center justify-center bg-sky hover:bg-navy-900 text-white text-xs font-bold px-4 h-9 rounded transition-colors whitespace-nowrap disabled:opacity-50"
+          >
+            {aGuardar ? "A guardar…" : "Guardar"}
+          </button>
         {tipo !== "frequencia" && !estadoPauta && (
           <button
             type="button"
             onClick={() => void enviarAoDirector()}
             disabled={aEnviar || aActualizar}
-            className="mx-5 my-4 sm:ml-auto inline-flex items-center justify-center bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 h-9 rounded transition-colors whitespace-nowrap disabled:opacity-50"
+            className="inline-flex items-center justify-center bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 h-9 rounded transition-colors whitespace-nowrap disabled:opacity-50"
           >
             {aEnviar ? "A enviar…" : "Enviar ao Director"}
           </button>
         )}
+        </div>
       </div>
     </div>
   );

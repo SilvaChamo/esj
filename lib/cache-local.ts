@@ -15,3 +15,12 @@ export function gravarCache(chave: string, valor: unknown) {
     localStorage.setItem(`esj:${chave}`, JSON.stringify({ em: Date.now(), valor }));
   } catch {}
 }
+
+/** Apaga as cópias cujo nome começa assim (as pautas, ao terminar a sessão) */
+export function apagarCache(prefixo: string) {
+  try {
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith(`esj:${prefixo}`))
+      .forEach((k) => localStorage.removeItem(k));
+  } catch {}
+}

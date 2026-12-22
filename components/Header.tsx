@@ -1,5 +1,6 @@
 "use client";
 
+import { apagarCache } from "@/lib/cache-local";
 import { voltarSeImpersonar } from "@/lib/impersonar-cliente";
 import { RedesContexto } from "@/components/RedesContexto";
 import Image from "next/image";
@@ -186,6 +187,7 @@ export default function Header() {
     if (await voltarSeImpersonar()) return;
     try {
       const supabase = createBrowserSupabase();
+      apagarCache("pauta:");
       await supabase.auth.signOut();
     } catch {
       /* env em falta */

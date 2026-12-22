@@ -1,5 +1,6 @@
 "use client";
 
+import { apagarCache } from "@/lib/cache-local";
 import useLarguraLateral from "@/components/useLarguraLateral";
 
 import MenuUtilizador from "@/components/MenuUtilizador";
@@ -453,6 +454,7 @@ export default function GestaoDashboard({ ficha, secaoInicial }: { ficha?: strin
     if (await voltarSeImpersonar()) return;
     try {
       const supabase = createBrowserSupabase();
+      apagarCache("pauta:");
       await supabase.auth.signOut();
     } catch {
       /* env em falta */
