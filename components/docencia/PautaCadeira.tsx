@@ -2,13 +2,14 @@
 
 import BaixarPdf from "@/components/BaixarPdf";
 import PautaCabecalho from "@/components/PautaCabecalho";
+import { dataPorExtenso } from "@/components/PautaPapel";
 import AssinaturaDocente from "@/components/docencia/AssinaturaDocente";
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { CURSOS_DOCENCIA, type CursoDocenciaSlug } from "@/lib/docencia";
 import type { RegimeCurso } from "@/lib/curriculo";
 import { listarPautaCadeira, type NotaEstudante, type ResultadoNota } from "@/lib/notas";
-import { listarTurma, type EstudanteTurma } from "@/lib/turma";
+import { listarTurma, repartirTurmas, type EstudanteTurma } from "@/lib/turma";
 
 type LinhaPauta = {
   numeroEstudante: string;
@@ -57,6 +58,10 @@ function badgeResultado(resultado: ResultadoNota) {
   );
 }
 
+const memoria = new Map<string, [EstudanteTurma[] | null, NotaEstudante[] | null]>();
+
+const TITULOS = { frequencia: "Pauta de frequência", semestral: "Pauta semestral", exame_final: "Pauta de exame final" };
+
 export default function PautaCadeira({
   curso,
   cadeiraCodigo,
@@ -64,6 +69,9 @@ export default function PautaCadeira({
   ano,
   semestre,
   regime,
+  turmaSel,
+  onTurmas,
+  tipo,
 }: {
   curso: CursoDocenciaSlug;
   cadeiraCodigo: string;
@@ -71,12 +79,21 @@ export default function PautaCadeira({
   ano: number | null;
   semestre: number | null;
   regime: "diurno" | "pos-laboral";
+  turmaSel: string;
+  tipo: "frequencia" | "semestral" | "exame_final";
+  /** As turmas desta pauta, para o selector de cima */
+  onTurmas: (turmas: string[]) => void;
 }) {
   const [linhas, setLinhas] = useState<LinhaPauta[] | null>(null);
   const [carregando, setCarregando] = useState(true);
+  const [aActualizar, setAActualizar] = useState(false);
+  const [procura, setProcura] = useState("");
+  const [aEnviar, setAEnviar] = useState(false);
+  // Assinatura do DP, quando a pauta está aprovada
+  const [assinaturaDp, setAssinaturaDp] = useState<string | null>(null);
+  const [dataPauta, setDataPauta] = useState("");
   // Nome do docente que aparece na pauta pública (escreve-o ele)
   const [nomeDocente, setNomeDocente] = useState("");
-  const [turmaSel, setTurmaSel] = useState("");
   const guardarNomeDocente = () => {
     if (nomeDocente.trim()) void fetch("/api/docencia-notas", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ curso, cadeiraCodigo, regime, docenteNome: nomeDocente }) });
   };
@@ -88,23 +105,19 @@ export default function PautaCadeira({
 
   useEffect(() => {
     let cancelado = false;
-    setCarregando(true);
     setErroCarregar(null);
-    setLinhas(null);
 
     const anoTurma = ano ?? 1;
-    Promise.all([
-      listarTurma(curso, regime, anoTurma),
-      listarPautaCadeira(curso, cadeiraCodigo),
-    ])
-      .then(([turmaRaw, notas]) => {
-        if (cancelado) return;
+    const chave = `${curso}:${cadeiraCodigo}:${regime}:${anoTurma}`;
+    const mostrar = ([turmaRaw, notas]: [EstudanteTurma[] | null, NotaEstudante[] | null]) => {
         const turma: (EstudanteTurma & { regime: RegimeCurso })[] = (turmaRaw ?? []).map((e) => ({
           ...e,
           regime,
         }));
         const porNumero = new Map<string, NotaEstudante>();
-        for (const n of notas ?? []) porNumero.set(n.numeroEstudante, n);
+        for (const n of (notas ?? []).filter((n) => n.tipoPauta === "frequencia")) porNumero.set(n.numeroEstudante, n);
+        const doTipo = (notas ?? []).filter((n) => n.tipoPauta === tipo);
+        for (const n of doTipo) porNumero.set(n.numeroEstudante, n);
 
         const linhasIniciais: LinhaPauta[] = turma.map((aluno) => {
           const existente = porNumero.get(aluno.numeroEstudante);
@@ -131,10 +144,30 @@ export default function PautaCadeira({
           a.apelido.localeCompare(b.apelido, "pt", { sensitivity: "base" })
         );
 
+        repartirTurmas(linhasIniciais.map((l) => l.turma)).forEach((t, i) => (linhasIniciais[i].turma = t));
         setLinhas(linhasIniciais);
         setNomeDocente((notas ?? []).find((n) => n.docenteNome)?.docenteNome ?? "");
-        const daTurma = linhasIniciais.flatMap((l) => porNumero.get(l.numeroEstudante) ?? []);
+        setDataPauta(doTipo.map((n) => n.updatedAt).filter(Boolean).sort().pop() ?? "");
+        const daTurma = tipo === "frequencia" ? [] : doTipo.filter((n) => linhasIniciais.some((l) => l.numeroEstudante === n.numeroEstudante));
         setEstadoPauta(daTurma.length ? (daTurma.every((n) => n.publicado) ? "Aprovada" : "Por aprovar") : "");
+    };
+
+    const guardado = memoria.get(chave);
+    if (guardado) mostrar(guardado);
+    else setLinhas(null);
+    setCarregando(!guardado);
+    setAActualizar(true);
+
+    Promise.all([
+      listarTurma(curso, regime, anoTurma),
+      listarPautaCadeira(curso, cadeiraCodigo),
+    ])
+      .then((dados) => {
+        if (cancelado) return;
+        if (dados[1] === null) throw new Error("Falta a tabela das notas na base de dados");
+        memoria.set(chave, dados);
+        mostrar(dados);
+        setAActualizar(false);
       })
       .catch((err) => {
         if (cancelado) return;
@@ -147,7 +180,16 @@ export default function PautaCadeira({
     return () => {
       cancelado = true;
     };
-  }, [curso, cadeiraCodigo, ano, regime]);
+  }, [curso, cadeiraCodigo, ano, regime, tipo]);
+
+  useEffect(() => {
+    setAssinaturaDp(null);
+    if (estadoPauta !== "Aprovada") return;
+    fetch("/api/pauta-final", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ curso, regime }) })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => setAssinaturaDp(j?.imagens?.[j.assinaturas?.[cadeiraCodigo]] ?? null))
+      .catch(() => {});
+  }, [estadoPauta, curso, regime, cadeiraCodigo]);
 
   const guardarLinhaNoServidor = async (linha: LinhaPauta) => {
     setLinhas((prev) =>
@@ -221,11 +263,12 @@ export default function PautaCadeira({
           mediaFinal: calc.mediaFinal,
           resultado: calc.resultado,
           docenteNome: nomeDocente,
+          tipoPauta: tipo,
         }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || "Não foi possível gravar.");
-      setEstadoPauta("Por aprovar");
+      if (tipo !== "frequencia") setEstadoPauta("Por aprovar");
 
       setLinhas((prev) =>
         (prev ?? []).map((l) =>
@@ -250,6 +293,14 @@ export default function PautaCadeira({
     }
   };
 
+  // Grava a pauta toda como semestral ou de exame final, para o DP assinar
+  const enviarAoDirector = async () => {
+    setAEnviar(true);
+    const comNotas = (linhas ?? []).filter((l) => l.teste1 || l.teste2 || l.trabalho || l.exame);
+    for (let i = 0; i < comNotas.length; i += 10) await Promise.all(comNotas.slice(i, i + 10).map(guardarLinhaNoServidor));
+    setAEnviar(false);
+  };
+
   const actualizarLinhaEGuardar = (numeroEstudante: string, patch: Partial<LinhaPauta>) => {
     setLinhas((prev) => {
       const novalistas = (prev ?? []).map((l) => {
@@ -271,6 +322,10 @@ export default function PautaCadeira({
     });
   };
 
+  // Antes dos retornos: é um efeito
+  const chaveTurmas = [...new Set((linhas ?? []).map((l) => l.turma).filter((t): t is string => Boolean(t)))].sort().join("|");
+  useEffect(() => onTurmas(chaveTurmas ? chaveTurmas.split("|") : []), [chaveTurmas, onTurmas]);
+
   if (carregando) {
     return <div className="p-8 text-center text-sm text-navy-900/60">A carregar a turma…</div>;
   }
@@ -287,9 +342,13 @@ export default function PautaCadeira({
   }
 
   // Mais de uma turma: separadores com as turmas e a pauta de cada uma
-  const turmas = [...new Set((linhas ?? []).map((l) => l.turma).filter((t): t is string => Boolean(t)))].sort();
+  const turmas = chaveTurmas ? chaveTurmas.split("|") : [];
   const turmaActiva = turmas.includes(turmaSel) ? turmaSel : turmas[0] ?? "";
   const visiveis = turmas.length > 1 ? (linhas ?? []).filter((l) => l.turma === turmaActiva) : linhas ?? [];
+
+  const termo = procura.trim().toLowerCase();
+  // Numa pesquisa procura-se em todas as turmas
+  const naTabela = (termo ? linhas ?? [] : visiveis).filter((l) => !termo || `${l.primeiroNome} ${l.apelido} ${l.numeroEstudante}`.toLowerCase().includes(termo));
 
   if (!linhas || linhas.length === 0) {
     return (
@@ -307,9 +366,12 @@ export default function PautaCadeira({
   return (
     <div className="bg-white border border-navy-100 rounded-lg shadow-sm overflow-hidden">
       {/* Cabeçalho da pauta */}
-      <div className="px-5 py-4 border-b border-navy-100">
+      <div className="relative px-5 py-4 border-b border-navy-100">
+        {estadoPauta && (
+          <span className={`absolute right-5 top-3 whitespace-nowrap text-xs font-bold ${estadoPauta === "Aprovada" ? "text-leaf" : "text-amber-600"}`}>{estadoPauta}</span>
+        )}
         <PautaCabecalho
-          titulo="Pauta final"
+          titulo={TITULOS[tipo]}
           curso={CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo ?? curso}
           cadeira={cadeiraNome}
           ano={ano ?? undefined}
@@ -318,29 +380,28 @@ export default function PautaCadeira({
           docenteEditavel={{ valor: nomeDocente, onChange: setNomeDocente, onGuardar: guardarNomeDocente }}
         />
       </div>
-      {turmas.length > 1 && (
-        <div className="flex border-b border-navy-100" role="tablist">
-          {turmas.map((t) => (
-            <button
-              key={t}
-              type="button"
-              role="tab"
-              aria-selected={t === turmaActiva}
-              onClick={() => setTurmaSel(t)}
-              className={`px-5 py-2 text-xs font-bold ${t === turmaActiva ? "text-sky" : "text-navy-900/60 hover:text-navy-900"}`}
-            >
-              Turma {t}
-            </button>
-          ))}
-        </div>
-      )}
       <div className="px-5 py-3 border-b border-navy-100 flex items-center gap-3">
-        {estadoPauta && (
-          <span className={`whitespace-nowrap text-xs font-bold ${estadoPauta === "Aprovada" ? "text-leaf" : "text-amber-600"}`}>{estadoPauta}</span>
-        )}
+        <input
+          type="search"
+          value={procura}
+          onChange={(e) => setProcura(e.target.value)}
+          aria-label="Procurar pelo nome e número do estudante"
+          placeholder="Procurar pelo nome e número"
+          className="esj-field w-full sm:w-72 bg-white border border-navy-100 rounded px-3 text-xs text-navy-900 outline-none focus:border-sky"
+        />
         <span className="text-navy-900/50 font-sans font-normal text-xs ml-auto">
-          {visiveis.length} estudante{visiveis.length !== 1 ? "s" : ""}
+          {naTabela.length} estudante{naTabela.length !== 1 ? "s" : ""}
         </span>
+        {tipo !== "frequencia" && !estadoPauta && (
+          <button
+            type="button"
+            onClick={() => void enviarAoDirector()}
+            disabled={aEnviar || aActualizar}
+            className="inline-flex items-center bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 h-9 rounded transition-colors whitespace-nowrap disabled:opacity-50"
+          >
+            {aEnviar ? "A enviar…" : "Enviar ao Director"}
+          </button>
+        )}
         <BaixarPdf
           titulo={`Pauta · ${cadeiraNome} · ${tituloRegime}`}
           colunas={["#", "Nº Estudante", "Apelido", "Nome", "1º Teste", "2º Teste", "Trabalho", "Exame", "Média", "Resultado"]}
@@ -352,7 +413,7 @@ export default function PautaCadeira({
       </div>
 
       {/* Tabela com cabeçalho fixo – scroll feito pela página */}
-      <div className="overflow-x-auto">
+      <fieldset disabled={aActualizar} className="overflow-x-auto min-w-0">
         <table className="pauta-tabela w-full min-w-[960px] text-left text-[11px] border-collapse">
           <thead className="sticky top-0 z-20">
             <tr className="bg-cream border-b-2 border-navy-100 text-navy-900/70 text-[10px] font-bold uppercase tracking-wider">
@@ -365,11 +426,11 @@ export default function PautaCadeira({
               <th className="p-2.5 text-center w-20 whitespace-nowrap">Trabalho</th>
               <th className="p-2.5 text-center w-20 whitespace-nowrap">Exame</th>
               <th className="p-2.5 text-center w-16 whitespace-nowrap">Média</th>
-              <th className="p-2.5 text-center w-36 whitespace-nowrap">Resultado</th>
+              <th className="p-2.5 text-right w-36 whitespace-nowrap">Resultado</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-navy-100 text-navy-900">
-            {visiveis.map((l, idx) => {
+            {naTabela.map((l, idx) => {
               const calc = calcularResultadoPauta(l.teste1, l.teste2, l.trabalho, l.exame);
 
               return (
@@ -458,7 +519,7 @@ export default function PautaCadeira({
                   </td>
 
                   {/* Média Calculada */}
-                  <td className="p-2 text-center font-mono font-bold text-[11px]">
+                  <td className="p-2 text-center font-mono font-bold text-xs">
                     {calc.mediaFinal !== null ? (
                       <span className={calc.mediaFinal >= 10 ? "text-leaf font-bold" : "text-crimson font-bold"}>
                         {calc.mediaFinal.toFixed(1)}
@@ -469,14 +530,23 @@ export default function PautaCadeira({
                   </td>
 
                   {/* Resultado Calculado Automaticamente */}
-                  <td className="p-2 text-center whitespace-nowrap">{badgeResultado(calc.resultado)}</td>
+                  <td className="p-2 text-right whitespace-nowrap">{badgeResultado(calc.resultado)}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
+      </fieldset>
+      <div className="flex flex-wrap items-start justify-between">
+        {assinaturaDp ? (
+          <div className="px-5 py-4 text-center text-[11px]">
+            {dataPauta && <p className="font-bold">Maputo, {dataPorExtenso(dataPauta)}</p>}
+            <p>Coordenação Pedagógica</p>
+            <img src={assinaturaDp} alt="Assinatura do Director Pedagógico" className="mx-auto mt-2 h-36 w-56 object-contain" />
+          </div>
+        ) : <span />}
+        <AssinaturaDocente nome={nomeDocente} />
       </div>
-      <AssinaturaDocente nome={nomeDocente} />
     </div>
   );
 }

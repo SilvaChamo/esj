@@ -1,3 +1,4 @@
+import { umaPorCadeira } from "@/lib/nota-principal";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { isMissingTable } from "@/lib/cms";
 import type { CursoDocenciaSlug } from "@/lib/docencia";
@@ -161,7 +162,7 @@ export async function listarMinhasNotas(): Promise<NotaEstudante[] | null> {
     if (isMissingTable(error)) return null;
     throw error;
   }
-  return (data ?? []).map(deLinha);
+  return umaPorCadeira((data ?? []).map(deLinha), (n) => `${n.cadeiraCodigo}`, (n) => n.tipoPauta, (n) => n.publicado);
 }
 
 /** Pauta de uma cadeira para quem tem sessão (docente/secretaria/o próprio estudante). Devolve null se a tabela ainda não existir. */

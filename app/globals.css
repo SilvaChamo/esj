@@ -601,7 +601,7 @@ thead th, thead th * { font-size: 12px; }
 /* Botões sem px- (menu lateral, separadores, largura total) e campo de ficheiro: também 36px */
 aside nav.flex-1 button,
 button.esj-separador,
-button[class*="w-full"][class*="py-"][class*="font-bold"],
+button[class*="w-full"][class*="py-"][class*="font-bold"]:not([role="option"]),
 input[type="file"] {
   height: 36px;
   min-height: 36px;
@@ -810,3 +810,7 @@ html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.paine
   height: 30px !important;
   min-height: 0 !important;
 }
+
+/* REGRA: no cabeçalho das pautas, o título a 16px; linhas que andam juntas com o mesmo intervalo (campos sem a altura de 36px) */
+.painel-conteudo .pauta-titulo { font-size: 16px !important; }
+input.pauta-linha.pauta-linha { height: 17px; min-height: 0; line-height: 17px; }

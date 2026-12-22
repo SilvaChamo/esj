@@ -118,7 +118,7 @@ export default function PautaPapel({
             </tr>
             <tr>
               {cols.map((c, i) => (
-                <th key={i} className="border border-navy-100 bg-cream/70 px-1 py-1.5 text-center text-[9px] sm:text-[10px] font-bold leading-tight">
+                <th key={i} className={`border border-navy-100 bg-cream/70 px-1 py-1.5 ${c.titulo === "Resultado" ? "text-right" : "text-center"} text-[9px] sm:text-[10px] font-bold leading-tight`}>
                   {c.titulo}
                 </th>
               ))}
@@ -128,7 +128,7 @@ export default function PautaPapel({
             {visiveis.map(({ e, i }) => (
               <tr key={e.id} className={i % 2 === 1 ? "bg-slate-100/70" : "bg-white"}>
                 {cols.map((c, k) => (
-                  <td key={k} className={`border border-navy-100 px-1 py-1 text-[9px] sm:text-[10px] whitespace-nowrap ${c.centro ? "text-center" : "text-left"}`}>
+                  <td key={k} className={`border border-navy-100 px-1 py-1 text-[9px] sm:text-[10px] whitespace-nowrap ${c.titulo === "Resultado" ? "text-right" : c.centro ? "text-center" : "text-left"}`}>
                     {c.titulo === "Resultado" ? <span className={corResultado(e.resultado)}>{c.valor(e, i)}</span> : c.valor(e, i)}
                   </td>
                 ))}
@@ -220,7 +220,7 @@ function Seletor({ aria, opcoes, valor, onChange }: { aria: string; opcoes: { va
 
 const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 /** «21 de Dezembro de 2026» */
-function dataPorExtenso(valor: string) {
+export function dataPorExtenso(valor: string) {
   const d = new Date(valor);
   return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { umaPorCadeira } from "@/lib/nota-principal";
 import { deLinha } from "@/lib/notas";
 import { eSuperAdmin, eDocente } from "@/lib/gestao-auth";
 import { imagensPorRotulo } from "@/lib/assinaturas";
@@ -111,7 +112,7 @@ export async function POST(request: Request) {
     imagens,
     assinaturas,
     assinaturasDocente,
-    linhas: linhas.map(deLinha).map((l) => {
+    linhas: umaPorCadeira(linhas.map(deLinha), (n) => `${n.numeroEstudante}|${n.cadeiraCodigo}`, (n) => n.tipoPauta, (n) => n.publicado).map((l) => {
       if (devedores.has(l.numeroEstudante.toUpperCase())) return { ...l, ...semNotas, ...semFinal, resultado: "Bloqueado", bloqueado: true };
       return l.publicado ? l : { ...l, ...semFinal, resultado: "Em Frequência" };
     }),

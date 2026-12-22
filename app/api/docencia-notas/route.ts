@@ -75,6 +75,8 @@ export async function POST(request: Request) {
   const regime = body?.regime === "pos-laboral" ? "pos-laboral" : "diurno";
   const ano = Number(body?.ano) || null;
   const semestre = Number(body?.semestre) || null;
+  // Frequência vai logo ao estudante; semestral e exame final são linhas próprias, para o DP assinar
+  const tipoPauta = ["semestral", "exame_final"].includes(String(body?.tipoPauta)) ? String(body.tipoPauta) : "frequencia";
 
   if (!numeroEstudante || !nomeEstudante || !curso || !cadeiraCodigo || !cadeiraNome) {
     return NextResponse.json({ error: "Preencha o estudante e a cadeira." }, { status: 400 });
@@ -142,9 +144,10 @@ export async function POST(request: Request) {
   const { data: naTurma } = await admin.from("turma_estudantes").select("turma").eq("numero_estudante", numeroEstudante).limit(1);
   const turmaEstudante = naTurma?.[0]?.turma ?? null;
 
-  const tentarUpsert = async (resVal: string) => {
-    return await admin.from("estudantes_notas").upsert(
+  const tentarUpsert = async (resVal: string, comTipo = true): Promise<any> => {
+    const resposta = await admin.from("estudantes_notas").upsert(
       {
+        ...(comTipo ? { tipo_pauta: tipoPauta } : {}),
         estudante_id: estudanteId,
         numero_estudante: numeroEstudante,
         nome_estudante: nomeEstudante,
@@ -172,8 +175,11 @@ export async function POST(request: Request) {
         turma: turmaEstudante,
         updated_at: new Date().toISOString(),
       },
-      { onConflict: "estudante_id,curso,cadeira_codigo,ano_lectivo" }
+      { onConflict: `estudante_id,curso,cadeira_codigo,ano_lectivo${comTipo ? ",tipo_pauta" : ""}` }
     );
+    // Base ainda sem supabase/notas-tipo-pauta.sql: grava como antes, numa só linha
+    if (comTipo && /no unique or exclusion constraint/i.test(resposta.error?.message ?? "")) return tentarUpsert(resVal, false);
+    return resposta;
   };
 
   let { error } = await tentarUpsert(resultado);

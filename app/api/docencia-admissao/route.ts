@@ -39,25 +39,32 @@ export async function GET(request: Request) {
   if (!acesso) return erro("Sem permissão", 403);
   const { admin, campos } = acesso;
   const { searchParams } = new URL(request.url);
-  const { data: j } = await admin.from("definicoes").select("valor").eq("chave", chaveJuri(searchParams.get("curso") || "", searchParams.get("regime") || "")).maybeSingle();
-  const juri = typeof j?.valor === "string" ? j.valor : "";
-  const { data, error } = await admin
+  // As três consultas ao mesmo tempo
+  const [{ data: j }, { data, error }, { data: salas }] = await Promise.all([
+  admin.from("definicoes").select("valor").eq("chave", chaveJuri(searchParams.get("curso") || "", searchParams.get("regime") || "")).maybeSingle(),
+  admin
     .from("pauta_admissao")
-    .select("id, apelido, nome, updated_at, nota_portugues, nota_historia")
+    .select("id, apelido, nome, updated_at, nota_portugues, nota_historia, candidatura_protocolo")
     .eq("ano_lectivo", ANO_LECTIVO)
     .eq("curso", searchParams.get("curso") || "")
     .eq("regime", searchParams.get("regime") || "")
     .order("apelido")
-    .order("nome");
+    .order("nome"),
+  admin.from("exame_salas").select("protocolo, sala").eq("ano_lectivo", ANO_LECTIVO),
+  ]);
+  const juri = typeof j?.valor === "string" ? j.valor : "";
   if (error) return erro(error.message, 400);
+  // A turma do candidato é a sala de exame onde foi colocado
+  const salaDe = new Map((salas ?? []).map((s) => [s.protocolo, s.sala]));
   // A média e o resultado vêm das duas notas; o docente só recebe a nota da disciplina que lecciona
   const linhas = data.map((l: Record<string, any>) => {
     const media = mediaFinal(Number(l.nota_portugues ?? 0), Number(l.nota_historia ?? 0));
-    const linha: Record<string, unknown> = { id: l.id, apelido: l.apelido, nome: l.nome, updated_at: l.updated_at, media, resultado: classificacao(media) };
-    for (const c of campos) linha[c] = l[c];
+    const linha: Record<string, unknown> = { sala: salaDe.get(l.candidatura_protocolo) ?? "", id: l.id, apelido: l.apelido, nome: l.nome, updated_at: l.updated_at, media, resultado: classificacao(media) };
+    for (const c of CAMPOS) linha[c] = l[c];
     return linha;
   });
-  return NextResponse.json({ linhas, campos, juri });
+  // Todos vêem as duas disciplinas; cada docente só altera a sua
+  return NextResponse.json({ linhas, campos: CAMPOS, editaveis: campos, juri });
 }
 
 /** Só muda uma nota de uma linha que já existe: não cria linhas nem contas */

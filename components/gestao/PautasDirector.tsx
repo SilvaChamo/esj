@@ -49,7 +49,7 @@ export default function PautasDirector({
 
   const carregar = () => {
     listarTodasAsPautas()
-      .then((r) => setPautas((r ?? []).filter((p) => !soPublicadas || p.publicadas >= p.total).sort((a, b) => Number(a.publicadas >= a.total) - Number(b.publicadas >= b.total))))
+      .then((r) => setPautas((r ?? []).filter((p) => (p.tipoPauta === "semestral" || p.tipoPauta === "exame_final") && (!soPublicadas || p.publicadas >= p.total)).sort((a, b) => Number(a.publicadas >= a.total) - Number(b.publicadas >= b.total))))
       .catch(() => {
         setPautas([]);
         onAction("Não foi possível carregar as pautas");

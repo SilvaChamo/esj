@@ -2,10 +2,11 @@
 
 import { useEffect, useState, type ChangeEvent } from "react";
 import { Upload } from "lucide-react";
+import { dataPorExtenso } from "@/components/PautaPapel";
 import { reduzirImagem } from "@/lib/imagem-assinatura";
 
 /** Fim da pauta, à direita, como o bloco do docente na pauta que o Director vê: imagem da assinatura (reduzida a menos de 100 KB), linha e nome; «Carregar assinatura» enquanto não há imagem, ícone para a substituir ao passar o rato */
-export default function AssinaturaDocente({ nome }: { nome?: string }) {
+export default function AssinaturaDocente({ nome, data }: { nome?: string; data?: string }) {
   const [imagem, setImagem] = useState<string | null>(null);
   useEffect(() => {
     fetch("/api/docencia-assinatura")
@@ -29,6 +30,7 @@ export default function AssinaturaDocente({ nome }: { nome?: string }) {
   return (
     <div className="flex justify-end px-5 py-4">
       <div className="w-fit text-center text-[11px]">
+        {data && <p className="font-bold">Maputo, {dataPorExtenso(data)}</p>}
         <p>Assinatura do Docente</p>
         {imagem && (
           <div className="group relative mx-auto mt-2 h-36 w-56">

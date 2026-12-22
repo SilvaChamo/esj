@@ -113,3 +113,15 @@ export async function pedirLigacaoDaConta(meta: Record<string, any>): Promise<Es
     ano: Number(meta.ano) || 1,
   });
 }
+
+export const MAX_TURMA = 60;
+
+/** A turma de cada estudante, pela ordem da lista. Mantém a registada (turma ou sala) se todos a têm
+ *  e nenhuma passa de 60; senão reparte a lista por igual em turmas A, B, C… de 60 no máximo. */
+export function repartirTurmas(registadas: (string | null | undefined)[]): string[] {
+  const total = new Map<string, number>();
+  for (const t of registadas) if (t) total.set(t, (total.get(t) ?? 0) + 1);
+  if (registadas.every(Boolean) && [...total.values()].every((n) => n <= MAX_TURMA)) return registadas as string[];
+  const tamanho = Math.ceil(registadas.length / Math.ceil(registadas.length / MAX_TURMA));
+  return registadas.map((_, i) => String.fromCharCode(65 + Math.floor(i / tamanho)));
+}

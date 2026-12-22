@@ -57,7 +57,7 @@ import {
 import { listarMinhasCadeiras, type CadeiraAtribuida } from "@/lib/docencia-cadeiras";
 import PautaCadeira from "@/components/docencia/PautaCadeira";
 import PautaAdmissaoDocente from "@/components/docencia/PautaAdmissaoDocente";
-import { listarPautaCadeira, type NotaEstudante, type ResultadoNota } from "@/lib/notas";
+import { type NotaEstudante, type ResultadoNota } from "@/lib/notas";
 import SchemaInstall from "@/components/gestao/SchemaInstall";
 import LeitorDocumento from "@/components/LeitorDocumento";
 import Select from "@/components/Select";
@@ -111,7 +111,7 @@ export default function DocenciaDashboard({
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [cadeiraForm, setCadeiraForm] = useState("");
-  const [tipoForm, setTipoForm] = useState<TipoMaterialDocencia>("pauta");
+  const [tipoForm, setTipoForm] = useState<TipoMaterialDocencia>("livro");
   const [anoForm, setAnoForm] = useState(1);
   const [regimeForm, setRegimeForm] = useState<"diurno" | "pos-laboral">("diurno");
   const [tituloForm, setTituloForm] = useState("");
@@ -120,6 +120,11 @@ export default function DocenciaDashboard({
 
   // Formulário de lançamento de notas
   const [cadeiraNotaSel, setCadeiraNotaSel] = useState("");
+  const [turmaNota, setTurmaNota] = useState("");
+  // Minhas Cadeiras: semestre escolhido (vazio = o da primeira cadeira) e cadeira aberta
+  const [semestreLista, setSemestreLista] = useState("");
+  const [cadeiraAberta, setCadeiraAberta] = useState("");
+  const [turmasNota, setTurmasNota] = useState<string[]>([]);
   const [regimeNotaSel, setRegimeNotaSel] = useState<"diurno" | "pos-laboral">("diurno");
 
   // Modal de edição de plano analítico
@@ -143,7 +148,6 @@ export default function DocenciaDashboard({
   const [notaBusy, setNotaBusy] = useState(false);
   const [notaToast, setNotaToast] = useState<string | null>(null);
   const [notaToastErro, setNotaToastErro] = useState(false);
-  const [pautaCadeiraAtual, setPautaCadeiraAtual] = useState<NotaEstudante[] | null>(null);
   const [notasExpandidas, setNotasExpandidas] = useState<Record<string, boolean>>({});
 
   const verificarSessao = () => {
@@ -228,7 +232,10 @@ export default function DocenciaDashboard({
   );
 
   const materiaisFiltrados = useMemo(() => {
-    const lista = (materiais ?? []).filter((m) => m.curso === curso);
+    // O docente só vê material das cadeiras que lhe foram atribuídas
+    const lista = (materiais ?? []).filter(
+      (m) => m.curso === curso && (souSuperAdmin || !minhasCadeiras?.length || minhasCadeirasDoCurso.some((c) => c.cadeiraNome === m.cadeira))
+    );
     if (!termoBusca.trim()) return lista;
     const q = termoBusca.toLowerCase();
     return lista.filter(
@@ -237,7 +244,7 @@ export default function DocenciaDashboard({
         m.cadeira.toLowerCase().includes(q) ||
         (m.autor && m.autor.toLowerCase().includes(q))
     );
-  }, [materiais, curso, termoBusca]);
+  }, [materiais, curso, termoBusca, souSuperAdmin, minhasCadeiras, minhasCadeirasDoCurso]);
 
   const cadeiras = useMemo(
     () => agruparPorCadeira(materiaisFiltrados),
@@ -267,13 +274,6 @@ export default function DocenciaDashboard({
     }
   }, [minhasCadeiras]);
 
-  useEffect(() => {
-    if (!cadeiraNotaInfo) {
-      setPautaCadeiraAtual(null);
-      return;
-    }
-    listarPautaCadeira(cadeiraNotaInfo.curso, cadeiraNotaInfo.cadeiraCodigo).then(setPautaCadeiraAtual);
-  }, [cadeiraNotaInfo]);
 
   useEffect(() => {
     const q = buscaEstudante.trim();
@@ -365,7 +365,6 @@ export default function DocenciaDashboard({
       setNotaToast(`Nota de ${estudanteSel.nome || estudanteSel.email} publicada — já visível no painel do estudante.`);
       setNotaToastErro(false);
       limparFormularioNota();
-      listarPautaCadeira(cadeiraNotaInfo.curso, cadeiraNotaInfo.cadeiraCodigo).then(setPautaCadeiraAtual);
     } catch (err) {
       setNotaToast(err instanceof Error ? err.message : "Não foi possível lançar a nota.");
       setNotaToastErro(true);
@@ -417,6 +416,64 @@ export default function DocenciaDashboard({
       setBusy(false);
     }
   };
+
+  const itemMaterial = (m: MaterialDocencia) => (
+    <li
+                          key={m.id}
+                          className="p-5 hover:bg-cream/40 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4"
+                        >
+                          <div className="flex items-start gap-3.5 min-w-0">
+                            <div className="p-2.5 bg-sky/10 rounded text-sky shrink-0 mt-0.5">
+                              <FileText size={20} />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2 mb-1 flex-wrap">
+                                <span className="px-2 py-0.5 bg-sky/10 text-sky text-[10px] font-bold uppercase tracking-wider rounded">
+                                  {labelTipoMaterial(m.tipo)}
+                                </span>
+                                {m.createdAt && (
+                                  <span className="text-[11px] text-navy-900/40">
+                                    · {new Date(m.createdAt).toLocaleDateString("pt-PT")}
+                                  </span>
+                                )}
+                              </div>
+                              <h4 className="font-serif text-base font-bold text-navy-900 leading-snug">
+                                {m.titulo}
+                              </h4>
+                              <p className="text-xs text-navy-900/55 mt-0.5">
+                                Partilhado por: <span className="font-medium text-navy-900/80">{m.autor || "Docente"}</span>
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
+                            <button
+                              type="button"
+                              onClick={() => abrirMaterial(m)}
+                              className="botao-card inline-flex items-center gap-1.5 bg-navy-900 hover:bg-sky text-white text-xs font-bold px-3.5 py-2 rounded transition-colors"
+                            >
+                              <Eye size={14} />
+                              <span>Visualizar</span>
+                            </button>
+                            <a
+                              href={m.ficheiro}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="botao-card inline-flex items-center gap-1.5 border border-navy-100 hover:border-sky text-navy-900 text-xs font-semibold px-3.5 py-2 rounded transition-colors"
+                            >
+                              <span>Baixar</span>
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => eliminarMaterial(m)}
+                              title="Eliminar material"
+                              className="p-2 text-navy-900/40 hover:text-crimson transition-colors"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          </div>
+                        </li>
+  );
 
   // Os links abrem noutro separador; os ficheiros, no leitor
   const abrirMaterial = (m: MaterialDocencia) => (m.tipo === "link" || !m.ficheiro.includes("/storage/v1/object/") ? window.open(m.ficheiro, "_blank", "noopener") : setLer(m));
@@ -588,39 +645,54 @@ export default function DocenciaDashboard({
 
         {/* Navegação principal */}
         <nav className="flex-1 pb-4 overflow-y-auto">
-          {cursosPermitidos.map((c) => (
-            <button
-              key={c.slug}
-              type="button"
-              onClick={() => {
-                setCurso(c.slug);
-                setSection("materiais");
-                setIsMobileMenuOpen(false);
-              }}
-              className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${curso === c.slug && section === "materiais"
-                  ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
-                  : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
-                }`}
-            >
-              <BookOpen size={21} className="shrink-0" />
-              {!isSidebarCollapsed && <span className="truncate">{c.titulo}</span>}
-            </button>
-          ))}
-
-          <button
-            type="button"
-            onClick={() => {
-              setSection("cadeiras");
-              setIsMobileMenuOpen(false);
-            }}
-            className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${section === "cadeiras"
-                ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
-                : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
-              }`}
-          >
-            <GraduationCap size={21} className="shrink-0" />
-            {!isSidebarCollapsed && <span className="truncate">Minhas Cadeiras</span>}
-          </button>
+          {(() => {
+            const activo = section === "cadeiras" || section === "materiais";
+            const marca = "relative text-sky-300 before:absolute before:inset-y-0 before:left-0 before:w-1.5 before:rounded-r-md before:bg-sky-300";
+            return (
+              <div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (section === "cadeiras" && !isSidebarCollapsed) return setMenuMateriaisAberto((v) => !v);
+                    setMenuMateriaisAberto(true);
+                    setSection("cadeiras");
+                    setIsMobileMenuOpen(false);
+                  }}
+                  title="Minhas Cadeiras"
+                  aria-expanded={menuMateriaisAberto}
+                  className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug font-bold text-left transition-colors ${activo ? marca : "text-white/70 hover:text-white"}`}
+                >
+                  <GraduationCap size={21} className="shrink-0" />
+                  {!isSidebarCollapsed && <span className="truncate">Minhas Cadeiras</span>}
+                </button>
+                {menuMateriaisAberto && !isSidebarCollapsed && (
+                  <div className="relative bg-black/20 py-0.5">
+                    <div className="absolute left-[26px] top-1 bottom-1 w-px bg-white/10" />
+                    {cursosPermitidos.map((c) => {
+                      const escolhido = curso === c.slug && section === "materiais";
+                      return (
+                        <button
+                          key={c.slug}
+                          type="button"
+                          onClick={() => {
+                            setCurso(c.slug);
+                            setSection("materiais");
+                            setIsMobileMenuOpen(false);
+                          }}
+                          title={c.titulo}
+                          className={`relative w-full flex items-center gap-3 pl-11 pr-5 py-2 text-xs text-left transition-colors ${escolhido ? "text-sky-300 font-bold" : "text-white/60 hover:bg-white/5 hover:text-white"}`}
+                        >
+                          {escolhido && <div className="absolute left-[26px] top-1/2 -translate-y-1/2 h-4 w-[2px] bg-sky-300" />}
+                          <BookOpen size={13} className="shrink-0" />
+                          <span className="truncate">{c.titulo}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           <button
             type="button"
@@ -689,21 +761,6 @@ export default function DocenciaDashboard({
           <button
             type="button"
             onClick={() => {
-              setSection("partilhar");
-              setIsMobileMenuOpen(false);
-            }}
-            className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${section === "partilhar"
-                ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
-                : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
-              }`}
-          >
-            <Upload size={21} className="shrink-0" />
-            {!isSidebarCollapsed && <span className="truncate">Partilhar Ficheiro</span>}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
               setSection("gerir");
               setIsMobileMenuOpen(false);
             }}
@@ -761,16 +818,6 @@ export default function DocenciaDashboard({
           </div>
 
           <div className="flex items-center gap-3">
-            {section !== "partilhar" && (
-              <button
-                type="button"
-                onClick={() => setSection("partilhar")}
-                className="inline-flex items-center gap-2 bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 py-2.5 rounded transition-colors shadow-sm"
-              >
-                <Plus size={16} />
-                <span>Partilhar Material</span>
-              </button>
-            )}
             <MenuUtilizador email={userEmail ?? ""} onPainel={() => setSection("materiais")} onSair={sair} />
           </div>
         </header>
@@ -810,24 +857,14 @@ export default function DocenciaDashboard({
           </div>
         )}
 
-        {(section === "notas") && pautaCadeiraAtual === null && cadeiraNotaInfo && (
-          <div className="p-4 sm:p-5">
-            <SchemaInstall
-              titulo="Criar a tabela de Notas dos Estudantes no Supabase"
-              descricao="Para lançar notas e alimentar a pauta do estudante é preciso criar esta tabela."
-              onVerificar={() =>
-                listarPautaCadeira(cadeiraNotaInfo.curso, cadeiraNotaInfo.cadeiraCodigo).then(setPautaCadeiraAtual)
-              }
-            />
-          </div>
-        )}
 
         {/* SECÇÃO: MATERIAIS ACADÉMICOS */}
         {section === "materiais" && (
           <div className="p-4 sm:p-5 space-y-6">
 
             {/* Barra de Pesquisa */}
-            <div className="relative">
+            <div className="flex flex-col sm:flex-row gap-3">
+            <div className="relative w-full sm:w-72">
               <Search
                 size={16}
                 className="absolute left-3.5 top-1/2 -translate-y-1/2 text-navy-900/40"
@@ -839,6 +876,15 @@ export default function DocenciaDashboard({
                 onChange={(e) => setTermoBusca(e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 bg-white border border-navy-100 rounded text-sm text-navy-900 focus:outline-none focus:border-sky transition-colors"
               />
+            </div>
+              <button
+                type="button"
+                onClick={() => setSection("partilhar")}
+                className="sm:ml-auto inline-flex items-center justify-center gap-2 bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 rounded transition-colors whitespace-nowrap"
+              >
+                <Upload size={16} />
+                <span>Partilhar Ficheiro</span>
+              </button>
             </div>
 
             {/* Conteúdo por Cadeira */}
@@ -854,14 +900,6 @@ export default function DocenciaDashboard({
                 <p className="mt-1 text-sm text-navy-900/60">
                   Ainda não há materiais partilhados para este curso ou pesquisa.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => setSection("partilhar")}
-                  className="mt-4 inline-flex items-center gap-2 bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 py-2.5 rounded transition-colors"
-                >
-                  <Plus size={16} />
-                  <span>Partilhar o Primeiro Ficheiro</span>
-                </button>
               </div>
             ) : (
               <div className="space-y-6">
@@ -880,63 +918,7 @@ export default function DocenciaDashboard({
                     </div>
 
                     <ul className="divide-y divide-navy-100">
-                      {cadeira.materiais.map((m) => (
-                        <li
-                          key={m.id}
-                          className="p-5 hover:bg-cream/40 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4"
-                        >
-                          <div className="flex items-start gap-3.5 min-w-0">
-                            <div className="p-2.5 bg-sky/10 rounded text-sky shrink-0 mt-0.5">
-                              <FileText size={20} />
-                            </div>
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2 mb-1 flex-wrap">
-                                <span className="px-2 py-0.5 bg-sky/10 text-sky text-[10px] font-bold uppercase tracking-wider rounded">
-                                  {labelTipoMaterial(m.tipo)}
-                                </span>
-                                {m.createdAt && (
-                                  <span className="text-[11px] text-navy-900/40">
-                                    · {new Date(m.createdAt).toLocaleDateString("pt-PT")}
-                                  </span>
-                                )}
-                              </div>
-                              <h4 className="font-serif text-base font-bold text-navy-900 leading-snug">
-                                {m.titulo}
-                              </h4>
-                              <p className="text-xs text-navy-900/55 mt-0.5">
-                                Partilhado por: <span className="font-medium text-navy-900/80">{m.autor || "Docente"}</span>
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
-                            <button
-                              type="button"
-                              onClick={() => abrirMaterial(m)}
-                              className="botao-card inline-flex items-center gap-1.5 bg-navy-900 hover:bg-sky text-white text-xs font-bold px-3.5 py-2 rounded transition-colors"
-                            >
-                              <Eye size={14} />
-                              <span>Visualizar</span>
-                            </button>
-                            <a
-                              href={m.ficheiro}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="botao-card inline-flex items-center gap-1.5 border border-navy-100 hover:border-sky text-navy-900 text-xs font-semibold px-3.5 py-2 rounded transition-colors"
-                            >
-                              <span>Baixar</span>
-                            </a>
-                            <button
-                              type="button"
-                              onClick={() => eliminarMaterial(m)}
-                              title="Eliminar material"
-                              className="p-2 text-navy-900/40 hover:text-crimson transition-colors"
-                            >
-                              <Trash2 size={16} />
-                            </button>
-                          </div>
-                        </li>
-                      ))}
+                      {cadeira.materiais.map(itemMaterial)}
                     </ul>
                   </div>
                 ))}
@@ -946,7 +928,10 @@ export default function DocenciaDashboard({
         )}
 
         {/* SECÇÃO: MINHAS CADEIRAS */}
-        {section === "cadeiras" && (
+        {section === "cadeiras" && (() => {
+          const semestre = semestreLista || String(minhasCadeiras?.[0]?.semestre ?? "1");
+          const doSemestre = (minhasCadeiras ?? []).filter((c) => String(c.semestre) === semestre);
+          return (
           <div className="p-4 sm:p-5 space-y-8">
             {souSuperAdmin && (
               <div className="p-4 bg-sky/10 border border-sky/30 rounded text-xs font-semibold text-navy-900">
@@ -966,20 +951,35 @@ export default function DocenciaDashboard({
               </div>
             ) : (
               <div className="bg-white border border-navy-100 rounded-lg shadow-sm overflow-hidden">
-                <div className="px-6 py-4 border-b border-navy-100 bg-cream/70">
+                <div className="px-6 py-4 border-b border-navy-100 bg-cream/70 flex items-center justify-between gap-3">
                   <h3 className="font-serif text-lg font-bold text-navy-900">
-                    {minhasCadeiras.length} cadeira{minhasCadeiras.length === 1 ? "" : "s"} atribuída{minhasCadeiras.length === 1 ? "" : "s"}
+                    {doSemestre.length} cadeira{doSemestre.length === 1 ? "" : "s"} atribuída{doSemestre.length === 1 ? "" : "s"}
                   </h3>
+                  <div className="w-48 shrink-0">
+                    <Select className="esj-field w-full" aria-label="Semestre" value={semestre} onChange={(e) => setSemestreLista(e.target.value)}>
+                      <option value="1">1º Semestre</option>
+                      <option value="2">2º Semestre</option>
+                    </Select>
+                  </div>
                 </div>
                 <ul className="divide-y divide-navy-100">
-                  {minhasCadeiras.map((c) => (
-                    <li key={c.id} className="p-5 flex items-center justify-between gap-4">
+                  {doSemestre.map((c) => {
+                    const aberta = cadeiraAberta === c.id;
+                    const partilhados = (materiais ?? []).filter((m) => m.curso === c.curso && m.cadeira === c.cadeiraNome);
+                    return (
+                    <li key={c.id}>
+                      <div className="p-5 flex items-center justify-between gap-4">
+                      <div className="flex items-start gap-2 min-w-0">
+                        <button type="button" onClick={() => setCadeiraAberta(aberta ? "" : c.id)} aria-expanded={aberta} aria-label={`Materiais de ${c.cadeiraNome}`} className="shrink-0 text-navy-900/60 hover:text-sky">
+                          <ChevronDown size={18} className={`transition-transform ${aberta ? "" : "-rotate-90"}`} />
+                        </button>
                       <div className="min-w-0">
                         <p className="font-serif font-bold text-navy-900">{c.cadeiraNome}</p>
                         <p className="text-xs text-navy-900/55 mt-0.5">
                           {CURSOS_DOCENCIA.find((cur) => cur.slug === c.curso)?.titulo} · {c.cadeiraCodigo}
                           {c.ano && c.semestre ? ` · ${c.ano}º Ano · ${c.semestre}º Semestre` : ""}
                         </p>
+                      </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         <button
@@ -991,17 +991,18 @@ export default function DocenciaDashboard({
                           <Pencil size={12} />
                           <span>Plano Analítico</span>
                         </button>
-                        <span className="botao-card shrink-0 px-2.5 py-1 bg-leaf/10 text-leaf text-[11px] font-bold rounded border border-leaf/30">
-                          Atribuída
-                        </span>
                       </div>
+                      </div>
+                      {aberta && <ul className="divide-y divide-navy-100 border-t border-navy-100">{partilhados.map(itemMaterial)}</ul>}
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
               </div>
             )}
           </div>
-        )}
+          );
+        })()}
 
         {/* A pauta de admissão é do exame, não de uma cadeira */}
         {section === "notas" && tipoPautaSel === "admissao" && (
@@ -1025,39 +1026,56 @@ export default function DocenciaDashboard({
               </div>
             ) : (
               <>
-                <div className="bg-white border border-navy-100 rounded-lg p-6 shadow-sm">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold text-navy-900 mb-1.5">
-                        Cadeira *
-                      </label>
-                      <Select
-                        value={cadeiraNotaSel}
-                        onChange={(e) => setCadeiraNotaSel(e.target.value)}
-                        className="w-full p-3 bg-white border border-navy-100 rounded text-sm text-navy-900 focus:outline-none focus:border-sky"
-                      >
-                        <option value="">— Selecione a cadeira —</option>
-                        {(minhasCadeiras ?? []).map((c) => (
-                          <option key={c.id} value={`${c.curso}::${c.cadeiraCodigo}`}>
-                            {c.cadeiraNome} ({c.cadeiraCodigo}) — {CURSOS_DOCENCIA.find((cur) => cur.slug === c.curso)?.titulo}
-                          </option>
+                <div className="bg-white border border-navy-100 p-6 grid grid-cols-2 lg:grid-cols-5 gap-3">
+                    <label className="block">
+                      <span className="block text-xs font-bold text-navy-900 mb-1.5">Curso</span>
+                      <Select className="esj-field" value={cadeiraNotaInfo?.curso ?? ""} onChange={(e) => {
+                        const c = (minhasCadeiras ?? []).find((x) => x.curso === e.target.value);
+                        if (c) setCadeiraNotaSel(`${c.curso}::${c.cadeiraCodigo}`);
+                      }}>
+                        {CURSOS_DOCENCIA.filter((c) => (minhasCadeiras ?? []).some((x) => x.curso === c.slug)).map((c) => (
+                          <option key={c.slug} value={c.slug}>{c.titulo}</option>
                         ))}
                       </Select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-navy-900 mb-1.5">
-                        Regime
-                      </label>
-                      <Select
-                        value={regimeNotaSel}
-                        onChange={(e) => setRegimeNotaSel(e.target.value as "diurno" | "pos-laboral")}
-                        className="w-full p-3 bg-white border border-navy-100 rounded text-sm text-navy-900 focus:outline-none focus:border-sky"
-                      >
-                        <option value="diurno">Laboral</option>
-                        <option value="pos-laboral">Pós-Laboral</option>
+                    </label>
+                    <label className="block">
+                      <span className="block text-xs font-bold text-navy-900 mb-1.5">Cadeira</span>
+                      <Select className="esj-field" value={cadeiraNotaSel} onChange={(e) => setCadeiraNotaSel(e.target.value)}>
+                        {(minhasCadeiras ?? []).filter((c) => c.curso === cadeiraNotaInfo?.curso && c.semestre === cadeiraNotaInfo?.semestre).map((c) => (
+                          <option key={c.id} value={`${c.curso}::${c.cadeiraCodigo}`}>{c.cadeiraNome}</option>
+                        ))}
                       </Select>
-                    </div>
-                  </div>
+                    </label>
+                    <label className="block">
+                      <span className="block text-xs font-bold text-navy-900 mb-1.5">Turma</span>
+                      <Select className="esj-field" value={turmasNota.includes(turmaNota) ? turmaNota : turmasNota[0] ?? ""} onChange={(e) => setTurmaNota(e.target.value)}>
+                        {turmasNota.map((t) => (
+                          <option key={t} value={t}>Turma {t}</option>
+                        ))}
+                      </Select>
+                    </label>
+                    <label className="block">
+                      <span className="block text-xs font-bold text-navy-900 mb-1.5">Semestre</span>
+                      <Select
+                        className="esj-field"
+                        value={String(cadeiraNotaInfo?.semestre ?? "")}
+                        onChange={(e) => {
+                          const c = (minhasCadeiras ?? []).find((x) => x.curso === cadeiraNotaInfo?.curso && String(x.semestre) === e.target.value);
+                          if (c) setCadeiraNotaSel(`${c.curso}::${c.cadeiraCodigo}`);
+                        }}
+                      >
+                        {[...new Set((minhasCadeiras ?? []).filter((c) => c.curso === cadeiraNotaInfo?.curso && c.semestre).map((c) => c.semestre))].sort().map((n) => (
+                          <option key={n} value={String(n)}>{n}º Semestre</option>
+                        ))}
+                      </Select>
+                    </label>
+                    <label className="block">
+                      <span className="block text-xs font-bold text-navy-900 mb-1.5">Período</span>
+                      <Select className="esj-field" value={regimeNotaSel} onChange={(e) => setRegimeNotaSel(e.target.value as "diurno" | "pos-laboral")}>
+                        <option value="diurno">Laboral</option>
+                        <option value="pos-laboral">Pós-laboral</option>
+                      </Select>
+                    </label>
                 </div>
 
                 {cadeiraNotaInfo && (
@@ -1068,6 +1086,9 @@ export default function DocenciaDashboard({
                     ano={cadeiraNotaInfo.ano}
                     semestre={cadeiraNotaInfo.semestre}
                     regime={regimeNotaSel}
+                    turmaSel={turmaNota}
+                    tipo={tipoPautaSel as "frequencia" | "semestral" | "exame_final"}
+                    onTurmas={setTurmasNota}
                   />
                 )}
               </>
@@ -1119,7 +1140,7 @@ export default function DocenciaDashboard({
                       onChange={(e) => setTipoForm(e.target.value as TipoMaterialDocencia)}
                       className="w-full p-3 bg-white border border-navy-100 rounded text-sm text-navy-900 focus:outline-none focus:border-sky"
                     >
-                      {TIPOS_MATERIAL_DOCENCIA.map((t) => (
+                      {TIPOS_MATERIAL_DOCENCIA.filter((t) => t.id !== "pauta").map((t) => (
                         <option key={t.id} value={t.id}>
                           {t.label}
                         </option>
@@ -1194,12 +1215,12 @@ export default function DocenciaDashboard({
 
                 <div>
                   <label className="block text-xs font-bold text-navy-900 mb-1.5">
-                    {tipoForm === "link" ? "Nome do link *" : tipoForm === "livro" ? "Nome do livro *" : "Título do Material / Pauta *"}
+                    {tipoForm === "link" ? "Nome do link *" : tipoForm === "livro" ? "Nome do livro *" : "Título do Material *"}
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder={tipoForm === "link" || tipoForm === "livro" ? "Ex: História Geral de África (UNESCO)" : "Ex: Pauta do 1º Teste — Diurno, Guia de Estudo Cap. 3…"}
+                    placeholder={tipoForm === "link" || tipoForm === "livro" ? "Ex: História Geral de África (UNESCO)" : "Ex: Guia de Estudo Cap. 3…"}
                     value={tituloForm}
                     onChange={(e) => setTituloForm(e.target.value)}
                     className="w-full p-3 bg-white border border-navy-100 rounded text-sm text-navy-900 focus:outline-none focus:border-sky"

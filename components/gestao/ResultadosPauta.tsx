@@ -291,7 +291,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
                   <th className="px-3 py-2.5 text-center">Português (50%)</th>
                   <th className="px-3 py-2.5 text-center">História (50%)</th>
                   <th className="px-3 py-2.5 text-center">Média final</th>
-                  <th className="px-3 py-2.5 text-center">Resultado</th>
+                  <th className="px-3 py-2.5 text-right">Resultado</th>
                   <th className="px-3 py-2.5 text-center">Publicação</th>
                   <th className="px-3 py-2.5"></th>
                 </tr>
@@ -342,7 +342,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
                         {formatNota(media)}
                       </td>
                       <td
-                        className={`px-3 py-2 text-center whitespace-nowrap font-semibold ${
+                        className={`px-3 py-2 text-right whitespace-nowrap font-semibold ${
                           corResultado(resultado).texto
                         }`}
                       >

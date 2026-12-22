@@ -946,7 +946,7 @@ export default function EstudanteDashboard({
                         <th className="p-4">Português</th>
                         <th className="p-4">História</th>
                         <th className="p-4">Média</th>
-                        <th className="p-4">Resultado</th>
+                        <th className="text-right p-4">Resultado</th>
                       </tr>
                     </thead>
                     <tbody className="text-navy-900 font-medium">
@@ -954,7 +954,7 @@ export default function EstudanteDashboard({
                         <td className="p-4">{admissao.portugues.toFixed(1)}</td>
                         <td className="p-4">{admissao.historia.toFixed(1)}</td>
                         <td className="p-4 font-bold">{mediaFinal(admissao.portugues, admissao.historia).toFixed(1)}</td>
-                        <td className="p-4 font-bold">{classificacao(mediaFinal(admissao.portugues, admissao.historia))}</td>
+                        <td className="text-right p-4 font-bold">{classificacao(mediaFinal(admissao.portugues, admissao.historia))}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -1138,7 +1138,7 @@ export default function EstudanteDashboard({
                       <th className="p-4">Lançado</th>
                       <th className="p-4">Ano & Semestre</th>
                       <th className="p-4 text-center">Nota</th>
-                      <th className="p-4 text-center">Resultado</th>
+                      <th className="p-4 text-right">Resultado</th>
                       <th className="p-4 text-right">Situação</th>
                     </tr>
                   </thead>
@@ -2001,7 +2001,7 @@ export default function EstudanteDashboard({
                         <th className="px-3 py-2.5 text-center">Trabalho</th>
                         <th className="px-3 py-2.5 text-center">Exame</th>
                         <th className="px-3 py-2.5 text-center">Média final</th>
-                        <th className="px-3 py-2.5 text-center">Resultado</th>
+                        <th className="px-3 py-2.5 text-right">Resultado</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-navy-100">
@@ -2023,7 +2023,7 @@ export default function EstudanteDashboard({
                             <td className="px-3 py-2 text-center">{e.trabalho?.toFixed(1) ?? "-"}</td>
                             <td className="px-3 py-2 text-center">{e.exameNormal?.toFixed(1) ?? "-"}</td>
                             <td className="px-3 py-2 text-center font-bold text-navy-900">{e.mediaFinal?.toFixed(1) ?? "-"}</td>
-                            <td className="px-3 py-2 text-center">
+                            <td className="px-3 py-2 text-right">
                               <span
                                 className={`px-2 py-0.5 rounded text-[10px] font-bold ${e.resultado === "Aprovado"
                                   ? "bg-leaf/20 text-leaf"

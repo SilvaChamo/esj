@@ -1,5 +1,6 @@
 "use client";
 
+import { umaPorCadeira } from "@/lib/nota-principal";
 import { FormEvent, useEffect, useState } from "react";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
 import { estadoReal, listarSituacaoCompleta, type Defesa, type EstudanteSituacao } from "@/lib/situacao";
@@ -58,10 +59,10 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
     void json(`/api/propinas?numero=${encodeURIComponent(numero)}`).then((j) => setPropinas(j.registos)).catch((e) => onAction(e.message));
     void supabase
       .from("estudantes_notas")
-      .select("cadeira_codigo, media_final")
+      .select("cadeira_codigo, media_final, tipo_pauta")
       .eq("numero_estudante", numero)
       .eq("publicado", true)
-      .then(({ data }) => setNotas(data ?? []));
+      .then(({ data }) => setNotas(umaPorCadeira(data ?? [], (n) => n.cadeira_codigo, (n) => n.tipo_pauta, () => true)));
     void (async () => {
       const conta = (await json(`/api/estudantes-contas?matricula=todos&q=${encodeURIComponent(numero)}`)).estudantes?.find(
         (e: any) => e.numeroEstudante === numero
