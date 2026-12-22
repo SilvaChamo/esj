@@ -5,7 +5,7 @@ import { Pencil, Plus, Trash2, X } from "lucide-react";
 import ImageSelector from "@/components/gestao/ImageSelector";
 import {
   CALENDARIO_2026_DEFAULT,
-  readCalendarioDetalhado,
+  loadCalendarioDetalhado,
   writeCalendarioDetalhado,
   labelCategoriaCalendario,
   MESES,
@@ -33,10 +33,11 @@ const CATEGORIAS: { value: CategoriaEventoCalendario; label: string }[] = [
 
 const CATEGORIA_OUTRA = "__outra__";
 
-export default function CalendarioAcademicoGestao({ onAction }: { onAction: (m: string) => void }) {
+/** O calendário da gestão; com `soLeitura` (painel do docente) vê-se tudo sem criar, editar ou eliminar */
+export default function CalendarioAcademicoGestao({ onAction = () => {}, soLeitura = false }: { onAction?: (m: string) => void; soLeitura?: boolean }) {
   const [dados, setDados] = useState<CalendarioAcademicoAnual>(CALENDARIO_2026_DEFAULT);
   useEffect(() => {
-    setDados(readCalendarioDetalhado());
+    void loadCalendarioDetalhado().then(setDados);
   }, []);
 
   const ano = Number(dados.anoLectivo) || new Date().getFullYear();
@@ -316,8 +317,8 @@ export default function CalendarioAcademicoGestao({ onAction }: { onAction: (m: 
         </div>
       </div>
 
-      <aside className="mt-10 lg:mt-0 lg:sticky lg:top-24 bg-white border border-navy-100 p-6">
-        <p className="flex items-center -mx-6 -mt-6 mb-4 px-6 h-16 bg-navy-50 border-b border-navy-100 font-serif font-bold text-navy-900 text-sm md:text-base">
+      <aside className="mt-10 lg:mt-0 lg:sticky lg:top-[84px] bg-white border border-navy-100 p-3">
+        <p className="flex items-center -mx-3 -mt-3 mb-3 px-3 h-16 bg-navy-50 border-b border-navy-100 font-serif font-bold text-navy-900 text-sm md:text-base">
           {MESES[mesSelecionado]} {ano}
         </p>
         <div className="rounded-xl border border-navy-100 p-3">
@@ -351,7 +352,7 @@ export default function CalendarioAcademicoGestao({ onAction }: { onAction: (m: 
                 <div key={key} className="flex flex-col items-center gap-1 py-1">
                   <button
                     type="button"
-                    onClick={() => (temEvento && noTelemovel() ? verDescricao(key) : abrirDia(key))}
+                    onClick={() => (soLeitura || (temEvento && noTelemovel()) ? verDescricao(key) : abrirDia(key))}
                     aria-label={
                       temEvento
                         ? `${dia.getDate()} de ${MESES[mesSelecionado]}: ${eventosNoDia!
@@ -399,11 +400,11 @@ export default function CalendarioAcademicoGestao({ onAction }: { onAction: (m: 
           </div>
         </div>
 
-        <div ref={listaRef} className="mt-6 pt-5 border-t border-navy-100">
+        <div ref={listaRef} className="mt-3 pt-3 border-t border-navy-100">
           {eventosDoMesSelecionado.length === 0 ? (
             <p className="text-xs text-navy-900/50">Sem datas assinaladas neste mês.</p>
           ) : (
-            <ul className="space-y-4">
+            <ul className="space-y-3">
               {eventosDoMesSelecionado.map((ev) => {
                 const cat = labelCategoriaCalendario(ev.categoria);
                 const destacado = diaSelecionado ? diaEstaNoIntervalo(ev, diaSelecionado) : false;
@@ -429,7 +430,7 @@ export default function CalendarioAcademicoGestao({ onAction }: { onAction: (m: 
                       {ev.descricao && (
                         <p className="text-xs text-navy-900/60 mt-0.5 leading-relaxed">{ev.descricao}</p>
                       )}
-                      <div className="mt-1.5 flex items-center gap-3">
+                      {!soLeitura && <div className="mt-1.5 flex items-center gap-3">
                         <button
                           type="button"
                           onClick={() => iniciarEdicao(ev)}
@@ -444,7 +445,7 @@ export default function CalendarioAcademicoGestao({ onAction }: { onAction: (m: 
                         >
                           Eliminar
                         </button>
-                      </div>
+                      </div>}
                     </div>
                   </li>
                 );

@@ -837,3 +837,10 @@ html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.paine
 /* Espaço entre a linha do número e o nome do estudante */
 .pauta-tabela.pauta-compacta tr > :nth-child(2),
 .pauta-tabela.pauta-compacta tbody td.pauta-nome { padding-left: 12px !important; }
+
+/* Margens dos painéis como no do docente: 20px entre os blocos, em todos */
+html body main.painel-conteudo.painel-conteudo > [class*="space-y-"] > :not([hidden]) ~ :not([hidden]) { margin-top: 20px; }
+
+/* As barras dos cartões sangram até à borda: nos cartões de 12px a margem negativa também é de 12px (a gestão já o faz) */
+html:not(:has(.gestao-painel)) .painel-conteudo :is(div, section, article, fieldset, form, li):is([class~="p-4"], [class~="p-5"], [class~="p-6"], [class~="p-8"]):is([class~="bg-white"], [class~="border"]) > :is([class~="-mx-5"], [class~="-mx-6"], [class~="-mx-8"]) { margin-left: -12px; margin-right: -12px; }
+html:not(:has(.gestao-painel)) .painel-conteudo :is(div, section, article, fieldset, form, li):is([class~="p-4"], [class~="p-5"], [class~="p-6"], [class~="p-8"]):is([class~="bg-white"], [class~="border"]) > :is([class~="-mt-5"], [class~="-mt-6"], [class~="-mt-8"]) { margin-top: -12px; }

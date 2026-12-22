@@ -38,6 +38,7 @@ import {
   Share2,
   Upload,
   X,
+  CalendarCheck,
 } from "lucide-react";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { eSuperAdmin, nomeDeUser } from "@/lib/gestao-auth";
@@ -63,8 +64,9 @@ import { type NotaEstudante, type ResultadoNota } from "@/lib/notas";
 import SchemaInstall from "@/components/gestao/SchemaInstall";
 import LeitorDocumento from "@/components/LeitorDocumento";
 import Select from "@/components/Select";
+import CalendarioAcademicoGestao from "@/components/gestao/CalendarioAcademicoGestao";
 
-type Section = "materiais" | "partilhar" | "gerir" | "cadeiras" | "notas";
+type Section = "materiais" | "partilhar" | "gerir" | "cadeiras" | "notas" | "calendario";
 type Acesso = "a-verificar" | "negado" | "permitido" | "erro";
 
 type EstudanteBusca = {
@@ -887,6 +889,20 @@ export default function DocenciaDashboard({
             <Folder size={21} className="shrink-0" />
             {!isSidebarCollapsed && <span className="truncate">Gerir Ficheiros</span>}
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSection("calendario");
+              setIsMobileMenuOpen(false);
+            }}
+            className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${section === "calendario"
+                ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
+                : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
+              }`}
+          >
+            <CalendarCheck size={21} className="shrink-0" />
+            {!isSidebarCollapsed && <span className="truncate">Calendário Académico</span>}
+          </button>
         </nav>
 
         {/* Rodapé da Sidebar (Utilizador com botão de expandir / colapsar) */}
@@ -924,6 +940,7 @@ export default function DocenciaDashboard({
               {section === "materiais" && `Materiais Académicos — ${CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo || "Todos os Cursos"}`}
               {section === "partilhar" && "Partilhar Novo Material de Ensino"}
               {section === "gerir" && "Gestão e Remoção de Ficheiros"}
+              {section === "calendario" && "Calendário Académico"}
               {section === "cadeiras" && "Minhas Cadeiras Leccionadas"}
               {section === "notas" && `Lançamento de Notas — ${tipoPautaSel === "admissao" ? "Pauta de Admissão" : tipoPautaSel === "frequencia" ? "Pauta de Frequência" : tipoPautaSel === "semestral" ? "Pauta Semestral" : "Pauta de Exame Final"}`}
             </h2>
@@ -1412,6 +1429,12 @@ export default function DocenciaDashboard({
         )}
 
         {/* SECÇÃO: GERIR FICHEIROS */}
+        {section === "calendario" && (
+          <div className="p-4 sm:p-5">
+            <CalendarioAcademicoGestao soLeitura />
+          </div>
+        )}
+
         {section === "gerir" && (
           <div className="p-4 sm:p-5 space-y-6">
             <div className="bg-white border border-navy-100 rounded-lg p-6 shadow-sm">
