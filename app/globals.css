@@ -802,3 +802,11 @@ html body .botao-card.botao-card.botao-card.botao-card.botao-card.botao-card.bot
   height: 30px !important;
   min-height: 0 !important;
 }
+
+/* REGRA: nas linhas compridas das tabelas, campos, botões e etiquetas têm 30px */
+html body .painel-conteudo table tbody tr td input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html body .painel-conteudo table tbody tr td [role="combobox"],
+html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo table tbody tr td span[class*="py-"][class*="rounded"] {
+  height: 30px !important;
+  min-height: 0 !important;
+}
