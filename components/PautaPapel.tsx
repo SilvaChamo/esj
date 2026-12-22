@@ -118,7 +118,7 @@ export default function PautaPapel({
             </tr>
             <tr>
               {cols.map((c, i) => (
-                <th key={i} className={`border border-navy-100 bg-cream/70 px-1 py-1.5 ${c.titulo === "Resultado" ? "text-right" : "text-center"} text-[9px] sm:text-[10px] font-bold leading-tight`}>
+                <th key={i} className={`border border-navy-100 bg-cream/70 px-1 py-1.5 ${c.titulo === "Resultado" ? "text-center" : "text-center"} text-[9px] sm:text-[10px] font-bold leading-tight`}>
                   {c.titulo}
                 </th>
               ))}
@@ -128,8 +128,8 @@ export default function PautaPapel({
             {visiveis.map(({ e, i }) => (
               <tr key={e.id} className={i % 2 === 1 ? "bg-slate-100/70" : "bg-white"}>
                 {cols.map((c, k) => (
-                  <td key={k} className={`border border-navy-100 px-1 py-1 text-[9px] sm:text-[10px] whitespace-nowrap ${c.titulo === "Resultado" ? "text-right" : c.centro ? "text-center" : "text-left"}`}>
-                    {c.titulo === "Resultado" ? <span className={corResultado(e.resultado)}>{c.valor(e, i)}</span> : c.valor(e, i)}
+                  <td key={k} className={`border border-navy-100 px-1 py-1 text-[9px] sm:text-[10px] whitespace-nowrap ${c.titulo === "Resultado" ? "text-center" : c.centro ? "text-center" : "text-left"}`}>
+                    {c.titulo === "Resultado" ? <span className={`inline-block rounded border border-current px-2 py-0.5 ${corResultado(e.resultado)}`}>{c.valor(e, i)}</span> : c.valor(e, i)}
                   </td>
                 ))}
               </tr>

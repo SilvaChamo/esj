@@ -104,7 +104,7 @@ export default function PautaAdmissao({
               <th className="px-3 py-2.5 text-center">Português (50%)</th>
               <th className="px-3 py-2.5 text-center">História (50%)</th>
               <th className="px-3 py-2.5 text-center">Média final</th>
-              <th className="px-3 py-2.5 text-right">Resultado</th>
+              <th className="px-3 py-2.5 text-center">Resultado</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-navy-100">
@@ -134,11 +134,11 @@ export default function PautaAdmissao({
                   {formatNota(linha.media)}
                 </td>
                 <td
-                  className={`px-3 py-2 text-right whitespace-nowrap font-semibold ${
+                  className={`px-3 py-2 text-center whitespace-nowrap font-semibold ${
                     corResultado(linha.resultado).texto
                   }`}
                 >
-                  {linha.resultado}
+                  <span className="inline-block rounded border border-current px-2 py-0.5">{linha.resultado}</span>
                 </td>
               </tr>
               );

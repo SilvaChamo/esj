@@ -1,6 +1,5 @@
 "use client";
 
-import BaixarPdf from "@/components/BaixarPdf";
 import PautaCabecalho from "@/components/PautaCabecalho";
 import { dataPorExtenso } from "@/components/PautaPapel";
 import AssinaturaDocente from "@/components/docencia/AssinaturaDocente";
@@ -41,22 +40,15 @@ export { calcularResultadoPauta, type AvaliacaoResultado } from "@/lib/resultado
 import { calcularResultadoPauta, type AvaliacaoResultado } from "@/lib/resultado-pauta";
 
 /** Badge do resultado — partilhado entre a tabela (desktop) e os cartões (telemóvel). */
-function badgeResultado(resultado: ResultadoNota) {
-  const estilos: Record<ResultadoNota, string> = {
-    Dispensado: "bg-leaf/10 text-leaf border-leaf/30",
-    Aprovado: "bg-leaf/10 text-leaf border-leaf/30",
-    Admitido: "bg-sky/10 text-sky border-sky/30",
-    "Recorrência": "bg-amber-500/10 text-amber-600 border-amber-500/30",
-    "Em Frequência": "bg-slate-100 text-slate-600 border-transparent",
-    Reprovado: "bg-crimson/10 text-crimson border-crimson/30",
-    "Excluído": "bg-crimson/10 text-crimson border-crimson/30",
-  };
-  return (
-    <span className={`px-2 py-0.5 font-bold rounded text-[11px] border inline-block ${estilos[resultado]}`}>
-      {resultado}
-    </span>
-  );
-}
+const COR_RESULTADO: Record<ResultadoNota, string> = {
+  Dispensado: "text-leaf",
+  Aprovado: "text-leaf",
+  Admitido: "text-sky",
+  "Recorrência": "text-amber-600",
+  "Em Frequência": "text-slate-600",
+  Reprovado: "text-crimson",
+  "Excluído": "text-crimson",
+};
 
 const memoria = new Map<string, [EstudanteTurma[] | null, NotaEstudante[] | null]>();
 
@@ -380,7 +372,7 @@ export default function PautaCadeira({
           docenteEditavel={{ valor: nomeDocente, onChange: setNomeDocente, onGuardar: guardarNomeDocente }}
         />
       </div>
-      <div className="px-5 py-3 border-b border-navy-100 flex items-center gap-3">
+      <div className="px-5 py-3 border-b border-navy-100 flex flex-col sm:flex-row sm:items-center gap-3">
         <input
           type="search"
           value={procura}
@@ -389,27 +381,9 @@ export default function PautaCadeira({
           placeholder="Procurar pelo nome e número"
           className="esj-field w-full sm:w-72 bg-white border border-navy-100 rounded px-3 text-xs text-navy-900 outline-none focus:border-sky"
         />
-        <span className="text-navy-900/50 font-sans font-normal text-xs ml-auto">
+        <span className="text-navy-900/50 font-sans font-normal text-xs sm:ml-auto">
           {naTabela.length} estudante{naTabela.length !== 1 ? "s" : ""}
         </span>
-        {tipo !== "frequencia" && !estadoPauta && (
-          <button
-            type="button"
-            onClick={() => void enviarAoDirector()}
-            disabled={aEnviar || aActualizar}
-            className="inline-flex items-center bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 h-9 rounded transition-colors whitespace-nowrap disabled:opacity-50"
-          >
-            {aEnviar ? "A enviar…" : "Enviar ao Director"}
-          </button>
-        )}
-        <BaixarPdf
-          titulo={`Pauta · ${cadeiraNome} · ${tituloRegime}`}
-          colunas={["#", "Nº Estudante", "Apelido", "Nome", "1º Teste", "2º Teste", "Trabalho", "Exame", "Média", "Resultado"]}
-          linhas={visiveis.map((l, i) => {
-            const calc = calcularResultadoPauta(l.teste1, l.teste2, l.trabalho, l.exame);
-            return [i + 1, l.numeroEstudante, l.apelido, l.primeiroNome, l.teste1 || "-", l.teste2 || "-", l.trabalho || "-", l.exame || "-", calc.mediaFinal?.toFixed(1) ?? "-", calc.resultado];
-          })}
-        />
       </div>
 
       {/* Tabela com cabeçalho fixo – scroll feito pela página */}
@@ -426,7 +400,7 @@ export default function PautaCadeira({
               <th className="p-2.5 text-center w-20 whitespace-nowrap">Trabalho</th>
               <th className="p-2.5 text-center w-20 whitespace-nowrap">Exame</th>
               <th className="p-2.5 text-center w-16 whitespace-nowrap">Média</th>
-              <th className="p-2.5 text-right w-36 whitespace-nowrap">Resultado</th>
+              <th className="p-2.5 text-center w-36 whitespace-nowrap">Resultado</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-navy-100 text-navy-900">
@@ -519,9 +493,9 @@ export default function PautaCadeira({
                   </td>
 
                   {/* Média Calculada */}
-                  <td className="p-2 text-center font-mono font-bold text-xs">
+                  <td className="p-2 text-center font-semibold text-xs tabular-nums">
                     {calc.mediaFinal !== null ? (
-                      <span className={calc.mediaFinal >= 10 ? "text-leaf font-bold" : "text-crimson font-bold"}>
+                      <span className={calc.mediaFinal >= 10 ? "text-leaf" : "text-crimson"}>
                         {calc.mediaFinal.toFixed(1)}
                       </span>
                     ) : (
@@ -530,22 +504,32 @@ export default function PautaCadeira({
                   </td>
 
                   {/* Resultado Calculado Automaticamente */}
-                  <td className="p-2 text-right whitespace-nowrap">{badgeResultado(calc.resultado)}</td>
+                  <td className={`p-2 text-center whitespace-nowrap font-semibold ${COR_RESULTADO[calc.resultado]}`}><span className="inline-block rounded border border-current px-2 py-0.5">{calc.resultado}</span></td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </fieldset>
-      <div className="flex flex-wrap items-start justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between [&>div:first-child]:justify-center sm:[&>div:first-child]:justify-start">
+        <AssinaturaDocente nome={nomeDocente} />
         {assinaturaDp ? (
           <div className="px-5 py-4 text-center text-[11px]">
             {dataPauta && <p className="font-bold">Maputo, {dataPorExtenso(dataPauta)}</p>}
             <p>Coordenação Pedagógica</p>
             <img src={assinaturaDp} alt="Assinatura do Director Pedagógico" className="mx-auto mt-2 h-36 w-56 object-contain" />
           </div>
-        ) : <span />}
-        <AssinaturaDocente nome={nomeDocente} />
+        ) : null}
+        {tipo !== "frequencia" && !estadoPauta && (
+          <button
+            type="button"
+            onClick={() => void enviarAoDirector()}
+            disabled={aEnviar || aActualizar}
+            className="mx-5 my-4 sm:ml-auto inline-flex items-center justify-center bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 h-9 rounded transition-colors whitespace-nowrap disabled:opacity-50"
+          >
+            {aEnviar ? "A enviar…" : "Enviar ao Director"}
+          </button>
+        )}
       </div>
     </div>
   );

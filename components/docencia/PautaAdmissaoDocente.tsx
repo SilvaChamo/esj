@@ -142,7 +142,7 @@ export default function PautaAdmissaoDocente({ docente }: { docente?: string | n
             juriEditavel={{ valor: juri, onChange: setJuri, onGuardar: guardarJuri }}
           />
         </div>
-        <div className="px-5 py-3 border-b border-navy-100 flex items-center gap-3">
+        <div className="px-5 py-3 border-b border-navy-100 flex flex-col sm:flex-row sm:items-center gap-3">
           <input
             type="search"
             value={procura}
@@ -151,7 +151,7 @@ export default function PautaAdmissaoDocente({ docente }: { docente?: string | n
             placeholder="Procurar pelo nome"
             className="esj-field w-full sm:w-72 bg-white border border-navy-100 rounded px-3 text-xs text-navy-900 outline-none focus:border-sky"
           />
-          <span className="text-navy-900/50 font-sans font-normal text-xs ml-auto">
+          <span className="text-navy-900/50 font-sans font-normal text-xs sm:ml-auto">
             {linhas ? `${visiveis.length} candidato${visiveis.length === 1 ? "" : "s"}` : "A carregar…"}
           </span>
         </div>
@@ -166,7 +166,7 @@ export default function PautaAdmissaoDocente({ docente }: { docente?: string | n
                     <th key={c} className="p-2.5 text-center w-40 whitespace-nowrap">{c === "nota_portugues" ? "Português (50%)" : "História (50%)"}</th>
                   ))}
                   <th className="p-2.5 text-center w-28 whitespace-nowrap">Média final</th>
-                  <th className="p-2.5 text-right w-36 whitespace-nowrap">Resultado</th>
+                  <th className="p-2.5 text-center w-36 whitespace-nowrap">Resultado</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-navy-100 text-navy-900">
@@ -191,8 +191,8 @@ export default function PautaAdmissaoDocente({ docente }: { docente?: string | n
                           )}
                         </td>
                       ))}
-                      <td className="p-2 text-center font-mono font-bold text-xs tabular-nums">{formatNota(l.media)}</td>
-                      <td className={`p-2 text-right whitespace-nowrap font-semibold ${corResultado(l.resultado).texto}`}>{l.resultado}</td>
+                      <td className="p-2 text-center font-semibold text-xs tabular-nums">{formatNota(l.media)}</td>
+                      <td className={`p-2 text-center whitespace-nowrap font-semibold ${corResultado(l.resultado).texto}`}><span className="inline-block rounded border border-current px-2 py-0.5">{l.resultado}</span></td>
                     </tr>
                   );
                 })}
@@ -200,7 +200,7 @@ export default function PautaAdmissaoDocente({ docente }: { docente?: string | n
             </table>
           </fieldset>
         )}
-        <AssinaturaDocente nome={docente ?? undefined} data={data || undefined} />
+        <div className="[&>div]:justify-center sm:[&>div]:justify-start"><AssinaturaDocente nome={docente ?? undefined} data={data || undefined} /></div>
       </div>
     </>
   );

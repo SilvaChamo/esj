@@ -2001,7 +2001,7 @@ export default function EstudanteDashboard({
                         <th className="px-3 py-2.5 text-center">Trabalho</th>
                         <th className="px-3 py-2.5 text-center">Exame</th>
                         <th className="px-3 py-2.5 text-center">Média final</th>
-                        <th className="px-3 py-2.5 text-right">Resultado</th>
+                        <th className="px-3 py-2.5 text-center">Resultado</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-navy-100">
@@ -2023,17 +2023,10 @@ export default function EstudanteDashboard({
                             <td className="px-3 py-2 text-center">{e.trabalho?.toFixed(1) ?? "-"}</td>
                             <td className="px-3 py-2 text-center">{e.exameNormal?.toFixed(1) ?? "-"}</td>
                             <td className="px-3 py-2 text-center font-bold text-navy-900">{e.mediaFinal?.toFixed(1) ?? "-"}</td>
-                            <td className="px-3 py-2 text-right">
-                              <span
-                                className={`px-2 py-0.5 rounded text-[10px] font-bold ${e.resultado === "Aprovado"
-                                  ? "bg-leaf/20 text-leaf"
-                                  : e.resultado === "Reprovado" || e.resultado === "Excluído"
-                                    ? "bg-crimson/20 text-crimson"
-                                    : "bg-amber-100 text-amber-800"
-                                  }`}
-                              >
-                                {e.resultado}
-                              </span>
+                            <td
+                              className={`px-3 py-2 text-center whitespace-nowrap font-semibold ${e.resultado === "Aprovado" ? "text-leaf" : e.resultado === "Reprovado" || e.resultado === "Excluído" ? "text-crimson" : "text-amber-600"}`}
+                            >
+                              <span className="inline-block rounded border border-current px-2 py-0.5">{e.resultado}</span>
                             </td>
                           </tr>
                         );

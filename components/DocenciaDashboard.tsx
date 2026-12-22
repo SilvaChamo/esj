@@ -1,5 +1,6 @@
 "use client";
 
+import { NIVEIS } from "@/lib/admissao";
 import { slugify } from "@/lib/cms";
 
 import { getCurriculoPorCurso } from "@/lib/curriculo";
@@ -126,6 +127,7 @@ export default function DocenciaDashboard({
   const [regimeLista, setRegimeLista] = useState<"diurno" | "pos-laboral">("diurno");
 
   const [cadeiraLista, setCadeiraLista] = useState("");
+  const [nivelLista, setNivelLista] = useState("");
 
   // Os selectores voltam onde o docente os deixou
   const guardarFiltro = (nome: string, valor: string) => localStorage.setItem(`esj_docente_${nome}`, valor);
@@ -133,6 +135,7 @@ export default function DocenciaDashboard({
     const ler = (nome: string) => localStorage.getItem(`esj_docente_${nome}`) ?? "";
     setCursoLista(ler("curso"));
     setCadeiraLista(ler("cadeira"));
+    setNivelLista(ler("nivel"));
     setAnoLista(ler("ano"));
     setSemestreLista(ler("semestre"));
     if (ler("regime") === "pos-laboral") setRegimeLista("pos-laboral");
@@ -286,17 +289,29 @@ export default function DocenciaDashboard({
     guardarFiltro("semestre", String(c.semestre ?? "1"));
   };
 
+  // shortcut: as cadeiras atribuídas são todas de licenciatura; guardar o nível na atribuição quando houver pós-graduação
+  const nivelSel = nivelLista || "Licenciatura";
+  const seletorNivel = (
+    <div className="w-44 shrink-0">
+      <Select className="esj-field w-full" aria-label="Nível" value={nivelSel} onChange={(e) => { setNivelLista(e.target.value); guardarFiltro("nivel", e.target.value); }}>
+        {NIVEIS.map((n) => (
+          <option key={n} value={n}>{n}</option>
+        ))}
+      </Select>
+    </div>
+  );
+
   const materiaisFiltrados = useMemo(() => {
     // O docente só vê material das cadeiras que lhe foram atribuídas
     // Ano e semestre vêm da cadeira; material sem regime vale para os dois
     const lista = (materiais ?? []).filter((m) => {
-      if (m.curso !== curso || (m.regime && m.regime !== regimeLista) || (cadeiraSel && m.cadeira !== cadeiraSel)) return false;
+      if (nivelSel !== "Licenciatura" || m.curso !== curso || (m.regime && m.regime !== regimeLista) || (cadeiraSel && m.cadeira !== cadeiraSel)) return false;
       const cadeira = minhasCadeirasDoCurso.find((c) => c.cadeiraNome === m.cadeira);
       if (!cadeira) return souSuperAdmin || !minhasCadeiras?.length;
       return String(m.ano ?? cadeira.ano) === anoSel && String(cadeira.semestre) === semestreSel;
     });
     return lista;
-  }, [materiais, curso, souSuperAdmin, minhasCadeiras, minhasCadeirasDoCurso, anoSel, semestreSel, regimeLista, cadeiraSel]);
+  }, [materiais, curso, souSuperAdmin, minhasCadeiras, minhasCadeirasDoCurso, anoSel, semestreSel, regimeLista, cadeiraSel, nivelSel]);
 
   const cadeiras = useMemo(
     () => agruparPorCadeira(materiaisFiltrados),
@@ -498,11 +513,11 @@ export default function DocenciaDashboard({
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
+                          <div className="flex items-center gap-2 shrink-0 w-full md:w-auto border-t border-navy-100 pt-3 md:border-0 md:pt-0">
                             <button
                               type="button"
                               onClick={() => abrirMaterial(m)}
-                              className="botao-card inline-flex items-center gap-1.5 bg-navy-900 hover:bg-sky text-white text-xs font-bold px-3.5 py-2 rounded transition-colors"
+                              className="botao-card flex-1 md:flex-none justify-center inline-flex items-center gap-1.5 bg-navy-900 hover:bg-sky text-white text-xs font-bold px-3.5 py-2 rounded transition-colors"
                             >
                               <Eye size={14} />
                               <span>Visualizar</span>
@@ -511,7 +526,7 @@ export default function DocenciaDashboard({
                               href={m.ficheiro}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="botao-card inline-flex items-center gap-1.5 border border-navy-100 hover:border-sky text-navy-900 text-xs font-semibold px-3.5 py-2 rounded transition-colors"
+                              className="botao-card flex-1 md:flex-none justify-center inline-flex items-center gap-1.5 border border-navy-100 hover:border-sky text-navy-900 text-xs font-semibold px-3.5 py-2 rounded transition-colors"
                             >
                               <span>Baixar</span>
                             </a>
@@ -931,7 +946,9 @@ export default function DocenciaDashboard({
           <div className="p-4 sm:p-5 space-y-6">
 
             {/* Barra de filtros */}
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
+              <div className="sm:flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 [&>div]:!w-auto">
+              {seletorNivel}
               <div className="w-64 shrink-0">
                 <Select className="esj-field w-full" aria-label="Cadeira" value={cadeiraSel} onChange={(e) => escolherCadeira(e.target.value)}>
                   <option value="">Todas as cadeiras</option>
@@ -941,10 +958,11 @@ export default function DocenciaDashboard({
                 </Select>
               </div>
               {selectoresTurma}
+              </div>
               <button
                 type="button"
                 onClick={() => setSection("partilhar")}
-                className="ml-auto inline-flex items-center justify-center gap-2 bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 h-9 rounded transition-colors whitespace-nowrap"
+                className="w-full sm:w-auto sm:ml-auto inline-flex items-center justify-center gap-2 bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 h-9 rounded transition-colors whitespace-nowrap"
               >
                 <Upload size={16} />
                 <span>Partilhar Material</span>
@@ -972,7 +990,7 @@ export default function DocenciaDashboard({
                     key={cadeira.slug}
                     className="bg-white border border-navy-100 rounded shadow-sm overflow-hidden"
                   >
-                    <div className="px-6 py-4 border-b border-navy-100 bg-cream/70 flex items-center justify-between">
+                    <div className="px-6 py-4 border-b border-navy-100 bg-cream/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                       <button
                         type="button"
                         onClick={() => setCadeiraAberta(cadeiraAberta === cadeira.slug ? "" : cadeira.slug)}
@@ -984,7 +1002,7 @@ export default function DocenciaDashboard({
                           {cadeira.nome}
                         </h3>
                       </button>
-                      <span className="text-xs font-bold text-navy-900/50 bg-white px-2.5 py-1 rounded border border-navy-100">
+                      <span className="w-full sm:w-auto text-center whitespace-nowrap text-xs font-bold text-navy-900/50 bg-white px-2.5 py-1 rounded border border-navy-100">
                         {cadeira.materiais.length} {cadeira.materiais.length === 1 ? "ficheiro" : "ficheiros"}
                       </span>
                     </div>
@@ -1004,7 +1022,7 @@ export default function DocenciaDashboard({
         {/* SECÇÃO: MINHAS CADEIRAS */}
         {section === "cadeiras" && (() => {
           const cursoEscolhido = cursoLista || "todas";
-          const doSemestre = (minhasCadeiras ?? []).filter((c) => (cursoEscolhido === "todas" || c.curso === cursoEscolhido) && String(c.ano) === anoSel && String(c.semestre) === semestreSel);
+          const doSemestre = (minhasCadeiras ?? []).filter((c) => nivelSel === "Licenciatura" && (cursoEscolhido === "todas" || c.curso === cursoEscolhido) && String(c.ano) === anoSel && String(c.semestre) === semestreSel);
           const meusCursos = CURSOS_DOCENCIA.filter((x) => minhasCadeiras?.some((c) => c.curso === x.slug));
           return (
           <div className="p-4 sm:p-5 space-y-8">
@@ -1027,7 +1045,8 @@ export default function DocenciaDashboard({
             ) : (
               <div className="bg-white border border-navy-100 rounded-lg shadow-sm overflow-hidden">
                 <div className="px-6 py-4 border-b border-navy-100 bg-cream/70 flex items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-3 min-w-0">
+                  <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 [&>div]:!w-auto">
+                    {seletorNivel}
                     <div className="w-48 shrink-0">
                       <Select className="esj-field w-full" aria-label="Curso" value={cursoEscolhido} onChange={(e) => { setCursoLista(e.target.value); guardarFiltro("curso", e.target.value); }}>
                         <option value="todas">Todas as cadeiras</option>
@@ -1038,13 +1057,10 @@ export default function DocenciaDashboard({
                     </div>
                     {selectoresTurma}
                   </div>
-                  <span className="text-xs font-bold text-navy-900/50 bg-white px-2.5 py-1 rounded border border-navy-100 whitespace-nowrap">
-                    {doSemestre.length} {doSemestre.length === 1 ? "cadeira" : "cadeiras"}
-                  </span>
                 </div>
                 <ul className="divide-y divide-navy-100">
                   {doSemestre.map((c) => (
-                    <li key={c.id} className="p-5 flex items-center justify-between gap-4">
+                    <li key={c.id} className="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                       <div className="min-w-0">
                         <p className="font-serif font-bold text-navy-900">{c.cadeiraNome}</p>
                         <p className="text-xs text-navy-900/55 mt-0.5">
@@ -1052,12 +1068,12 @@ export default function DocenciaDashboard({
                           {c.ano && c.semestre ? ` · ${c.ano}º Ano · ${c.semestre}º Semestre` : ""}
                         </p>
                       </div>
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
                         <button
                           type="button"
                           onClick={() => abrirModalPlano(c)}
                           title="Editar Plano Analítico"
-                          className="botao-card inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky/10 text-sky text-[11px] font-bold rounded border border-sky/30 hover:bg-sky/20 transition-colors"
+                          className="botao-card w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky/10 text-sky text-[11px] font-bold rounded border border-sky/30 hover:bg-sky/20 transition-colors"
                         >
                           <Pencil size={12} />
                           <span>Plano Analítico</span>

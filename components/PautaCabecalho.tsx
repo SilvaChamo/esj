@@ -33,7 +33,7 @@ export default function PautaCabecalho({
         <p className="text-[8px] min-[400px]:text-[9px] sm:text-[11px] font-bold tracking-widest text-navy-900/50">DEPARTAMENTO PEDAGÓGICO</p>
         <p className="pauta-titulo uppercase mt-2 font-serif text-lg sm:text-xl font-bold text-navy-900 leading-tight">{titulo}</p>
       </div>
-      <div className="mt-5 grid gap-4 text-[11px] sm:grid-cols-[1fr_auto_1fr] sm:items-start">
+      <div className="mt-5 grid gap-0.5 sm:!gap-3 text-[11px] sm:grid-cols-[1fr_auto_1fr] sm:items-start">
         <div className="space-y-0.5 sm:order-1 order-2 text-center sm:text-left">
           <p><strong>CURSO:</strong> {curso.toUpperCase()}</p>
           {ano ? <p><strong>ANO LECTIVO:</strong> {ano}º ANO</p> : null}
@@ -45,8 +45,9 @@ export default function PautaCabecalho({
                 onChange={(e) => docenteEditavel.onChange(e.target.value)}
                 onBlur={docenteEditavel.onGuardar}
                 placeholder="Escreva o seu nome"
+                size={Math.max(docenteEditavel.valor.length, 18)}
                 maxLength={80}
-                className="w-40 sm:w-56 max-w-full text-center sm:text-left pauta-linha border-0 bg-transparent px-0 py-0 text-[11px] outline-none focus:border-sky"
+                className="w-auto sm:w-56 max-w-full pauta-linha border-0 bg-transparent px-0 py-0 text-[11px] outline-none focus:border-sky"
               />
             </p>
           ) : docente ? <p><strong>DOCENTE:</strong> <span className="underline">{docente}</span></p> : null}
@@ -58,13 +59,14 @@ export default function PautaCabecalho({
                 onChange={(e) => juriEditavel.onChange(e.target.value)}
                 onBlur={juriEditavel.onGuardar}
                 placeholder="Escreva o número"
+                size={juriEditavel.valor.length || 16}
                 maxLength={20}
-                className="w-40 max-w-full text-center sm:text-left pauta-linha border-0 bg-transparent px-0 py-0 text-[11px] outline-none focus:border-sky"
+                className="w-auto sm:w-40 max-w-full pauta-linha border-0 bg-transparent px-0 py-0 text-[11px] outline-none focus:border-sky"
               />
             </p>
           )}
         </div>
-        <div className="text-center font-bold sm:order-2 order-1">
+        <div className="text-center font-bold sm:order-2 order-1 mb-3 sm:mb-0">
           {cadeira ? <>DISCIPLINA:<p className="mt-0.5 text-xs font-bold leading-[17px]">{cadeira}</p></> : null}
         </div>
         <div className="space-y-0.5 sm:order-3 order-3 sm:justify-self-end text-center sm:text-left">
