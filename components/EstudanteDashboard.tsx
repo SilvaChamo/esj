@@ -1842,7 +1842,7 @@ export default function EstudanteDashboard({
                 <div className="space-y-4">
                   {cadeirasCurriculo.map((cad) => {
                     const plano = (materiais ?? []).find(
-                      (m) => m.curso === curso && m.cadeiraSlug === slugify(cad.nome) && /^plano anal[ií]tico/i.test(m.titulo)
+                      (m) => m.curso === curso && (!m.regime || m.regime === regime) && m.cadeiraSlug === slugify(cad.nome) && /^plano anal[ií]tico/i.test(m.titulo)
                     );
                     return (
                     <div

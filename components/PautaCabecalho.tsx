@@ -34,11 +34,11 @@ export default function PautaCabecalho({
         <p className="pauta-titulo uppercase mt-2 font-serif text-lg sm:text-xl font-bold text-navy-900 leading-tight">{titulo}</p>
       </div>
       <div className="mt-5 grid gap-4 text-[11px] sm:grid-cols-[1fr_auto_1fr] sm:items-start">
-        <div className="space-y-0.5 sm:order-1 order-2">
+        <div className="space-y-0.5 sm:order-1 order-2 text-center sm:text-left">
           <p><strong>CURSO:</strong> {curso.toUpperCase()}</p>
           {ano ? <p><strong>ANO LECTIVO:</strong> {ano}º ANO</p> : null}
           {docenteEditavel ? (
-            <p className="flex items-center gap-1">
+            <p className="flex items-center justify-center sm:justify-start gap-1">
               <strong>DOCENTE:</strong>
               <input
                 value={docenteEditavel.valor}
@@ -46,12 +46,12 @@ export default function PautaCabecalho({
                 onBlur={docenteEditavel.onGuardar}
                 placeholder="Escreva o seu nome"
                 maxLength={80}
-                className="w-56 max-w-full pauta-linha border-0 bg-transparent px-0 py-0 text-[11px] outline-none focus:border-sky"
+                className="w-40 sm:w-56 max-w-full text-center sm:text-left pauta-linha border-0 bg-transparent px-0 py-0 text-[11px] outline-none focus:border-sky"
               />
             </p>
           ) : docente ? <p><strong>DOCENTE:</strong> <span className="underline">{docente}</span></p> : null}
           {juriEditavel && (
-            <p className="flex items-center gap-1">
+            <p className="flex items-center justify-center sm:justify-start gap-1">
               <strong>Nº DE JÚRI:</strong>
               <input
                 value={juriEditavel.valor}
@@ -59,7 +59,7 @@ export default function PautaCabecalho({
                 onBlur={juriEditavel.onGuardar}
                 placeholder="Escreva o número"
                 maxLength={20}
-                className="w-40 max-w-full pauta-linha border-0 bg-transparent px-0 py-0 text-[11px] outline-none focus:border-sky"
+                className="w-40 max-w-full text-center sm:text-left pauta-linha border-0 bg-transparent px-0 py-0 text-[11px] outline-none focus:border-sky"
               />
             </p>
           )}
@@ -67,7 +67,7 @@ export default function PautaCabecalho({
         <div className="text-center font-bold sm:order-2 order-1">
           {cadeira ? <>DISCIPLINA:<p className="mt-0.5 text-xs font-bold leading-[17px]">{cadeira}</p></> : null}
         </div>
-        <div className="space-y-0.5 sm:order-3 order-3 sm:justify-self-end">
+        <div className="space-y-0.5 sm:order-3 order-3 sm:justify-self-end text-center sm:text-left">
           <p>ANO LECTIVO - {ANO_LECTIVO}</p>
           {semestre ? <p>{semestre === 2 ? "II" : "I"} - SEMESTRE</p> : null}
           <p className="underline">{regime === "diurno" ? "LABORAL" : "PÓS-LABORAL"}</p>

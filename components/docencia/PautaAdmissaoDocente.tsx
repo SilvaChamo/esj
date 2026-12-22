@@ -88,7 +88,7 @@ export default function PautaAdmissaoDocente({ docente }: { docente?: string | n
 
   return (
     <>
-      <div className="bg-white border border-navy-100 p-6 grid grid-cols-2 lg:grid-cols-5 gap-3">
+      <div className="bg-white border border-navy-100 p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <label className="block">
           <span className="block text-xs font-bold text-navy-900 mb-1.5">Curso</span>
           <Select className="esj-field" value={curso} onChange={(e) => setCurso(e.target.value)}>

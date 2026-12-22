@@ -814,3 +814,10 @@ html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.paine
 /* REGRA: no cabeçalho das pautas, o título a 16px; linhas que andam juntas com o mesmo intervalo (campos sem a altura de 36px) */
 .painel-conteudo .pauta-titulo { font-size: 16px !important; }
 input.pauta-linha.pauta-linha { height: 17px; min-height: 0; line-height: 17px; }
+
+/* Botão de escolher ficheiro centrado, com a mesma margem em cima, em baixo e à esquerda */
+input[type="file"].campo-ficheiro { height: 36px; padding: 3px !important; line-height: 28px; }
+input[type="file"].campo-ficheiro::file-selector-button {
+  height: 28px; margin: 0 12px 0 0; padding: 0 14px; border: 0; border-radius: 4px; vertical-align: top;
+  background: #0c1d3b; color: #fff; font: inherit; font-weight: 700; cursor: pointer;
+}

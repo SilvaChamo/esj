@@ -32,7 +32,6 @@ import {
   Pencil,
   Plus,
   Save,
-  Search,
   Trash2,
   Upload,
   X,
@@ -104,7 +103,6 @@ export default function DocenciaDashboard({
 
   // Filtros de materiais
   const [curso, setCurso] = useState<CursoDocenciaSlug>(CURSOS_DOCENCIA[0].slug);
-  const [termoBusca, setTermoBusca] = useState("");
   const [ler, setLer] = useState<MaterialDocencia | null>(null);
 
   // Formulário de partilha
@@ -125,6 +123,20 @@ export default function DocenciaDashboard({
   const [semestreLista, setSemestreLista] = useState("");
   const [cursoLista, setCursoLista] = useState("");
   const [anoLista, setAnoLista] = useState("");
+  const [regimeLista, setRegimeLista] = useState<"diurno" | "pos-laboral">("diurno");
+
+  const [cadeiraLista, setCadeiraLista] = useState("");
+
+  // Os selectores voltam onde o docente os deixou
+  const guardarFiltro = (nome: string, valor: string) => localStorage.setItem(`esj_docente_${nome}`, valor);
+  useEffect(() => {
+    const ler = (nome: string) => localStorage.getItem(`esj_docente_${nome}`) ?? "";
+    setCursoLista(ler("curso"));
+    setCadeiraLista(ler("cadeira"));
+    setAnoLista(ler("ano"));
+    setSemestreLista(ler("semestre"));
+    if (ler("regime") === "pos-laboral") setRegimeLista("pos-laboral");
+  }, []);
   const [cadeiraAberta, setCadeiraAberta] = useState("");
   const [turmasNota, setTurmasNota] = useState<string[]>([]);
   const [regimeNotaSel, setRegimeNotaSel] = useState<"diurno" | "pos-laboral">("diurno");
@@ -132,7 +144,8 @@ export default function DocenciaDashboard({
   // Modal de edição de plano analítico
   const [modalPlanoAberto, setModalPlanoAberto] = useState(false);
   const [cadeiraEditando, setCadeiraEditando] = useState<CadeiraAtribuida | null>(null);
-  const [planoAnaliticoForm, setPlanoAnaliticoForm] = useState("");
+  const [planoFicheiro, setPlanoFicheiro] = useState<File | null>(null);
+  const [planoTitulo, setPlanoTitulo] = useState("");
   const [guardandoPlano, setGuardandoPlano] = useState(false);
 
   // Tipo de pauta selecionado para lançamento de notas
@@ -233,20 +246,57 @@ export default function DocenciaDashboard({
     [minhasCadeiras, curso]
   );
 
+  const anoSel = anoLista || "1";
+  const semestreSel = semestreLista || "1";
+  const selectoresTurma = (
+    <>
+      <div className="w-32 shrink-0">
+        <Select className="esj-field w-full" aria-label="Ano" value={anoSel} onChange={(e) => { setAnoLista(e.target.value); guardarFiltro("ano", e.target.value); }}>
+          {[1, 2, 3, 4].map((n) => (
+            <option key={n} value={String(n)}>{n}º Ano</option>
+          ))}
+        </Select>
+      </div>
+      <div className="w-40 shrink-0">
+        <Select className="esj-field w-full" aria-label="Semestre" value={semestreSel} onChange={(e) => { setSemestreLista(e.target.value); guardarFiltro("semestre", e.target.value); }}>
+          <option value="1">1º Semestre</option>
+          <option value="2">2º Semestre</option>
+        </Select>
+      </div>
+      <div className="w-40 shrink-0">
+        <Select className="esj-field w-full" aria-label="Regime" value={regimeLista} onChange={(e) => { setRegimeLista(e.target.value as "diurno" | "pos-laboral"); guardarFiltro("regime", e.target.value); }}>
+          <option value="diurno">Laboral</option>
+          <option value="pos-laboral">Pós-laboral</option>
+        </Select>
+      </div>
+    </>
+  );
+
+  // Uma cadeira de outro curso conta como «Todas as cadeiras»
+  const cadeiraSel = minhasCadeirasDoCurso.some((c) => c.cadeiraNome === cadeiraLista) ? cadeiraLista : "";
+  const escolherCadeira = (nome: string) => {
+    setCadeiraLista(nome);
+    guardarFiltro("cadeira", nome);
+    // O ano e o semestre acompanham a cadeira escolhida, para ela não ficar escondida
+    const c = minhasCadeirasDoCurso.find((x) => x.cadeiraNome === nome);
+    if (!c) return;
+    setAnoLista(String(c.ano ?? "1"));
+    guardarFiltro("ano", String(c.ano ?? "1"));
+    setSemestreLista(String(c.semestre ?? "1"));
+    guardarFiltro("semestre", String(c.semestre ?? "1"));
+  };
+
   const materiaisFiltrados = useMemo(() => {
     // O docente só vê material das cadeiras que lhe foram atribuídas
-    const lista = (materiais ?? []).filter(
-      (m) => m.curso === curso && (souSuperAdmin || !minhasCadeiras?.length || minhasCadeirasDoCurso.some((c) => c.cadeiraNome === m.cadeira))
-    );
-    if (!termoBusca.trim()) return lista;
-    const q = termoBusca.toLowerCase();
-    return lista.filter(
-      (m) =>
-        m.titulo.toLowerCase().includes(q) ||
-        m.cadeira.toLowerCase().includes(q) ||
-        (m.autor && m.autor.toLowerCase().includes(q))
-    );
-  }, [materiais, curso, termoBusca, souSuperAdmin, minhasCadeiras, minhasCadeirasDoCurso]);
+    // Ano e semestre vêm da cadeira; material sem regime vale para os dois
+    const lista = (materiais ?? []).filter((m) => {
+      if (m.curso !== curso || (m.regime && m.regime !== regimeLista) || (cadeiraSel && m.cadeira !== cadeiraSel)) return false;
+      const cadeira = minhasCadeirasDoCurso.find((c) => c.cadeiraNome === m.cadeira);
+      if (!cadeira) return souSuperAdmin || !minhasCadeiras?.length;
+      return String(m.ano ?? cadeira.ano) === anoSel && String(cadeira.semestre) === semestreSel;
+    });
+    return lista;
+  }, [materiais, curso, souSuperAdmin, minhasCadeiras, minhasCadeirasDoCurso, anoSel, semestreSel, regimeLista, cadeiraSel]);
 
   const cadeiras = useMemo(
     () => agruparPorCadeira(materiaisFiltrados),
@@ -538,30 +588,43 @@ export default function DocenciaDashboard({
 
   const abrirModalPlano = (cadeira: CadeiraAtribuida) => {
     setCadeiraEditando(cadeira);
-    setPlanoAnaliticoForm("");
+    setPlanoFicheiro(null);
+    setPlanoTitulo(`Plano analítico de ${cadeira.cadeiraNome}`);
+    setToast(null);
     setModalPlanoAberto(true);
   };
 
   const guardarPlanoAnalitico = async () => {
     if (!cadeiraEditando) return;
+    const titulo = planoTitulo.trim();
+    if (!titulo) {
+      setToast("Indique o título do plano analítico");
+      return;
+    }
+    if (!planoFicheiro || planoFicheiro.type !== "application/pdf") {
+      setToast("Anexe o plano analítico em PDF");
+      return;
+    }
     setGuardandoPlano(true);
     setToast(null);
     try {
-      const res = await fetch("/api/docencia-plano-analitico", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          curso: cadeiraEditando.curso,
-          cadeiraCodigo: cadeiraEditando.cadeiraCodigo,
-          planoAnalitico: planoAnaliticoForm.trim(),
-        }),
+      // Um só envio para os estudantes do curso, ano e regime escolhidos
+      await adicionarMaterialDocencia({
+        curso: cadeiraEditando.curso,
+        cadeira: cadeiraEditando.cadeiraNome,
+        tipo: "outro",
+        ano: cadeiraEditando.ano ?? undefined,
+        regime: regimeLista,
+        titulo: /^plano anal[ií]tico/i.test(titulo) ? titulo : `Plano analítico: ${titulo}`,
+        ficheiro: planoFicheiro,
+        autor: autor || "Docente ESJ",
+        autorId,
       });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || "Não foi possível guardar o plano analítico.");
-      setToast("Plano analítico guardado com sucesso!");
+      setToast("Plano analítico enviado aos estudantes");
       setModalPlanoAberto(false);
+      carregarMateriais();
     } catch (err) {
-      setToast(err instanceof Error ? err.message : "Não foi possível guardar o plano analítico.");
+      setToast(cmsError(err));
     } finally {
       setGuardandoPlano(false);
     }
@@ -602,13 +665,16 @@ export default function DocenciaDashboard({
             Painel do Docente
           </span>
         </span>
-        <button
-          type="button"
-          onClick={() => setIsMobileMenuOpen((v) => !v)}
-          className="p-2 text-white/80 hover:text-white"
-        >
-          {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
+        <div className="flex items-center gap-1 shrink-0">
+          <MenuUtilizador email={userEmail ?? ""} onPainel={() => setSection("materiais")} onSair={sair} />
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen((v) => !v)}
+            className="p-2 text-white/80 hover:text-white"
+          >
+            {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
       </header>
 
       {/* Overlay Mobile */}
@@ -819,7 +885,7 @@ export default function DocenciaDashboard({
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3">
             <MenuUtilizador email={userEmail ?? ""} onPainel={() => setSection("materiais")} onSair={sair} />
           </div>
         </header>
@@ -864,25 +930,21 @@ export default function DocenciaDashboard({
         {section === "materiais" && (
           <div className="p-4 sm:p-5 space-y-6">
 
-            {/* Barra de Pesquisa */}
-            <div className="flex flex-col sm:flex-row sm:justify-between gap-3">
-            <div className="relative w-full sm:w-72">
-              <Search
-                size={16}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-navy-900/40"
-              />
-              <input
-                type="text"
-                placeholder="Pesquisar por cadeira, título ou docente…"
-                value={termoBusca}
-                onChange={(e) => setTermoBusca(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-white border border-navy-100 rounded text-sm text-navy-900 focus:outline-none focus:border-sky transition-colors"
-              />
-            </div>
+            {/* Barra de filtros */}
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="w-64 shrink-0">
+                <Select className="esj-field w-full" aria-label="Cadeira" value={cadeiraSel} onChange={(e) => escolherCadeira(e.target.value)}>
+                  <option value="">Todas as cadeiras</option>
+                  {minhasCadeirasDoCurso.map((c) => (
+                    <option key={c.id} value={c.cadeiraNome}>{c.cadeiraNome}</option>
+                  ))}
+                </Select>
+              </div>
+              {selectoresTurma}
               <button
                 type="button"
                 onClick={() => setSection("partilhar")}
-                className="inline-flex items-center justify-center gap-2 bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 h-9 rounded transition-colors whitespace-nowrap"
+                className="ml-auto inline-flex items-center justify-center gap-2 bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 h-9 rounded transition-colors whitespace-nowrap"
               >
                 <Upload size={16} />
                 <span>Partilhar Material</span>
@@ -941,10 +1003,8 @@ export default function DocenciaDashboard({
 
         {/* SECÇÃO: MINHAS CADEIRAS */}
         {section === "cadeiras" && (() => {
-          const semestre = semestreLista || String(minhasCadeiras?.[0]?.semestre ?? "1");
-          const cursoEscolhido = cursoLista || minhasCadeiras?.[0]?.curso || "";
-          const ano = anoLista || String(minhasCadeiras?.[0]?.ano ?? "1");
-          const doSemestre = (minhasCadeiras ?? []).filter((c) => c.curso === cursoEscolhido && String(c.ano) === ano && String(c.semestre) === semestre);
+          const cursoEscolhido = cursoLista || "todas";
+          const doSemestre = (minhasCadeiras ?? []).filter((c) => (cursoEscolhido === "todas" || c.curso === cursoEscolhido) && String(c.ano) === anoSel && String(c.semestre) === semestreSel);
           const meusCursos = CURSOS_DOCENCIA.filter((x) => minhasCadeiras?.some((c) => c.curso === x.slug));
           return (
           <div className="p-4 sm:p-5 space-y-8">
@@ -969,25 +1029,14 @@ export default function DocenciaDashboard({
                 <div className="px-6 py-4 border-b border-navy-100 bg-cream/70 flex items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-3 min-w-0">
                     <div className="w-48 shrink-0">
-                      <Select className="esj-field w-full" aria-label="Curso" value={cursoEscolhido} onChange={(e) => setCursoLista(e.target.value)}>
+                      <Select className="esj-field w-full" aria-label="Curso" value={cursoEscolhido} onChange={(e) => { setCursoLista(e.target.value); guardarFiltro("curso", e.target.value); }}>
+                        <option value="todas">Todas as cadeiras</option>
                         {meusCursos.map((x) => (
                           <option key={x.slug} value={x.slug}>{x.titulo}</option>
                         ))}
                       </Select>
                     </div>
-                    <div className="w-32 shrink-0">
-                      <Select className="esj-field w-full" aria-label="Ano" value={ano} onChange={(e) => setAnoLista(e.target.value)}>
-                        {[1, 2, 3, 4].map((n) => (
-                          <option key={n} value={String(n)}>{n}º Ano</option>
-                        ))}
-                      </Select>
-                    </div>
-                    <div className="w-48 shrink-0">
-                      <Select className="esj-field w-full" aria-label="Semestre" value={semestre} onChange={(e) => setSemestreLista(e.target.value)}>
-                        <option value="1">1º Semestre</option>
-                        <option value="2">2º Semestre</option>
-                      </Select>
-                    </div>
+                    {selectoresTurma}
                   </div>
                   <span className="text-xs font-bold text-navy-900/50 bg-white px-2.5 py-1 rounded border border-navy-100 whitespace-nowrap">
                     {doSemestre.length} {doSemestre.length === 1 ? "cadeira" : "cadeiras"}
@@ -1045,7 +1094,7 @@ export default function DocenciaDashboard({
               </div>
             ) : (
               <>
-                <div className="bg-white border border-navy-100 p-6 grid grid-cols-2 lg:grid-cols-5 gap-3">
+                <div className="bg-white border border-navy-100 p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                     <label className="block">
                       <span className="block text-xs font-bold text-navy-900 mb-1.5">Curso</span>
                       <Select className="esj-field" value={cadeiraNotaInfo?.curso ?? ""} onChange={(e) => {
@@ -1284,7 +1333,7 @@ export default function DocenciaDashboard({
                     type="file"
                     required={tipoForm !== "livro"}
                     onChange={(e) => setFicheiroForm(e.target.files?.[0] ?? null)}
-                    className="w-full p-2.5 bg-cream border border-navy-100 rounded text-xs text-navy-900 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-xs file:font-bold file:bg-navy-900 file:text-white hover:file:bg-sky cursor-pointer"
+                    className="campo-ficheiro w-full bg-cream border border-navy-100 rounded text-xs text-navy-900 cursor-pointer"
                   />
                 </div>
                 </>
@@ -1437,64 +1486,43 @@ export default function DocenciaDashboard({
 
         {/* Modal de Edição de Plano Analítico */}
         {modalPlanoAberto && cadeiraEditando && (
-          <div className="fixed inset-0 z-[190] flex items-center justify-center p-4">
-            <div className="bg-white border border-navy-100 w-full max-w-2xl p-[15px] space-y-4">
-              <div className="flex items-center justify-between border-b border-navy-100 pb-3">
-                <h3 className="font-serif font-bold text-navy-900 text-base flex items-center gap-2">
-                  <Pencil size={18} className="text-sky" />
-                  Plano Analítico - {cadeiraEditando.cadeiraNome}
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setModalPlanoAberto(false)}
-                  className="text-navy-900/50 hover:text-navy-900"
-                >
-                  <X size={18} />
+          <div
+            className={`fixed inset-0 z-[190] flex items-center justify-center p-4 bg-navy-900/40 ${isSidebarCollapsed ? "lg:pl-24" : "lg:pl-[calc(var(--lateral)+16px)]"}`}
+            style={{ "--lateral": `${largura}px` } as React.CSSProperties}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Plano analítico"
+            onKeyDown={(e) => e.key === "Escape" && setModalPlanoAberto(false)}
+          >
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void guardarPlanoAnalitico();
+              }}
+              className="bg-white border border-navy-100 shadow-lg w-full max-w-md p-3 space-y-3"
+            >
+              <div className="-mx-3 -mt-3 !mb-5 px-3 py-3 bg-cream/70 border-b border-navy-100">
+                <h3 className="font-serif font-bold leading-tight text-navy-900">Plano analítico</h3>
+                <p className="leading-tight text-xs text-navy-900/70">{cadeiraEditando.cadeiraNome}</p>
+              </div>
+              <div>
+                <label htmlFor="plano-titulo" className="block text-xs font-bold text-navy-900 mb-1">Título</label>
+                <input id="plano-titulo" type="text" value={planoTitulo} onChange={(e) => setPlanoTitulo(e.target.value)} className="esj-field w-full !text-xs" />
+              </div>
+              <div>
+                <label htmlFor="plano-pdf" className="block text-xs font-bold text-navy-900 mb-1">Ficheiro PDF</label>
+                <input id="plano-pdf" type="file" accept="application/pdf" onChange={(e) => setPlanoFicheiro(e.target.files?.[0] ?? null)} className="campo-ficheiro w-full border border-navy-100 bg-white rounded text-xs text-navy-900 cursor-pointer" />
+              </div>
+              {toast && <p className="text-xs font-bold text-crimson" role="alert">{toast}</p>}
+              <div className="flex justify-end gap-3">
+                <button type="button" onClick={() => setModalPlanoAberto(false)} className="border border-navy-100 text-navy-900 text-xs font-semibold px-4 py-2.5 rounded hover:bg-cream">
+                  Cancelar
+                </button>
+                <button type="submit" disabled={guardandoPlano} className="bg-leaf hover:bg-crimson text-white text-xs font-bold px-4 py-2.5 rounded disabled:opacity-50">
+                  {guardandoPlano ? "A enviar…" : "Enviar Plano"}
                 </button>
               </div>
-
-              <div className="space-y-3">
-                <div>
-                  <label className="block text-xs font-bold text-navy-900 mb-1">
-                    URL do Plano Analítico
-                  </label>
-                  <input
-                    type="url"
-                    value={planoAnaliticoForm}
-                    onChange={(e) => setPlanoAnaliticoForm(e.target.value)}
-                    placeholder="https://..."
-                    className="w-full p-2.5 bg-cream/40 border border-navy-100 rounded text-xs text-navy-900 focus:outline-none focus:border-sky"
-                  />
-                  <p className="text-[11px] text-navy-900/45 mt-1">
-                    Insira o link para o documento do plano analítico desta cadeira (PDF, Word, etc.).
-                  </p>
-                </div>
-
-                {toast && (
-                  <p className={`text-xs font-semibold ${toast.includes("sucesso") ? "text-leaf" : "text-crimson"}`}>
-                    {toast}
-                  </p>
-                )}
-
-                <div className="flex items-center justify-end gap-2 pt-3 border-t border-navy-100">
-                  <button
-                    type="button"
-                    onClick={() => setModalPlanoAberto(false)}
-                    className="px-3 py-2 border border-navy-100 text-xs font-semibold rounded text-navy-900/70 hover:bg-cream"
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    type="button"
-                    disabled={guardandoPlano}
-                    onClick={() => void guardarPlanoAnalitico()}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-navy-900 hover:bg-sky text-white text-xs font-bold rounded shadow-sm disabled:opacity-60 transition-colors"
-                  >
-                    {guardandoPlano ? "A guardar…" : "Guardar Plano"}
-                  </button>
-                </div>
-              </div>
-            </div>
+            </form>
           </div>
         )}
       </main>
