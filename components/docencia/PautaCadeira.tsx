@@ -391,7 +391,7 @@ export default function PautaCadeira({
         <table className="pauta-tabela w-full min-w-[960px] text-left text-[11px] border-collapse">
           <thead className="sticky top-0 z-20">
             <tr className="bg-cream border-b-2 border-navy-100 text-navy-900/70 text-[10px] font-bold uppercase tracking-wider">
-              <th className="p-2.5 text-center w-10 whitespace-nowrap">#</th>
+              <th className="p-2.5 text-center w-10 whitespace-nowrap border-r border-navy-100">#</th>
               <th className="p-2.5 w-36 whitespace-nowrap">Nº Estudante</th>
               <th className="p-2.5 w-36 whitespace-nowrap">Apelido</th>
               <th className="p-2.5 whitespace-nowrap">Nome</th>
@@ -415,7 +415,7 @@ export default function PautaCadeira({
                   }`}
                 >
                   {/* Nº de ordem */}
-                  <td className="p-2 text-center font-mono text-navy-900/40 text-[13px] select-none">
+                  <td className="p-2 text-center font-mono text-navy-900/40 text-[13px] select-none border-r border-navy-100">
                     {idx + 1}
                   </td>
                   {/* Nº de estudante */}

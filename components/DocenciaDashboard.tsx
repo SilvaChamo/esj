@@ -34,6 +34,7 @@ import {
   Plus,
   Save,
   Trash2,
+  Share2,
   Upload,
   X,
 } from "lucide-react";
@@ -546,7 +547,15 @@ export default function DocenciaDashboard({
   const abrirMaterial = (m: MaterialDocencia) => (m.tipo === "link" || !m.ficheiro.includes("/storage/v1/object/") ? window.open(m.ficheiro, "_blank", "noopener") : setLer(m));
 
   // Janela «Partilhar» de um ficheiro já publicado
-  const [aPartilhar, setAPartilhar] = useState<MaterialDocencia | null>(null);
+  // Gerir Ficheiros: 20 documentos por página
+  const [paginaGerir, setPaginaGerir] = useState(1);
+  const paginasGerir = Math.max(1, Math.ceil((materiais?.length ?? 0) / 20));
+  const paginaActualGerir = Math.min(paginaGerir, paginasGerir); // ao eliminar o último de uma página, recua
+  const inicioGerir = (paginaActualGerir - 1) * 20;
+
+  const [aPartilhar, setAPartilhar] = useState<MaterialDocencia[] | null>(null);
+  // Gerir Ficheiros: documentos marcados para acções em conjunto
+  const [marcados, setMarcados] = useState<string[]>([]);
   const [anoDestino, setAnoDestino] = useState(1);
   const [regimeDestino, setRegimeDestino] = useState<"diurno" | "pos-laboral">("diurno");
   const [avisoDestino, setAvisoDestino] = useState("");
@@ -555,7 +564,7 @@ export default function DocenciaDashboard({
     getCurriculoPorCurso(m.curso, "diurno").find((c) => slugify(c.nome) === m.cadeiraSlug)?.ano;
 
   const abrirPartilha = (m: MaterialDocencia) => {
-    setAPartilhar(m);
+    setAPartilhar([m]);
     setAnoDestino(m.ano ?? anoDaCadeira(m) ?? 1);
     setRegimeDestino(m.regime ?? "diurno");
     setAvisoDestino("");
@@ -564,24 +573,31 @@ export default function DocenciaDashboard({
   const confirmarPartilha = async (e: FormEvent) => {
     e.preventDefault();
     if (!aPartilhar) return;
-    const jaTem = (materiais ?? []).some(
-      (x) =>
-        x.curso === aPartilhar.curso &&
-        x.cadeiraSlug === aPartilhar.cadeiraSlug &&
-        x.titulo === aPartilhar.titulo &&
-        x.ficheiro === aPartilhar.ficheiro &&
-        (!x.regime || x.regime === regimeDestino) &&
-        (x.ano ?? anoDaCadeira(x)) === anoDestino
+    // Fica de fora o que essa turma já tem
+    const porPartilhar = aPartilhar.filter(
+      (m) =>
+        !(materiais ?? []).some(
+          (x) =>
+            x.curso === m.curso &&
+            x.cadeiraSlug === m.cadeiraSlug &&
+            x.titulo === m.titulo &&
+            x.ficheiro === m.ficheiro &&
+            (!x.regime || x.regime === regimeDestino) &&
+            (x.ano ?? anoDaCadeira(x)) === anoDestino
+        )
     );
-    if (jaTem) {
-      setAvisoDestino("Essa turma já tem este material");
+    if (!porPartilhar.length) {
+      setAvisoDestino(aPartilhar.length > 1 ? "Essa turma já tem estes materiais" : "Essa turma já tem este material");
       return;
     }
     setBusy(true);
     try {
-      await partilharComTurma(aPartilhar, { ano: anoDestino, regime: regimeDestino, autor: autor || "Docente ESJ", autorId });
+      for (const m of porPartilhar) {
+        await partilharComTurma(m, { ano: anoDestino, regime: regimeDestino, autor: autor || "Docente ESJ", autorId });
+      }
       setAPartilhar(null);
-      setToast("Material partilhado com a turma");
+      setMarcados([]);
+      setToast(porPartilhar.length > 1 ? "Materiais partilhados com a turma" : "Material partilhado com a turma");
       carregarMateriais();
     } catch (err) {
       setAvisoDestino(cmsError(err));
@@ -590,10 +606,24 @@ export default function DocenciaDashboard({
     }
   };
 
+  const eliminarMarcados = async () => {
+    if (!window.confirm(`Tem a certeza que deseja eliminar ${marcados.length} documento(s)?`)) return;
+    try {
+      for (const id of marcados) await eliminarMaterialDocencia(id);
+      setToast("Materiais eliminados");
+    } catch (err) {
+      setToast(cmsError(err));
+    } finally {
+      setMarcados([]);
+      carregarMateriais();
+    }
+  };
+
   const eliminarMaterial = async (m: MaterialDocencia) => {
     if (!window.confirm(`Tem a certeza que deseja eliminar «${m.titulo}»?`)) return;
     try {
       await eliminarMaterialDocencia(m.id);
+      setMarcados((ids) => ids.filter((id) => id !== m.id));
       setToast("Material eliminado.");
       carregarMateriais();
     } catch (err) {
@@ -998,7 +1028,7 @@ export default function DocenciaDashboard({
                         className="flex items-center gap-2 min-w-0 text-left"
                       >
                         <ChevronDown size={18} className={`shrink-0 text-navy-900/60 transition-transform ${cadeiraAberta === cadeira.slug ? "" : "-rotate-90"}`} />
-                        <h3 className="font-serif text-lg font-bold text-navy-900">
+                        <h3 className="titulo-cadeira font-serif text-lg font-bold text-navy-900">
                           {cadeira.nome}
                         </h3>
                       </button>
@@ -1062,7 +1092,7 @@ export default function DocenciaDashboard({
                   {doSemestre.map((c) => (
                     <li key={c.id} className="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                       <div className="min-w-0">
-                        <p className="font-serif font-bold text-navy-900">{c.cadeiraNome}</p>
+                        <p className="titulo-cadeira font-serif font-bold text-navy-900">{c.cadeiraNome}</p>
                         <p className="text-xs text-navy-900/55 mt-0.5">
                           {CURSOS_DOCENCIA.find((cur) => cur.slug === c.curso)?.titulo} · {c.cadeiraCodigo}
                           {c.ano && c.semestre ? ` · ${c.ano}º Ano · ${c.semestre}º Semestre` : ""}
@@ -1110,7 +1140,7 @@ export default function DocenciaDashboard({
               </div>
             ) : (
               <>
-                <div className="bg-white border border-navy-100 p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <div className="-mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                     <label className="block">
                       <span className="block text-xs font-bold text-navy-900 mb-1.5">Curso</span>
                       <Select className="esj-field" value={cadeiraNotaInfo?.curso ?? ""} onChange={(e) => {
@@ -1381,20 +1411,52 @@ export default function DocenciaDashboard({
         {section === "gerir" && (
           <div className="p-4 sm:p-5 space-y-6">
             <div className="bg-white border border-navy-100 rounded-lg p-6 shadow-sm">
-              <h3 className="font-serif font-bold text-lg text-navy-900 mb-4">
+              <div className="mb-3 flex min-h-[30px] flex-wrap items-center justify-between gap-3">
+                <h3 className="font-serif font-bold text-lg text-navy-900">
                 Todos os Ficheiros Partilhados ({materiais?.length ?? 0})
               </h3>
+                {marcados.length > 0 && (
+                  <div className="flex items-center gap-3 text-xs text-navy-900">
+                    <span>{marcados.length} seleccionado(s)</span>
+                    <button type="button" onClick={() => { const lista = (materiais ?? []).filter((m) => marcados.includes(m.id)); abrirPartilha(lista[0]); setAPartilhar(lista); }} className="inline-flex h-[30px] items-center gap-1.5 border border-navy-100 px-3 font-bold text-leaf hover:border-leaf"><Share2 size={14} /> Partilhar</button>
+                    <button type="button" onClick={eliminarMarcados} className="inline-flex h-[30px] items-center gap-1.5 border border-navy-100 px-3 font-bold text-crimson hover:border-crimson"><Trash2 size={14} /> Eliminar</button>
+                  </div>
+                )}
+              </div>
 
               {!materiais || materiais.length === 0 ? (
                 <p className="text-sm text-navy-900/60">Ainda não foram publicados ficheiros.</p>
               ) : (
                 <div className="overflow-x-auto">
-                  <div className="min-w-[900px] space-y-2">
-                    {materiais.map((m, i) => (
+                  <div className="min-w-[900px] border border-navy-100 divide-y divide-navy-100">
+                    <div className="grid w-full grid-cols-[24px_minmax(0,2.2fr)_minmax(0,1.3fr)_minmax(0,1.3fr)_110px_minmax(0,1fr)_78px] h-10 lista-titulos items-center gap-4 bg-cream px-3 text-sm font-bold text-navy-900/70">
+                      <input
+                        type="checkbox"
+                        aria-label="Seleccionar todos desta página"
+                        checked={materiais.slice(inicioGerir, inicioGerir + 20).every((m) => marcados.includes(m.id))}
+                        onChange={(e) => {
+                          const daPagina = materiais.slice(inicioGerir, inicioGerir + 20).map((m) => m.id);
+                          setMarcados((ids) => (e.target.checked ? [...new Set([...ids, ...daPagina])] : ids.filter((id) => !daPagina.includes(id))));
+                        }}
+                      />
+                      <span>Título</span>
+                      <span>Curso</span>
+                      <span>Cadeira</span>
+                      <span className="whitespace-nowrap">Tipo</span>
+                      <span>Partilhado por</span>
+                      <span className="text-right">Acções</span>
+                    </div>
+                    {materiais.slice(inicioGerir, inicioGerir + 20).map((m, i) => (
                       <div
                         key={m.id}
-                        className={`grid h-12 w-full grid-cols-[minmax(0,2.2fr)_minmax(0,1.3fr)_minmax(0,1.3fr)_110px_minmax(0,1fr)_170px] items-center gap-4 border border-navy-100 px-4 text-xs text-navy-900 ${i % 2 ? "bg-cream/60" : "bg-white"}`}
+                        className={`grid w-full grid-cols-[24px_minmax(0,2.2fr)_minmax(0,1.3fr)_minmax(0,1.3fr)_110px_minmax(0,1fr)_78px] h-10 items-center gap-4 px-3 text-xs text-navy-900 ${i % 2 ? "bg-cream/60" : "bg-white"}`}
                       >
+                        <input
+                          type="checkbox"
+                          aria-label={`Seleccionar ${m.titulo}`}
+                          checked={marcados.includes(m.id)}
+                          onChange={(e) => setMarcados((ids) => (e.target.checked ? [...ids, m.id] : ids.filter((id) => id !== m.id)))}
+                        />
                         <span className="truncate font-semibold" title={m.titulo}>{m.titulo}</span>
                         <span className="truncate text-navy-900/70">{m.curso.toUpperCase()}</span>
                         <span className="truncate text-navy-900/70" title={m.cadeira}>{m.cadeira}</span>
@@ -1403,14 +1465,21 @@ export default function DocenciaDashboard({
                           {m.autor || "Docente"}
                           {(m.ano || m.regime) && ` · ${[m.ano && `${m.ano}º Ano`, m.regime && (m.regime === "diurno" ? "Laboral" : "Pós-Laboral")].filter(Boolean).join(" · ")}`}
                         </span>
-                        <span className="space-x-3 text-right">
-                          <button type="button" onClick={() => abrirMaterial(m)} className="font-bold text-sky hover:underline">Ver</button>
-                          <button type="button" onClick={() => abrirPartilha(m)} className="font-bold text-leaf hover:underline">Partilhar</button>
-                          <button type="button" onClick={() => eliminarMaterial(m)} className="font-bold text-crimson hover:underline">Eliminar</button>
+                        <span className="-mr-1.5 flex justify-end">
+                          <button type="button" onClick={() => abrirMaterial(m)} title="Ver" aria-label="Ver" className="inline-flex h-[30px] w-[30px] items-center justify-center text-sky hover:bg-sky/10 rounded"><Eye size={16} /></button>
+                          <button type="button" onClick={() => abrirPartilha(m)} title="Partilhar" aria-label="Partilhar" className="inline-flex h-[30px] w-[30px] items-center justify-center text-leaf hover:bg-leaf/10 rounded"><Share2 size={16} /></button>
+                          <button type="button" onClick={() => eliminarMaterial(m)} title="Eliminar" aria-label="Eliminar" className="inline-flex h-[30px] w-[30px] items-center justify-center text-crimson hover:bg-crimson/10 rounded"><Trash2 size={16} /></button>
                         </span>
                       </div>
                     ))}
                   </div>
+                </div>
+              )}
+              {paginasGerir > 1 && (
+                <div className="mt-3 flex items-center justify-end gap-3 text-xs text-navy-900">
+                  <button type="button" disabled={paginaActualGerir === 1} onClick={() => setPaginaGerir(paginaActualGerir - 1)} className="h-[30px] border border-navy-100 px-3 font-bold hover:border-sky disabled:opacity-40 disabled:hover:border-navy-100">Anterior</button>
+                  <span>Página {paginaActualGerir} de {paginasGerir}</span>
+                  <button type="button" disabled={paginaActualGerir === paginasGerir} onClick={() => setPaginaGerir(paginaActualGerir + 1)} className="h-[30px] border border-navy-100 px-3 font-bold hover:border-sky disabled:opacity-40 disabled:hover:border-navy-100">Seguinte</button>
                 </div>
               )}
             </div>
@@ -1458,7 +1527,7 @@ export default function DocenciaDashboard({
             <form onSubmit={confirmarPartilha} className="bg-white border border-navy-100 shadow-lg w-full max-w-sm p-3 space-y-3">
               <div className="-mx-3 -mt-3 !mb-5 px-3 py-3 bg-cream/70 border-b border-navy-100">
                 <h3 className="font-serif font-bold leading-tight text-navy-900">Partilhar material</h3>
-                <p className="leading-tight text-xs text-navy-900/70">{aPartilhar.titulo}</p>
+                <p className="leading-tight text-xs text-navy-900/70">{aPartilhar.length > 1 ? `${aPartilhar.length} documentos` : aPartilhar[0].titulo}</p>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>

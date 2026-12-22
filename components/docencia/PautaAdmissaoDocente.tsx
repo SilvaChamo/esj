@@ -14,7 +14,7 @@ import {
 import Select from "@/components/Select";
 import { repartirTurmas } from "@/lib/turma";
 import PautaCabecalho from "@/components/PautaCabecalho";
-import AssinaturaDocente from "@/components/docencia/AssinaturaDocente";
+import { dataPorExtenso } from "@/components/PautaPapel";
 
 type Linha = {
   id: string;
@@ -88,7 +88,7 @@ export default function PautaAdmissaoDocente({ docente }: { docente?: string | n
 
   return (
     <>
-      <div className="bg-white border border-navy-100 p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div className="-mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <label className="block">
           <span className="block text-xs font-bold text-navy-900 mb-1.5">Curso</span>
           <Select className="esj-field" value={curso} onChange={(e) => setCurso(e.target.value)}>
@@ -160,7 +160,7 @@ export default function PautaAdmissaoDocente({ docente }: { docente?: string | n
             <table className="pauta-tabela w-full min-w-[720px] text-left text-[11px] border-collapse">
               <thead>
                 <tr className="bg-cream border-b-2 border-navy-100 text-navy-900/70 text-[10px] font-bold uppercase tracking-wider">
-                  <th className="p-2.5 text-center w-10 whitespace-nowrap">Nº</th>
+                  <th className="p-2.5 text-center w-10 whitespace-nowrap border-r border-navy-100">Nº</th>
                   <th className="p-2.5 whitespace-nowrap">Nome completo</th>
                   {campos.filter((c) => c === cadeira).map((c) => (
                     <th key={c} className="p-2.5 text-center w-40 whitespace-nowrap">{c === "nota_portugues" ? "Português (50%)" : "História (50%)"}</th>
@@ -173,7 +173,7 @@ export default function PautaAdmissaoDocente({ docente }: { docente?: string | n
                 {visiveis.map((l, i) => {
                   return (
                     <tr key={l.id} className={`transition-colors hover:bg-sky/5 ${i % 2 === 1 ? "bg-slate-100/70" : "bg-white"}`}>
-                      <td className="p-2 text-center font-mono text-navy-900/40 text-[13px] select-none">{i + 1}</td>
+                      <td className="p-2 text-center font-mono text-navy-900/40 text-[13px] select-none border-r border-navy-100">{i + 1}</td>
                       <td className="p-2 text-navy-900 whitespace-nowrap">{l.apelido.toUpperCase()}, {l.nome}</td>
                       {campos.filter((c) => c === cadeira).map((campo) => (
                         <td key={campo} className="p-1.5 text-center">
@@ -200,7 +200,13 @@ export default function PautaAdmissaoDocente({ docente }: { docente?: string | n
             </table>
           </fieldset>
         )}
-        <div className="[&>div]:justify-center sm:[&>div]:justify-start"><AssinaturaDocente nome={docente ?? undefined} data={data || undefined} /></div>
+        <div className="flex justify-center sm:justify-start px-5 py-4">
+          <div className="w-fit text-center text-[11px]">
+            {data && <p className="font-bold">Maputo, {dataPorExtenso(data)}</p>}
+            <p>Assinatura do Júri</p>
+            <div className="mx-auto mt-10 w-48 border-t border-black pt-1">{juri && `Nº de júri: ${juri}`}</div>
+          </div>
+        </div>
       </div>
     </>
   );

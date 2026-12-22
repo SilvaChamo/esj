@@ -821,3 +821,9 @@ input[type="file"].campo-ficheiro::file-selector-button {
   height: 28px; margin: 0 12px 0 0; padding: 0 14px; border: 0; border-radius: 4px; vertical-align: top;
   background: #0c1d3b; color: #fff; font: inherit; font-weight: 700; cursor: pointer;
 }
+
+/* Títulos das colunas maiores do que o texto da lista */
+.painel-conteudo .lista-titulos.lista-titulos > span { font-size: 14px !important; }
+
+/* Nome da cadeira: igual na lista e no cartão */
+.painel-conteudo .titulo-cadeira.titulo-cadeira { font-size: 14px !important; }
