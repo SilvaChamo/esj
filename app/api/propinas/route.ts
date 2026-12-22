@@ -8,21 +8,30 @@ import { gravar, ler } from "@/lib/newsletter-armazem";
 
 export const dynamic = "force-dynamic";
 
-async function secretaria() {
+async function sessao() {
   const cookieStore = cookies();
   const supabase = createServerClient(supabaseUrl(), supabaseAnonKey(), {
     cookies: { getAll: () => cookieStore.getAll(), setAll: () => {} },
   });
-  const { data } = await supabase.auth.getUser();
-  return data.user && eSuperAdmin(data.user) ? data.user : null;
+  return (await supabase.auth.getUser()).data.user;
+}
+
+async function secretaria() {
+  const user = await sessao();
+  return user && eSuperAdmin(user) ? user : null;
 }
 
 const erro = (error: string, status: number) => NextResponse.json({ error }, { status });
 const chave = (numero: string) => (/^[A-Z0-9/-]{3,30}$/i.test(numero) ? `propinas:${numero.toUpperCase()}` : null);
 
+/** Sem «numero», o estudante lê o seu (o número vem da conta, que só o servidor escreve); com «numero», só a secretaria. */
 export async function GET(request: Request) {
-  if (!(await secretaria())) return erro("Sem permissão", 403);
-  const k = chave(new URL(request.url).searchParams.get("numero") || "");
+  const user = await sessao();
+  const pedido = new URL(request.url).searchParams.get("numero");
+  if (!user || (pedido !== null && !eSuperAdmin(user))) return erro("Sem permissão", 403);
+  const proprio = String(user.app_metadata?.esj_numero_estudante || "");
+  if (pedido === null && !proprio) return NextResponse.json({ registos: [] });
+  const k = chave(pedido ?? proprio);
   if (!k) return erro("Número de estudante inválido", 400);
   try {
     return NextResponse.json({ registos: (await ler<{ registos: unknown[] }>(k))?.registos ?? [] });

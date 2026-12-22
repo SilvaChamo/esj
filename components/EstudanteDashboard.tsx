@@ -36,8 +36,10 @@ import {
   User,
   UserCheck,
   KeyRound,
+  Wallet,
   X,
 } from "lucide-react";
+import Propinas from "@/components/estudante/Propinas";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import {
   CURSOS_DOCENCIA,
@@ -82,6 +84,7 @@ type Section =
   | "curso-bd"
   | "cadeiras"
   | "pautas"
+  | "propinas"
   | "calendario"
   | "doc-minutas"
   | "doc-requerimentos";
@@ -755,6 +758,21 @@ export default function EstudanteDashboard({
           <button
             type="button"
             onClick={() => {
+              setSection("propinas");
+              setIsMobileMenuOpen(false);
+            }}
+            className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${section === "propinas"
+              ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
+              : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
+              }`}
+          >
+            <Wallet size={21} className="shrink-0" />
+            {!isSidebarCollapsed && <span>Propinas</span>}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
               setSection("doc-minutas");
               setIsMobileMenuOpen(false);
             }}
@@ -841,6 +859,7 @@ export default function EstudanteDashboard({
               {(section.startsWith("curso-") || section === "materiais") && `Material de Estudo — ${CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo || "Meu Curso"}`}
               {section === "cadeiras" && `Cadeiras e Docentes Leccionadores (${regime.toUpperCase()})`}
               {section === "pautas" && "Pautas Eletrónicas e Frequências"}
+              {section === "propinas" && "Propinas"}
               {section === "calendario" && "Calendário Académico Oficial 2026"}
               {section === "doc-minutas" && "Documentos — Minutas Académicas"}
               {section === "doc-requerimentos" && "Documentos — Requerimentos Oficiais"}
@@ -879,7 +898,7 @@ export default function EstudanteDashboard({
                         {perfil?.nome || "Estudante"}
                       </p>
                       <div className="text-xs text-white/70 mt-2 space-y-1">
-                        <div>N.º de Estudante: <strong className="text-sky-300 font-mono text-sm">{perfil?.numeroEstudante || "—"}</strong></div>
+                        <div>N.º de Estudante: <strong className="text-sky-300 font-mono text-sm">{perfil?.numeroEstudante || minhasNotas?.[0]?.numeroEstudante || "—"}</strong></div>
                         <div className="text-emerald-400 text-xs font-bold tracking-wide mt-0.5">{semestreActual}</div>
                       </div>
                     </div>
@@ -1000,17 +1019,15 @@ export default function EstudanteDashboard({
 
                 <div className="flex flex-wrap items-center gap-3">
                   {/* Seletor de Semestre com Dropdown (PRIMEIRO) */}
-                  <div className="inline-flex items-center gap-2 bg-white pl-3 border border-navy-100 rounded h-9">
-                    <span className="text-xs font-bold text-navy-900 flex items-center gap-1">
-                      Semestre <span className="text-sky font-bold">→</span>
-                    </span>
+                  <div className="inline-flex items-center bg-white border border-navy-100 rounded h-9">
                     <Select
+                      aria-label="Semestre"
                       value={semestreSelecionado}
                       onChange={(e) => {
                         setSemestreSelecionado(Number(e.target.value));
                         guardarConsulta(anoSelecionado, Number(e.target.value));
                       }}
-                      className="!h-[34px] !min-h-0 bg-cream/70 border-l border-navy-100 text-navy-900 text-xs font-bold px-2 rounded focus:outline-none focus:border-sky cursor-pointer"
+                      className="!h-[34px] !min-h-0 !w-56 text-navy-900 text-xs font-bold px-3 rounded focus:outline-none focus:border-sky cursor-pointer"
                     >
                       <option value={0}>Todos os Semestres</option>
                       <option value={1}>1º Semestre</option>
@@ -1019,7 +1036,7 @@ export default function EstudanteDashboard({
                   </div>
 
                   {/* Seletor de Ano (DEPOIS) */}
-                  <div className="inline-flex items-center gap-1 bg-white px-0 border border-navy-100 rounded h-9">
+                  <div className="inline-flex sm:ml-auto items-center gap-1 bg-white px-0 border border-navy-100 rounded h-9">
                     <span className="text-[11px] font-bold text-navy-900/60 px-2 uppercase tracking-wider">Ano:</span>
                     {([1, 2, 3, 4] as const).map((ano) => (
                       <button
@@ -1405,7 +1422,7 @@ export default function EstudanteDashboard({
                 </div>
               </div>
               <div className="px-3.5 h-9 flex items-center bg-white/10 rounded-lg text-xs font-semibold text-sky-300 border border-white/15 shrink-0">
-                N.º de Estudante: {perfil?.numeroEstudante || "—"}
+                N.º de Estudante: {perfil?.numeroEstudante || minhasNotas?.[0]?.numeroEstudante || "—"}
               </div>
             </div>
 
@@ -2074,6 +2091,12 @@ export default function EstudanteDashboard({
                 </>
               )}
             </div>
+          </div>
+        )}
+
+        {section === "propinas" && (
+          <div className="p-4 sm:p-5">
+            <Propinas regime={regime} regularizado={perfil?.regularizado !== false} />
           </div>
         )}
 
