@@ -592,7 +592,7 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
           </div>
 
           <div className="hidden lg:block overflow-x-auto">
-            <table className="pauta-tabela w-full text-left text-[11px] border-collapse">
+            <table className="pauta-tabela w-full text-left text-[11px] border-collapse [&_tr>*:nth-child(-n+4)]:!px-[15px] [&_tr>*:nth-child(-n+3)]:w-px">
               <thead>
                 <tr className="bg-cream border-b-2 border-navy-100 text-navy-900/70 text-[10px] font-bold uppercase tracking-wider">
                   {/* Line after checkbox */}
@@ -611,7 +611,7 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
                     Nº ESTUDANTE
                   </th>
 
-                  <th className="p-2.5 text-left border-r border-navy-100/60">NOME COMPLETO</th>
+                  <th className="p-2.5 text-left">NOME COMPLETO</th>
 
                   <th className="p-2.5 text-left pl-3 hidden min-[1366px]:table-cell">EMAIL DE ACESSO</th>
                   <th className="p-2.5 text-left">CURSO</th>
@@ -658,7 +658,7 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
                         {std.numeroEstudante}
                       </td>
 
-                      <td className="p-2 text-left whitespace-nowrap text-navy-900 border-r border-navy-100/60">
+                      <td className="p-2 text-left whitespace-nowrap text-navy-900">
                         {apelidoNome(std.nome)}
                       </td>
 
