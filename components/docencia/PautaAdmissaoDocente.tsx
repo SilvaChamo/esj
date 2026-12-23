@@ -19,6 +19,8 @@ import { dataPorExtenso } from "@/components/PautaPapel";
 
 type Linha = {
   id: string;
+  /** Número atribuído na pré-inscrição */
+  numero?: string;
   apelido: string;
   nome: string;
   nota_portugues?: number | string;
@@ -51,7 +53,7 @@ export default function PautaAdmissaoDocente({ docente, userId }: { docente?: st
   const turmas = [...new Set(turmaDe)].sort();
   const turmaActiva = turmas.includes(turma) ? turma : turmas[0] ?? "";
   const termo = procura.trim().toLowerCase();
-  const visiveis = (linhas ?? []).filter((l, i) => (termo ? `${l.nome} ${l.apelido}`.toLowerCase().includes(termo) : turmaDe[i] === turmaActiva));
+  const visiveis = (linhas ?? []).filter((l, i) => (termo ? `${l.numero ?? ""} ${l.nome} ${l.apelido}`.toLowerCase().includes(termo) : turmaDe[i] === turmaActiva));
 
   const carregar = useCallback(async () => {
     const chave = `pauta:${userId}:admissao:${curso}:${regime}`;
@@ -152,7 +154,7 @@ export default function PautaAdmissaoDocente({ docente, userId }: { docente?: st
             value={procura}
             onChange={(e) => setProcura(e.target.value)}
             aria-label="Procurar pelo nome do candidato"
-            placeholder="Procurar pelo nome"
+            placeholder="Procurar pelo nome e número"
             className="esj-field w-full sm:w-72 bg-white border border-navy-100 rounded px-3 text-xs text-navy-900 outline-none focus:border-sky"
           />
           <span className="text-navy-900/50 font-sans font-normal text-xs sm:ml-auto">
@@ -165,6 +167,7 @@ export default function PautaAdmissaoDocente({ docente, userId }: { docente?: st
               <thead>
                 <tr className="bg-cream border-b-2 border-navy-100 text-navy-900/70 text-[10px] font-bold uppercase tracking-wider">
                   <th className="p-2.5 text-center w-10 whitespace-nowrap border-r border-navy-100">Nº</th>
+                  <th className="p-2.5 w-px whitespace-nowrap border-r border-navy-100">Nº Candidato</th>
                   <th className="p-2.5 whitespace-nowrap">Nome completo</th>
                   {campos.filter((c) => c === cadeira).map((c) => (
                     <th key={c} className="p-2.5 text-center w-40 whitespace-nowrap">{c === "nota_portugues" ? "Português (50%)" : "História (50%)"}</th>
@@ -178,6 +181,7 @@ export default function PautaAdmissaoDocente({ docente, userId }: { docente?: st
                   return (
                     <tr key={l.id} className={`transition-colors hover:bg-sky/5 ${i % 2 === 1 ? "bg-slate-100/70" : "bg-white"}`}>
                       <td className="p-2 text-center font-mono text-navy-900/40 text-[13px] select-none border-r border-navy-100">{i + 1}</td>
+                      <td className="p-2 font-mono font-bold text-sky whitespace-nowrap border-r border-navy-100">{l.numero || "—"}</td>
                       <td className="p-2 text-navy-900 whitespace-nowrap">{l.apelido.toUpperCase()}, {l.nome}</td>
                       {campos.filter((c) => c === cadeira).map((campo) => (
                         <td key={campo} className="p-1.5 text-center">

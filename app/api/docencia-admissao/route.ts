@@ -59,7 +59,7 @@ export async function GET(request: Request) {
   // A média e o resultado vêm das duas notas; o docente só recebe a nota da disciplina que lecciona
   const linhas = data.map((l: Record<string, any>) => {
     const media = mediaFinal(Number(l.nota_portugues ?? 0), Number(l.nota_historia ?? 0));
-    const linha: Record<string, unknown> = { sala: salaDe.get(l.candidatura_protocolo) ?? "", id: l.id, apelido: l.apelido, nome: l.nome, updated_at: l.updated_at, media, resultado: classificacao(media) };
+    const linha: Record<string, unknown> = { sala: salaDe.get(l.candidatura_protocolo) ?? "", id: l.id, numero: l.candidatura_protocolo ?? "", apelido: l.apelido, nome: l.nome, updated_at: l.updated_at, media, resultado: classificacao(media) };
     for (const c of CAMPOS) linha[c] = l[c];
     return linha;
   });

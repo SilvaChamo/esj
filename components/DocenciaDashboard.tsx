@@ -978,7 +978,7 @@ export default function DocenciaDashboard({
               </div>
             ) : (
               <div className="bg-white border border-navy-100 overflow-x-auto">
-                <table className="w-full min-w-[480px] text-left text-xs text-navy-900 border-collapse">
+                <table className="w-full min-w-[480px] text-left text-xs text-navy-900 border-collapse [&>*>tr>:first-child:not([colspan])]:border-r [&>*>tr>:first-child]:border-[#d7e1ec]">
                   <thead>
                     <tr className="bg-navy-100/60 border-b border-navy-100 text-[13px] font-bold">
                       <th className="w-12 px-3 py-2.5 text-center">#</th>
