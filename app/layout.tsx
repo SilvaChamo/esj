@@ -6,6 +6,7 @@ import SiteChrome from "@/components/SiteChrome";
 import BarraImpersonar from "@/components/BarraImpersonar";
 import { loadRedesDoSite } from "@/lib/social-links";
 import NewsletterPulse from "@/components/NewsletterPulse";
+import TabelasCabem from "@/components/TabelasCabem";
 import { SlideProgressProvider } from "@/components/SlideProgressContext";
 
 const libreBaskerville = localFont({
@@ -40,6 +41,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <SiteChrome redes={redes}>{children}</SiteChrome>
           <BarraImpersonar />
           <NewsletterPulse />
+          <TabelasCabem />
         </SlideProgressProvider>
       </body>
     </html>

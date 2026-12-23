@@ -858,3 +858,15 @@ html:has(.painel-conteudo) :is(.esj-tab-activo, .esj-separador-activo, [role="ta
 /* Nas pautas compactas, a caixa de escolha não cresce com os campos, e os campos ficam centrados na linha */
 html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo table.pauta-compacta tbody tr td input { vertical-align: middle; }
 html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo table.pauta-compacta tbody tr td input[type="checkbox"] { height: 12px !important; }
+
+/* Lista das pautas da Direcção: nenhum título de coluna escondido; a letra e as margens encolhem com a caixa.
+   Nunca desliza. shortcut: no telemóvel a letra fica com 3 a 4px */
+.lista-cabe-caixa { container-type: inline-size; }
+html body main table.pauta-tabela.lista-cabe { min-width: 0; }
+html body main table.pauta-tabela.lista-cabe thead tr th { font-size: min(12px, 1.17cqw) !important; letter-spacing: normal; }
+html body main table.pauta-tabela.lista-cabe tbody tr td,
+html body main table.pauta-tabela.lista-cabe tbody tr td * { font-size: min(11px, 1.07cqw) !important; }
+html body main table.pauta-tabela.lista-cabe tr > * { padding-left: min(10px, 0.72cqw) !important; padding-right: min(10px, 0.72cqw) !important; }
+
+/* Na impressão as tabelas saem no tamanho normal */
+@media print { table { zoom: 1 !important; } }

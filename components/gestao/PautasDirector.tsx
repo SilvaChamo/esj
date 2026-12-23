@@ -186,10 +186,28 @@ export default function PautasDirector({
         </div>
       ) : (
       <>
-      <div className="flex flex-wrap items-end">
-      <div className="esj-separadores flex" role="tablist">
-        {!soPublicadas &&
-          ([["por-assinar", "Pautas por assinar"], ["assinadas", "Pautas assinadas"]] as const).map(([k, rotulo]) => (
+      {soPublicadas ? (
+      <div className="-mx-4 sm:-mx-5 -mt-4 sm:-mt-5 mb-4 sm:mb-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid gap-3 sm:grid-cols-4">
+        {[
+          { rotulo: "Curso", valor: fCurso, mudar: setFCurso, opcoes: [{ valor: "", label: "Todos os cursos" }, ...cursos.map((c) => ({ valor: c, label: tituloDoCurso(c) }))] },
+          { rotulo: "Regime", valor: fRegime, mudar: setFRegime, opcoes: [{ valor: "", label: "Todos os regimes" }, { valor: "diurno", label: "Laboral" }, { valor: "pos-laboral", label: "Pós-laboral" }] },
+          { rotulo: "Semestre", valor: fSemestre, mudar: setFSemestre, opcoes: [{ valor: "", label: "Todos os semestres" }, { valor: "1", label: "1º semestre" }, { valor: "2", label: "2º semestre" }] },
+          { rotulo: "Ano lectivo", valor: anoLectivo, mudar: setAnoLectivo, opcoes: anos.map((a) => ({ valor: a, label: a === ANO_LECTIVO ? a : `${a} (arquivo)` })) },
+        ].map((f) => (
+          <label key={f.rotulo} className="block">
+            <span className="block text-xs font-bold text-navy-900 mb-1">{f.rotulo}</span>
+            <Select className="esj-field" value={f.valor} onChange={(e) => f.mudar(e.target.value)}>
+              {f.opcoes.map((o) => (
+                <option key={o.valor} value={o.valor}>{o.label}</option>
+              ))}
+            </Select>
+          </label>
+        ))}
+      </div>
+      ) : (
+      <div className="-mx-4 sm:-mx-5 -mt-4 sm:-mt-5 mb-4 sm:mb-5 flex flex-wrap items-end justify-between gap-x-4 border-b border-navy-100 bg-white !px-4 sm:!px-5 pt-2">
+      <div className="flex flex-nowrap sm:gap-2 overflow-x-auto -mb-px" role="tablist">
+        {([["por-assinar", "Pautas por assinar"], ["assinadas", "Pautas assinadas"]] as const).map(([k, rotulo]) => (
             <button
               key={k}
               type="button"
@@ -197,14 +215,13 @@ export default function PautasDirector({
               aria-selected={separadorActivo === k}
               disabled={arquivo && k === "por-assinar"}
               onClick={() => setSeparador(k)}
-              className={`esj-separador !mb-0 !border !border-b disabled:opacity-40 ${separadorActivo === k ? "esj-separador-activo !border-navy-100 !bg-white !border-b-white" : "!border-transparent !border-b-navy-100"}`}
+              className={`esj-separador !mb-0 !text-xs disabled:opacity-40 ${separadorActivo === k ? "esj-separador-activo" : ""}`}
             >
               {rotulo}
             </button>
           ))}
       </div>
-        <span className="min-w-0 flex-1 border-b border-navy-100" />
-        <label className="flex items-center gap-2 whitespace-nowrap border-b border-navy-100 pb-2 pl-3 text-xs font-bold text-navy-900">
+        <label className="mb-2 flex items-center gap-2 whitespace-nowrap text-xs font-bold text-navy-900">
           Ano lectivo
           <Select aria-label="Ano lectivo" value={anoLectivo} onChange={(e) => setAnoLectivo(e.target.value)} className={filtro}>
             {anos.map((a) => (
@@ -213,7 +230,9 @@ export default function PautasDirector({
           </Select>
         </label>
       </div>
-      <div className="border border-t-0 border-navy-100 bg-white p-[20px]">
+      )}
+      <div className="border border-navy-100 bg-white p-[20px]">
+      {!soPublicadas && (
       <div className="mb-3 flex flex-wrap gap-2">
         <Select aria-label="Curso" value={fCurso} onChange={(e) => setFCurso(e.target.value)} className={filtro}>
           <option value="">Todos os cursos</option>
@@ -232,14 +251,15 @@ export default function PautasDirector({
           <option value="2">2º semestre</option>
         </Select>
       </div>
+      )}
       {!podeAprovar && !soPublicadas && <p className="mb-3 text-xs text-navy-900/55">Só o Director Pedagógico pode aprovar pautas</p>}
       {!pautas ? (
         <p className="text-sm text-navy-900/50">A carregar…</p>
       ) : visiveis.length === 0 ? (
         <p className="text-sm text-navy-900/50">{separadorActivo === "assinadas" ? "Ainda não há pautas assinadas" : "Não há pautas por assinar"}</p>
       ) : (
-        <div className="gestao-list-card overflow-x-auto">
-          <table className="pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*:nth-child(-n+2)]:w-px [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:first-child)]:!px-2.5">
+        <div className="lista-cabe-caixa gestao-list-card overflow-x-auto">
+          <table className="lista-cabe pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*:nth-child(-n+2)]:w-px [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:first-child)]:!px-2.5">
             <thead>
               <tr className="gestao-list-header text-left">
                 {["#", "Código", "Cadeira", "Pauta", "Curso", "Regime", "Ano", "Semestre", "Estudantes", "Estado"].map((c) => (
