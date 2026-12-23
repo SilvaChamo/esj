@@ -1,29 +1,88 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { Download, Eye } from "lucide-react";
+import Select from "@/components/Select";
+import { CONTA_BANCARIA, MPESA_PROPINAS, NOME_ESTADO, PROPINA_SEMESTRAL, dataPt, descarregarFactura, type RegistoPropina } from "@/lib/propinas";
 
-type Registo = { ano: number; semestre: number; estado: "pago" | "falta" | ""; valor: string; recibo: string; data: string };
+const SEPARADORES = ["Historial", "Efectuar Pagamento"] as const;
+const FORMAS = (["M-Pesa", "Transferência bancária"] as const).filter((f) => f !== "M-Pesa" || MPESA_PROPINAS);
+const SEMESTRES = [1, 2, 3, 4].flatMap((ano) => [1, 2].map((semestre) => ({ ano, semestre })));
+const COR = { pago: "text-leaf", falta: "text-crimson", recusado: "text-crimson", analise: "text-sky", "": "text-navy-900/40" };
 
-/** Historial de propinas por semestre, tal como a secretaria o regista na ficha; a situação é a da gestão. */
-export default function Propinas({ regime, regularizado }: { regime: string; regularizado: boolean }) {
-  const [registos, setRegistos] = useState<Registo[] | null>(null);
+/** Propinas do estudante: historial (igual ao da secretaria) e pagamento por M-Pesa ou com comprovativo. */
+export default function Propinas({
+  regime,
+  regularizado,
+  nome,
+  onRegularizado,
+}: {
+  regime: string;
+  regularizado: boolean;
+  nome: string;
+  onRegularizado: () => void;
+}) {
+  const [sep, setSep] = useState<(typeof SEPARADORES)[number]>("Historial");
+  const [registos, setRegistos] = useState<RegistoPropina[] | null>(null);
+  const [numero, setNumero] = useState("");
   const [erro, setErro] = useState("");
+  const [aviso, setAviso] = useState("");
+  const [escolhido, setEscolhido] = useState("");
+  const [forma, setForma] = useState<(typeof FORMAS)[number]>(FORMAS[0]);
+  const [aPagar, setAPagar] = useState(false);
+
+  const ordenar = (lista: RegistoPropina[]) => lista.slice().sort((a, b) => a.ano - b.ano || a.semestre - b.semestre);
 
   useEffect(() => {
     fetch("/api/propinas", { cache: "no-store" })
       .then(async (r) => {
         const corpo = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(corpo.error || "Não foi possível ler as propinas");
-        setRegistos((corpo.registos as Registo[]).slice().sort((a, b) => a.ano - b.ano || a.semestre - b.semestre));
+        setNumero(corpo.numero || "");
+        setRegistos(ordenar(corpo.registos));
       })
       .catch((e) => setErro(e.message));
   }, []);
+
+  const estadoDe = (ano: number, semestre: number) => registos?.find((r) => r.ano === ano && r.semestre === semestre)?.estado ?? "";
+  const porPagar = SEMESTRES.filter((s) => !["pago", "analise"].includes(estadoDe(s.ano, s.semestre)));
+  // Primeiro o que está em dívida; senão o semestre a seguir ao último pago
+  const ultimoPago = SEMESTRES.reduce((m, s, i) => (estadoDe(s.ano, s.semestre) === "pago" ? i : m), -1);
+  const sugerido =
+    porPagar.find((s) => ["falta", "recusado"].includes(estadoDe(s.ano, s.semestre))) ??
+    porPagar.find((s) => SEMESTRES.indexOf(s) > ultimoPago) ??
+    porPagar[0];
+  const alvo = porPagar.find((s) => `${s.ano}-${s.semestre}` === escolhido) ?? sugerido;
+  const valor = `${PROPINA_SEMESTRAL[regime === "pos-laboral" ? "pos-laboral" : "diurno"]} MT`;
+
+  const pagar = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!alvo) return;
+    const dados = new FormData(e.currentTarget);
+    dados.set("ano", String(alvo.ano));
+    dados.set("semestre", String(alvo.semestre));
+    dados.set("forma", forma);
+    setAPagar(true);
+    setErro("");
+    setAviso("");
+    const res = await fetch("/api/propinas", { method: "POST", body: dados }).catch(() => null);
+    const corpo = await res?.json().catch(() => null);
+    setAPagar(false);
+    if (!res?.ok) return setErro(corpo?.error || "Não foi possível registar o pagamento");
+    setRegistos(ordenar(corpo.registos));
+    setEscolhido("");
+    setSep("Historial");
+    setAviso(forma === "M-Pesa" ? "Pagamento confirmado, a factura está no historial" : "Comprovativo enviado, aguarda a confirmação da secretaria");
+    if (corpo.regularizado) onRegularizado();
+  };
+
+  const botaoLinha = "inline-flex items-center gap-1 h-6 whitespace-nowrap rounded border border-navy-100 px-2 text-xs font-semibold text-navy-900 hover:border-sky";
 
   return (
     <div className="bg-white border border-navy-100">
       <div className="bg-navy-100/60 border-b border-navy-100 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="titulo-cadeira font-serif font-bold text-navy-900">Historial de Propinas</h3>
+          <h3 className="titulo-cadeira font-serif font-bold text-navy-900">Propinas</h3>
           <p className="mt-0.5 text-xs text-navy-900/60">
             Propinas semestrais · Regime {regime === "pos-laboral" ? "Pós-Laboral" : "Laboral"}
           </p>
@@ -37,15 +96,66 @@ export default function Propinas({ regime, regularizado }: { regime: string; reg
         </span>
       </div>
 
-      {erro ? (
-        <p role="alert" className="p-4 text-center text-sm text-crimson">{erro}</p>
-      ) : !registos ? (
-        <p className="p-4 text-center text-sm text-navy-900/60">A carregar pagamentos…</p>
+      <div className="esj-separadores flex overflow-x-auto" role="tablist">
+        {SEPARADORES.map((s) => (
+          <button key={s} type="button" role="tab" aria-selected={sep === s} onClick={() => setSep(s)} className={`esj-separador !mb-0 !border-b ${sep === s ? "esj-separador-activo !bg-white !border-b-white" : "!border-b-navy-100"}`}>
+            {s}
+          </button>
+        ))}
+      </div>
+
+      {erro && <p role="alert" className="p-4 text-center text-sm text-crimson">{erro}</p>}
+      {aviso && <p role="status" className="p-4 text-center text-sm font-semibold text-leaf">{aviso}</p>}
+
+      {!registos ? (
+        !erro && <p className="p-4 text-center text-sm text-navy-900/60">A carregar pagamentos…</p>
+      ) : sep === "Efectuar Pagamento" ? (
+        !numero || !alvo ? (
+          <p className="p-4 text-center text-sm text-navy-900/60">{numero ? "Não há semestres por pagar" : "A sua conta não tem número de estudante"}</p>
+        ) : (
+          <form onSubmit={(e) => void pagar(e)} className="p-4 space-y-3">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <label className="block">
+                <span className="block text-xs font-bold text-navy-900 mb-1.5">Semestre a pagar</span>
+                <Select className="esj-field" value={`${alvo.ano}-${alvo.semestre}`} onChange={(e) => setEscolhido(e.target.value)}>
+                  {porPagar.map((s) => (
+                    <option key={`${s.ano}-${s.semestre}`} value={`${s.ano}-${s.semestre}`}>{`${s.ano}º Ano · ${s.semestre}º Semestre`}</option>
+                  ))}
+                </Select>
+              </label>
+              <label className="block">
+                <span className="block text-xs font-bold text-navy-900 mb-1.5">Valor</span>
+                <input className="esj-field !h-9" value={valor} readOnly />
+              </label>
+              <label className="block">
+                <span className="block text-xs font-bold text-navy-900 mb-1.5">Forma de pagamento</span>
+                <Select className="esj-field" value={forma} onChange={(e) => setForma(e.target.value as (typeof FORMAS)[number])}>
+                  {FORMAS.map((f) => (
+                    <option key={f} value={f}>{f}</option>
+                  ))}
+                </Select>
+              </label>
+              <label className="block">
+                <span className="block text-xs font-bold text-navy-900 mb-1.5">{forma === "M-Pesa" ? "Número M-Pesa" : "Comprovativo (PDF, JPG ou PNG)"}</span>
+                {forma === "M-Pesa" ? (
+                  <input key="tel" name="telefone" type="tel" required placeholder="Número M-Pesa (84 ou 85)" className="esj-field !h-9" />
+                ) : (
+                  <input key="doc" name="comprovativo" type="file" required accept="application/pdf,image/jpeg,image/png" className="esj-field !h-9 !py-1.5" />
+                )}
+              </label>
+            </div>
+            {forma === "Transferência bancária" && <p className="text-xs text-navy-900/70">{[...CONTA_BANCARIA, `Valor: ${valor}`].join(" · ")}</p>}
+            {forma === "M-Pesa" && aPagar && <p role="status" className="text-xs text-navy-900/70">Confirme no seu telemóvel, escrevendo o PIN M-Pesa</p>}
+            <button type="submit" disabled={aPagar} className="h-9 bg-leaf px-4 text-xs font-bold text-white whitespace-nowrap rounded hover:bg-crimson disabled:opacity-60">
+              {aPagar ? "A aguardar…" : forma === "M-Pesa" ? `Pagar ${valor}` : "Enviar comprovativo"}
+            </button>
+          </form>
+        )
       ) : registos.length === 0 ? (
         <p className="p-4 text-center text-sm text-navy-900/60">Ainda não há pagamentos registados</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-xs text-navy-900 border-collapse">
+          <table className="w-full min-w-[760px] text-left text-xs text-navy-900 border-collapse">
             <thead>
               <tr className="bg-cream/70 border-b border-navy-100 text-[13px] font-bold uppercase tracking-wider text-navy-900/70">
                 <th className="px-3 py-2.5">Ano</th>
@@ -54,6 +164,7 @@ export default function Propinas({ regime, regularizado }: { regime: string; reg
                 <th className="px-3 py-2.5 text-center">Recibo</th>
                 <th className="px-3 py-2.5 text-center">Data</th>
                 <th className="px-3 py-2.5 text-center">Estado</th>
+                <th className="px-3 py-2.5 text-center">Documentos</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-navy-100">
@@ -63,9 +174,24 @@ export default function Propinas({ regime, regularizado }: { regime: string; reg
                   <td className="px-3 py-2">{r.semestre}º Semestre</td>
                   <td className="px-3 py-2 text-center">{r.valor || "—"}</td>
                   <td className="px-3 py-2 text-center">{r.recibo || "—"}</td>
-                  <td className="px-3 py-2 text-center whitespace-nowrap">{r.data ? r.data.split("-").reverse().join("/") : "—"}</td>
-                  <td className={`px-3 py-2 text-center font-semibold ${r.estado === "pago" ? "text-leaf" : r.estado === "falta" ? "text-crimson" : "text-navy-900/40"}`}>
-                    {r.estado === "pago" ? "Pago" : r.estado === "falta" ? "Em falta" : "—"}
+                  <td className="px-3 py-2 text-center whitespace-nowrap">{dataPt(r.data)}</td>
+                  <td className={`px-3 py-2 text-center font-semibold whitespace-nowrap ${COR[r.estado]}`}>{NOME_ESTADO[r.estado]}</td>
+                  <td className="px-3 py-1 text-center whitespace-nowrap">
+                    <span className="inline-flex gap-2">
+                      {r.factura && (
+                        <button type="button" onClick={() => void descarregarFactura(r, { numero, nome })} className={botaoLinha}>
+                          <Download size={13} />
+                          Factura
+                        </button>
+                      )}
+                      {r.comprovativo && (
+                        <a href={`/api/propinas?ficheiro=${r.ano}-${r.semestre}`} target="_blank" rel="noopener noreferrer" className={botaoLinha}>
+                          <Eye size={13} />
+                          Comprovativo
+                        </a>
+                      )}
+                      {!r.factura && !r.comprovativo && "—"}
+                    </span>
                   </td>
                 </tr>
               ))}

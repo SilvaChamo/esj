@@ -80,7 +80,6 @@ export default function DocumentosEnsino() {
       <div className="mx-auto max-w-7xl px-4 py-6 md:py-8">
         <div className="flex flex-col lg:flex-row gap-5 lg:gap-5">
           <aside className="lg:w-56 shrink-0">
-            <p className="text-[11px] font-bold tracking-widest text-sky mb-3">FILTRAR</p>
             <nav className="bg-white border border-navy-100 divide-y divide-navy-100">
               {DOC_SECOES.map((s) => {
                 const activo = s.id === secao.id;
@@ -103,10 +102,15 @@ export default function DocumentosEnsino() {
           </aside>
 
           <div className="flex-1 min-w-0">
-            <h2 className="font-serif font-bold text-lg md:text-xl lg:text-2xl text-navy-900">{secao.label}</h2>
-            <p className="mt-1 text-sm text-navy-900/60">{secao.description}</p>
+            {/* As minutas vão sem título: o filtro ao lado já diz o que é */}
+            {secao.id !== "minutas" && (
+              <div className="mb-6">
+                <h2 className="font-serif font-bold text-lg md:text-xl lg:text-2xl text-navy-900">{secao.label}</h2>
+                <p className="mt-1 text-sm text-navy-900/60">{secao.description}</p>
+              </div>
+            )}
 
-            <ul className="mt-6 bg-white border border-navy-100 divide-y divide-navy-100">
+            <ul className="bg-white border border-navy-100 divide-y divide-navy-100">
               {items.length === 0 && <li className="px-5 py-4 text-sm text-navy-900/50">Ainda não há documentos publicados</li>}
               {items.map((item) => {
                 const minuta = MINUTAS_ELECTRONICAS.find((m) => m.titulo === item.label);

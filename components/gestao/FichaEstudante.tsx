@@ -1,5 +1,6 @@
 "use client";
 
+import { dataPt, type RegistoPropina } from "@/lib/propinas";
 import { umaPorCadeira } from "@/lib/nota-principal";
 import { FormEvent, useEffect, useState } from "react";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
@@ -10,7 +11,7 @@ import { createBrowserSupabase } from "@/lib/supabase/browser";
 import Select from "@/components/Select";
 
 const SEPARADORES = ["Situação", "Propinas", "Cadeiras e notas", "Pedidos"] as const;
-type Propina = { ano: number; semestre: number; estado: "" | "pago" | "falta"; valor: string; recibo: string; data: string };
+type Propina = RegistoPropina;
 
 const campo = "esj-field !h-9 !text-xs";
 const th = "px-2 py-2 text-[13px] whitespace-nowrap";
@@ -106,6 +107,21 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
     setPropinas((todas) => [...(todas ?? []).filter((x) => x.ano !== p.ano || x.semestre !== p.semestre), { ...p, ...mudanca }]);
   const nota = (codigo: string) => notas.find((n) => n.cadeira_codigo === codigo && n.media_final != null)?.media_final;
 
+  const decidir = async (p: Propina, accao: "confirmar" | "recusar") => {
+    setBusy(true);
+    const res = await fetch("/api/propinas", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ numero: row.numero, ano: p.ano, semestre: p.semestre, accao }),
+    }).catch(() => null);
+    const corpo = await res?.json().catch(() => null);
+    setBusy(false);
+    if (!res?.ok) return onAction(corpo?.error || "Não foi possível gravar a decisão");
+    setPropinas(corpo.registos);
+    await carregar();
+    onAction(accao === "confirmar" ? "Pagamento confirmado" : "Comprovativo recusado");
+  };
+
   const gravarSituacao = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
@@ -174,7 +190,7 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
       <div className="esj-separadores flex overflow-x-auto" role="tablist">
         {SEPARADORES.map((s) => (
           <button key={s} type="button" role="tab" aria-selected={sep === s} onClick={() => setSep(s)} className={`esj-separador !mb-0 !border-b ${sep === s ? "esj-separador-activo !bg-white !border-b-white" : "!border-b-navy-100"}`}>
-            {s}
+            {s === "Propinas" && propinas?.some((p) => p.estado === "analise") ? "Propinas (por confirmar)" : s}
           </button>
         ))}
         <span className="min-w-0 flex-1 border-b border-navy-100" />
@@ -218,6 +234,22 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
 
       {sep === "Propinas" && (
         <form onSubmit={(e) => void gravarPropinas(e)} className="space-y-3">
+          {propinas?.filter((p) => p.comprovativo && p.estado === "analise").map((p) => (
+            <div key={`${p.ano}-${p.semestre}`} className="gestao-list-card flex flex-wrap items-center gap-3 px-4 py-3">
+              <p className="flex-1 text-xs font-semibold text-navy-900">
+                Comprovativo por confirmar: {p.ano}º ano, {p.semestre}º semestre · {p.valor} · enviado a {dataPt(p.data)}
+              </p>
+              <a href={`/api/propinas?numero=${encodeURIComponent(row.numero)}&ficheiro=${p.ano}-${p.semestre}`} target="_blank" rel="noopener noreferrer" className="h-9 inline-flex items-center border border-navy-100 px-4 text-xs font-semibold text-navy-900 whitespace-nowrap hover:border-sky">
+                Ver comprovativo
+              </a>
+              <button type="button" disabled={busy} onClick={() => void decidir(p, "confirmar")} className="h-9 bg-leaf px-4 text-xs font-semibold text-white whitespace-nowrap hover:bg-crimson disabled:opacity-60">
+                Confirmar
+              </button>
+              <button type="button" disabled={busy} onClick={() => void decidir(p, "recusar")} className="h-9 border border-navy-100 px-4 text-xs font-semibold text-crimson whitespace-nowrap hover:border-crimson disabled:opacity-60">
+                Recusar
+              </button>
+            </div>
+          ))}
           <div className="gestao-list-card overflow-x-auto">
             <table className="w-full min-w-[720px] text-xs">
               <thead>
@@ -240,6 +272,8 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
                           <option value="">—</option>
                           <option value="pago">Pago</option>
                           <option value="falta">Em falta</option>
+                          <option value="analise">Em análise</option>
+                          <option value="recusado">Recusado</option>
                         </Select>
                       </td>
                       <td className="px-2 py-1.5">

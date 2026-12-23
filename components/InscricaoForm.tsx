@@ -1,5 +1,6 @@
 "use client";
 
+import { CONTA_BANCARIA } from "@/lib/propinas";
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { submitInscricao } from "@/lib/inscricoes";
 import { cmsError } from "@/lib/cms";
@@ -43,7 +44,6 @@ const STEPS = [
 
 // shortcut: valor e conta inventados para a apresentação, trocar pelos reais da ESJ antes de publicar
 const TAXA = "500,00 MT";
-const CONTA_BANCARIA = ["Banco: Millennium BIM", "Conta: 123456789", "NIB: 0001 0000 12345678901 54", "Titular: Escola Superior de Jornalismo"];
 const FORMAS = ["M-Pesa", "Transferência bancária"];
 
 export default function InscricaoForm() {

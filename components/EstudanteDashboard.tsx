@@ -40,6 +40,8 @@ import {
   X,
 } from "lucide-react";
 import Propinas from "@/components/estudante/Propinas";
+import { REGULAMENTOS } from "@/lib/ensino-docs";
+import CartaoMateriais from "@/components/docencia/CartaoMateriais";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import {
   CURSOS_DOCENCIA,
@@ -89,6 +91,9 @@ type Section =
   | "doc-minutas"
   | "doc-requerimentos";
 
+// Os planos são enviados com o título começado por «Plano analítico»
+const ePlanoAnalitico = (m: MaterialDocencia) => /^plano anal[ií]tico/i.test(m.titulo);
+
 export default function EstudanteDashboard({
   initialSection = "conta",
 }: {
@@ -121,7 +126,6 @@ export default function EstudanteDashboard({
   // Filtros do estudante
   const [curso, setCurso] = useState<CursoDocenciaSlug>("jornalismo");
   const [regime, setRegime] = useState<RegimeCurso>("diurno");
-  const [termoBusca, setTermoBusca] = useState("");
   const [cadeiraFiltro, setCadeiraFiltro] = useState("");
   const [anoFrequencia, setAnoFrequencia] = useState<1 | 2 | 3 | 4>(1);
   const [filtroTipo, setFiltroTipo] = useState<"todos" | TipoMaterialDocencia>("todos");
@@ -129,6 +133,7 @@ export default function EstudanteDashboard({
   const [semestreSelecionado, setSemestreSelecionado] = useState<number>(1);
   const [cadeirasExpandidas, setCadeirasExpandidas] = useState<Record<string, boolean>>({});
   const [ler, setLer] = useState<MaterialDocencia | null>(null);
+  const [materiaisAbertos, setMateriaisAbertos] = useState(true);
 
   // Notas reais lançadas pelos docentes (substituem o histórico estático quando existem)
   const [minhasNotas, setMinhasNotas] = useState<NotaEstudante[] | null>(null);
@@ -589,28 +594,22 @@ export default function EstudanteDashboard({
 
   // O que o docente partilhou com a turma do estudante aparece mesmo que a cadeira seja de outro ano
   const paraMim = (m: MaterialDocencia) => m.curso === curso && (!m.regime || m.regime === regime) && (!m.ano || m.ano === anoFrequencia);
-  const partilhadas = (materiais ?? []).filter((m) => m.ano && paraMim(m)).map((m) => m.cadeiraSlug);
+  const partilhadas = (materiais ?? []).filter((m) => m.ano && paraMim(m) && !ePlanoAnalitico(m)).map((m) => m.cadeiraSlug);
   const cadeirasDaLista = cadeirasCurriculo.filter((c) => c.ano === anoFrequencia || partilhadas.includes(slugify(c.nome)));
   const slugsDoAno = cadeirasDaLista.map((c) => slugify(c.nome));
   const cadeiraActiva = slugsDoAno.includes(cadeiraFiltro)
     ? cadeiraFiltro
-    : slugsDoAno.find((slug) => (materiais ?? []).some((m) => paraMim(m) && m.cadeiraSlug === slug)) ?? slugsDoAno[0] ?? "";
+    : slugsDoAno.find((slug) => (materiais ?? []).some((m) => paraMim(m) && !ePlanoAnalitico(m) && m.cadeiraSlug === slug)) ?? slugsDoAno[0] ?? "";
 
   const materiaisFiltrados = useMemo(() => {
     let lista = (materiais ?? []).filter((m) => m.curso === curso);
-    lista = lista.filter((m) => m.cadeiraSlug === cadeiraActiva && paraMim(m));
+    // O plano analítico não é material de estudo: aparece no cartão da cadeira, em «Cadeiras & Docentes»
+    lista = lista.filter((m) => m.cadeiraSlug === cadeiraActiva && paraMim(m) && !ePlanoAnalitico(m));
     if (filtroTipo !== "todos") {
       lista = lista.filter((m) => m.tipo === filtroTipo);
     }
-    if (!termoBusca.trim()) return lista;
-    const q = termoBusca.toLowerCase();
-    return lista.filter(
-      (m) =>
-        m.titulo.toLowerCase().includes(q) ||
-        m.cadeira.toLowerCase().includes(q) ||
-        (m.autor && m.autor.toLowerCase().includes(q))
-    );
-  }, [materiais, curso, filtroTipo, termoBusca, cadeiraActiva, regime, anoFrequencia]);
+    return lista;
+  }, [materiais, curso, filtroTipo, cadeiraActiva, regime, anoFrequencia]);
 
   const sair = async () => {
     if (await voltarSeImpersonar()) return;
@@ -740,21 +739,6 @@ export default function EstudanteDashboard({
           </button>
 
           {/* Pautas & Resultados */}
-          <button
-            type="button"
-            onClick={() => {
-              setSection("pautas");
-              setIsMobileMenuOpen(false);
-            }}
-            className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${section === "pautas"
-              ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
-              : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
-              }`}
-          >
-            <ClipboardList size={21} className="shrink-0" />
-            {!isSidebarCollapsed && <span>Notas de Frequência</span>}
-          </button>
-
           <button
             type="button"
             onClick={() => {
@@ -1704,20 +1688,6 @@ export default function EstudanteDashboard({
 
             {/* Barra de Pesquisa */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <div className="relative sm:w-72">
-                <Search
-                  size={16}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-navy-900/40"
-                />
-                <input
-                  type="text"
-                  placeholder="Pesquisar por cadeira, matéria ou docente…"
-                  value={termoBusca}
-                  onChange={(e) => setTermoBusca(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-white border border-navy-100 rounded text-sm text-navy-900 focus:outline-none focus:border-sky transition-colors"
-                />
-              </div>
-
               <Select
                 value={cadeiraActiva}
                 onChange={(e) => setCadeiraFiltro(e.target.value)}
@@ -1772,82 +1742,15 @@ export default function EstudanteDashboard({
               <div className="bg-white border border-navy-100 p-8 text-center text-sm text-navy-900/60">
                 A carregar materiais de estudo…
               </div>
-            ) : materiaisFiltrados.length === 0 ? (
-              <div className="bg-white border border-navy-100 p-12 text-center">
-                <BookOpen size={36} className="mx-auto text-navy-900/30 mb-3" />
-                <p className="text-sm md:text-base font-serif font-bold text-navy-900">
-                  Nenhum material disponível
-                </p>
-                <p className="mt-1 text-sm text-navy-900/60">
-                  Ainda não há materiais partilhados para esta cadeira
-                </p>
-              </div>
             ) : (
-              <div className="bg-white border border-navy-100 rounded shadow-sm overflow-hidden">
-                    <div className="px-6 py-4 border-b border-navy-100 bg-cream/70 flex items-center justify-between gap-3">
-                      <h3 className="font-serif text-lg font-bold text-navy-900">
-                        {cadeirasCurriculo.find((c) => slugify(c.nome) === cadeiraActiva)?.nome}
-                      </h3>
-                      <span className="shrink-0 text-xs font-bold text-navy-900/50 bg-white px-2.5 py-1 rounded border border-navy-100">
-                        {materiaisFiltrados.length} {materiaisFiltrados.length === 1 ? "recurso" : "recursos"}
-                      </span>
-                    </div>
-                    <ul className="divide-y divide-navy-100">
-                      {materiaisFiltrados.map((m) => (
-                        <li
-                          key={m.id}
-                          className="px-4 py-2 hover:bg-cream/40 transition-colors flex items-center justify-between gap-3"
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <FileText size={16} className="text-sky shrink-0" />
-                            {m.tipo !== "outro" && (
-                              <span className="shrink-0 px-2 py-0.5 bg-sky/10 text-sky text-[10px] font-bold uppercase tracking-wider rounded">
-                              {labelTipoMaterial(m.tipo)}
-                            </span>
-                            )}
-                            <h4 className="font-serif !text-[length:var(--texto)] font-bold text-navy-900 truncate">{m.titulo}</h4>
-                            <span className="hidden md:inline text-xs text-navy-900/55 truncate shrink-0">
-                              {m.autor || "ESJ Docência"}
-                            </span>
-                          </div>
-
-                          <div className="flex items-center gap-2 shrink-0">
-                            {m.tipo === "link" || !m.ficheiro.includes("/storage/v1/object/") ? (
-                              <a
-                                href={m.ficheiro}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="botao-card inline-flex items-center gap-1.5 whitespace-nowrap bg-navy-900 hover:bg-sky text-white text-xs font-bold px-3 rounded transition-colors"
-                              >
-                                <ExternalLink size={14} />
-                                <span>Abrir link</span>
-                              </a>
-                            ) : (
-                              <>
-                                <button
-                                  type="button"
-                                  onClick={() => setLer(m)}
-                                  className="botao-card inline-flex items-center gap-1.5 whitespace-nowrap bg-navy-900 hover:bg-sky text-white text-xs font-bold px-3 rounded transition-colors"
-                                >
-                                  <Eye size={14} />
-                                  <span>Ler</span>
-                                </button>
-                                <a
-                                  href={m.ficheiro}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="botao-card inline-flex items-center gap-1.5 whitespace-nowrap border border-navy-100 hover:border-sky text-navy-900 text-xs font-semibold px-3 rounded transition-colors"
-                                >
-                                  <Download size={14} />
-                                  <span>Baixar</span>
-                                </a>
-                              </>
-                            )}
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-              </div>
+              <CartaoMateriais
+                nome={cadeirasCurriculo.find((c) => slugify(c.nome) === cadeiraActiva)?.nome || "Material de Estudo"}
+                materiais={materiaisFiltrados}
+                aberto={materiaisAbertos}
+                onAlternar={() => setMateriaisAbertos((v) => !v)}
+                onVer={(m) => (m.tipo === "link" || !m.ficheiro.includes("/storage/v1/object/") ? window.open(m.ficheiro, "_blank", "noopener") : setLer(m))}
+                direita={null}
+              />
             )}
           </div>
         )}
@@ -1857,6 +1760,13 @@ export default function EstudanteDashboard({
           <div className="p-4 sm:p-5 space-y-5">
             {/* Barra dos selectores, como no painel do docente */}
             <div className="-mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              <label className="block">
+                <span className="block text-xs font-bold text-navy-900 mb-1.5">Nível</span>
+                {/* Só há plano de licenciatura: o nível é o do estudante e não se troca */}
+                <Select className="esj-field" value="Licenciatura" disabled>
+                  <option value="Licenciatura">Licenciatura</option>
+                </Select>
+              </label>
               <label className="block">
                 <span className="block text-xs font-bold text-navy-900 mb-1.5">Ano</span>
                 <Select className="esj-field" value={anoSelecionado} onChange={(e) => {
@@ -1887,6 +1797,14 @@ export default function EstudanteDashboard({
                   <option value="pos-laboral">Pós-Laboral</option>
                 </Select>
               </label>
+              <label className="block">
+                <span className="block text-xs font-bold text-navy-900 mb-1.5">Curso</span>
+                <Select className="esj-field" value={curso} disabled={Boolean(perfil?.curso)} onChange={(e) => setCurso(e.target.value as CursoDocenciaSlug)}>
+                  {CURSOS_DOCENCIA.map((c) => (
+                    <option key={c.slug} value={c.slug}>{c.titulo}</option>
+                  ))}
+                </Select>
+              </label>
             </div>
 
             <div className="bg-white border border-navy-100">
@@ -1903,7 +1821,7 @@ export default function EstudanteDashboard({
                 <div className="space-y-4 p-4">
                   {cadeirasCurriculo.filter((c) => c.ano === anoSelecionado && c.semestre === semestreSelecionado).map((cad) => {
                     const plano = (materiais ?? []).find(
-                      (m) => m.curso === curso && (!m.regime || m.regime === regime) && m.cadeiraSlug === slugify(cad.nome) && /^plano anal[ií]tico/i.test(m.titulo)
+                      (m) => m.curso === curso && (!m.regime || m.regime === regime) && m.cadeiraSlug === slugify(cad.nome) && ePlanoAnalitico(m)
                     );
                     return (
                     <div
@@ -2096,7 +2014,12 @@ export default function EstudanteDashboard({
 
         {section === "propinas" && (
           <div className="p-4 sm:p-5">
-            <Propinas regime={regime} regularizado={perfil?.regularizado !== false} />
+            <Propinas
+              regime={regime}
+              regularizado={perfil?.regularizado !== false}
+              nome={perfil?.nome || ""}
+              onRegularizado={() => setPerfil((p) => (p ? { ...p, regularizado: true } : p))}
+            />
           </div>
         )}
 
@@ -2169,17 +2092,28 @@ export default function EstudanteDashboard({
                   <p className="text-xs text-navy-900/60 mt-0.5">Modelos de declaração de frequência, pedido de revisão de provas e anulação</p>
                 </Link>
 
-                <Link
-                  href="/regulamentos"
-                  className="block p-5 border border-navy-100 rounded hover:border-sky transition-colors bg-cream/30"
-                >
-                  <div className="flex items-start justify-between gap-3 mb-3">
-                    <BookOpen size={24} className="text-leaf shrink-0" />
-                    <ExternalLink size={16} className="text-leaf shrink-0" />
-                  </div>
+                <div className="p-5 border border-navy-100 rounded bg-cream/30">
+                  <BookOpen size={24} className="text-leaf shrink-0 mb-3" />
                   <h4 className="font-serif font-bold text-navy-900 text-base">Regulamentos Académicos e Normas</h4>
                   <p className="text-xs text-navy-900/60 mt-0.5">Estatuto do estudante, avaliação pedagógica e regime disciplinar</p>
-                </Link>
+                  {/* Só os que já têm ficheiro; abrem no leitor do painel */}
+                  <ul className="mt-3 divide-y divide-navy-100 border border-navy-100 rounded bg-white">
+                    {REGULAMENTOS.filter((r) => r.href).map((r) => (
+                      <li key={r.href} className="flex items-center gap-3 px-3 py-2">
+                        <FileText size={16} className="text-sky shrink-0" />
+                        <span className="flex-1 min-w-0 text-xs font-semibold text-navy-900">{r.label}</span>
+                        <button
+                          type="button"
+                          onClick={() => setLer({ titulo: r.label, ficheiro: r.href! } as MaterialDocencia)}
+                          className="botao-card shrink-0 inline-flex items-center gap-1.5 bg-navy-900 hover:bg-sky text-white text-xs font-bold px-3 rounded transition-colors"
+                        >
+                          <Eye size={14} />
+                          <span>Ler</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             </div>
           </div>

@@ -64,6 +64,7 @@ import { type NotaEstudante, type ResultadoNota } from "@/lib/notas";
 import SchemaInstall from "@/components/gestao/SchemaInstall";
 import LeitorDocumento from "@/components/LeitorDocumento";
 import Select from "@/components/Select";
+import { ListaMateriais } from "@/components/docencia/CartaoMateriais";
 import CalendarioAcademicoGestao from "@/components/gestao/CalendarioAcademicoGestao";
 
 type Section = "materiais" | "partilhar" | "gerir" | "cadeiras" | "notas" | "calendario";
@@ -488,64 +489,6 @@ export default function DocenciaDashboard({
     }
   };
 
-  const itemMaterial = (m: MaterialDocencia) => (
-    <li
-                          key={m.id}
-                          className="p-5 hover:bg-cream/40 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4"
-                        >
-                          <div className="flex items-start gap-3.5 min-w-0">
-                            <div className="p-2.5 bg-sky/10 rounded text-sky shrink-0 mt-0.5">
-                              <FileText size={20} />
-                            </div>
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2 mb-1 flex-wrap">
-                                <span className="px-2 py-0.5 bg-sky/10 text-sky text-[10px] font-bold uppercase tracking-wider rounded">
-                                  {labelTipoMaterial(m.tipo)}
-                                </span>
-                                {m.createdAt && (
-                                  <span className="text-[11px] text-navy-900/40">
-                                    · {new Date(m.createdAt).toLocaleDateString("pt-PT")}
-                                  </span>
-                                )}
-                              </div>
-                              <h4 className="font-serif text-base font-bold text-navy-900 leading-snug">
-                                {m.titulo}
-                              </h4>
-                              <p className="text-xs text-navy-900/55 mt-0.5">
-                                Partilhado por: <span className="font-medium text-navy-900/80">{m.autor || "Docente"}</span>
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-2 shrink-0 w-full md:w-auto border-t border-navy-100 pt-3 md:border-0 md:pt-0">
-                            <button
-                              type="button"
-                              onClick={() => abrirMaterial(m)}
-                              className="botao-card flex-1 md:flex-none justify-center inline-flex items-center gap-1.5 bg-navy-900 hover:bg-sky text-white text-xs font-bold px-3.5 py-2 rounded transition-colors"
-                            >
-                              <Eye size={14} />
-                              <span>Visualizar</span>
-                            </button>
-                            <a
-                              href={m.ficheiro}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="botao-card flex-1 md:flex-none justify-center inline-flex items-center gap-1.5 border border-navy-100 hover:border-sky text-navy-900 text-xs font-semibold px-3.5 py-2 rounded transition-colors"
-                            >
-                              <span>Baixar</span>
-                            </a>
-                            <button
-                              type="button"
-                              onClick={() => eliminarMaterial(m)}
-                              title="Eliminar material"
-                              className="p-2 text-navy-900/40 hover:text-crimson transition-colors"
-                            >
-                              <Trash2 size={16} />
-                            </button>
-                          </div>
-                        </li>
-  );
-
   // Os links abrem noutro separador; os ficheiros, no leitor
   const abrirMaterial = (m: MaterialDocencia) => (m.tipo === "link" || !m.ficheiro.includes("/storage/v1/object/") ? window.open(m.ficheiro, "_blank", "noopener") : setLer(m));
 
@@ -785,7 +728,8 @@ export default function DocenciaDashboard({
                 {menuMateriaisAberto && !isSidebarCollapsed && (
                   <div className="relative bg-black/20 py-0.5">
                     <div className="absolute left-[26px] top-1 bottom-1 w-px bg-white/10" />
-                    {cursosPermitidos.map((c) => {
+                    {/* Só o curso actual: um docente lecciona, em regra, um só. Mostrar todos se houver quem dê vários */}
+                    {cursosPermitidos.filter((c) => c.slug === curso).map((c) => {
                       const escolhido = curso === c.slug && section === "materiais";
                       return (
                         <button
@@ -1033,36 +977,42 @@ export default function DocenciaDashboard({
                 </p>
               </div>
             ) : (
-              <div className="space-y-6">
-                {cadeiras.map((cadeira) => (
-                  <div
-                    key={cadeira.slug}
-                    className="bg-white border border-navy-100 rounded shadow-sm overflow-hidden"
-                  >
-                    <div className="px-6 py-4 border-b border-navy-100 bg-navy-100/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                      <button
-                        type="button"
-                        onClick={() => setCadeiraAberta(cadeiraAberta === cadeira.slug ? "" : cadeira.slug)}
-                        aria-expanded={cadeiras.length === 1 || cadeiraAberta === cadeira.slug}
-                        className="flex items-center gap-2 min-w-0 text-left"
-                      >
-                        <ChevronDown size={18} className={`shrink-0 text-navy-900/60 transition-transform ${cadeiras.length === 1 || cadeiraAberta === cadeira.slug ? "" : "-rotate-90"}`} />
-                        <h3 className="titulo-cadeira font-serif text-lg font-bold text-navy-900">
-                          {cadeira.nome}
-                        </h3>
-                      </button>
-                      <span className="w-full sm:w-auto text-center whitespace-nowrap text-xs font-bold text-navy-900/50 bg-white px-2.5 py-1 rounded border border-navy-100">
-                        {cadeira.materiais.length} {cadeira.materiais.length === 1 ? "ficheiro" : "ficheiros"}
-                      </span>
-                    </div>
-
-                    {(cadeiras.length === 1 || cadeiraAberta === cadeira.slug) && (
-                      <ul className="divide-y divide-navy-100">
-                        {cadeira.materiais.map(itemMaterial)}
-                      </ul>
-                    )}
-                  </div>
-                ))}
+              <div className="bg-white border border-navy-100 overflow-x-auto">
+                <table className="w-full min-w-[480px] text-left text-xs text-navy-900 border-collapse">
+                  <thead>
+                    <tr className="bg-navy-100/60 border-b border-navy-100 text-[13px] font-bold">
+                      <th className="w-12 px-3 py-2.5 text-center">#</th>
+                      <th className="px-3 py-2.5">Cadeira</th>
+                      <th className="w-32 px-3 py-2.5 text-center">Ficheiros</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-navy-100">
+                    {cadeiras.map((cadeira, i) => {
+                      const aberto = cadeiraAberta === cadeira.slug;
+                      return (
+                        <Fragment key={cadeira.slug}>
+                          <tr onClick={() => setCadeiraAberta(aberto ? "" : cadeira.slug)} className={`cursor-pointer hover:bg-[#edf6fb] ${i % 2 ? "bg-[#f6f9fc]" : "bg-white"}`}>
+                            <td className="px-3 py-2.5 text-center text-navy-900/40">{i + 1}</td>
+                            <td className="px-3 py-2.5">
+                              <button type="button" aria-expanded={aberto} className="flex items-center gap-2 text-left font-bold">
+                                <ChevronDown size={15} className={`shrink-0 text-navy-900/50 transition-transform ${aberto ? "" : "-rotate-90"}`} />
+                                {cadeira.nome}
+                              </button>
+                            </td>
+                            <td className="px-3 py-2.5 text-center">{cadeira.materiais.length}</td>
+                          </tr>
+                          {aberto && (
+                            <tr>
+                              <td colSpan={3} className="p-0">
+                                <ListaMateriais materiais={cadeira.materiais} onVer={abrirMaterial} onEliminar={eliminarMaterial} />
+                              </td>
+                            </tr>
+                          )}
+                        </Fragment>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             )}
           </div>

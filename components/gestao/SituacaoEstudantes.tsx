@@ -46,6 +46,12 @@ export default function SituacaoEstudantes({
   const [regimeFiltro, setRegimeFiltro] = useState("");
   const [items, setItems] = useState<EstudanteSituacao[] | null>(null);
   const [missing, setMissing] = useState(false);
+  const [porConfirmar, setPorConfirmar] = useState<string[]>([]);
+  useEffect(() => {
+    fetch("/api/propinas?pendentes=1", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => setPorConfirmar(j?.numeros ?? []));
+  }, []);
   const refresh = () => {
     listarSituacaoCompleta()
       .then((rows) => {
@@ -156,6 +162,7 @@ export default function SituacaoEstudantes({
                       {comEstado && <td className="px-1 py-2 text-navy-900/70 whitespace-nowrap">{real.ponto}</td>}
                       <td className={`px-1 py-2 whitespace-nowrap font-semibold ${real.regular ? "text-leaf" : "text-crimson"}`}>
                         {real.regular ? "Regularizado" : "Não regularizado"}
+                        {porConfirmar.includes(row.numero.toUpperCase()) && <span className="ml-2 text-sky">Comprovativo por confirmar</span>}
                       </td>
                       <td className="px-1 py-2 whitespace-nowrap font-semibold">
                         {row.emFalta.length || row.concluidas.length ? (
