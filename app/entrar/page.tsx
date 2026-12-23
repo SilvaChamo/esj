@@ -338,7 +338,7 @@ export default function EntrarPage() {
               </p>
             </form>
           ) : modo === "entrar" ? (
-            <form onSubmit={onSubmitEntrar} className="mt-6 space-y-4">
+            <form onSubmit={onSubmitEntrar} className="form-login mt-6 space-y-4">
               <Field
                 id="entrar-email"
                 label="Correio electrónico"
