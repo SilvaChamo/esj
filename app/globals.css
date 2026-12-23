@@ -847,3 +847,14 @@ html:not(:has(.gestao-painel)) .painel-conteudo :is(div, section, article, field
 
 /* Só no formulário de login: campos e botão ligeiramente mais altos */
 .form-login.form-login :is(input, button[type="submit"]) { height: 40px !important; min-height: 40px !important; }
+
+/* REGRA: nos painéis, os separadores não têm linha por baixo (nem no hover); no hover e no activo só as letras acendem */
+html:has(.painel-conteudo) :is(.esj-tab, .esj-separador, [role="tab"]):hover,
+html:has(.painel-conteudo) :is(.esj-tab-activo, .esj-separador-activo, [role="tab"][aria-selected="true"]) {
+  text-decoration-line: none;
+  color: theme("colors.sky.DEFAULT");
+}
+
+/* Nas pautas compactas, a caixa de escolha não cresce com os campos, e os campos ficam centrados na linha */
+html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo table.pauta-compacta tbody tr td input { vertical-align: middle; }
+html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo table.pauta-compacta tbody tr td input[type="checkbox"] { height: 12px !important; }

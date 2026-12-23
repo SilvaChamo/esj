@@ -25,7 +25,7 @@ function verificacao(p: Pedido) {
 }
 
 /** Quem se registou como estudante e espera pela secretaria. */
-export default function PedidosEstudantes() {
+export default function PedidosEstudantes({ pesquisa = "" }: { pesquisa?: string }) {
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [aviso, setAviso] = useState("");
   const [emCurso, setEmCurso] = useState("");
@@ -56,19 +56,22 @@ export default function PedidosEstudantes() {
     setEmCurso("");
   };
 
+  const termo = pesquisa.trim().toLowerCase();
+  const visiveis = pedidos.filter((p) => !termo || `${p.numeroEstudante} ${p.nome}`.toLowerCase().includes(termo));
+
   const botao = "h-9 px-4 text-xs font-bold rounded disabled:opacity-50";
 
   return (
     <div className="bg-white border border-navy-100 rounded-lg shadow-sm overflow-hidden">
       <div className="px-4 py-2.5 border-b border-navy-100 bg-cream/40 flex items-center justify-between gap-3">
-        <h2 className="text-[11px] font-bold uppercase tracking-wider text-navy-900/70">Pedidos de estudantes por aprovar</h2>
+        <p className="text-xs">Pedidos de estudantes por aprovar</p>
         <span className="text-xs font-semibold text-navy-900/50">
-          {pedidos.length} pedido{pedidos.length === 1 ? "" : "s"}
+          {visiveis.length} pedido{visiveis.length === 1 ? "" : "s"}
         </span>
       </div>
       {aviso && <p role="alert" className="px-4 py-2 text-[13px] text-crimson">{aviso}</p>}
-      {pedidos.length === 0 ? (
-        <p className="p-4 text-[13px] text-navy-900/60">Sem pedidos por aprovar</p>
+      {visiveis.length === 0 ? (
+        <p className="p-4 text-xs text-navy-900/60">{termo ? "Nenhum pedido encontrado" : "Sem pedidos por aprovar"}</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-[13px] border-collapse">
@@ -80,7 +83,7 @@ export default function PedidosEstudantes() {
               </tr>
             </thead>
             <tbody className="divide-y divide-navy-100 text-navy-900">
-              {pedidos.map((p, idx) => {
+              {visiveis.map((p, idx) => {
                 const v = verificacao(p);
                 return (
                   <tr key={p.userId} className={idx % 2 === 1 ? "bg-slate-100/70" : "bg-white"}>

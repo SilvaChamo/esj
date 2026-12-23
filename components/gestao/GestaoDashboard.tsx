@@ -14,6 +14,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useLayoutEffect, CSSProperties, FormEvent, KeyboardEvent, useEffect, useState } from "react";
 import {
+  Search,
   AlertTriangle,
   Bell,
   Book,
@@ -53,7 +54,6 @@ import {
   Video,
   LogOut,
   X,
-  Search,
   Briefcase,
   CheckCircle2,
   MessageSquare,
@@ -854,7 +854,7 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
                     key={t.id}
                     type="button"
                     onClick={() => goToLeaf(t.id)}
-                    className={`esj-separador ${section === t.id ? "esj-separador-activo" : ""}`}
+                    className={`esj-separador !mb-0 !text-xs ${section === t.id ? "esj-separador-activo" : ""}`}
                   >
                     {t.label}
                   </button>
@@ -865,7 +865,7 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
         })()}
 
         {!ficha && !soDireccao && (section === "resultados" || section === "situacao") && (
-          <div className="bg-white border-b border-navy-100 px-4 sm:px-5 pt-4 flex flex-wrap items-end justify-between gap-x-4">
+          <div className={`bg-white border-b border-navy-100 !px-4 sm:!px-5 ${section === "situacao" ? "pt-2" : "pt-4"} flex flex-wrap items-end justify-between gap-x-4`}>
             <div className="flex flex-nowrap sm:gap-2 overflow-x-auto -mb-px">
               {(section === "resultados"
                 ? [
@@ -874,32 +874,35 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
                     { id: "candidatura", label: "Pautas de candidatura", activo: pautasTab === "candidatura", abrir: () => setPautasTab("candidatura") },
                   ]
                 : [
-                    { id: "pedidos", label: "Pedidos", activo: estudantesTab === "pedidos", abrir: () => setEstudantesTab("pedidos") },
-                    { id: "minutas", label: "Minutas", activo: estudantesTab === "minutas", abrir: () => setEstudantesTab("minutas") },
-                    { id: "situacao", label: "Situação", activo: estudantesTab === "situacao", abrir: () => setEstudantesTab("situacao") },
+                    { id: "pedidos", label: "Pedidos", activo: estudantesTab === "pedidos", abrir: () => { setPesquisaSituacao(""); setEstudantesTab("pedidos"); } },
+                    { id: "minutas", label: "Minutas", activo: estudantesTab === "minutas", abrir: () => { setPesquisaSituacao(""); setEstudantesTab("minutas"); } },
+                    { id: "situacao", label: "Situação", activo: estudantesTab === "situacao", abrir: () => { setPesquisaSituacao(""); setEstudantesTab("situacao"); } },
                   ]
               ).map((t) => (
                 <button
                   key={t.id}
                   type="button"
                   onClick={t.abrir}
-                  className={`esj-separador ${t.activo ? "esj-separador-activo" : ""}`}
+                  className={`esj-separador !mb-0 !text-xs ${t.activo ? "esj-separador-activo" : ""}`}
                 >
                   {t.label}
                 </button>
               ))}
             </div>
-            {section === "situacao" && estudantesTab === "situacao" && (
-              <label className="order-first sm:order-none mb-2 flex h-[35px] w-full sm:w-96 items-center gap-2 border border-navy-100 bg-white px-3">
-                <Search size={16} className="shrink-0 text-navy-900/40" />
+            {section === "situacao" && (
+              <div className="order-first w-full flex justify-end sm:order-none sm:w-auto sm:flex-1">
+                <div className="relative w-full sm:max-w-[368px] mb-2">
+                <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-navy-900/40" />
                 <input
+                  type="search"
                   value={pesquisaSituacao}
                   onChange={(e) => setPesquisaSituacao(e.target.value)}
-                  placeholder="Pesquisar por número ou nome…"
-                  aria-label="Pesquisar estudante por número ou nome"
-                  className="min-w-0 flex-1 border-none outline-none text-sm text-navy-900 placeholder:text-navy-900/40"
+                  placeholder={estudantesTab === "minutas" ? "Pesquisar minutas…" : "Pesquisar por número ou nome…"}
+                  aria-label="Pesquisar"
+                  className="esj-field !w-full !pl-9"
                 />
-              </label>
+                </div>
+              </div>
             )}
           </div>
         )}
@@ -968,8 +971,8 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
             ] as const
           ).map(([id, estado]) => !ficha && section === id && <SituacaoEstudantes key={id} onAction={showNote} estado={estado} abrirFicha={abrirFicha} comEstado />)}
           {section === "propinas" && <PropinasGestao onAction={showNote} />}
-          {section === "situacao" && estudantesTab === "pedidos" && <PedidosEstudantes />}
-          {section === "situacao" && estudantesTab === "minutas" && <MinutasGestao onAction={showNote} />}
+          {section === "situacao" && estudantesTab === "pedidos" && <PedidosEstudantes pesquisa={pesquisaSituacao} />}
+          {section === "situacao" && estudantesTab === "minutas" && <MinutasGestao onAction={showNote} pesquisa={pesquisaSituacao} />}
           {!ficha && section === "situacao" && estudantesTab === "situacao" && <SituacaoEstudantes onAction={showNote} pesquisa={pesquisaSituacao} abrirFicha={abrirFicha} />}
           {section === "anuncios" && (
             <Anuncios
@@ -2353,7 +2356,7 @@ function Candidaturas() {
       ) : itemsFiltrados.length === 0 ? null : (
         <>
           <div className="overflow-x-auto">
-            <table className="pauta-tabela w-full min-w-[900px] text-left text-xs border-collapse">
+            <table className="pauta-tabela w-full min-w-[900px] text-left text-[11px] border-collapse pauta-compacta [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:nth-child(-n+3)]:w-px">
               <thead>
                 <tr className="bg-cream/70 border-b border-navy-100 text-[11px] font-bold uppercase tracking-wider text-navy-900/70">
                   <th className="px-2 py-2.5 text-center w-8 border-r border-navy-100/60">
@@ -2364,9 +2367,9 @@ function Candidaturas() {
                       className="w-3 h-3 rounded-[2px] border-navy-300 accent-sky cursor-pointer"
                     />
                   </th>
-                  <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nº</th>
-                  <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nº Candidatura</th>
-                  <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nome completo</th>
+                  <th className="px-2 py-2.5 text-center whitespace-nowrap border-r border-navy-100/60">Nº</th>
+                  <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60" title="Nº de candidatura">Código</th>
+                  <th className="px-2 py-2.5 whitespace-nowrap">Nome completo</th>
                   <th className="px-3 py-2.5">Curso</th>
                   <th className="px-3 py-2.5">E-mail</th>
                   <th className="px-3 py-2.5">Resultados</th>
@@ -2395,13 +2398,13 @@ function Candidaturas() {
                           className="w-3 h-3 rounded-[2px] border-navy-300 accent-sky cursor-pointer"
                         />
                       </td>
-                      <td className="px-2 py-2 text-navy-900/50 font-mono whitespace-nowrap border-r border-navy-100/60">
+                      <td className="px-2 py-2 text-center text-navy-900/50 font-mono whitespace-nowrap border-r border-navy-100/60">
                         {idx + 1}
                       </td>
                       <td className="px-2 py-2 font-mono font-bold text-sky whitespace-nowrap border-r border-navy-100/60">
                         {c.protocolo}
                       </td>
-                      <td className="px-2 py-2 text-navy-900 whitespace-nowrap border-r border-navy-100/60">
+                      <td className="px-2 py-2 text-navy-900 whitespace-nowrap">
                         {apelidoNome(c.nome)}
                       </td>
                       <td className="px-3 py-2 text-navy-900/70 font-mono font-bold" title={c.curso}>

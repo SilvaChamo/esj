@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "react";
 
 const limitar = (px: number) => Math.min(420, Math.max(200, Math.round(px)));
 
-/** Largura da barra lateral: a do menu mais 20%, ou a que a pessoa escolher a arrastar a margem */
+/** Largura da barra lateral: 240px, ou a que a pessoa escolher a arrastar a margem */
 export default function useLarguraLateral(chave: string, encolhida: boolean) {
   const aside = useRef<HTMLElement>(null);
   const escolhida = useRef(0);
-  const [largura, setLargura] = useState(260);
+  const [largura, setLargura] = useState(240);
   const [aArrastar, setAArrastar] = useState(false);
 
   useEffect(() => {
@@ -16,25 +16,9 @@ export default function useLarguraLateral(chave: string, encolhida: boolean) {
     if (escolhida.current) setLargura(limitar(escolhida.current));
   }, [chave]);
 
-  // Medido a cada desenho: os cursos e os grupos do menu aparecem depois
   useEffect(() => {
-    const barra = aside.current;
-    if (!barra) return;
     document.documentElement.style.setProperty("--lateral-actual", `${largura}px`);
-    if (escolhida.current || encolhida) return;
-    const esquerda = barra.getBoundingClientRect().left;
-    const fim = (selector: string) =>
-      Math.max(
-        0,
-        ...Array.from(barra.querySelectorAll(selector), (e) => {
-          const texto = document.createRange();
-          texto.selectNodeContents(e);
-          return texto.getBoundingClientRect().right - esquerda;
-        })
-      );
-    const menu = fim("nav span");
-    if (menu) setLargura(limitar(Math.max(menu * 1.2, fim(":scope > div:first-child :is(h1, p)") + 21)));
-  });
+  }, [largura]);
 
   const guardar = (px: number) => {
     escolhida.current = limitar(px);
@@ -61,10 +45,10 @@ export default function useLarguraLateral(chave: string, encolhida: boolean) {
       onPointerUp={() => setAArrastar(false)}
       onPointerCancel={() => setAArrastar(false)}
       onDoubleClick={() => {
-        // volta à largura do menu
+        // volta à largura de origem
         escolhida.current = 0;
         window.localStorage.removeItem(chave);
-        setLargura(260);
+        setLargura(240);
       }}
       onKeyDown={(e) => {
         if (e.key === "ArrowLeft") guardar(largura - 10);

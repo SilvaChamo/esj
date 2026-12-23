@@ -10,9 +10,6 @@ import { TIPOS, tituloDoCurso } from "@/components/gestao/PautasAcademicas";
 import Select from "@/components/Select";
 
 const chave = (p: PautaResumo) => [p.anoLectivo, p.curso, p.regime, p.tipoPauta, p.cadeiraCodigo].join("|");
-const detalhe = (p: PautaResumo) =>
-  `${tituloDoCurso(p.curso)} · ${p.regime === "diurno" ? "Laboral" : "Pós-laboral"} · ${p.ano}º ano · ${p.semestre}º sem · ${p.total} estudantes`;
-
 /** O que o Director Pedagógico vê: as pautas (por aprovar primeiro); ao abrir, a pauta como no site, com o carimbo e a assinatura no fim. */
 export default function PautasDirector({
   onAction,
@@ -140,7 +137,7 @@ export default function PautasDirector({
             <ArrowLeft size={14} />
             Voltar às pautas
           </button>
-          <div className="border border-navy-100 bg-white">
+          <div className={`border border-navy-100 bg-white ${soPublicadas ? "" : "[&_thead_tr:last-child>th:nth-child(-n+3):not(:first-child)]:!px-[15px] [&_thead_tr:last-child>th:nth-child(-n+3):not(:first-child)]:!text-left [&_tbody_tr>td:nth-child(-n+3):not(:first-child)]:!px-[15px] [&_thead_tr:last-child>th:nth-child(2)]:!w-px [&_tbody_tr>td:nth-child(2)]:!w-px"}`}>
             <PautaPapel
               titulo={TIPOS[aberta.pauta.tipoPauta]}
               curso={tituloDoCurso(aberta.pauta.curso)}
@@ -189,7 +186,8 @@ export default function PautasDirector({
         </div>
       ) : (
       <>
-      <div className="esj-separadores flex overflow-x-auto" role="tablist">
+      <div className="flex flex-wrap items-end">
+      <div className="esj-separadores flex" role="tablist">
         {!soPublicadas &&
           ([["por-assinar", "Pautas por assinar"], ["assinadas", "Pautas assinadas"]] as const).map(([k, rotulo]) => (
             <button
@@ -199,13 +197,14 @@ export default function PautasDirector({
               aria-selected={separadorActivo === k}
               disabled={arquivo && k === "por-assinar"}
               onClick={() => setSeparador(k)}
-              className={`esj-separador !mb-0 !border-b disabled:opacity-40 ${separadorActivo === k ? "esj-separador-activo !bg-white !border-b-white" : "!border-b-navy-100"}`}
+              className={`esj-separador !mb-0 !border !border-b disabled:opacity-40 ${separadorActivo === k ? "esj-separador-activo !border-navy-100 !bg-white !border-b-white" : "!border-transparent !border-b-navy-100"}`}
             >
               {rotulo}
             </button>
           ))}
+      </div>
         <span className="min-w-0 flex-1 border-b border-navy-100" />
-        <label className="flex items-center gap-2 whitespace-nowrap border-b border-navy-100 pb-1 pl-3 text-xs font-bold text-navy-900">
+        <label className="flex items-center gap-2 whitespace-nowrap border-b border-navy-100 pb-2 pl-3 text-xs font-bold text-navy-900">
           Ano lectivo
           <Select aria-label="Ano lectivo" value={anoLectivo} onChange={(e) => setAnoLectivo(e.target.value)} className={filtro}>
             {anos.map((a) => (
@@ -214,7 +213,7 @@ export default function PautasDirector({
           </Select>
         </label>
       </div>
-      <div className="border border-t-0 border-navy-100 bg-white p-3">
+      <div className="border border-t-0 border-navy-100 bg-white p-[20px]">
       <div className="mb-3 flex flex-wrap gap-2">
         <Select aria-label="Curso" value={fCurso} onChange={(e) => setFCurso(e.target.value)} className={filtro}>
           <option value="">Todos os cursos</option>
@@ -239,25 +238,42 @@ export default function PautasDirector({
       ) : visiveis.length === 0 ? (
         <p className="text-sm text-navy-900/50">{separadorActivo === "assinadas" ? "Ainda não há pautas assinadas" : "Não há pautas por assinar"}</p>
       ) : (
-        <ul className="divide-y divide-navy-100 border border-navy-100">
-          {visiveis.map((p) => (
-            <li key={chave(p)} className="odd:bg-white even:bg-[#f6f7f7]">
-              <button type="button" disabled={Boolean(busy)} onClick={() => void abrir(p)} className="flex w-full flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3 px-4 py-3 text-left disabled:opacity-60">
-                <span className="min-w-0">
-                <span className="block font-semibold text-sm text-navy-900">
-                  {p.cadeiraNome} <span className="font-mono text-xs text-navy-900/45">({p.cadeiraCodigo})</span>
-                </span>
-                <span className="block text-xs text-navy-900/55 mt-0.5">
-                  {TIPOS[p.tipoPauta]} · {detalhe(p)}
-                </span>
-                </span>
-                <span className={`shrink-0 whitespace-nowrap text-xs font-bold ${p.publicadas < p.total ? "text-amber-600" : "text-leaf"}`}>
-                  {p.publicadas < p.total ? "Por aprovar" : `Aprovada${p.assinadaEm ? ` a ${new Date(p.assinadaEm).toLocaleDateString("pt-PT")}` : ""}`}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="gestao-list-card overflow-x-auto">
+          <table className="pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*:nth-child(-n+2)]:w-px [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:first-child)]:!px-2.5">
+            <thead>
+              <tr className="gestao-list-header text-left">
+                {["#", "Código", "Cadeira", "Pauta", "Curso", "Regime", "Ano", "Semestre", "Estudantes", "Estado"].map((c) => (
+                  <th key={c} className="px-1 py-2 whitespace-nowrap">
+                    {c}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {visiveis.map((p, i) => (
+                <tr
+                  key={chave(p)}
+                  onClick={() => !busy && void abrir(p)}
+                  className={`gestao-list-row [&.gestao-list-row]:text-[11px] cursor-pointer [&.gestao-list-row:hover]:bg-[#edf6fb] ${
+                    i % 2 ? "[&.gestao-list-row]:bg-[#f6f9fc]" : "[&.gestao-list-row]:bg-white"
+                  }`}
+                >
+                  <td className="px-1 py-2 text-center font-mono text-navy-900/40">{i + 1}</td>
+                  <td className="px-1 py-2 font-mono font-bold text-sky whitespace-nowrap">{p.cadeiraCodigo}</td>
+                  <td className="px-1 py-2 text-navy-900 whitespace-nowrap">
+                    <button type="button" disabled={Boolean(busy)} className="text-left hover:underline disabled:opacity-60">{p.cadeiraNome}</button>
+                  </td>
+                  {[TIPOS[p.tipoPauta], tituloDoCurso(p.curso), p.regime === "diurno" ? "Laboral" : "Pós-laboral", `${p.ano}º`, `${p.semestre}º`, p.total].map((v, k) => (
+                    <td key={k} className="px-1 py-2 text-navy-900/70 whitespace-nowrap">{v}</td>
+                  ))}
+                  <td className={`px-1 py-2 whitespace-nowrap font-semibold ${p.publicadas < p.total ? "text-amber-600" : "text-leaf"}`}>
+                    {p.publicadas < p.total ? "Por aprovar" : `Aprovada${p.assinadaEm ? ` a ${new Date(p.assinadaEm).toLocaleDateString("pt-PT")}` : ""}`}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       </div>
       </>

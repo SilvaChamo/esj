@@ -1,5 +1,6 @@
 "use client";
 
+import { apelidoNome } from "@/lib/admissao";
 import EntrarComo from "@/components/gestao/EntrarComo";
 import { Fragment, type FormEvent, useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronUp, Pencil, Plus, Trash2, UserPlus, X } from "lucide-react";
@@ -521,7 +522,7 @@ export default function ContasDocentes({
     const renderTag = (nome: string) => (
       <span
         key={nome}
-        className="shrink-0 whitespace-nowrap inline-block px-2 py-0.5 bg-sky/10 text-sky text-[11px] font-semibold rounded border border-sky/30"
+        className="etiqueta botao-card shrink-0 whitespace-nowrap px-2 py-0.5 bg-sky/10 text-sky text-[11px] font-semibold rounded border border-sky/30"
       >
         {nome}
       </span>
@@ -565,7 +566,7 @@ export default function ContasDocentes({
           title={`${cad.cadeira_codigo} — ver estudantes desta cadeira`}
           onClick={() => ano !== null && onVerEstudantesCadeira?.(cad.curso, ano)}
           disabled={ano === null || !onVerEstudantesCadeira}
-          className="etiqueta shrink-0 whitespace-nowrap inline-block px-2 py-0.5 bg-leaf/10 text-leaf text-[11px] font-semibold rounded border border-leaf/30 hover:bg-leaf/20 hover:underline disabled:hover:no-underline disabled:cursor-default transition-colors"
+          className="etiqueta botao-card shrink-0 whitespace-nowrap px-2 py-0.5 bg-leaf/10 text-leaf text-[11px] font-semibold rounded border border-leaf/30 hover:bg-leaf/20 hover:underline disabled:hover:no-underline disabled:cursor-default transition-colors"
         >
           {nomeCadeira(catalogo, cad.curso, cad.cadeira_codigo)}
         </button>
@@ -812,7 +813,7 @@ export default function ContasDocentes({
             lado direito troca para as acções em lote, sem inserir um novo
             bloco que empurre o resto da página. */}
         <div className="gestao-list-header flex items-center justify-between gap-3">
-          <h2>Contas de docente</h2>
+          <p className="text-xs">Contas de docente</p>
           {selecionados.size > 0 ? (
             <div className="flex items-center gap-3 normal-case tracking-normal">
               <span className="text-navy-900/70">{selecionados.size} selecionado{selecionados.size === 1 ? "" : "s"}</span>
@@ -925,9 +926,9 @@ export default function ContasDocentes({
           </div>
 
           <div className="hidden lg:block overflow-x-auto">
-            <table className="w-full text-left text-sm border-collapse">
+            <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-cream/70 border-b border-navy-100 text-[11px] font-bold uppercase tracking-wider text-navy-900/70">
+                <tr className="bg-cream/70 border-b border-navy-100 text-[13px] font-bold uppercase tracking-wider text-navy-900/70">
                   <th className="px-2 py-2.5 text-center w-8 border-r border-navy-100/60">
                     <input
                       type="checkbox"
@@ -958,7 +959,7 @@ export default function ContasDocentes({
                             : "bg-white hover:bg-sky/5"
                         }`}
                       >
-                        <td className="px-2 py-2.5 text-center align-top border-r border-navy-100/60">
+                        <td className="px-2 py-2.5 text-center align-middle border-r border-navy-100/60">
                           <input
                             type="checkbox"
                             checked={estaSelecionado}
@@ -967,29 +968,29 @@ export default function ContasDocentes({
                           />
                         </td>
                         <td
-                          className="px-3 py-2.5 w-44 font-semibold text-navy-900 align-top border-r border-navy-100/60 truncate max-w-[11rem]"
+                          className="px-3 py-2.5 w-44 text-navy-900 align-middle border-r border-navy-100/60 truncate max-w-[11rem]"
                           title={c.nome || "Sem nome"}
                         >
-                          {c.nome || "Sem nome"}
+                          {c.nome ? apelidoNome(c.nome) : "Sem nome"}
                         </td>
-                        <td className="px-3 py-2.5 text-navy-900/70 align-top whitespace-nowrap">
+                        <td className="px-3 py-2.5 text-navy-900/70 align-middle whitespace-nowrap">
                           {c.email}
                         </td>
-                        <td className="pl-4 pr-1.5 py-2.5 align-top">
+                        <td className="pl-4 pr-1.5 py-2.5 align-middle">
                           {cadeiras === undefined ? (
                             <span className="text-xs text-navy-900/40">A carregar…</span>
                           ) : (
                             renderColunaCursos(c.id, cadeiras)
                           )}
                         </td>
-                        <td className="pl-1.5 pr-4 py-2.5 align-top">
+                        <td className="pl-1.5 pr-4 py-2.5 align-middle">
                           {cadeiras === undefined ? (
                             <span className="text-xs text-navy-900/40">A carregar…</span>
                           ) : (
                             renderColunaCadeiras(c.id, cadeiras)
                           )}
                         </td>
-                        <td className="px-4 py-2.5 text-right align-top">
+                        <td className="px-4 py-2.5 text-right align-middle">
                           <div className="inline-flex items-center gap-2">
                             <EntrarComo id={c.id} tamanho={16} />
                             <button

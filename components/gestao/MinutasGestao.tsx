@@ -6,10 +6,10 @@ import { MINUTAS_ELECTRONICAS, minutaPorSlug, numeroPedido, type EstadoMinuta } 
 import MinutasEstudante, { COR_ESTADO, dataCurta, type PedidoMinuta } from "@/components/MinutasEstudante";
 
 /** As mesmas minutas da página pública «Documentos». */
-function MinutasPublicas({ usar }: { usar: (slug: string) => void }) {
+function MinutasPublicas({ usar, termo }: { usar: (slug: string) => void; termo: string }) {
   return (
     <ul className="bg-white border border-navy-100 divide-y divide-navy-100">
-      {secaoPorId("minutas").items.map((m, i) => {
+      {secaoPorId("minutas").items.filter((m) => m.label.toLowerCase().includes(termo)).map((m, i) => {
         const minuta = MINUTAS_ELECTRONICAS.find((e) => e.titulo === m.label);
         return (
         <li key={m.label} className={`flex items-center justify-between gap-3 px-4 py-3 text-[13px] text-navy-900 ${i % 2 ? "bg-[#f6f7f7]" : "bg-white"}`}>
@@ -39,7 +39,7 @@ function MinutasPublicas({ usar }: { usar: (slug: string) => void }) {
 }
 
 /** Os pedidos por minuta que a secretaria vê e decide. */
-export default function MinutasGestao({ onAction }: { onAction: (m: string) => void }) {
+export default function MinutasGestao({ onAction, pesquisa = "" }: { onAction: (m: string) => void; pesquisa?: string }) {
   const [pedidos, setPedidos] = useState<PedidoMinuta[] | null>(null);
   const [aberto, setAberto] = useState<number | null>(null);
   const [resposta, setResposta] = useState("");
@@ -92,8 +92,9 @@ export default function MinutasGestao({ onAction }: { onAction: (m: string) => v
     );
   }
 
+  const termo = pesquisa.trim().toLowerCase();
   if (!pedidos) return <p className="text-sm text-navy-900/50">A carregar…</p>;
-  if (pedidos.length === 0) return <MinutasPublicas usar={setUsar} />;
+  if (pedidos.length === 0) return <MinutasPublicas usar={setUsar} termo={termo} />;
 
   const botao = "h-9 whitespace-nowrap px-4 text-xs font-bold disabled:opacity-50";
 
@@ -111,7 +112,9 @@ export default function MinutasGestao({ onAction }: { onAction: (m: string) => v
           </tr>
         </thead>
         <tbody className="divide-y divide-navy-100 text-navy-900">
-          {pedidos.map((p, i) => (
+          {pedidos
+            .filter((p) => !termo || `${numeroPedido(p.id)} ${minutaPorSlug(p.tipo)?.titulo ?? p.tipo} ${p.dados.Nome} ${p.dados["N.º de estudante"] ?? ""}`.toLowerCase().includes(termo))
+            .map((p, i) => (
             <Fragment key={p.id}>
               <tr className={i % 2 ? "bg-[#f6f7f7]" : "bg-white"}>
                 <td className="px-3 py-2 font-mono font-bold whitespace-nowrap">{numeroPedido(p.id)}</td>
@@ -173,7 +176,7 @@ export default function MinutasGestao({ onAction }: { onAction: (m: string) => v
         </tbody>
       </table>
     </div>
-    <MinutasPublicas usar={setUsar} />
+    <MinutasPublicas usar={setUsar} termo={termo} />
     </div>
   );
 }

@@ -2,14 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Trash2 } from "lucide-react";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
 import { NIVEIS, separarNome } from "@/lib/admissao";
 import { apelidoNome } from "@/lib/admissao";
 import { estadoReal, listarSituacaoCompleta, type EstudanteSituacao } from "@/lib/situacao";
 import {
   cmsError,
-  deleteSituacaoEstudante,
   isMissingTable,
 } from "@/lib/cms";
 import SchemaInstall from "@/components/gestao/SchemaInstall";
@@ -71,16 +69,6 @@ export default function SituacaoEstudantes({
 
   const ficha = (numero: string) => `/gestao/estudante/${encodeURIComponent(numero)}`;
 
-  const remover = async (id: string) => {
-    try {
-      await deleteSituacaoEstudante(id);
-      refresh();
-      onAction("Registo removido.");
-    } catch (error) {
-      onAction(cmsError(error));
-    }
-  };
-
   const termo = (pesquisa ?? busca).trim().toLowerCase();
   // Como nas pautas: apelido à frente e ordem alfabética por ele
   const visiveis = (items ?? [])
@@ -129,7 +117,7 @@ export default function SituacaoEstudantes({
         </div>
       ) : (
         <div className="gestao-list-card overflow-x-auto [container-type:inline-size]">
-          <table className="pauta-tabela w-full min-w-[880px] text-[11px]">
+          <table className="pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:nth-child(-n+2)]:w-px">
             <thead>
               <tr className="gestao-list-header text-left">
                 {["#", "Nº", "Nome completo", "Curso", "Regime", "Ano", ...(comEstado ? ["Estado"] : []), "Situação", "Cadeiras", ""].map((c) => (
@@ -143,7 +131,6 @@ export default function SituacaoEstudantes({
               {visiveis.map((row, indice) => {
                 const cursoLabel = CURSOS_DOCENCIA.find((c) => c.slug === row.curso)?.titulo || row.curso;
                 const regimeLabel = REGIMES.find((r) => r.valor === row.regime)?.label || row.regime;
-                const registoId = row.registoId;
                 const real = estadoReal(row);
                 return (
                   <tr key={row.numero} onClick={() => abrirFicha(row.numero)} className={`gestao-list-row [&.gestao-list-row]:text-[11px] cursor-pointer [&.gestao-list-row:hover]:bg-[#edf6fb] ${
@@ -177,20 +164,6 @@ export default function SituacaoEstudantes({
                       <td className="px-1 py-0 text-right whitespace-nowrap">
                         <span className="inline-flex items-center gap-2 align-middle">
                         <Link href={ficha(row.numero)} onClick={(e) => { e.preventDefault(); e.stopPropagation(); abrirFicha(row.numero); }} className="text-[11px] font-bold text-sky hover:underline">Ver</Link>
-                        {registoId && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              void remover(registoId);
-                            }}
-                            title="Remover"
-                            className="gestao-list-action !h-6 !w-7 text-crimson hover:border-crimson/30 hover:text-crimson"
-                          >
-                            <Trash2 size={15} />
-                          </button>
-                        )}
-                        {!registoId && <span className="h-6 w-7" />}
                         </span>
                       </td>
                     </tr>
