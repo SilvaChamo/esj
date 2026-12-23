@@ -1,3 +1,5 @@
+import { apelidoNome } from "@/lib/admissao";
+export { apelidoNome };
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import type { NotaEstudante } from "@/lib/notas";
 
@@ -21,13 +23,6 @@ const nota = (n: number | null | undefined) => (n == null ? "" : String(Math.rou
 const media = (...v: (number | null | undefined)[]) => {
   const n = v.filter((x): x is number => x != null).map(Number);
   return n.length ? n.reduce((t, x) => t + x, 0) / n.length : null;
-};
-
-/** «APELIDO, Nome», como na pauta em papel. */
-export const apelidoNome = (nome: string) => {
-  const partes = nome.trim().split(/\s+/);
-  const apelido = partes.pop() ?? "";
-  return partes.length ? `${apelido.toUpperCase()}, ${partes.join(" ")}` : apelido.toUpperCase();
 };
 
 export type Coluna = { titulo: string; largura: number; valor: (e: NotaEstudante, i: number) => string; centro?: boolean };

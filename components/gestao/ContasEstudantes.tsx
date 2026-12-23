@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
 import { separarNome } from "@/lib/admissao";
+import { apelidoNome } from "@/lib/admissao";
 import Select from "@/components/Select";
 
 type ItemEstudante = {
@@ -50,7 +51,7 @@ function formatarNomeEstudante(nomeCompleto: string): { apelidoUpper: string; pr
 
 type FiltroInicial = { curso: string; ano: number } | null;
 
-export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: FiltroInicial }) {
+export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtroInicial?: FiltroInicial; abrirFicha: (numero: string) => void }) {
   const [estudantes, setEstudantes] = useState<ItemEstudante[]>([]);
   const [carregando, setCarregando] = useState(true);
 
@@ -499,7 +500,6 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
           {/* < lg: cartões — 1 coluna em telemóvel, 2 em tablet (md). */}
           <div className="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-px bg-navy-100">
             {visiveis.map((std, idx) => {
-              const { apelidoUpper, primeiroNome } = formatarNomeEstudante(std.nome);
               const nomeCurso = CURSOS_DOCENCIA.find((c) => c.slug === std.curso)?.titulo || std.curso;
               const labelRegime = std.regime === "diurno" ? "Laboral" : "Pós-Laboral";
               const estaSelecionado = selecionados.has(std.numeroEstudante);
@@ -520,16 +520,14 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                       />
                       <div className="min-w-0">
                         <p className="font-mono font-bold text-sky text-[13px]">{std.numeroEstudante}</p>
-                        <p className="font-bold text-navy-900 uppercase text-[13px] truncate">
-                          {apelidoUpper} {primeiroNome && <span className="font-normal normal-case">{primeiroNome}</span>}
-                        </p>
+                        <p className="text-navy-900 text-[13px] truncate">{apelidoNome(std.nome)}</p>
                         <p className="font-mono text-[11px] text-navy-900/60 truncate">{std.email}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       <Link
                             href={`/gestao/estudante/${encodeURIComponent(std.numeroEstudante)}`}
-                            onClick={() => sessionStorage.setItem("esj-voltar", "estudantes")}
+                            onClick={(e) => { e.preventDefault(); abrirFicha(std.numeroEstudante); }}
                             className="px-1 text-[11px] font-bold text-sky hover:underline"
                           >
                             Ver
@@ -613,11 +611,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                     Nº ESTUDANTE
                   </th>
 
-                  {/* Coluna só com APELIDO */}
-                  <th className="p-2.5 text-left border-r border-navy-100/60">APELIDO</th>
-
-                  {/* Coluna NOME com linha vertical no final e 15px de separação interna */}
-                  <th className="p-2.5 text-left border-r border-navy-100/60">NOME</th>
+                  <th className="p-2.5 text-left border-r border-navy-100/60">NOME COMPLETO</th>
 
                   <th className="p-2.5 text-left pl-3 hidden min-[1366px]:table-cell">EMAIL DE ACESSO</th>
                   <th className="p-2.5 text-left">CURSO</th>
@@ -629,7 +623,6 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
               </thead>
               <tbody className="divide-y divide-navy-100 text-navy-900">
                 {visiveis.map((std, idx) => {
-                  const { apelidoUpper, primeiroNome } = formatarNomeEstudante(std.nome);
                   const nomeCurso = CURSOS_DOCENCIA.find((c) => c.slug === std.curso)?.titulo || std.curso;
                   const labelRegime = std.regime === "diurno" ? "Laboral" : "Pós-Laboral";
                   const estaSelecionado = selecionados.has(std.numeroEstudante);
@@ -665,14 +658,8 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                         {std.numeroEstudante}
                       </td>
 
-                      {/* Coluna só com o APELIDO em maiúsculas */}
-                      <td className="p-2 text-left whitespace-nowrap font-bold text-navy-900 uppercase border-r border-navy-100/60 w-32">
-                        {apelidoUpper}
-                      </td>
-
-                      {/* Coluna NOME com separação e linha vertical */}
-                      <td className="p-2 text-left whitespace-nowrap text-navy-900/80 border-r border-navy-100/60">
-                        {primeiroNome || "—"}
+                      <td className="p-2 text-left whitespace-nowrap text-navy-900 border-r border-navy-100/60">
+                        {apelidoNome(std.nome)}
                       </td>
 
                       {/* Email com pl-3 a seguir à linha vertical do NOME */}
@@ -717,7 +704,7 @@ export default function ContasEstudantes({ filtroInicial }: { filtroInicial?: Fi
                         <div className="flex items-center gap-1">
                           <Link
                             href={`/gestao/estudante/${encodeURIComponent(std.numeroEstudante)}`}
-                            onClick={() => sessionStorage.setItem("esj-voltar", "estudantes")}
+                            onClick={(e) => { e.preventDefault(); abrirFicha(std.numeroEstudante); }}
                             className="px-1 text-[11px] font-bold text-sky hover:underline"
                           >
                             Ver

@@ -187,3 +187,10 @@ export function separarNome(nomeCompleto: string): { apelido: string; nome: stri
 export function tituloPauta() {
   return "Pauta de resultados de admissão";
 }
+
+/** «APELIDO, Nome», como na pauta em papel. */
+export const apelidoNome = (nome: string) => {
+  const partes = nome.trim().split(/\s+/);
+  const apelido = partes.pop() ?? "";
+  return partes.length ? `${apelido.toUpperCase()}, ${partes.join(" ")}` : apelido.toUpperCase();
+};

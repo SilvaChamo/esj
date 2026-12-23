@@ -1,0 +1,181 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Download, Eye } from "lucide-react";
+import Select from "@/components/Select";
+import { CURSOS_DOCENCIA } from "@/lib/docencia";
+import { separarNome } from "@/lib/admissao";
+import { apelidoNome } from "@/lib/admissao";
+import { listarSituacaoCompleta, type EstudanteSituacao } from "@/lib/situacao";
+import { NOME_ESTADO, dataPt, descarregarFactura, type RegistoPropina } from "@/lib/propinas";
+
+type Linha = RegistoPropina & { numero: string };
+
+const REGIMES = [
+  { valor: "diurno", label: "Diurno" },
+  { valor: "pos-laboral", label: "Pós-laboral" },
+];
+const ESTADOS = (["analise", "pago", "falta", "recusado"] as const).map((e) => ({ valor: e, label: NOME_ESTADO[e] }));
+const COR = { pago: "text-leaf", falta: "text-crimson", recusado: "text-crimson", analise: "text-sky", "": "text-navy-900/40" };
+
+/** Propinas por ano do curso: um estudante por linha; o que pagou nos anos anteriores fica no separador desse ano. */
+export default function PropinasGestao({ onAction }: { onAction: (m: string) => void }) {
+  const [linhas, setLinhas] = useState<Linha[] | null>(null);
+  const [alunos, setAlunos] = useState(new Map<string, EstudanteSituacao>());
+  const [curso, setCurso] = useState("");
+  const [regime, setRegime] = useState("");
+  const [estado, setEstado] = useState("");
+  const [busca, setBusca] = useState("");
+  const [ocupado, setOcupado] = useState("");
+  const [anoSep, setAnoSep] = useState(1);
+
+  const ler = async () => {
+    const res = await fetch("/api/propinas?todos=1", { cache: "no-store" }).catch(() => null);
+    const corpo = await res?.json().catch(() => null);
+    if (!res?.ok) onAction(corpo?.error || "Não foi possível ler as propinas");
+    setLinhas(corpo?.linhas ?? []);
+  };
+
+  useEffect(() => {
+    void ler();
+    listarSituacaoCompleta()
+      .then((rows) => setAlunos(new Map(rows.map((r) => [r.numero.toUpperCase(), r]))))
+      .catch(() => onAction("Não foi possível ler os estudantes"));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const decidir = async (l: Linha, accao: "confirmar" | "recusar") => {
+    setOcupado(`${l.numero}-${l.ano}-${l.semestre}`);
+    const res = await fetch("/api/propinas", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ numero: l.numero, ano: l.ano, semestre: l.semestre, accao }),
+    }).catch(() => null);
+    const corpo = await res?.json().catch(() => null);
+    await ler();
+    setOcupado("");
+    onAction(res?.ok ? (accao === "confirmar" ? "Pagamento confirmado" : "Comprovativo recusado") : corpo?.error || "Não foi possível gravar");
+  };
+
+  const termo = busca.trim().toLowerCase();
+  // Um estudante por número, esteja na lista de estudantes ou só nos pagamentos
+  const numeros = Array.from(new Set(Array.from(alunos.keys()).concat((linhas ?? []).map((l) => l.numero))));
+  const doAno = (numero: string, ano: number) =>
+    alunos.get(numero)?.ano === ano || (linhas ?? []).some((l) => l.numero === numero && l.ano === ano && l.estado);
+  const visiveis = numeros
+    .filter((numero) => doAno(numero, anoSep))
+    .map((numero) => {
+      const aluno = alunos.get(numero);
+      const semestres = [1, 2].map((semestre) => linhas?.find((l) => l.numero === numero && l.ano === anoSep && l.semestre === semestre && l.estado));
+      return { numero, semestres, completo: aluno?.nome ?? "", apelido: separarNome(aluno?.nome ?? "").apelido, curso: aluno?.curso ?? "", regime: aluno?.regime ?? "" };
+    })
+    .filter((a) => (!curso || a.curso === curso) && (!regime || a.regime === regime) && (!estado || a.semestres.some((l) => l?.estado === estado)))
+    .filter((a) => !termo || `${a.numero} ${a.completo}`.toLowerCase().includes(termo))
+    .sort(
+      (a, b) =>
+        Number(b.semestres.some((l) => l?.estado === "analise")) - Number(a.semestres.some((l) => l?.estado === "analise")) ||
+        a.apelido.localeCompare(b.apelido, "pt", { sensitivity: "base" }) ||
+        a.numero.localeCompare(b.numero)
+    );
+
+  const botao = "inline-flex items-center gap-1 h-6 whitespace-nowrap rounded border border-navy-100 bg-white px-2 text-[11px] font-semibold text-navy-900 hover:border-sky disabled:opacity-60";
+
+  return (
+    <div className="w-full space-y-6">
+      <div className="-mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid gap-3 sm:grid-cols-3">
+        {[
+          { rotulo: "Curso", valor: curso, mudar: setCurso, todos: "Todos os cursos", opcoes: CURSOS_DOCENCIA.map((c) => ({ valor: c.slug as string, label: c.titulo })) },
+          { rotulo: "Regime", valor: regime, mudar: setRegime, todos: "Todos os regimes", opcoes: REGIMES },
+          { rotulo: "Estado", valor: estado, mudar: setEstado, todos: "Todos os estados", opcoes: ESTADOS },
+        ].map((f) => (
+          <label key={f.rotulo} className="block">
+            <span className="block text-xs font-bold text-navy-900 mb-1">{f.rotulo}</span>
+            <Select className="esj-field" value={f.valor} onChange={(e) => f.mudar(e.target.value)}>
+              <option value="">{f.todos}</option>
+              {f.opcoes.map((o) => (
+                <option key={o.valor} value={o.valor}>{o.label}</option>
+              ))}
+            </Select>
+          </label>
+        ))}
+      </div>
+
+      {/* O separador activo abre para uma caixa; a lista fica dentro dela, com margem em toda a volta */}
+      <div className="sm:!mt-3">
+      <div className="flex flex-wrap items-end">
+      <div className="esj-separadores flex" role="tablist">
+        {[1, 2, 3, 4].map((a) => (
+          <button key={a} type="button" role="tab" aria-selected={anoSep === a} onClick={() => setAnoSep(a)} className={`esj-separador !mb-0 !border !border-b ${anoSep === a ? "esj-separador-activo !border-navy-100 !bg-white !border-b-white" : "!border-transparent !border-b-navy-100"}`}>
+            {a}º Ano{linhas?.some((l) => l.ano === a && l.estado === "analise") ? " (por confirmar)" : ""}
+          </button>
+        ))}
+      </div>
+      {/* No telemóvel a pesquisa passa para cima dos separadores */}
+      <div className="order-first w-full flex justify-end sm:order-none sm:w-auto sm:flex-1 sm:border-b border-navy-100">
+        <input type="search" aria-label="Pesquisa" className="esj-field !w-full sm:!max-w-[368px] mb-2" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome ou número" />
+      </div>
+      </div>
+
+      <div className="border border-t-0 border-navy-100 bg-white p-[20px]">
+      {!linhas || visiveis.length === 0 ? (
+        <div className="gestao-list-card px-5 py-8 text-center text-navy-900/50 text-xs">
+          {!linhas ? "A carregar…" : "Nenhum estudante neste ano"}
+        </div>
+      ) : (
+        <div className="gestao-list-card overflow-x-auto">
+          <table className="pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:nth-child(-n+4)]:w-px">
+            <thead>
+              <tr className="gestao-list-header text-left">
+                {["#", "Nº", "Nome completo", "Regime", "1º Semestre", "2º Semestre"].map((c) => (
+                  <th key={c} className="px-1 py-2 whitespace-nowrap">{c}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {visiveis.map((a, i) => (
+                <tr key={a.numero} className={`gestao-list-row [&.gestao-list-row]:text-[11px] ${i % 2 ? "[&.gestao-list-row]:bg-[#f6f9fc]" : "[&.gestao-list-row]:bg-white"}`}>
+                  <td className="px-1 py-2 text-center font-mono text-navy-900/40">{i + 1}</td>
+                  <td className="px-1 py-2 font-mono font-bold text-sky whitespace-nowrap">{a.numero}</td>
+                  <td className="px-1 py-2 text-navy-900 whitespace-nowrap">{a.completo ? apelidoNome(a.completo) : "—"}</td>
+                  <td className="px-1 py-2 text-navy-900/70 whitespace-nowrap">{REGIMES.find((r) => r.valor === a.regime)?.label || "—"}</td>
+                  {a.semestres.map((l, s) => {
+                    if (!l) return <td key={s} className="px-1 py-2 text-navy-900/40">—</td>;
+                    const chave = `${l.numero}-${l.ano}-${l.semestre}`;
+                    return (
+                      <td key={s} className="px-1 py-1 whitespace-nowrap">
+                        <span className="inline-flex items-center gap-2" title={l.metodo || undefined}>
+                          <span className={`font-semibold ${COR[l.estado]}`}>{NOME_ESTADO[l.estado]}</span>
+                          <span className="text-navy-900/70">{[l.valor, l.data && dataPt(l.data)].filter(Boolean).join(" · ")}</span>
+                          {l.comprovativo && (
+                            <a href={`/api/propinas?numero=${encodeURIComponent(l.numero)}&ficheiro=${l.ano}-${l.semestre}`} target="_blank" rel="noopener noreferrer" className={botao}>
+                              <Eye size={13} />
+                              Comprovativo
+                            </a>
+                          )}
+                          {l.factura && (
+                            <button type="button" onClick={() => void descarregarFactura(l, { numero: l.numero, nome: a.completo })} className={botao}>
+                              <Download size={13} />
+                              Factura
+                            </button>
+                          )}
+                          {l.estado === "analise" && (
+                            <>
+                              <button type="button" disabled={ocupado === chave} onClick={() => void decidir(l, "confirmar")} className={`${botao} !text-leaf`}>Confirmar</button>
+                              <button type="button" disabled={ocupado === chave} onClick={() => void decidir(l, "recusar")} className={`${botao} !text-crimson`}>Recusar</button>
+                            </>
+                          )}
+                        </span>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      </div>
+      </div>
+    </div>
+  );
+}

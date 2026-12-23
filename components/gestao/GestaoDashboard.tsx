@@ -1,5 +1,6 @@
 "use client";
 
+import { apelidoNome } from "@/lib/admissao";
 import { apagarCache } from "@/lib/cache-local";
 import useLarguraLateral from "@/components/useLarguraLateral";
 
@@ -63,6 +64,7 @@ import {
   PauseCircle,
   Megaphone,
   Play,
+  Wallet,
 } from "lucide-react";
 import {
   DEFAULT_CALENDARIO,
@@ -135,6 +137,7 @@ const ContasEstudantes = dynamic(() => import("@/components/gestao/ContasEstudan
 const ContasAdministradores = dynamic(() => import("@/components/gestao/ContasAdministradores"));
 const Cadeiras = dynamic(() => import("@/components/gestao/Cadeiras"));
 const SituacaoEstudantes = dynamic(() => import("@/components/gestao/SituacaoEstudantes"));
+const PropinasGestao = dynamic(() => import("@/components/gestao/PropinasGestao"));
 const FichaEstudante = dynamic(() => import("@/components/gestao/FichaEstudante"));
 const DocumentosDireccao = dynamic(() => import("@/components/gestao/DocumentosDireccao"));
 const EstatisticaEstudantes = dynamic(() => import("@/components/gestao/EstatisticaEstudantes"));
@@ -174,6 +177,7 @@ type Section =
   | "contas-direccao"
   | "contas-secretaria"
   | "situacao"
+  | "propinas"
   | "dp-anuncios"
   | "dp-comunicados"
   | "est-estatistica"
@@ -250,6 +254,7 @@ const NAV: NavEntry[] = [
       { id: "anuncios", label: "Interacção", icon: MessageSquare },
     ],
   },
+  { id: "propinas", label: "Propinas", icon: Wallet },
   {
     label: "Estudante",
     icon: UserRound,
@@ -325,8 +330,23 @@ function groupOf(section: Section): NavGroup | undefined {
   return NAV.find((entry): entry is NavGroup => isNavGroup(entry) && entry.children.some((c) => contem(c, section)));
 }
 
-export default function GestaoDashboard({ ficha, secaoInicial }: { ficha?: string; secaoInicial?: string }) {
+export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { ficha?: string; secaoInicial?: string }) {
   const router = useRouter();
+  // A ficha abre dentro do painel: muda só o endereço, o painel fica como está
+  const [ficha, setFicha] = useState(fichaDaRota);
+  const abrirFicha = (numero: string) => {
+    window.history.pushState(null, "", `/gestao/estudante/${encodeURIComponent(numero)}`);
+    setFicha(numero);
+    window.scrollTo(0, 0);
+  };
+  useEffect(() => {
+    const aoVoltar = () => {
+      const m = window.location.pathname.match(/^\/gestao\/estudante\/([^/]+)/);
+      setFicha(m ? decodeURIComponent(m[1]) : undefined);
+    };
+    window.addEventListener("popstate", aoVoltar);
+    return () => window.removeEventListener("popstate", aoVoltar);
+  }, []);
   const [section, setSection] = useState<Section>(ficha ? "est-situacao" : secaoInicial === "dp" || secaoInicial === "direccao" ? "aprovacoes" : "painel");
   const [pautasTab, setPautasTab] = useState<"pautas" | "frequencia" | "candidatura">("pautas");
   // O Director Pedagógico só tem as pautas por aprovar
@@ -369,10 +389,10 @@ export default function GestaoDashboard({ ficha, secaoInicial }: { ficha?: strin
     if (active) setOpenGroup(active.label);
   }, [section]);
 
-  // Na ficha de um estudante, o menu volta ao painel já na secção escolhida
-  const sairDaFicha = (id: Section) => {
-    sessionStorage.setItem("esj-voltar", id);
-    router.push("/gestao");
+  // Escolher no menu fecha a ficha
+  const fecharFicha = () => {
+    window.history.pushState(null, "", "/gestao");
+    setFicha(undefined);
   };
 
   // Clicar no cabeçalho de um grupo abre-o e navega logo para o seu
@@ -382,7 +402,7 @@ export default function GestaoDashboard({ ficha, secaoInicial }: { ficha?: strin
     setFiltroEstudantesInicial(null);
     setOpenGroup(label);
     sessionStorage.setItem("esj-seccao", firstId);
-    if (ficha) return sairDaFicha(firstId);
+    if (ficha) fecharFicha();
     setSection(firstId);
     setIsMobileMenuOpen(false);
   };
@@ -395,7 +415,7 @@ export default function GestaoDashboard({ ficha, secaoInicial }: { ficha?: strin
     setSmsBloqueado(null);
     setFiltroEstudantesInicial(null);
     sessionStorage.setItem("esj-seccao", id);
-    if (ficha) return sairDaFicha(id);
+    if (ficha) fecharFicha();
     setSection(id);
     setIsMobileMenuOpen(false);
   };
@@ -650,7 +670,7 @@ export default function GestaoDashboard({ ficha, secaoInicial }: { ficha?: strin
             <h1 className="font-serif text-lg lg:text-xl font-bold text-white">
               {ficha ? "Ficha do estudante" : sectionLabel(section)}
             </h1>
-            {section === "estudantes" ? (
+            {!ficha && section === "estudantes" ? (
               <p className="mt-0.5 text-xs text-white/60 font-medium">
                 Gestão de Contas de Estudantes · Visualize e garanta o acesso dos estudantes por curso/regime
               </p>
@@ -844,7 +864,7 @@ export default function GestaoDashboard({ ficha, secaoInicial }: { ficha?: strin
           ) : null;
         })()}
 
-        {!soDireccao && (section === "resultados" || section === "situacao") && (
+        {!ficha && !soDireccao && (section === "resultados" || section === "situacao") && (
           <div className="bg-white border-b border-navy-100 px-4 sm:px-5 pt-4 flex flex-wrap items-end justify-between gap-x-4">
             <div className="flex flex-nowrap sm:gap-2 overflow-x-auto -mb-px">
               {(section === "resultados"
@@ -886,7 +906,7 @@ export default function GestaoDashboard({ ficha, secaoInicial }: { ficha?: strin
 
         <main className="painel-conteudo flex-1 p-4 sm:p-5">
           {needsSchema && <SchemaInstall />}
-          {ficha && <FichaEstudante numero={ficha} onAction={showNote} />}
+          {ficha && <FichaEstudante key={ficha} numero={ficha} onAction={showNote} />}
           {section === "painel" && (
             <Painel
               onGo={(id) => {
@@ -930,7 +950,7 @@ export default function GestaoDashboard({ ficha, secaoInicial }: { ficha?: strin
           {section === "documentos" && <Documentos />}
           {section === "cadeiras" && <Cadeiras />}
           {section === "docentes" && <ContasDocentes onVerEstudantesCadeira={verEstudantesCadeira} />}
-          {section === "estudantes" && <ContasEstudantes filtroInicial={filtroEstudantesInicial} />}
+          {!ficha && section === "estudantes" && <ContasEstudantes filtroInicial={filtroEstudantesInicial} abrirFicha={abrirFicha} />}
           {section === "administradores" && <ContasAdministradores key="administradores" />}
           {section === "contas-direccao" && <ContasAdministradores key="direccao" area="direccao" />}
           {section === "contas-secretaria" && <ContasAdministradores key="secretaria" area="secretaria" />}
@@ -946,10 +966,11 @@ export default function GestaoDashboard({ ficha, secaoInicial }: { ficha?: strin
               ["est-falta", "falta"],
               ["est-defenderam", "defendeu"],
             ] as const
-          ).map(([id, estado]) => !ficha && section === id && <SituacaoEstudantes key={id} onAction={showNote} estado={estado} comEstado />)}
+          ).map(([id, estado]) => !ficha && section === id && <SituacaoEstudantes key={id} onAction={showNote} estado={estado} abrirFicha={abrirFicha} comEstado />)}
+          {section === "propinas" && <PropinasGestao onAction={showNote} />}
           {section === "situacao" && estudantesTab === "pedidos" && <PedidosEstudantes />}
           {section === "situacao" && estudantesTab === "minutas" && <MinutasGestao onAction={showNote} />}
-          {section === "situacao" && estudantesTab === "situacao" && <SituacaoEstudantes onAction={showNote} pesquisa={pesquisaSituacao} />}
+          {!ficha && section === "situacao" && estudantesTab === "situacao" && <SituacaoEstudantes onAction={showNote} pesquisa={pesquisaSituacao} abrirFicha={abrirFicha} />}
           {section === "anuncios" && (
             <Anuncios
               key={smsBloqueado ? "sms-subscritores" : "sms"}
@@ -2345,7 +2366,7 @@ function Candidaturas() {
                   </th>
                   <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nº</th>
                   <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nº Candidatura</th>
-                  <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nome</th>
+                  <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nome completo</th>
                   <th className="px-3 py-2.5">Curso</th>
                   <th className="px-3 py-2.5">E-mail</th>
                   <th className="px-3 py-2.5">Resultados</th>
@@ -2380,8 +2401,8 @@ function Candidaturas() {
                       <td className="px-2 py-2 font-mono font-bold text-sky whitespace-nowrap border-r border-navy-100/60">
                         {c.protocolo}
                       </td>
-                      <td className="px-2 py-2 font-semibold text-navy-900 whitespace-nowrap border-r border-navy-100/60">
-                        {c.nome}
+                      <td className="px-2 py-2 text-navy-900 whitespace-nowrap border-r border-navy-100/60">
+                        {apelidoNome(c.nome)}
                       </td>
                       <td className="px-3 py-2 text-navy-900/70 font-mono font-bold" title={c.curso}>
                         {codigoCurso(c.curso)}

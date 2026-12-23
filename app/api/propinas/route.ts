@@ -121,6 +121,14 @@ export async function GET(request: Request) {
   const user = await sessao();
   const params = new URL(request.url).searchParams;
   const pedido = params.get("numero");
+  // Todos os pagamentos (menu Propinas da administração e da secretaria)
+  if (params.has("todos")) {
+    if (!user || !eSuperAdmin(user)) return erro("Sem permissão", 403);
+    const { data, error } = await db().from("definicoes").select("chave, valor").like("chave", "propinas:%");
+    if (error) return erro(error.message, 400);
+    const linhas = (data ?? []).flatMap((l: any) => (l.valor?.registos ?? []).map((r: RegistoPropina) => ({ ...r, numero: l.chave.slice("propinas:".length) })));
+    return NextResponse.json({ linhas });
+  }
   // Números com comprovativos por confirmar (lista da secretaria)
   if (params.has("pendentes")) {
     if (!user || !eSuperAdmin(user)) return erro("Sem permissão", 403);
