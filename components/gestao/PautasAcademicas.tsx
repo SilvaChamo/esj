@@ -63,7 +63,8 @@ export default function PautasAcademicas({ onAction }: { onAction: (m: string) =
 
   return (
     <div className="space-y-6">
-      <div className="grid sm:grid-cols-3 xl:grid-cols-5 gap-3">
+      <div className="relative z-10 [container-type:inline-size]">
+      <div className="grid gap-3 sm:grid-cols-5 sm:gap-[min(12px,1cqw)] [&>div]:min-w-0 sm:[&>div>button]:!gap-[min(8px,0.8cqw)] sm:[&>div>button]:!px-[min(12px,1cqw)] sm:[&>div>button]:!text-[min(12px,1.4cqw)]">
         <AdminSelect value={curso} onChange={(e) => setCurso(e.target.value)} className="h-9 px-3 text-sm">
           <option value="">Todos os cursos</option>
           {CURSOS_DOCENCIA.map((c) => (
@@ -98,6 +99,7 @@ export default function PautasAcademicas({ onAction }: { onAction: (m: string) =
             </option>
           ))}
         </AdminSelect>
+      </div>
       </div>
 
       {!lista ? (
