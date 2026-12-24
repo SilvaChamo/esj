@@ -685,13 +685,17 @@ export default function EstudanteDashboard({
             Portal do Estudante
           </span>
         </span>
-        <button
-          type="button"
-          onClick={() => setIsMobileMenuOpen((v) => !v)}
-          className="p-2 text-white/80 hover:text-white"
-        >
-          {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
+        <div className="flex items-center gap-1 shrink-0">
+          <MenuUtilizador email={perfil?.email || ""} onPainel={() => setSection("conta")} onSair={sair} />
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen((v) => !v)}
+            aria-label="Menu"
+            className="p-2 text-white/80 hover:text-white"
+          >
+            {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
       </header>
 
       {/* Overlay Mobile */}
@@ -875,7 +879,7 @@ export default function EstudanteDashboard({
       {/* Conteúdo Principal do Dashboard do Estudante */}
       <main className="painel-conteudo flex-1 min-w-0 pt-16 lg:pt-0">
         {/* Barra Superior */}
-        <header className="sticky top-0 z-30 min-h-[64px] lg:h-16 bg-navy-900 text-white border-b border-white/10 px-4 sm:px-5 py-2 flex items-center justify-between gap-4 shadow-sm">
+        <header className={`sticky top-0 z-30 min-h-[64px] lg:h-16 bg-navy-900 text-white border-b border-white/10 px-4 sm:px-5 py-2 items-center justify-between gap-4 shadow-sm ${section === "conta" ? "hidden lg:flex" : "flex"}`}>
           {section === "conta" ? <span /> : (
           <div>
             <h2 className="font-serif text-lg lg:text-xl font-bold text-white">
@@ -892,7 +896,7 @@ export default function EstudanteDashboard({
           </div>
           )}
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="hidden lg:flex items-center gap-3 shrink-0">
             <MenuUtilizador email={perfil?.email || ""} onPainel={() => setSection("conta")} onSair={sair} />
           </div>
         </header>
