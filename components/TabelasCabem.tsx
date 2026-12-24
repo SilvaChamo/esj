@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 
-// Nenhuma tabela atravessa a linha direita da sua caixa: quando as colunas já não encolhem, reduz-se a letra
+// Nenhuma tabela atravessa a linha direita da sua caixa: quando as colunas já não encolhem, reduz-se a letra.
+// Abaixo de 1024px não se encolhe: a lista fica como no computador e desliza na horizontal (globals.css)
 export default function TabelasCabem() {
   useEffect(() => {
     let quadro = 0;
@@ -13,6 +14,10 @@ export default function TabelasCabem() {
         if (!caixa?.clientWidth) return;
         tamanho.observe(caixa);
         t.style.zoom = "";
+        if (window.innerWidth < 1024) {
+          t.style.removeProperty("min-width");
+          return;
+        }
         t.style.setProperty("min-width", "0", "important");
         const e = getComputedStyle(caixa);
         const cabe = caixa.clientWidth - parseFloat(e.paddingLeft) - parseFloat(e.paddingRight);

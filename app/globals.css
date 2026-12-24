@@ -873,3 +873,9 @@ html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.paine
   html body .painel .painel-estudante-inicio span.text-2xl { font-size: 20px !important; }
   html body .painel .painel-estudante-inicio :is(.text-\[9px\], .text-\[10px\]) { font-size: 10px !important; }
 }
+
+/* Telemóvel e tablet: as listas ficam numa linha, como no computador, e deslizam na horizontal */
+@media (max-width: 1023px) {
+  :has(> table) { overflow-x: auto; }
+  .painel table :is(th, td) { white-space: nowrap; }
+}
