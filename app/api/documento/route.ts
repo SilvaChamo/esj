@@ -4,6 +4,8 @@ function urlPermitida(url: string) {
   if (/^https:\/\/([a-z0-9-]+\.)*esj\.ac\.mz\//i.test(url)) return true;
   const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/$/, "");
   if (supabase && url.startsWith(`${supabase}/storage/`)) return true;
+  // Ficheiros gravados antes do login próprio
+  if (url.startsWith("https://supabase.visualdesignmoz.com/storage/")) return true;
   if (/^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\//i.test(url)) return true;
   return false;
 }

@@ -6,7 +6,7 @@ const nextConfig = {
   env: {
     NEXT_PUBLIC_SUPABASE_URL:
       process.env.NEXT_PUBLIC_SUPABASE_URL ||
-      "https://supabase.visualdesignmoz.com",
+      "https://esj.visualdesignmoz.com",
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
       "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzg3OTAxMDgzLCJleHAiOjIxMDMyNjEwODN9.Tb-G_3LeHG0a7c9oY7gMcF_CeEgTH4fQTrtHMEtXitQ",
@@ -26,6 +26,11 @@ const nextConfig = {
   images: {
     unoptimized: true,
     remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "esj.visualdesignmoz.com",
+        pathname: "/storage/v1/object/public/**",
+      },
       {
         protocol: "https",
         hostname: "supabase.visualdesignmoz.com",
