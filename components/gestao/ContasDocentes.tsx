@@ -628,7 +628,7 @@ export default function ContasDocentes({
           </div>
 
           <div className="hidden lg:block overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse [&_tr>*:not([colspan])]:!px-[10px] [&_thead_tr>*:nth-child(-n+4)]:w-px [&_thead_tr>*:last-child]:w-px">
+            <table className="lista-docentes w-full text-left text-xs border-collapse [&_tr>*:not([colspan])]:!px-[10px] [&_thead_tr>*:nth-child(-n+4)]:w-px [&_thead_tr>*:last-child]:w-px">
               <thead>
                 <tr className="bg-cream/70 border-b border-navy-100 text-[13px] font-bold uppercase tracking-wider text-navy-900/70">
                   <th className="px-2 py-2.5 text-center w-8 border-r border-navy-100/60">

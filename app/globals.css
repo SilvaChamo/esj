@@ -630,67 +630,6 @@ input[type="file"] { padding-top: 3px; padding-bottom: 3px; }
   column-gap: 6px;
 }
 
-/* REGRA: dentro das secções (caixas), intervalos de 12px entre os elementos.
-   Por fora das secções e nas janelas (popups) fica como estava. Só nos painéis: o site público e o login têm as margens próprias */
-:where(html:has(.painel-conteudo)) :is(
-  :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]),
-  :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]) :is(div, section, article, fieldset, form, ul, ol, li),
-  td, th):not(:where(.fixed.inset-0 *)):is(
-  [class~="gap-3"],
-  [class~="gap-4"],
-  [class~="gap-5"],
-  [class~="gap-6"],
-  [class~="gap-8"],
-  [class~="sm:gap-3"],
-  [class~="sm:gap-4"],
-  [class~="sm:gap-5"],
-  [class~="sm:gap-6"],
-  [class~="sm:gap-8"],
-  [class~="md:gap-3"],
-  [class~="md:gap-4"],
-  [class~="md:gap-5"],
-  [class~="md:gap-6"],
-  [class~="md:gap-8"],
-  [class~="lg:gap-3"],
-  [class~="lg:gap-4"],
-  [class~="lg:gap-5"],
-  [class~="lg:gap-6"],
-  [class~="lg:gap-8"],
-  [class~="xl:gap-3"],
-  [class~="xl:gap-4"],
-  [class~="xl:gap-5"],
-  [class~="xl:gap-6"],
-  [class~="xl:gap-8"]) { gap: 12px; }
-:where(html:has(.painel-conteudo)) :is(
-  :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]),
-  :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]) :is(div, section, article, fieldset, form, ul, ol, li),
-  td, th):not(:where(.fixed.inset-0 *)):is(
-  [class~="space-y-3"],
-  [class~="space-y-4"],
-  [class~="space-y-5"],
-  [class~="space-y-6"],
-  [class~="space-y-8"],
-  [class~="sm:space-y-3"],
-  [class~="sm:space-y-4"],
-  [class~="sm:space-y-5"],
-  [class~="sm:space-y-6"],
-  [class~="sm:space-y-8"],
-  [class~="md:space-y-3"],
-  [class~="md:space-y-4"],
-  [class~="md:space-y-5"],
-  [class~="md:space-y-6"],
-  [class~="md:space-y-8"],
-  [class~="lg:space-y-3"],
-  [class~="lg:space-y-4"],
-  [class~="lg:space-y-5"],
-  [class~="lg:space-y-6"],
-  [class~="lg:space-y-8"],
-  [class~="xl:space-y-3"],
-  [class~="xl:space-y-4"],
-  [class~="xl:space-y-5"],
-  [class~="xl:space-y-6"],
-  [class~="xl:space-y-8"]) > :not([hidden]) ~ :not([hidden]) { margin-top: 12px; }
-
 /* REGRA: nos três painéis, título da página e das secções a 16px; título de cartão com a letra do texto.
    Fica de fora o que se escreve nos editores e o corpo das notícias */
 .painel-conteudo :is(h1, h2, h3):not([contenteditable] *, .corpo-noticia *) { font-size: 16px !important; }
@@ -798,7 +737,8 @@ html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.paine
 
 /* Coluna do número de ordem, em todas as pautas e listas: só a largura do número */
 html body table:has(thead th.col-n:nth-child(1)) tr > :nth-child(1),
-html body table:has(thead th.col-n:nth-child(2)) tr > :nth-child(2) { width: 1px !important; min-width: 0 !important; padding-left: 6px !important; padding-right: 6px !important; text-align: center; }
-
-/* Lista de pautas: a célula do nº é um quadrado */
-html body table.lista-pautas:has(thead th.col-n) tr > :first-child:first-child { width: 33px !important; min-width: 33px !important; height: 33px; padding: 0 !important; }
+html body table:has(thead th.col-n:nth-child(2)) tr > :nth-child(2),
+html body table:has(thead th:first-child input[type="checkbox"]) tr > :first-child { width: 33px !important; min-width: 33px !important; height: 33px; padding-left: 0 !important; padding-right: 0 !important; text-align: center; }
+/* Linhas dos docentes com 57px: a célula da caixa acompanha, para ficar quadrada */
+@media (min-width: 1024px) { html body table.lista-docentes.lista-docentes:has(thead th input[type="checkbox"]) tr > :first-child { width: 57px !important; min-width: 57px !important; } }
+html body table.pauta-compacta.pauta-compacta:has(thead th.col-n) tr > :first-child { width: 34px !important; min-width: 34px !important; }
