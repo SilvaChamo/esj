@@ -258,7 +258,7 @@ export default function PautasDirector({
       ) : visiveis.length === 0 ? (
         <p className="text-sm text-navy-900/50">{separadorActivo === "assinadas" ? "Ainda não há pautas assinadas" : "Não há pautas por assinar"}</p>
       ) : (
-        <ListaPautas pautas={visiveis} busy={Boolean(busy)} onAbrir={(p) => void abrir(p)} />
+        <ListaPautas semEstudantes={soPublicadas} pautas={visiveis} busy={Boolean(busy)} onAbrir={(p) => void abrir(p)} />
       )}
       </div>
       </>

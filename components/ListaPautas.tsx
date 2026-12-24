@@ -7,13 +7,13 @@ export const chavePauta = (p: PautaResumo) => [p.anoLectivo, p.curso, p.regime, 
 const chave = chavePauta;
 
 /** Lista de pautas, igual na Direcção e no portal do estudante */
-export default function ListaPautas({ pautas, busy = false, onAbrir }: { pautas: PautaResumo[]; busy?: boolean; onAbrir: (p: PautaResumo) => void }) {
+export default function ListaPautas({ pautas, busy = false, onAbrir, semEstudantes }: { pautas: PautaResumo[]; busy?: boolean; onAbrir: (p: PautaResumo) => void; semEstudantes?: boolean }) {
   return (
         <div className="gestao-list-card overflow-x-auto">
           <table className="pauta-tabela lista-pautas w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*]:w-px [&_tr>*:nth-child(3)]:!w-auto [&_tr>*:nth-child(n+4)]:!pl-[7px] [&_tr>*:nth-child(n+4):not(:last-child)]:!pr-[8px]">
             <thead>
               <tr className="gestao-list-header text-left">
-                {["#", "Código", "Cadeira", "Pauta", "Curso", "Regime", "Ano", "Semestre", "Estudantes", "Estado"].map((c) => (
+                {["#", "Código", "Cadeira", "Pauta", "Curso", "Regime", "Ano", "Semestre", ...(semEstudantes ? [] : ["Estudantes"]), "Estado"].map((c) => (
                   <th key={c} className={`px-1 py-2 whitespace-nowrap${c === "#" ? " col-n" : ""}`}>
                     {c}
                   </th>
@@ -34,7 +34,7 @@ export default function ListaPautas({ pautas, busy = false, onAbrir }: { pautas:
                   <td className="px-1 py-2 text-navy-900 whitespace-nowrap">
                     <button type="button" disabled={busy} className="text-left hover:underline disabled:opacity-60">{p.cadeiraNome}</button>
                   </td>
-                  {[TIPOS[p.tipoPauta], tituloDoCurso(p.curso), p.regime === "diurno" ? "Laboral" : "Pós-laboral", `${p.ano}º`, `${p.semestre}º`, p.total].map((v, k) => (
+                  {[TIPOS[p.tipoPauta], tituloDoCurso(p.curso), p.regime === "diurno" ? "Laboral" : "Pós-laboral", `${p.ano}º`, `${p.semestre}º`, ...(semEstudantes ? [] : [p.total])].map((v, k) => (
                     <td key={k} className="px-1 py-2 text-navy-900/70 whitespace-nowrap">{v}</td>
                   ))}
                   <td className={`px-1 py-2 whitespace-nowrap font-semibold ${p.publicadas < p.total ? "text-amber-600" : "text-leaf"}`}>

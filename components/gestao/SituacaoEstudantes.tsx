@@ -117,7 +117,7 @@ export default function SituacaoEstudantes({
         </div>
       ) : (
         <div className="gestao-list-card overflow-x-auto [container-type:inline-size]">
-          <table className="pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:nth-child(-n+2)]:w-px">
+          <table className={`pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:nth-child(-n+2)]:w-px ${estado === "trancado" ? "[&_tr>*:not(:nth-child(3))]:w-px" : ""}`}>
             <thead>
               <tr className="gestao-list-header text-left">
                 {["#", "Nº", "Nome completo", "Curso", "Regime", "Ano", ...(comEstado ? ["Estado"] : []), "Situação", "Cadeiras", ""].map((c) => (
