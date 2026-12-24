@@ -2010,7 +2010,7 @@ export default function EstudanteDashboard({
                   <table className="pauta-tabela w-full min-w-[720px] text-left text-xs text-navy-900 border-collapse">
                     <thead>
                       <tr className="bg-cream/70 border-b border-navy-100 text-[11px] font-bold uppercase tracking-wider text-navy-900/70">
-                        <th className="px-2 py-2.5 whitespace-nowrap w-10 text-center border-r border-navy-100/60">Nº</th>
+                        <th className="col-n px-2 py-2.5 whitespace-nowrap w-10 text-center border-r border-navy-100/60">Nº</th>
                         <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nº Estudante</th>
                         <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nome completo</th>
                         <th className="px-3 py-2.5 text-center">Teste 1</th>

@@ -98,7 +98,7 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
 
   const real = estadoReal(row);
   const curso = CURSOS_DOCENCIA.find((c) => c.slug === row.curso)?.titulo || row.curso || "—";
-  const regime = row.regime === "pos-laboral" ? "Pós-laboral" : row.regime === "diurno" ? "Diurno" : row.regime || "—";
+  const regime = row.regime === "pos-laboral" ? "Pós-laboral" : row.regime === "diurno" ? "Laboral" : row.regime || "—";
   const anos = Array.from(new Set([...row.plano.map((c) => c.ano), row.ano || 1])).sort();
   const semestres = anos.flatMap((ano) => [1, 2].map((semestre) => ({ ano, semestre })));
   const propina = (ano: number, semestre: number): Propina =>

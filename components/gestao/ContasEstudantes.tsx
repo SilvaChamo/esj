@@ -587,7 +587,7 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
                       className="w-3 h-3 rounded-[2px] border-navy-300 accent-sky cursor-pointer"
                     />
                   </th>
-                  <th className="p-2 text-center w-10">#</th>
+                  <th className="col-n p-2 text-center w-10">#</th>
 
                   {/* Coluna de número dentro de duas linhas verticais */}
                   <th className="p-2.5 text-left border-l border-r border-navy-100/60 px-3">
@@ -742,7 +742,7 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
 
     {/* MODAL: Criar Nova Conta de Estudante */}
     {modalCriarAberto && (
-        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-navy-900/50 z-[180] flex items-center justify-center p-4">
           <div className="bg-white border border-navy-100 w-full max-w-md p-[15px] space-y-4 animate-scale-in">
             <div className="flex items-center justify-between border-b border-navy-100 pb-3">
               <h3 className="font-serif font-bold text-navy-900 text-base flex items-center gap-2">
@@ -863,7 +863,7 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
 
       {/* MODAL: Editar Estudante (REGRA 6: permite trocar o e-mail) */}
       {estudanteEditando && (
-        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-navy-900/50 z-[180] flex items-center justify-center p-4">
           <div className="bg-white border border-navy-100 w-full max-w-md p-[15px] space-y-4 animate-scale-in">
             <div className="flex items-center justify-between border-b border-navy-100 pb-3">
               <h3 className="font-serif font-bold text-navy-900 text-base flex items-center gap-2">
@@ -978,7 +978,7 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
 
       {/* MODAL: Eliminar Único */}
       {estudanteEliminando && (
-        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-navy-900/50 z-[180] flex items-center justify-center p-4">
           <div className="bg-white border border-navy-100 w-full max-w-sm p-[15px] space-y-4 animate-scale-in">
             <div className="flex items-center gap-3 text-crimson">
               <AlertTriangle size={24} />
@@ -1011,7 +1011,7 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
 
       {/* MODAL: Eliminar em Lote */}
       {confirmarEliminarLote && (
-        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-navy-900/50 z-[180] flex items-center justify-center p-4">
           <div className="bg-white border border-navy-100 w-full max-w-sm p-[15px] space-y-4 animate-scale-in">
             <div className="flex items-center gap-3 text-crimson">
               <AlertTriangle size={24} />

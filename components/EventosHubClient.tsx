@@ -759,7 +759,7 @@ export default function EventosHubClient() {
 
       {/* Modal de Inscrição */}
       {eventoInscricao && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fadeIn">
+        <div className="fixed inset-0 bg-navy-900/50 z-50 flex items-center justify-center p-4 animate-fadeIn">
           <div className="bg-white max-w-md w-full overflow-hidden border border-navy-100">
             <div className="bg-navy-900 text-white p-5 relative">
               <button
@@ -894,7 +894,7 @@ export default function EventosHubClient() {
 
       {/* Modal de Programa Completo */}
       {showScheduleModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fadeIn">
+        <div className="fixed inset-0 bg-navy-900/50 z-50 flex items-center justify-center p-4 animate-fadeIn">
           <div className="bg-white max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden border border-navy-100">
             <div className="bg-navy-900 text-white p-5 flex justify-between items-center shrink-0">
               <div>

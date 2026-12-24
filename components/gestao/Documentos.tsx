@@ -431,7 +431,7 @@ export default function Documentos() {
       )}
 
       {ler && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-navy-900/50 z-[200] flex items-center justify-center p-4">
           <div className="w-full max-w-5xl h-[85vh] bg-white border border-[#ccd0d4] flex flex-col overflow-hidden">
             {tipoDocumento(ler) === "word" || eWordUrl(ler.url) ? (
               <LeitorDocumento

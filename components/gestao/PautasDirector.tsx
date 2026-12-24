@@ -263,7 +263,7 @@ export default function PautasDirector({
             <thead>
               <tr className="gestao-list-header text-left">
                 {["#", "Código", "Cadeira", "Pauta", "Curso", "Regime", "Ano", "Semestre", "Estudantes", "Estado"].map((c) => (
-                  <th key={c} className="px-1 py-2 whitespace-nowrap">
+                  <th key={c} className={`px-1 py-2 whitespace-nowrap${c === "#" ? " col-n" : ""}`}>
                     {c}
                   </th>
                 ))}

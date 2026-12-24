@@ -456,7 +456,7 @@ export default function CalendarioAcademicoGestao({ onAction = () => {}, soLeitu
       </aside>
 
       {diaModal && (
-        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-navy-900/50 z-[180] flex items-center justify-center p-4">
           <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white border border-navy-100">
             <div className="px-6 sm:px-8 pt-6 sm:pt-8 pb-4 border-b border-navy-100/70">
               <div className="flex items-center justify-between gap-4 mb-1">

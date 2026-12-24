@@ -14,7 +14,7 @@ import SchemaInstall from "@/components/gestao/SchemaInstall";
 import Select from "@/components/Select";
 
 const REGIMES = [
-  { valor: "diurno", label: "Diurno" },
+  { valor: "diurno", label: "Laboral" },
   { valor: "pos-laboral", label: "Pós-laboral" },
 ];
 
@@ -121,7 +121,7 @@ export default function SituacaoEstudantes({
             <thead>
               <tr className="gestao-list-header text-left">
                 {["#", "Nº", "Nome completo", "Curso", "Regime", "Ano", ...(comEstado ? ["Estado"] : []), "Situação", "Cadeiras", ""].map((c) => (
-                  <th key={c} className="px-1 py-2 whitespace-nowrap">
+                  <th key={c} className={`px-1 py-2 whitespace-nowrap${c === "#" ? " col-n" : ""}`}>
                     {c}
                   </th>
                 ))}

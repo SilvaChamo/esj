@@ -282,10 +282,8 @@ export default function InscricaoForm() {
             )}
             {lock.regime ? (
               <Field label="Regime">
-                <input name="turno" value={filtro.regime} readOnly className="esj-field bg-cream" />
-                <span className="mt-1 block text-[11px] lg:text-xs text-navy-900/50">
-                  {REGIME_LABEL[filtro.regime]}
-                </span>
+                <input type="hidden" name="turno" value={filtro.regime} />
+                <input value={REGIME_LABEL[filtro.regime]} readOnly className="esj-field bg-cream" />
               </Field>
             ) : (
               <Field label="Regime" required>

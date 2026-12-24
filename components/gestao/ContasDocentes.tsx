@@ -1045,7 +1045,7 @@ export default function ContasDocentes({
         "fixed inset-0" não herdar margin-top do container e deixar uma
         faixa no topo sem o fundo transparente. */}
     {modalCriarAberto && (
-        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-navy-900/50 z-[180] flex items-center justify-center p-4">
           <div className="bg-white border border-navy-100 w-full max-w-4xl max-h-[90vh] overflow-y-auto p-[15px] space-y-4 animate-scale-in">
             <div className="flex items-center justify-between border-b border-navy-100 pb-3">
               <h3 className="font-serif font-bold text-navy-900 text-base flex items-center gap-2">

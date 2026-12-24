@@ -688,7 +688,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter }: { onAction:
       </div>
 
       {seo && (
-        <div className="fixed inset-0 z-[300] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Detalhes de SEO" onClick={() => setSeo(null)}>
+        <div className="fixed inset-0 bg-navy-900/50 z-[300] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Detalhes de SEO" onClick={() => setSeo(null)}>
           <div className="w-full max-w-md bg-white border border-navy-100 p-[15px]" onClick={(e) => e.stopPropagation()}>
             <h3 className="text-[16px] font-semibold text-[#1d2327]">SEO desta notícia</h3>
             <p className="mt-1 line-clamp-2 text-[13px] text-[#50575e]">{seo.title}</p>
@@ -722,7 +722,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter }: { onAction:
       )}
 
       {sched && (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Agendar na newsletter" onClick={() => setSched(null)}>
+        <div className="fixed inset-0 bg-navy-900/50 z-[10000] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Agendar na newsletter" onClick={() => setSched(null)}>
           <div className="w-full max-w-md border border-[#ccd0d4] bg-white" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3 border-b border-[#ccd0d4] bg-[#f6f7f7] px-4 py-3">
               <div className="min-w-0">
@@ -764,7 +764,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter }: { onAction:
       )}
 
       {ask && (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Confirmar">
+        <div className="fixed inset-0 bg-navy-900/50 z-[10000] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Confirmar">
           <div className="w-full max-w-sm bg-white border border-navy-100 p-[15px]">
             <p className="text-center text-sm text-[#3c434a]">{ask.text}</p>
             <div className="mt-5 flex justify-center gap-2">
@@ -776,7 +776,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter }: { onAction:
       )}
 
       {aApagar && (
-        <div className="fixed inset-0 z-[300] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Confirmar">
+        <div className="fixed inset-0 bg-navy-900/50 z-[300] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Confirmar">
           <div className="w-full max-w-sm bg-white border border-navy-100 p-[15px] text-center">
             <p className="text-sm text-[#3c434a]">
               Apagar de vez {aApagar.length === 1 ? "esta notícia" : `estas ${aApagar.length} notícias`}? Não é possível recuperar

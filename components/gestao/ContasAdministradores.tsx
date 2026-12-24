@@ -362,7 +362,7 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
                       className="w-3 h-3 rounded-[2px] border-navy-300 accent-sky cursor-pointer"
                     />
                   </th>
-                  <th className="p-2 text-center w-10 border-r border-navy-100/60">#</th>
+                  <th className="col-n p-2 text-center w-10 border-r border-navy-100/60">#</th>
                   <th className="p-2.5 text-left w-32 border-r border-navy-100/60">APELIDO</th>
                   <th className="p-2.5 text-left w-36 pr-[15px] border-r border-navy-100/60">NOME</th>
                   <th className="p-2.5 text-left pl-3">EMAIL DE ACESSO</th>
@@ -569,7 +569,7 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
 
       {/* MODAL: Editar Conta de Administrador */}
       {contaEditando && (
-        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-navy-900/50 z-[180] flex items-center justify-center p-4">
           <div className="bg-white border border-navy-100 w-full max-w-md p-[15px] space-y-4 animate-scale-in">
             <div className="flex items-center justify-between border-b border-navy-100 pb-3">
               <h3 className="font-serif font-bold text-navy-900 text-base flex items-center gap-2">
@@ -658,7 +658,7 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
 
       {/* MODAL: Eliminar Único */}
       {contaEliminando && (
-        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-navy-900/50 z-[180] flex items-center justify-center p-4">
           <div className="bg-white border border-navy-100 w-full max-w-sm p-[15px] space-y-4 animate-scale-in">
             <div className="flex items-center gap-3 text-crimson">
               <AlertTriangle size={24} />
@@ -692,7 +692,7 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
 
       {/* MODAL: Eliminar em Lote */}
       {confirmarEliminarLote && (
-        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-navy-900/50 z-[180] flex items-center justify-center p-4">
           <div className="bg-white border border-navy-100 w-full max-w-sm p-[15px] space-y-4 animate-scale-in">
             <div className="flex items-center gap-3 text-crimson">
               <AlertTriangle size={24} />

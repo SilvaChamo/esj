@@ -117,7 +117,7 @@ export default function PautasAcademicas({ onAction }: { onAction: (m: string) =
                     {p.cadeiraNome} <span className="font-mono text-xs text-navy-900/45">({p.cadeiraCodigo})</span>
                   </p>
                   <p className="text-xs text-navy-900/55 mt-0.5">
-                    {TIPOS[p.tipoPauta]} · {tituloDoCurso(p.curso)} · {p.regime === "diurno" ? "Diurno" : "Pós-laboral"} · {p.ano}º ano · {p.semestre}º sem · {p.publicadas}/{p.total} aprovadas
+                    {TIPOS[p.tipoPauta]} · {tituloDoCurso(p.curso)} · {p.regime === "diurno" ? "Laboral" : "Pós-laboral"} · {p.ano}º ano · {p.semestre}º sem · {p.publicadas}/{p.total} aprovadas
                   </p>
                 </div>
                 {!director ? (

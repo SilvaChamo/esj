@@ -469,7 +469,7 @@ export default function BibliotecaCientificaGestao({
       )}
 
       {ler && (
-        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-navy-900/50 z-[180] flex items-center justify-center p-4">
           <div className="w-full max-w-5xl h-[85vh] bg-white border border-navy-100 flex flex-col overflow-hidden">
             <ProjectoCientificoPainel
               projecto={rowParaProjecto(ler)}
@@ -480,7 +480,7 @@ export default function BibliotecaCientificaGestao({
       )}
 
       {abrir && (
-        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-navy-900/50 z-[180] flex items-center justify-center p-4">
           <form
             onSubmit={(e) => void onSubmit(e)}
             className="w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white border border-navy-100 p-6 md:p-8"

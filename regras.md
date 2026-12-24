@@ -10,3 +10,8 @@
 
 - Listas: numa linha, como no computador, com deslocamento horizontal no telemóvel; nunca encolhidas
 - Separadores: no telemóvel passam a um selector
+
+## Regime (Silva, 24/12/2026)
+
+- Nunca escrever «Diurno» no que se vê: os regimes chamam-se «Laboral» e «Pós-laboral»
+- Os valores guardados (`Diurno`, `diurno`) ficam como estão; o texto sai de `REGIME_LABEL` (`lib/admissao.ts`)

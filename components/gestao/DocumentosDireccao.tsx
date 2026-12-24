@@ -148,7 +148,7 @@ export default function DocumentosDireccao({ tipo, onAction }: { tipo: Documento
       )}
 
       {(rascunho || aVer) && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-2 sm:p-4">
+        <div className="fixed inset-0 bg-navy-900/50 z-[200] flex items-center justify-center p-2 sm:p-4">
           <div className="flex max-h-[92vh] w-full max-w-3xl flex-col bg-white border border-navy-100" role="dialog" aria-modal="true" aria-label="Documento">
             <div className="flex items-center justify-between gap-3 border-b border-navy-100 px-4 py-2">
               <h2 className="font-serif text-base font-bold text-navy-900">{aVer ? TIPOS[tipo] : `${rascunho?.id ? "Editar" : "Novo"} ${nome}`}</h2>

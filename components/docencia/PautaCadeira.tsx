@@ -342,7 +342,7 @@ export default function PautaCadeira({
     );
   }
 
-  const tituloRegime = regime === "diurno" ? "Laboral (Diurno)" : "Pós-Laboral";
+  const tituloRegime = regime === "diurno" ? "Laboral" : "Pós-Laboral";
 
   return (
     <div className="bg-white border border-navy-100 rounded-lg shadow-sm overflow-hidden">
@@ -380,7 +380,7 @@ export default function PautaCadeira({
         <table className="pauta-tabela pauta-compacta w-full min-w-[960px] text-left text-[11px] border-collapse">
           <thead className="sticky top-0 z-20">
             <tr className="bg-cream border-b-2 border-navy-100 text-navy-900/70 text-[10px] font-bold uppercase tracking-wider">
-              <th className="p-2.5 text-center w-10 whitespace-nowrap border-r border-navy-100">#</th>
+              <th className="col-n p-2.5 text-center w-10 whitespace-nowrap border-r border-navy-100">#</th>
               <th className="p-2.5 !pr-3 w-px whitespace-nowrap border-r border-navy-100" title="Número de estudante">N.º Reg.</th>
               <th className="p-2.5 !pl-3 whitespace-nowrap">Nome completo</th>
               <th className="p-2.5 text-center w-20 whitespace-nowrap">1º Teste</th>

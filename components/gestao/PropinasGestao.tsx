@@ -12,7 +12,7 @@ import { NOME_ESTADO, dataPt, descarregarFactura, type RegistoPropina } from "@/
 type Linha = RegistoPropina & { numero: string };
 
 const REGIMES = [
-  { valor: "diurno", label: "Diurno" },
+  { valor: "diurno", label: "Laboral" },
   { valor: "pos-laboral", label: "Pós-laboral" },
 ];
 const ESTADOS = (["analise", "pago", "falta", "recusado"] as const).map((e) => ({ valor: e, label: NOME_ESTADO[e] }));
@@ -127,7 +127,7 @@ export default function PropinasGestao({ onAction }: { onAction: (m: string) => 
             <thead>
               <tr className="gestao-list-header text-left">
                 {["#", "Nº", "Nome completo", "Regime", "1º Semestre", "2º Semestre"].map((c) => (
-                  <th key={c} className="px-1 py-2 whitespace-nowrap">{c}</th>
+                  <th key={c} className={`px-1 py-2 whitespace-nowrap${c === "#" ? " col-n" : ""}`}>{c}</th>
                 ))}
               </tr>
             </thead>

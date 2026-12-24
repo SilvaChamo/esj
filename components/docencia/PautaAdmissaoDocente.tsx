@@ -166,7 +166,7 @@ export default function PautaAdmissaoDocente({ docente, userId }: { docente?: st
             <table className="pauta-tabela pauta-compacta w-full min-w-[720px] text-left text-[11px] border-collapse">
               <thead>
                 <tr className="bg-cream border-b-2 border-navy-100 text-navy-900/70 text-[10px] font-bold uppercase tracking-wider">
-                  <th className="p-2.5 text-center w-10 whitespace-nowrap border-r border-navy-100">Nº</th>
+                  <th className="col-n p-2.5 text-center w-10 whitespace-nowrap border-r border-navy-100">Nº</th>
                   <th className="p-2.5 w-px whitespace-nowrap border-r border-navy-100">Nº Candidato</th>
                   <th className="p-2.5 whitespace-nowrap">Nome completo</th>
                   {campos.filter((c) => c === cadeira).map((c) => (
