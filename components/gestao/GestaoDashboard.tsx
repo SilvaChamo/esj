@@ -228,7 +228,6 @@ const DIRECCAO: NavGroup = {
   label: "Direcção",
   icon: Briefcase,
   children: [
-    { id: "aprovacoes", label: "Pautas", icon: ClipboardList },
     { id: "dp-anuncios", label: "Anúncios", icon: Megaphone },
     { id: "dp-comunicados", label: "Comunicados", icon: ScrollText },
   ],
@@ -318,17 +317,25 @@ const NAV: NavEntry[] = [
 
 const NAV_DIRECTOR: NavEntry[] = [
   DIRECCAO,
-  { label: "Ano lectivo", icon: GraduationCap, children: [{ id: "calendario-datas", label: "Calendário Académico", icon: CalendarCheck }] },
+  {
+    label: "Ano lectivo",
+    icon: GraduationCap,
+    children: [
+      { id: "aprovacoes", label: "Pautas", icon: ClipboardList },
+      { id: "calendario-datas", label: "Calendário Académico", icon: CalendarCheck },
+    ],
+  },
   { label: "Estudante", icon: UserRound, children: [{ id: "est-situacao", label: "Situação", icon: UserCheck }, { id: "est-estatistica", label: "Estatística", icon: BarChart3 }] },
   { label: "Docência", icon: BookOpen, children: [{ id: "cadeiras", label: "Cadeiras", icon: BookPlus }, { id: "docentes", label: "Docentes", icon: GraduationCap }] },
 ];
 
-function sectionLabel(section: Section): string {
-  return folhas(NAV).find((leaf) => contem(leaf, section))?.label ?? "";
+// O menu da Direcção tem as suas pautas (as de assinar), que o do administrador não tem
+function sectionLabel(section: Section, menu: NavEntry[]): string {
+  return folhas(menu).find((leaf) => contem(leaf, section))?.label ?? "";
 }
 
-function groupOf(section: Section): NavGroup | undefined {
-  return NAV.find((entry): entry is NavGroup => isNavGroup(entry) && entry.children.some((c) => contem(c, section)));
+function groupOf(section: Section, menu: NavEntry[]): NavGroup | undefined {
+  return menu.find((entry): entry is NavGroup => isNavGroup(entry) && entry.children.some((c) => contem(c, section)));
 }
 
 export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { ficha?: string; secaoInicial?: string }) {
@@ -386,7 +393,7 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
   }, []);
 
   useEffect(() => {
-    const active = groupOf(section);
+    const active = groupOf(section, menu);
     if (active) setOpenGroup(active.label);
   }, [section]);
 
@@ -669,7 +676,7 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
         <header className="sticky top-0 z-30 min-h-[64px] lg:h-16 bg-navy-900 text-white border-b border-white/10 px-4 sm:px-5 py-2 flex items-center justify-between gap-4 shadow-sm">
           <div>
             <h1 className="font-serif text-lg lg:text-xl font-bold text-white">
-              {ficha ? "Ficha do estudante" : sectionLabel(section)}
+              {ficha ? "Ficha do estudante" : sectionLabel(section, menu)}
             </h1>
             {!ficha && section === "estudantes" ? (
               <p className="mt-0.5 text-xs text-white/60 font-medium">

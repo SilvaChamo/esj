@@ -22,6 +22,8 @@ export async function POST(request: Request) {
   const curso = String(body?.curso || "");
   const regime = String(body?.regime || "");
   const frequencia = body?.frequencia === true;
+  // Cada pauta de fim de cadeira (semestral e exame final) à parte, sem juntar por estudante
+  const porTipo = body?.porTipo === true && !frequencia;
   if (!curso || !regime) return recusa("Indique o curso e o regime", 400);
 
   const sessao = createServerSupabase();
@@ -112,7 +114,10 @@ export async function POST(request: Request) {
     imagens,
     assinaturas,
     assinaturasDocente,
-    linhas: umaPorCadeira(linhas.map(deLinha), (n) => `${n.numeroEstudante}|${n.cadeiraCodigo}`, (n) => n.tipoPauta, (n) => n.publicado).map((l) => {
+    linhas: (porTipo
+      ? linhas.map(deLinha).filter((l) => l.tipoPauta === "semestral" || l.tipoPauta === "exame_final")
+      : umaPorCadeira(linhas.map(deLinha), (n) => `${n.numeroEstudante}|${n.cadeiraCodigo}`, (n) => n.tipoPauta, (n) => n.publicado)
+    ).map((l) => {
       if (devedores.has(l.numeroEstudante.toUpperCase())) return { ...l, ...semNotas, ...semFinal, resultado: "Bloqueado", bloqueado: true };
       return l.publicado ? l : { ...l, ...semFinal, resultado: "Em Frequência" };
     }),

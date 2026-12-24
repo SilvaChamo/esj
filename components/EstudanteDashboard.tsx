@@ -59,7 +59,7 @@ import {
 } from "@/lib/calendario-detalhado";
 import { getCurriculoPorCurso, type RegimeCurso } from "@/lib/curriculo";
 import { comCodigosActuais, listarCadeirasOverrides, type CadeiraOverride } from "@/lib/docencia-cadeiras";
-import { exportarEpautaPDF, montarEpauta } from "@/lib/epauta";
+import PautasEstudante from "@/components/estudante/Pautas";
 import MinutasEstudante from "@/components/MinutasEstudante";
 import {
   listarMinhasNotas,
@@ -85,7 +85,6 @@ type Section =
   | "curso-rp"
   | "curso-bd"
   | "cadeiras"
-  | "pautas"
   | "propinas"
   | "calendario"
   | "documentos";
@@ -149,9 +148,6 @@ export default function EstudanteDashboard({
   const [admissao, setAdmissao] = useState<{ portugues: number; historia: number } | null>(null);
 
   // Pauta eletrónica: cadeira selecionada e respetivos resultados reais
-  const [cadeiraPautaCodigo, setCadeiraPautaCodigo] = useState("");
-  const [pautaCadeiraAtual, setPautaCadeiraAtual] = useState<NotaEstudante[] | null>(null);
-  const [carregandoPauta, setCarregandoPauta] = useState(false);
 
   // Estados para as Configurações da Conta
   const [nomeForm, setNomeForm] = useState("");
@@ -562,51 +558,11 @@ export default function EstudanteDashboard({
     [curso, regime, codigos]
   );
 
-  // Selecciona automaticamente a primeira cadeira do curso para a Pauta Eletrónica
-  useEffect(() => {
-    if (cadeirasCurriculo.length === 0) {
-      setCadeiraPautaCodigo("");
-      return;
-    }
-    if (!cadeirasCurriculo.some((c) => c.codigo === cadeiraPautaCodigo)) {
-      setCadeiraPautaCodigo(cadeirasCurriculo[0].codigo);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cadeirasCurriculo]);
-
-  const cadeiraPautaInfo = useMemo(
-    () => cadeirasCurriculo.find((c) => c.codigo === cadeiraPautaCodigo) || null,
-    [cadeirasCurriculo, cadeiraPautaCodigo]
-  );
-
   // Pós-laboral com mensalidades por regularizar; no laboral, só depois do dia 15 (fim do prazo de pagamento)
   const numeroProprio = perfil?.numeroEstudante;
   const bloqueioDivida = prazoPassou(regime) && perfil?.regularizado === false;
   // Com dívida o estudante não vê nota nenhuma: nem frequência, nem finais, nem admissão
   const notasVisiveis = bloqueioDivida ? [] : minhasNotas ?? [];
-
-  useEffect(() => {
-    if (!cadeiraPautaInfo || bloqueioDivida) {
-      setPautaCadeiraAtual(null);
-      return;
-    }
-    setCarregandoPauta(true);
-    // Pela rota: traz a frequência antes da aprovação e esconde as notas dos devedores
-    fetch("/api/pauta-final", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ curso, regime, frequencia: true }),
-    })
-      .then(async (res) => (res.ok ? ((await res.json()).linhas as NotaEstudante[]) : []))
-      // No painel o estudante só vê as suas notas; a pauta geral está só nas pautas finais
-      .then((linhas) =>
-        setPautaCadeiraAtual(
-          linhas.filter((l) => l.cadeiraCodigo === cadeiraPautaInfo.codigo && l.numeroEstudante.toUpperCase() === (numeroProprio || "").toUpperCase())
-        )
-      )
-      .catch(() => setPautaCadeiraAtual([]))
-      .finally(() => setCarregandoPauta(false));
-  }, [curso, regime, cadeiraPautaInfo, bloqueioDivida, numeroProprio]);
 
   // O que o docente partilhou com a turma do estudante aparece mesmo que a cadeira seja de outro ano
   const paraMim = (m: MaterialDocencia) => m.curso === curso && (!m.regime || m.regime === regime) && (!m.ano || m.ano === anoFrequencia);
@@ -867,7 +823,6 @@ export default function EstudanteDashboard({
               {section === "configuracoes" && "Configurações da Conta & Segurança"}
               {(section.startsWith("curso-") || section === "materiais") && `Material de Estudo — ${CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo || "Meu Curso"}`}
               {section === "cadeiras" && `Cadeiras e Docentes Leccionadores (${regime.toUpperCase()})`}
-              {section === "pautas" && "Pautas Eletrónicas e Frequências"}
               {section === "propinas" && "Propinas"}
               {section === "calendario" && "Calendário Académico Oficial 2026"}
               {section === "documentos" && "Documentos"}
@@ -1718,7 +1673,7 @@ export default function EstudanteDashboard({
                 value={cadeiraActiva}
                 onChange={(e) => setCadeiraFiltro(e.target.value)}
                 aria-label="Cadeira"
-                className="w-full sm:w-56 appearance-none bg-white border border-navy-100 rounded py-2.5 pl-3 pr-10 text-sm text-navy-900 focus:outline-none focus:border-sky"
+                className={`${filtroTipo === "pauta" ? "invisible " : ""}w-full sm:w-72 appearance-none bg-white border border-navy-100 rounded py-2.5 pl-3 pr-10 text-sm text-navy-900 focus:outline-none focus:border-sky`}
                 style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23162a4a' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right 12px center" }}
               >
                 {cadeirasDaLista
@@ -1760,11 +1715,23 @@ export default function EstudanteDashboard({
                 >
                   Links
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setFiltroTipo("pauta")}
+                  className={`!h-[34px] !min-h-0 px-3 py-1.5 text-xs font-bold rounded transition-colors ${filtroTipo === "pauta"
+                    ? "bg-sky/20 text-navy-900"
+                    : "text-navy-900/60 hover:text-navy-900"
+                    }`}
+                >
+                  Pautas
+                </button>
               </div>
             </div>
 
-            {/* Ficheiros por Cadeira */}
-            {loading ? (
+            {/* Ficheiros por Cadeira, ou as pautas de fim de cadeira */}
+            {filtroTipo === "pauta" ? (
+              <PautasEstudante curso={curso} regime={regime} />
+            ) : loading ? (
               <div className="bg-white border border-navy-100 p-8 text-center text-sm text-navy-900/60">
                 A carregar materiais de estudo…
               </div>
@@ -1899,140 +1866,6 @@ export default function EstudanteDashboard({
                     );
                   })}
                 </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* SECÇÃO: PAUTAS ELETRÓNICAS E RESULTADOS */}
-        {section === "pautas" && (
-          <div className="p-4 sm:p-5 space-y-5">
-            {/* Barra dos selectores, como no painel do docente */}
-            <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:items-end">
-              <label className="block lg:col-span-2">
-                <span className="block text-xs font-bold text-navy-900 mb-1.5">Cadeira</span>
-                <Select
-                  value={cadeiraPautaCodigo}
-                  onChange={(e) => setCadeiraPautaCodigo(e.target.value)}
-                  className="esj-field"
-                >
-                  {cadeirasCurriculo.map((c) => (
-                    <option key={c.codigo} value={c.codigo}>
-                      {c.nome} ({c.codigo})
-                    </option>
-                  ))}
-                </Select>
-              </label>
-              <div className="flex flex-col lg:col-span-3 lg:items-end">
-                {cadeiraPautaInfo && (
-                  <button
-                    type="button"
-                    disabled={!pautaCadeiraAtual?.some((l) => l.publicado)}
-                    onClick={() =>
-                      exportarEpautaPDF(
-                        montarEpauta(
-                          curso,
-                          CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo || "Jornalismo",
-                          regime,
-                          cadeiraPautaInfo,
-                          pautaCadeiraAtual ?? []
-                        )
-                      )
-                    }
-                    className="inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap bg-navy-900 hover:bg-sky text-white text-xs font-bold px-4 rounded transition-colors shadow-sm disabled:opacity-40 lg:justify-self-end"
-                  >
-                    <Printer size={16} />
-                    <span>Descarregar Pauta (PDF)</span>
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <div className="bg-white border border-navy-100">
-              {cadeiraPautaInfo && (
-                <div className="bg-navy-100/60 border-b border-navy-100 px-4 py-3">
-                  <h3 className="titulo-cadeira font-serif font-bold text-navy-900">{cadeiraPautaInfo.nome}</h3>
-                  <p className="mt-0.5 text-xs text-navy-900/60">
-                    {cadeiraPautaInfo.codigo} · {cadeiraPautaInfo.docente} · {cadeiraPautaInfo.ano}º Ano · {cadeiraPautaInfo.semestre}º Semestre
-                  </p>
-                </div>
-              )}
-
-              {carregandoPauta ? (
-                <div className="p-8 text-center text-sm text-navy-900/60">A carregar pauta…</div>
-              ) : estadoLigacao === "pendente" || estadoLigacao === "recusado" ? (
-                <div className="p-8 text-center bg-cream/40">
-                  <p className="text-sm font-bold text-navy-900">
-                    {estadoLigacao === "pendente" ? "Aguarda aprovação da secretaria" : "O pedido foi recusado"}
-                  </p>
-                  <p className="text-xs text-navy-900/60 mt-1">
-                    {estadoLigacao === "pendente"
-                      ? "A pauta fica disponível depois de a secretaria confirmar o seu número de estudante"
-                      : "Contacte a Secretaria Académica para confirmar o seu número de estudante"}
-                  </p>
-                </div>
-              ) : bloqueioDivida ? (
-                <div className="p-8 text-center bg-crimson/5">
-                  <p className="text-sm font-bold text-crimson">Não pode ver a pauta</p>
-                  <p className="text-xs text-navy-900/70 mt-1">
-                    Tem propinas por pagar. Regularize a situação na Secretaria Académica para voltar a ver a pauta
-                  </p>
-                </div>
-              ) : !pautaCadeiraAtual || pautaCadeiraAtual.length === 0 ? (
-                <div className="p-8 text-center bg-cream/40">
-                  <ClipboardList size={28} className="mx-auto text-navy-900/30 mb-2" />
-                  <p className="text-sm font-bold text-navy-900">Ainda não há notas lançadas</p>
-                  <p className="text-xs text-navy-900/60 mt-1">
-                    A frequência aparece aqui assim que o docente a lança
-                  </p>
-                </div>
-              ) : (
-                <>
-                <div className="overflow-x-auto">
-                  <table className="pauta-tabela w-full min-w-[720px] text-left text-xs text-navy-900 border-collapse">
-                    <thead>
-                      <tr className="bg-cream/70 border-b border-navy-100 text-[11px] font-bold uppercase tracking-wider text-navy-900/70">
-                        <th className="col-n px-2 py-2.5 whitespace-nowrap w-10 text-center border-r border-navy-100/60">Nº</th>
-                        <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nº Estudante</th>
-                        <th className="px-2 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nome completo</th>
-                        <th className="px-3 py-2.5 text-center">Teste 1</th>
-                        <th className="px-3 py-2.5 text-center">Teste 2</th>
-                        <th className="px-3 py-2.5 text-center">Trabalho</th>
-                        <th className="px-3 py-2.5 text-center">Exame</th>
-                        <th className="px-3 py-2.5 text-center">Média final</th>
-                        <th className="px-3 py-2.5 text-center">Resultado</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-navy-100">
-                      {pautaCadeiraAtual.map((e, idx) => {
-                        const eEu = perfil?.id === e.estudanteId;
-                        const { apelido, nome } = separarNome(e.nomeEstudante);
-                        return (
-                          <tr
-                            key={e.id}
-                            className={`transition-colors ${eEu ? "bg-sky/15 font-bold" : idx % 2 === 1 ? "bg-slate-100/70" : "bg-white"
-                              }`}
-                          >
-                            <td className="px-2 py-2 text-center text-navy-900/50 font-mono border-r border-navy-100/60">{idx + 1}</td>
-                            <td className="px-2 py-2 font-mono font-bold text-sky border-r border-navy-100/60">{e.numeroEstudante}</td>
-                            <td className="px-2 py-2 border-r border-navy-100/60">{apelido.toUpperCase()}, {nome} {eEu && "(Você)"}</td>
-                            <td className="px-3 py-2 text-center">{e.teste1?.toFixed(1) ?? "-"}</td>
-                            <td className="px-3 py-2 text-center">{e.teste2?.toFixed(1) ?? "-"}</td>
-                            <td className="px-3 py-2 text-center">{e.trabalho?.toFixed(1) ?? "-"}</td>
-                            <td className="px-3 py-2 text-center">{e.exameNormal?.toFixed(1) ?? "-"}</td>
-                            <td className="px-3 py-2 text-center font-bold text-navy-900">{e.mediaFinal?.toFixed(1) ?? "-"}</td>
-                            <td
-                              className={`px-3 py-2 text-center whitespace-nowrap font-semibold ${e.resultado === "Aprovado" ? "text-leaf" : e.resultado === "Reprovado" || e.resultado === "Excluído" ? "text-crimson" : "text-amber-600"}`}
-                            >
-                              {e.resultado}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-                </>
               )}
             </div>
           </div>

@@ -49,7 +49,7 @@ export const colunas = (comExame: boolean): Coluna[] => {
 };
 
 /** `assinaturaDP`: imagem (data URL PNG ou JPEG) do Director Pedagógico, encaixada na linha «Coordenação Pedagógica». */
-export async function pdfDaPauta(c: CabecalhoPauta, linhas: NotaEstudante[], logo?: ArrayBuffer, assinaturaDP?: string | null): Promise<Blob> {
+export async function pdfDaPauta(c: CabecalhoPauta, linhas: NotaEstudante[], logo?: ArrayBuffer, assinaturaDP?: string | null, fecharDevedores = false): Promise<Blob> {
   const doc = await PDFDocument.create();
   const normal = await doc.embedFont(StandardFonts.TimesRoman);
   const forte = await doc.embedFont(StandardFonts.TimesRomanBold);
@@ -75,10 +75,12 @@ export async function pdfDaPauta(c: CabecalhoPauta, linhas: NotaEstudante[], log
     risco(x, yy - 2, x + largo(t, tamanho, fonte), yy - 2);
   };
 
-  const celulas = (valores: string[], h: number, fonte: PDFFont, tamanho: number) => {
+  const celulas = (valores: string[], h: number, fonte: PDFFont, tamanho: number, fechada = false) => {
     let x = margem;
     cols.forEach((col, i) => {
-      pagina.drawRectangle({ x, y: y - h, width: col.largura, height: h, borderColor: preto, borderWidth: 0.5 });
+      // Devedor: as colunas das notas saem a preto
+      const escura = fechada && i > 2 && col.titulo !== "Resultado" && col.titulo !== "Obs.";
+      pagina.drawRectangle({ x, y: y - h, width: col.largura, height: h, borderColor: preto, borderWidth: 0.5, color: escura ? preto : undefined });
       let t = limpo(valores[i] ?? "");
       let s = tamanho;
       while (largo(t, s, fonte) > col.largura - 3 && s > 5.5) s -= 0.5;
@@ -123,7 +125,7 @@ export async function pdfDaPauta(c: CabecalhoPauta, linhas: NotaEstudante[], log
   novaPagina();
   linhas.forEach((e, i) => {
     if (y - passo < 40) novaPagina();
-    celulas(cols.map((col) => col.valor(e, i)), passo, normal, 8);
+    celulas(cols.map((col) => col.valor(e, i)), passo, normal, 8, fecharDevedores && e.bloqueado);
   });
 
   if (y < 130) novaPagina();

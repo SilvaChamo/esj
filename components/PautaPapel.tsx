@@ -27,6 +27,7 @@ export default function PautaPapel({
   acaoImagem,
   assinaturaDocente,
   semDirector = false,
+  fecharDevedores = false,
 }: {
   curso: string;
   cadeiras: { codigo: string; nome: string }[];
@@ -49,6 +50,8 @@ export default function PautaPapel({
   assinaturaDocente?: string | null;
   /** Pautas que o Director não assina (frequência): fica só a do docente, à esquerda */
   semDirector?: boolean;
+  /** As notas dos devedores saem a preto */
+  fecharDevedores?: boolean;
 }) {
   const cols = colunas(linhas.some((e) => e.exameNormal != null || e.exameRecorrencia != null)).filter((c) => c.titulo !== "%" && c.titulo !== "Obs.");
   const docente = linhas.find((e) => e.docenteNome)?.docenteNome ?? "";
@@ -127,7 +130,9 @@ export default function PautaPapel({
           <tbody>
             {visiveis.map(({ e, i }) => (
               <tr key={e.id} className={i % 2 === 1 ? "bg-slate-100/70" : "bg-white"}>
-                {cols.map((c, k) => (
+                {cols.map((c, k) => fecharDevedores && e.bloqueado && k > 2 && c.titulo !== "Resultado" ? (
+                  <td key={k} aria-label="Nota fechada" className="border border-navy-100 bg-black" />
+                ) : (
                   <td key={k} className={`border border-navy-100 px-1 py-1 text-[9px] sm:text-[10px] whitespace-nowrap ${c.titulo === "Resultado" ? "text-center" : c.centro ? "text-center" : "text-left"}`}>
                     {c.titulo === "Resultado" ? <span className={corResultado(e.resultado)}>{c.valor(e, i)}</span> : c.valor(e, i)}
                   </td>

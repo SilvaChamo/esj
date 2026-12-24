@@ -120,7 +120,9 @@ export default function PautasFinais({
     const blob = await pdfDaPauta(
       { titulo: "Pauta final", curso: tituloCurso, cadeira: cadeiraSel.nome, ano, semestre, regime, anoLectivo: ANO_LECTIVO },
       pautaVisivel,
-      logo
+      logo,
+      null,
+      true
     );
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -279,6 +281,7 @@ export default function PautasFinais({
                   semestre={semestre}
                   regime={regime}
                   linhas={pautaVisivel ?? []}
+                  fecharDevedores
                   onBaixar={pautaVisivel && pautaVisivel.length > 0 ? () => void baixarPdf() : undefined}
                   carimbo={imagens[assinaturas[cadeiraSel.codigo]] ?? null}
                   assinaturaDocente={imagens[assinaturasDocente[cadeiraSel.codigo]] ?? null}

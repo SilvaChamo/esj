@@ -888,3 +888,6 @@ html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.paine
 /* Coluna do número de ordem, em todas as pautas e listas: só a largura do número */
 html body table:has(thead th.col-n:nth-child(1)) tr > :nth-child(1),
 html body table:has(thead th.col-n:nth-child(2)) tr > :nth-child(2) { width: 1px !important; min-width: 0 !important; padding-left: 6px !important; padding-right: 6px !important; text-align: center; }
+
+/* Lista de pautas: a célula do nº é um quadrado */
+html body table.lista-pautas:has(thead th.col-n) tr > :first-child:first-child { width: 33px !important; min-width: 33px !important; height: 33px; padding: 0 !important; }
