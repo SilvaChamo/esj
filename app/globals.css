@@ -516,7 +516,8 @@ html:has(.painel-conteudo) :is(.esj-separador, button[role="tab"]) { height: 30p
 }
 
 @media (max-width: 639px) {
-  html:has(.gestao-painel) { --esp: clamp(10px, 3.2vw, 12px); }
+  /* REGRA: o espaçamento interior vai de 15px a 24px, conforme o tamanho */
+  html:has(.gestao-painel) { --esp: clamp(15px, 4.7vw, 24px); }
 
   /* Letras */
   html:has(.gestao-painel) main :is(h2, h3):is(.text-sm, .text-base) { font-size: clamp(14px, 4.3vw, 16px); }
