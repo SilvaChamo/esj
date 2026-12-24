@@ -899,7 +899,7 @@ export default function EstudanteDashboard({
 
         {/* SECÇÃO: MINHA CONTA E SITUAÇÃO ACADÉMICA */}
         {section === "conta" && (
-          <div className="p-4 sm:p-5 space-y-5">
+          <div className="painel-estudante-inicio p-4 sm:p-5 space-y-5">
             {/* Cartão do Perfil do Estudante */}
             {(() => {
               const isRegularizado = perfil?.regularizado !== false;

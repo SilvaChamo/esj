@@ -861,3 +861,15 @@ html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.paine
 
 /* Na impressão as tabelas saem no tamanho normal */
 @media print { table { zoom: 1 !important; } }
+
+/* Início e propinas do estudante: letras menores em computador pequeno, etiquetas e células numa linha */
+.painel-estudante-inicio td span, .painel-estudante-propinas :is(th, td) { white-space: nowrap; }
+@media (max-width: 1365px) {
+  html body .painel :is(.painel-estudante-inicio, .painel-estudante-propinas) :is(p, div, span, strong, button, select, input, a, label, dt, dd, td, td *, h4) { font-size: 11px !important; }
+  html body .painel :is(.painel-estudante-inicio, .painel-estudante-propinas) :is(h2, h3) { font-size: 14px !important; }
+  html body .painel :is(.painel-estudante-inicio, .painel-estudante-propinas) :is(thead th, thead th *) { font-size: 11.5px !important; }
+  html body .painel .painel-estudante-inicio p.text-2xl { font-size: 16px !important; }
+  html body .painel .painel-estudante-inicio p.\!text-lg { font-size: 16px !important; }
+  html body .painel .painel-estudante-inicio span.text-2xl { font-size: 20px !important; }
+  html body .painel .painel-estudante-inicio :is(.text-\[9px\], .text-\[10px\]) { font-size: 10px !important; }
+}
