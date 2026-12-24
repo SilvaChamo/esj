@@ -9,6 +9,7 @@ import { classificacao, mediaFinal } from "@/lib/admissao";
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment, useEffect, useMemo, useState } from "react";
+import { CarregandoTexto } from "@/components/Carregando";
 import {
   AlertTriangle,
   BookOpen,
@@ -110,6 +111,8 @@ export default function EstudanteDashboard({
   }, []);
   const [perfil, setPerfil] = useState<PerfilUtilizador | null>(null);
   const [matriculaParada, setMatriculaParada] = useState<"trancado" | "desistiu" | null>(null);
+  // Até haver perfil e situação da matrícula não se mostra o painel
+  const [pronto, setPronto] = useState(false);
   const [estadoLigacao, setEstadoLigacao] = useState<EstadoLigacao>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -213,7 +216,11 @@ export default function EstudanteDashboard({
 
     void supabase.auth.getUser().then(async ({ data }) => {
       const user = data.user;
-      if (!user?.email || cancelled) return;
+      if (cancelled) return;
+      if (!user?.email) {
+        setPronto(true);
+        return;
+      }
       const perfilGuardado = guardado && guardado.tipo === "estudante" && guardado.id === user.id ? guardado : null;
       if (perfilGuardado) {
         setPerfil(perfilGuardado);
@@ -304,7 +311,8 @@ export default function EstudanteDashboard({
       setCurso(cursoReal);
       setRegime(regimeReal);
 
-      if (numEstudante) {
+      if (!numEstudante) setPronto(true);
+      else {
         void getSituacaoEstudante(numEstudante)
           .then((situacao) => {
             if (cancelled) return;
@@ -316,7 +324,8 @@ export default function EstudanteDashboard({
             );
             savePerfilActual({ ...perfilActualizado, regularizado: regularizadoReal });
           })
-          .catch(() => {});
+          .catch(() => {})
+          .finally(() => !cancelled && setPronto(true));
       }
 
       // Nome único + limpar canais antigos: o React Strict Mode remonta o
@@ -342,7 +351,7 @@ export default function EstudanteDashboard({
       );
       channel = ch;
       ch.subscribe();
-    });
+    }).catch(() => setPronto(true));
 
     setLoading(true);
     listMateriaisDocencia()
@@ -631,6 +640,14 @@ export default function EstudanteDashboard({
     setSection(sec);
     setIsMobileMenuOpen(false);
   };
+
+  if (!pronto) {
+    return (
+      <div className="painel min-h-screen bg-cream flex items-center justify-center">
+        <CarregandoTexto texto="A carregar…" />
+      </div>
+    );
+  }
 
   // Matrícula trancada ou desistida: o estudante vê o estado e a explicação em vez do painel
   if (matriculaParada) {
