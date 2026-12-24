@@ -438,9 +438,11 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
 
   // Antes de a página ser pintada, para não se ver o painel inicial antes da secção certa
   useLayoutEffect(() => {
-    // Só depois de a página se ter recarregado sozinha (código antigo): volta onde estava
+    // Depois de a página se recarregar (sozinha ou à mão): volta onde estava, não ao painel inicial
     const seccao = sessionStorage.getItem("esj-seccao") as Section | null;
-    const recarregada = Date.now() - Number(sessionStorage.getItem("esj-recarregou") || 0) < 30000;
+    const recarregada =
+      (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "reload" ||
+      Date.now() - Number(sessionStorage.getItem("esj-recarregou") || 0) < 30000;
     const voltar = ficha ? null : (sessionStorage.getItem("esj-voltar") as Section | null);
     if (voltar) sessionStorage.removeItem("esj-voltar");
     const repor = voltar ?? (!ficha && recarregada ? seccao : null);
