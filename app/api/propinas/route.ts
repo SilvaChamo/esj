@@ -83,10 +83,12 @@ async function pagar(request: Request) {
   const ficheiro = form.get("comprovativo");
   if (!(ficheiro instanceof File) || !TIPOS[ficheiro.type] || !ficheiro.size) return erro("Anexe o comprovativo em PDF, JPG ou PNG", 400);
   if (ficheiro.size > 5 * 1024 * 1024) return erro("O comprovativo não pode passar de 5 MB", 400);
+  const recibo = String(form.get("recibo") || "").trim().slice(0, 60);
+  if (!recibo) return erro("Indique o número do recibo", 400);
   const comprovativo = `propinas/${numero}/${crypto.randomUUID()}.${TIPOS[ficheiro.type]}`;
   const envio = await db().storage.from(BALDE).upload(comprovativo, ficheiro, { contentType: ficheiro.type });
   if (envio.error) throw new Error(envio.error.message);
-  const registos = await gravarRegisto(k, { ...base, estado: "analise", recibo: "", comprovativo, metodo: "Transferência bancária" }, autor);
+  const registos = await gravarRegisto(k, { ...base, estado: "analise", recibo, comprovativo, metodo: "Transferência bancária" }, autor);
   return NextResponse.json({ registos, regularizado: false });
 }
 
@@ -108,7 +110,7 @@ export async function POST(request: Request) {
     }
     if (body?.accao !== "confirmar") return erro("Pedido inválido", 400);
     const factura = novaFactura();
-    const registos = await gravarRegisto(k, { ...registo, estado: "pago", recibo: factura, factura, confirmadoPor: autor }, autor);
+    const registos = await gravarRegisto(k, { ...registo, estado: "pago", recibo: registo.recibo || factura, factura, confirmadoPor: autor }, autor);
     await regularizar(numero, registos, autor);
     return NextResponse.json({ registos });
   } catch (e: any) {

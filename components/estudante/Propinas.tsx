@@ -151,9 +151,16 @@ export default function Propinas({
     <>
       {/* Separadores no topo, como nas Pautas */}
       <div className="-mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 pt-4 flex flex-wrap items-end justify-between gap-x-4">
-        <div className="flex sm:gap-2 -mb-px" role="tablist">
+        <div className="sm:hidden w-full mb-2">
+          <Select aria-label="Secção das propinas" className="esj-field" value={sep} onChange={(e) => setSep(e.target.value as (typeof SEPARADORES)[number])}>
+            {SEPARADORES.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </Select>
+        </div>
+        <div className="hidden sm:flex gap-2 -mb-px" role="tablist">
           {SEPARADORES.map((s) => (
-            <button key={s} type="button" role="tab" aria-selected={sep === s} onClick={() => setSep(s)} className={`esj-separador !mb-0 !text-xs ${sep === s ? "esj-separador-activo" : ""}`}>
+            <button key={s} type="button" role="tab" aria-selected={sep === s} onClick={() => setSep(s)} className={`esj-separador !mb-0 !text-xs !py-0 !h-8 !min-h-0 ${sep === s ? "esj-separador-activo" : ""}`}>
               {s}
             </button>
           ))}
@@ -181,7 +188,7 @@ export default function Propinas({
           <p className="p-4 text-center text-sm text-navy-900/60">{numero ? "Não há semestres por pagar" : "A sua conta não tem número de estudante"}</p>
         ) : (
           <form onSubmit={(e) => void pagar(e)} className="p-4 space-y-3">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className={`grid gap-3 sm:grid-cols-2 ${forma === "M-Pesa" ? "lg:grid-cols-4" : "lg:grid-cols-3 xl:grid-cols-5"}`}>
               <label className="block">
                 <span className="block text-xs font-bold text-navy-900 mb-1.5">Semestre a pagar</span>
                 <Select className="esj-field" value={`${alvo.ano}-${alvo.semestre}`} onChange={(e) => setEscolhido(e.target.value)}>
@@ -202,6 +209,12 @@ export default function Propinas({
                   ))}
                 </Select>
               </label>
+              {forma === "Transferência bancária" && (
+                <label className="block">
+                  <span className="block text-xs font-bold text-navy-900 mb-1.5">Número do recibo</span>
+                  <input name="recibo" required maxLength={60} placeholder="Número do recibo do banco" className="esj-field !h-9" />
+                </label>
+              )}
               <label className="block">
                 <span className="block text-xs font-bold text-navy-900 mb-1.5">{forma === "M-Pesa" ? "Número M-Pesa" : "Anexar comprovativo"}</span>
                 {forma === "M-Pesa" ? (
