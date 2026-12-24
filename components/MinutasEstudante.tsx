@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
-import { ANEXO_MAX, ANEXO_TIPOS, COMUNS, MINUTAS_ELECTRONICAS, minutaPorSlug, numeroPedido, type Campo, type EstadoMinuta } from "@/lib/minutas";
+import { ANEXO_MAX, ANEXO_TIPOS, COMUNS, MINUTAS_ELECTRONICAS, numeroPedido, type Campo, type EstadoMinuta, type Minuta } from "@/lib/minutas";
 import Select from "@/components/Select";
 
 export type PedidoMinuta = {
@@ -24,24 +24,40 @@ export const COR_ESTADO: Record<EstadoMinuta, string> = {
 
 export const dataCurta = (iso: string) => new Date(iso).toLocaleDateString("pt-PT");
 
+/** A lista actual de minutas (as de origem mais o que a secretaria criou ou alterou). */
+export function useMinutas() {
+  const [minutas, setMinutas] = useState<Minuta[]>(MINUTAS_ELECTRONICAS);
+  const recarregar = async () => {
+    const res = await fetch("/api/minutas-modelos", { cache: "no-store" }).catch(() => null);
+    const json = await res?.json().catch(() => null);
+    if (res?.ok) setMinutas(json.minutas);
+  };
+  useEffect(() => {
+    void recarregar();
+  }, []);
+  return { minutas, recarregar, porSlug: (slug: string) => minutas.find((m) => m.slug === slug) };
+}
+
 /**
  * Minutas electrónicas: o estudante preenche, envia e acompanha. Com «secretaria»,
  * é só o formulário, preenchido pela secretaria em nome de um estudante.
  */
 export default function MinutasEstudante({
   inicial = "",
-  secretaria,
+  previa,
 }: {
   inicial?: string;
-  secretaria?: { fechar: () => void; enviado: (id: number) => void };
+  /** Na secretaria: só mostra a minuta electrónica, sem enviar */
+  previa?: () => void;
 }) {
   const [slug, setSlug] = useState(inicial);
   const [correcao, setCorrecao] = useState<PedidoMinuta | null>(null);
   const [pedidos, setPedidos] = useState<PedidoMinuta[]>([]);
-  const [temNumero, setTemNumero] = useState<boolean | null>(secretaria ? false : null);
+  const [temNumero, setTemNumero] = useState<boolean | null>(previa ? false : null);
   const [aviso, setAviso] = useState("");
   const [busy, setBusy] = useState(false);
-  const minuta = minutaPorSlug(slug);
+  const { minutas, porSlug } = useMinutas();
+  const minuta = porSlug(slug);
 
   const carregar = async () => {
     const res = await fetch("/api/minutas");
@@ -51,7 +67,7 @@ export default function MinutasEstudante({
   };
 
   useEffect(() => {
-    if (secretaria) return;
+    if (previa) return;
     void carregar();
     void createBrowserSupabase()
       .auth.getUser()
@@ -59,14 +75,14 @@ export default function MinutasEstudante({
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fechar = () => {
-    secretaria?.fechar();
+    previa?.();
     setSlug("");
     setCorrecao(null);
   };
 
   const enviar = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!minuta) return;
+    if (!minuta || previa) return;
     const form = new FormData(e.currentTarget);
     const ficheiro = form.get("anexo");
     if (ficheiro instanceof File && ficheiro.size > ANEXO_MAX) return setAviso("O anexo não pode passar de 5 MB");
@@ -78,7 +94,6 @@ export default function MinutasEstudante({
       const res = await fetch("/api/minutas", { method: "POST", body: form });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) return setAviso(json.error || "Não foi possível enviar o pedido");
-      if (secretaria) return secretaria.enviado(json.id);
       fechar();
       setAviso(`Pedido ${numeroPedido(json.id)} enviado`);
       await carregar();
@@ -112,7 +127,7 @@ export default function MinutasEstudante({
     );
   };
 
-  const semPermissao = !secretaria && minuta && temNumero === false && !minuta.semNumero;
+  const semPermissao = !previa && minuta && temNumero === false && !minuta.semNumero;
 
   return (
     <div className="space-y-4">
@@ -134,16 +149,16 @@ export default function MinutasEstudante({
             <>
               {temNumero && <p className="text-sm text-navy-900/60">O nome, o número, o curso, o ano e o regime seguem da sua conta</p>}
               <div className="grid sm:grid-cols-2 gap-3">
-                {secretaria && (
+                {previa && (
                   <label className="block sm:col-span-2">
                     <span className="block text-xs font-bold text-navy-900 mb-1">N.º de estudante</span>
-                    <input name="numero" required={!minuta.semNumero} maxLength={20} className="esj-field" />
+                    <input name="numero" maxLength={20} className="esj-field" />
                   </label>
                 )}
-                {temNumero === false && (!secretaria || minuta.semNumero) && (
+                {temNumero === false && (!previa || minuta.semNumero) && (
                   <label className="block sm:col-span-2">
                     <span className="block text-xs font-bold text-navy-900 mb-1">Nome completo</span>
-                    <input name="nome" required={!secretaria} maxLength={200} defaultValue={correcao?.dados.Nome ?? ""} className="esj-field" />
+                    <input name="nome" required maxLength={200} defaultValue={correcao?.dados.Nome ?? ""} className="esj-field" />
                   </label>
                 )}
                 {[...COMUNS, ...minuta.campos].map(campo)}
@@ -157,7 +172,7 @@ export default function MinutasEstudante({
             </>
           )}
           <div className="flex gap-2">
-            {!semPermissao && (
+            {!semPermissao && !previa && (
               <button type="submit" disabled={busy || temNumero === null} className="h-9 whitespace-nowrap bg-navy-900 px-5 text-xs font-bold text-white disabled:opacity-50">
                 {busy ? "A enviar…" : "Enviar pedido"}
               </button>
@@ -168,8 +183,8 @@ export default function MinutasEstudante({
           </div>
         </form>
       ) : (
-        <ul className="border border-navy-100 divide-y divide-navy-100">
-          {MINUTAS_ELECTRONICAS.map((m) => (
+        <ul className="border border-navy-100 divide-y divide-navy-100" aria-label="Minutas para preencher">
+          {minutas.map((m) => (
             <li key={m.slug} className="odd:bg-white even:bg-[#f6f7f7]">
               <button
                 type="button"
@@ -187,36 +202,6 @@ export default function MinutasEstudante({
         </ul>
       )}
 
-      {!minuta && pedidos.length > 0 && (
-        <div className="space-y-3">
-          <h3 className="font-serif font-bold text-lg lg:text-2xl text-navy-900">Os meus pedidos</h3>
-          {pedidos.map((p) => (
-            <article key={p.id} className="bg-white border border-navy-100 p-4 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-bold text-navy-900">
-                  {numeroPedido(p.id)} · {minutaPorSlug(p.tipo)?.titulo ?? p.tipo}
-                </p>
-                <span className={`text-xs font-bold ${COR_ESTADO[p.estado]}`}>{p.estado}</span>
-              </div>
-              <p className="text-xs text-navy-900/55">Enviado em {dataCurta(p.criado_em)}</p>
-              {p.resposta && <p className="whitespace-pre-line border-l-4 border-crimson pl-3 text-sm text-navy-900">{p.resposta}</p>}
-              {p.estado === "Em correcção" && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCorrecao(p);
-                    setSlug(p.tipo);
-                    setAviso("");
-                  }}
-                  className="botao-card h-9 whitespace-nowrap border border-navy-900 px-4 text-xs font-bold text-navy-900"
-                >
-                  Corrigir e reenviar
-                </button>
-              )}
-            </article>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

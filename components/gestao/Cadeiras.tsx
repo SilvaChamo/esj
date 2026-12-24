@@ -15,6 +15,7 @@ import {
 } from "@/lib/docencia-cadeiras";
 import { proximoCodigo } from "@/lib/codigos-cadeiras";
 import Select from "@/components/Select";
+import CampoSenha from "@/components/CampoSenha";
 
 type ContaDocente = { id: string; email: string | null; nome: string | null };
 type CadeiraAtribuidaRow = { curso: string; cadeira_codigo: string };
@@ -934,8 +935,7 @@ export default function Cadeiras() {
                         </div>
                         <div>
                           <label className="block text-[10px] font-bold text-navy-900/45 mb-1">Palavra-passe *</label>
-                          <input
-                            type="text"
+                          <CampoSenha
                             value={novoPasswordDocente}
                             onChange={(e) => setNovoPasswordDocente(e.target.value)}
                             placeholder="Mínimo 6 caracteres"

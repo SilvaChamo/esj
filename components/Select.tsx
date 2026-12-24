@@ -4,17 +4,18 @@ import { Children, Fragment, isValidElement, useEffect, useId, useLayoutEffect, 
 import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
 
-type Opcao = { valor: string; nome: string; desactivada: boolean };
+type Opcao = { valor: string; nome: string; desactivada: boolean; grupo?: string };
 
 /** Lê as `<option>` que vêm como filhos (também dentro de fragmentos e de listas) */
-function opcoesDe(filhos: ReactNode, saida: Opcao[] = []): Opcao[] {
+function opcoesDe(filhos: ReactNode, saida: Opcao[] = [], grupo?: string): Opcao[] {
   Children.forEach(filhos, (f) => {
     if (!isValidElement(f)) return;
-    const el = f as ReactElement<{ value?: string | number; disabled?: boolean; children?: ReactNode }>;
-    if (el.type === Fragment) return void opcoesDe(el.props.children, saida);
+    const el = f as ReactElement<{ value?: string | number; label?: string; disabled?: boolean; children?: ReactNode }>;
+    if (el.type === Fragment) return void opcoesDe(el.props.children, saida, grupo);
+    if (el.type === "optgroup") return void opcoesDe(el.props.children, saida, el.props.label);
     if (el.type !== "option") return;
     const nome = Children.toArray(el.props.children).join("");
-    saida.push({ valor: String(el.props.value ?? nome), nome, desactivada: Boolean(el.props.disabled) });
+    saida.push({ valor: String(el.props.value ?? nome), nome, desactivada: Boolean(el.props.disabled), grupo });
   });
   return saida;
 }
@@ -150,9 +151,13 @@ export default function Select({ children, className = "", value, defaultValue, 
             style={{ position: "fixed", left: pos.left, top: pos.top, width: "max-content", minWidth: pos.width, maxWidth: "calc(100vw - 16px)", maxHeight: pos.maxH }}
             className="z-[500] overflow-y-auto border border-navy-100 bg-white px-[15px] py-[10px] text-left font-normal shadow-lg"
           >
-            {opcoes.map((o) => (
+            {opcoes.map((o, i) => (
+              <Fragment key={o.valor}>
+              {/* Nome do grupo (optgroup), para as opções não se misturarem */}
+              {o.grupo && o.grupo !== opcoes[i - 1]?.grupo && (
+                <div role="presentation" className="whitespace-nowrap pb-1 pt-2 text-xs font-bold uppercase text-navy-900/50">{o.grupo}</div>
+              )}
               <button
-                key={o.valor}
                 type="button"
                 role="option"
                 aria-selected={o.valor === actual}
@@ -162,6 +167,7 @@ export default function Select({ children, className = "", value, defaultValue, 
               >
                 {o.nome || "\u00a0"}
               </button>
+              </Fragment>
             ))}
           </div>,
           document.body

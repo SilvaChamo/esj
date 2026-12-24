@@ -32,7 +32,7 @@ export default function Propinas({
   const [erro, setErro] = useState("");
   const [aviso, setAviso] = useState("");
   const [escolhido, setEscolhido] = useState("");
-  const [forma, setForma] = useState<(typeof FORMAS)[number]>(FORMAS[0]);
+  const [forma, setForma] = useState<(typeof FORMAS)[number]>("Transferência bancária");
   const [aPagar, setAPagar] = useState(false);
 
   const ordenar = (lista: RegistoPropina[]) => lista.slice().sort((a, b) => a.ano - b.ano || a.semestre - b.semestre);
@@ -75,7 +75,6 @@ export default function Propinas({
     if (!res?.ok) return setErro(corpo?.error || "Não foi possível registar o pagamento");
     setRegistos(ordenar(corpo.registos));
     setEscolhido("");
-    setSep("Historial");
     setAviso(forma === "M-Pesa" ? "Pagamento confirmado, a factura está no historial" : "Comprovativo enviado, aguarda a confirmação da secretaria");
     if (corpo.regularizado) onRegularizado();
   };
@@ -114,7 +113,7 @@ export default function Propinas({
                 ["Estado", NOME_ESTADO[r.estado]],
                 ["Método de pagamento", r.metodo ?? "—"],
                 ["Recibo", r.recibo || "—"],
-                ...(r.referencia ? [["Referência M-Pesa", r.referencia]] : []),
+                ...(r.referencia ? [[r.metodo === "M-Pesa" ? "Referência M-Pesa" : "Número da referência", r.referencia]] : []),
               ].map(([rotulo, texto]) => (
                 <div key={rotulo} className="min-w-0">
                   <dt className="text-navy-900/60">{rotulo}</dt>
@@ -179,7 +178,7 @@ export default function Propinas({
 
       <div className="mt-4 sm:mt-5 bg-white border border-navy-100">
       {erro && <p role="alert" className="p-4 text-center text-sm text-crimson">{erro}</p>}
-      {aviso && <p role="status" className="p-4 text-center text-sm font-semibold text-leaf">{aviso}</p>}
+      {aviso && sep === "Efectuar Pagamento" && <p role="status" className="p-4 text-center text-sm font-semibold text-leaf">{aviso}</p>}
 
       {!registos ? (
         !erro && <p className="p-4 text-center text-sm text-navy-900/60">A carregar pagamentos…</p>
@@ -188,7 +187,7 @@ export default function Propinas({
           <p className="p-4 text-center text-sm text-navy-900/60">{numero ? "Não há semestres por pagar" : "A sua conta não tem número de estudante"}</p>
         ) : (
           <form onSubmit={(e) => void pagar(e)} className="p-4 space-y-3">
-            <div className={`grid gap-3 sm:grid-cols-2 ${forma === "M-Pesa" ? "lg:grid-cols-4" : "lg:grid-cols-3 xl:grid-cols-5"}`}>
+            <div className="grid gap-3 sm:grid-cols-2">
               <label className="block">
                 <span className="block text-xs font-bold text-navy-900 mb-1.5">Semestre a pagar</span>
                 <Select className="esj-field" value={`${alvo.ano}-${alvo.semestre}`} onChange={(e) => setEscolhido(e.target.value)}>
@@ -213,6 +212,12 @@ export default function Propinas({
                 <label className="block">
                   <span className="block text-xs font-bold text-navy-900 mb-1.5">Número do recibo</span>
                   <input name="recibo" required maxLength={60} placeholder="Número do recibo do banco" className="esj-field !h-9" />
+                </label>
+              )}
+              {forma === "Transferência bancária" && (
+                <label className="block">
+                  <span className="block text-xs font-bold text-navy-900 mb-1.5">Número da referência</span>
+                  <input name="referencia" required maxLength={60} placeholder="Número da referência da transferência" className="esj-field !h-9" />
                 </label>
               )}
               <label className="block">

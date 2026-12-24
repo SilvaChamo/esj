@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { separarNome } from "@/lib/admissao";
 import Select from "@/components/Select";
+import CampoSenha from "@/components/CampoSenha";
 
 type ContaAdministrador = {
   id: string;
@@ -521,8 +522,7 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
 
               <div>
                 <label className="block text-xs font-bold text-navy-900 mb-1">Palavra-passe *</label>
-                <input
-                  type="text"
+                <CampoSenha
                   required
                   minLength={6}
                   value={password}
@@ -532,7 +532,7 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
                 />
               </div>
 
-              {podeDarCargo && area !== "secretaria" && (
+              {podeDarCargo && area === "direccao" && (
                 <div>
                   <label className="block text-xs font-bold text-navy-900 mb-1">Cargo</label>
                   <Select
@@ -540,7 +540,7 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
                     onChange={(e) => setDirector(e.target.value === "director")}
                     className="w-full p-2 bg-cream/40 border border-navy-100 rounded text-xs text-navy-900 focus:outline-none focus:border-sky"
                   >
-                    <option value="secretaria">Secretaria</option>
+                    <option value="secretaria">Direcção</option>
                     <option value="director">Director Pedagógico</option>
                   </Select>
                 </div>
@@ -609,8 +609,7 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
 
               <div>
                 <label className="block text-xs font-bold text-navy-900 mb-1">Repor Palavra-passe (Opcional)</label>
-                <input
-                  type="text"
+                <CampoSenha
                   value={editPassword}
                   onChange={(e) => setEditPassword(e.target.value)}
                   placeholder="Preencha apenas se quiser alterar a palavra-passe"
@@ -618,7 +617,7 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
                 />
               </div>
 
-              {podeDarCargo && !contaEditando.souEu && (
+              {podeDarCargo && area === "direccao" && !contaEditando.souEu && (
                 <div>
                   <label className="block text-xs font-bold text-navy-900 mb-1">Papel</label>
                   <Select

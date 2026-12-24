@@ -1,11 +1,5 @@
-import PaginaCarregando from "@/components/PaginaCarregando";
+import { PainelACarregar } from "@/components/Carregando";
 
 export default function Loading() {
-  return (
-    <PaginaCarregando
-      kicker="ENSINO"
-      title="Docência"
-      texto="A carregar os materiais de docência…"
-    />
-  );
+  return <PainelACarregar />;
 }

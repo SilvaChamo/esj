@@ -1,5 +1,7 @@
 "use client";
 
+import { PainelACarregar } from "@/components/Carregando";
+import AbrirNoPainel from "@/components/AbrirNoPainel";
 import { apagarCache } from "@/lib/cache-local";
 import { NIVEIS } from "@/lib/admissao";
 import { slugify } from "@/lib/cms";
@@ -634,11 +636,7 @@ export default function DocenciaDashboard({
   };
 
   if (acesso === "a-verificar") {
-    return (
-      <div className="min-h-screen bg-cream flex items-center justify-center p-6">
-        <p className="text-sm font-semibold text-navy-900/60">A carregar o Painel do Docente…</p>
-      </div>
-    );
+    return <PainelACarregar />;
   }
 
   return (
@@ -877,6 +875,7 @@ export default function DocenciaDashboard({
 
       {/* Conteúdo Principal do Dashboard */}
       <main className="painel-conteudo flex-1 min-w-0 pt-16 lg:pt-0">
+        <AbrirNoPainel />
         {/* Barra superior de navegação interna */}
         <header className="sticky top-0 z-30 min-h-[64px] lg:h-16 bg-navy-900 text-white border-b border-white/10 px-4 sm:px-5 py-2 flex items-center justify-between gap-4 shadow-sm">
           <div>

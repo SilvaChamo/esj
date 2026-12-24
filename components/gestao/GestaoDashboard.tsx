@@ -1,5 +1,6 @@
 "use client";
 
+import AbrirNoPainel from "@/components/AbrirNoPainel";
 import { apelidoNome } from "@/lib/admissao";
 import { apagarCache } from "@/lib/cache-local";
 import useLarguraLateral from "@/components/useLarguraLateral";
@@ -118,7 +119,7 @@ import {
   setVideoPrincipal,
   statsAnoLectivo,
 } from "@/lib/cms";
-import { destEhSubscritores, segmentosSms, telemoveisDeContactos, telemoveisUnicos } from "@/lib/sms";
+import { SITUACOES_SMS, destEhSubscritores, filtrarPorSituacao, segmentosSms, telemoveisDeContactos, telemoveisUnicos, type AlunoSms, type SituacaoSms } from "@/lib/sms";
 import { videoEmbedSrc, videoThumb } from "@/lib/videos";
 import { tipoFicheiroEdital } from "@/lib/editais";
 import type { CursoBibliotecaCodigo } from "@/lib/producao-cientifica";
@@ -902,12 +903,22 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
                   className="esj-field !w-full !pl-9"
                 />
                 </div>
+                {estudantesTab === "minutas" && (
+                  <button
+                    type="button"
+                    onClick={() => document.getElementById("btn-adicionar-minuta")?.click()}
+                    className="ml-2 mb-2 h-9 shrink-0 whitespace-nowrap bg-sky px-3 text-xs font-bold text-white hover:bg-sky/90"
+                  >
+                    + Adicionar minuta
+                  </button>
+                )}
               </div>
             )}
           </div>
         )}
 
         <main className="painel-conteudo flex-1 p-4 sm:p-5">
+        <AbrirNoPainel />
           {needsSchema && <SchemaInstall />}
           {ficha && <FichaEstudante key={ficha} numero={ficha} onAction={showNote} />}
           {section === "painel" && (
@@ -1918,7 +1929,6 @@ function LinhaNotas({
         title="Nota de História"
         className="w-14 border border-navy-100 px-1 py-1 text-xs text-center outline-none focus:border-sky"
       />
-      {guardando && <span className="text-leaf font-bold">…</span>}
     </div>
   );
 }
@@ -2235,6 +2245,8 @@ function Candidaturas() {
 
   /** Coluna "Situação" — só leitura: Aprovado/Suplente/Chumbou a partir das notas gravadas, ou "—" sem notas ainda. */
   const colunaSituacao = (c: CandidaturaItem) => {
+    // A gravar: as reticências ocupam o lugar do «—» (ou do resultado anterior)
+    if (guardandoResultado.has(c.protocolo)) return <span className="text-leaf font-bold">…</span>;
     const pauta = pautaPorProtocolo[c.protocolo];
     if (!pauta) return <span className="text-navy-900/30">—</span>;
     const media = mediaFinal(pauta.nota_portugues, pauta.nota_historia);
@@ -2806,8 +2818,10 @@ function Anuncios({
   const [items, setItems] = useState<
     { id: string; destinatarios: string; assunto: string; mensagem: string }[]
   >([]);
+  const [situacao, setSituacao] = useState("");
+  const [alunos, setAlunos] = useState<{ turma: AlunoSms[]; registos: SituacaoSms[] }>({ turma: [], registos: [] });
   const [inscricoes, setInscricoes] = useState<
-    { telefone: string | null; curso: string | null; delegacao: string | null }[]
+    { protocolo: string | null; telefone: string | null; curso: string | null; delegacao: string | null }[]
   >([]);
   const [subscritores, setSubscritores] = useState<{ telefone?: string | null }[]>([]);
   const [destinatarios, setDestinatarios] = useState(
@@ -2839,6 +2853,11 @@ function Anuncios({
     listTelefonesInscricoes()
       .then(setInscricoes)
       .catch(() => setInscricoes([]));
+    const base = createBrowserSupabase();
+    void Promise.all([
+      base.from("turma_estudantes").select("numero_estudante, candidatura_protocolo"),
+      base.from("situacao_estudante").select("numero_estudante, regularizado, matricula_estado"),
+    ]).then(([t, r]) => setAlunos({ turma: t.data ?? [], registos: r.data ?? [] }));
     listNewsletterGestao()
       .then(setSubscritores)
       .catch(() => setSubscritores([]));
@@ -2856,7 +2875,7 @@ function Anuncios({
             subscritores.map((s) => s.telefone),
             extra
           )
-        : telemoveisUnicos(inscricoes, destinatarios, extra);
+        : telemoveisUnicos(filtrarPorSituacao(inscricoes, situacao, alunos.turma, alunos.registos), destinatarios, extra);
   const conta = segmentosSms(mensagem);
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -2869,6 +2888,7 @@ function Anuncios({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           destinatarios,
+          situacao,
           assunto: assunto.trim(),
           mensagem: mensagem.trim(),
           extra,
@@ -2914,9 +2934,11 @@ function Anuncios({
             <span className="font-semibold">SMS_FROM</span>.
           </div>
         )}
-        <label className="block">
+        <div className="block">
           <span className="block text-sm font-bold text-navy-900 mb-1.5">Destinatários</span>
+          <div className="grid sm:grid-cols-2 gap-3">
           <Select
+            aria-label="Curso"
             name="destinatarios"
             className="esj-field"
             value={destinatarios}
@@ -2930,10 +2952,16 @@ function Anuncios({
             <option>Licenciatura em Biblioteconomia e Documentação</option>
             <option>Subscritores</option>
           </Select>
+          <Select aria-label="Situação" name="situacao" className="esj-field" value={situacao} disabled={destEhSubscritores(destinatarios)} onChange={(e) => setSituacao(e.target.value)}>
+            {SITUACOES_SMS.map((s) => (
+              <option key={s.id} value={s.id}>{s.label}</option>
+            ))}
+          </Select>
+          </div>
           <span className="mt-1.5 block text-xs text-navy-900/55">
             {numeros.length} telemóvel(eis) neste grupo
           </span>
-        </label>
+        </div>
         <label className="block">
           <span className="block text-sm font-bold text-navy-900 mb-1.5">Assunto interno</span>
           <input

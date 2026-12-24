@@ -17,6 +17,7 @@ import { CURSOS_DOCENCIA } from "@/lib/docencia";
 import { separarNome } from "@/lib/admissao";
 import { apelidoNome } from "@/lib/admissao";
 import Select from "@/components/Select";
+import CampoSenha from "@/components/CampoSenha";
 
 type ItemEstudante = {
   id: string;
@@ -430,8 +431,8 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
         </form>
       </div>
 
-      {/* Separadores das turmas */}
-      <div className="flex flex-col sm:flex-row">
+      {/* Separadores das turmas: a pesquisa tem a mesma margem (12px) em cima e em baixo */}
+      <div className="flex flex-col sm:flex-row sm:!mt-3">
           <div className="esj-separadores flex min-w-0 flex-1 overflow-x-auto" role="tablist">
           {!carregando && comTurmas && turmas.map((t) => {
             const activa = t.chave === turma!.chave;
@@ -453,7 +454,7 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
           })}
             <span className="flex-1 border-b border-navy-100" />
           </div>
-          <span className="order-first sm:order-none flex shrink-0 items-center justify-end gap-3 sm:border-b border-navy-100 sm:pl-3 pb-1">
+          <span className="order-first sm:order-none flex shrink-0 items-center justify-end gap-3 sm:border-b border-navy-100 sm:pl-3 pb-3">
             <span className="relative w-40 min-[1100px]:w-56">
               <input
                 type="text"
@@ -946,8 +947,7 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
 
               <div>
                 <label className="block text-xs font-bold text-navy-900 mb-1">Repor Palavra-passe (Opcional)</label>
-                <input
-                  type="text"
+                <CampoSenha
                   value={formPassword}
                   onChange={(e) => setFormPassword(e.target.value)}
                   placeholder="Preencha apenas se quiser alterar a palavra-passe"

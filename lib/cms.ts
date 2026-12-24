@@ -443,7 +443,7 @@ export async function listTurmaLigadaACandidaturas() {
 
 export async function listTelefonesInscricoes() {
   const supabase = createBrowserSupabase();
-  const { data, error } = await supabase.from("inscricoes").select("telefone, curso, delegacao");
+  const { data, error } = await supabase.from("inscricoes").select("protocolo, telefone, curso, delegacao");
   if (error) throw error;
   return data ?? [];
 }

@@ -121,6 +121,42 @@ export async function POST(request: Request) {
   return NextResponse.json({ error: error.message }, { status: 400 });
 }
 
+/** Editar uma conta de docente: nome, correio e, se vier, a palavra-passe */
+export async function PATCH(request: Request) {
+  if (!(await pedirSuperAdmin())) {
+    return NextResponse.json({ error: "Sem permissão." }, { status: 403 });
+  }
+  const admin = getSupabaseAdmin();
+  if (!admin) {
+    return NextResponse.json(
+      { error: "Chave de serviço do Supabase não configurada no servidor." },
+      { status: 503 }
+    );
+  }
+
+  const body = await request.json().catch(() => null);
+  const id = String(body?.id || "");
+  const email = String(body?.email || "").trim();
+  const password = String(body?.password || "");
+  const nome = String(body?.nome || "").trim();
+  if (!email.includes("@")) return NextResponse.json({ error: "Indique um correio válido." }, { status: 400 });
+  if (password && password.length < 6) {
+    return NextResponse.json({ error: "A palavra-passe deve ter pelo menos 6 caracteres." }, { status: 400 });
+  }
+
+  const { data: alvo } = id ? await admin.auth.admin.getUserById(id) : { data: { user: null } };
+  if (!alvo.user || !eContaEsj(alvo.user, "docente")) {
+    return NextResponse.json({ error: "Conta de docente não encontrada" }, { status: 404 });
+  }
+  const { error } = await admin.auth.admin.updateUserById(id, {
+    user_metadata: { full_name: nome },
+    ...(email.toLowerCase() !== (alvo.user.email || "").toLowerCase() ? { email, email_confirm: true } : {}),
+    ...(password ? { password } : {}),
+  });
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  return NextResponse.json({ ok: true });
+}
+
 export async function DELETE(request: Request) {
   if (!(await pedirSuperAdmin())) {
     return NextResponse.json({ error: "Sem permissão." }, { status: 403 });

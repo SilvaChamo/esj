@@ -501,6 +501,11 @@ table.pauta-tabela td { white-space: nowrap; }
 .esj-separador:hover { @apply text-navy-900; }
 .esj-separador-activo { @apply border-navy-100 bg-cream text-navy-900; }
 
+/* Separadores mais baixos, em todos os painéis (Silva, 24/12/2026) */
+/* Os separadores assentam sempre na linha do cartão, mesmo com algo mais alto na mesma linha */
+.esj-separadores, html:has(.painel-conteudo) [role="tablist"] { align-items: flex-end; }
+html:has(.painel-conteudo) :is(.esj-separador, button[role="tab"]) { height: 30px !important; min-height: 30px !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+
 /* Painel de gestão: letras, espaços e margens conforme o ecrã. O computador (1024px ou mais) fica como está; o menor ecrã é o de 320px */
 @media (max-width: 1023px) {
   html:has(.gestao-painel) :is(.text-\[9px\], .text-\[9\.5px\], .text-\[10px\]) { font-size: 11px; }

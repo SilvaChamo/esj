@@ -11,7 +11,7 @@ export type RegistoPropina = {
   metodo?: "M-Pesa" | "Transferência bancária";
   /** Caminho no balde privado; só o servidor o escreve. */
   comprovativo?: string;
-  /** Referência da transacção M-Pesa */
+  /** Referência da transacção M-Pesa ou da transferência */
   referencia?: string;
   /** Número da factura gerada pelo sistema */
   factura?: string;
@@ -42,7 +42,7 @@ export async function descarregarFactura(r: RegistoPropina, estudante: { numero:
   linha(`N.º de estudante: ${estudante.numero}`);
   linha(`Propina: ${r.ano}º ano, ${r.semestre}º semestre`);
   linha(`Forma de pagamento: ${r.metodo ?? "—"}`);
-  if (r.referencia) linha(`Referência M-Pesa: ${r.referencia}`);
+  if (r.referencia) linha(`${r.metodo === "M-Pesa" ? "Referência M-Pesa" : "Número da referência"}: ${r.referencia}`);
   linha(`Data: ${dataPt(r.data)}`, 11, normal, 34);
   linha(`Valor pago: ${r.valor}`, 14, negrito, 40);
   if (r.metodo === "M-Pesa") linha("Pagamento de demonstração, sem cobrança real", 9);

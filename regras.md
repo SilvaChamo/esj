@@ -15,3 +15,19 @@
 
 - Nunca escrever «Diurno» no que se vê: os regimes chamam-se «Laboral» e «Pós-laboral»
 - Os valores guardados (`Diurno`, `diurno`) ficam como estão; o texto sai de `REGIME_LABEL` (`lib/admissao.ts`)
+
+## Senhas e cargos (Silva, 24/12/2026)
+
+- Todo o campo de senha tem o olho para mostrar e esconder: usar `components/CampoSenha.tsx`
+- O selector de cargo só existe nas contas da Direcção; em cada nível a conta nasce com o cargo desse nível
+
+## Pesquisa nas listas e popups de conta (Silva, 24/12/2026)
+
+- A caixa de pesquisa por cima de uma lista tem a mesma margem em cima e em baixo (25px)
+- Os separadores assentam na linha do cartão
+- O popup da conta de docente segue o da conta de estudante (448px, centrado) e é o mesmo para criar e editar; as cadeiras escolhem-se das que já existem
+
+## Tudo dentro do painel (Silva, 24/12/2026)
+
+- Nenhuma página ou documento visitado a partir de um painel abre fora dele
+- Portal do estudante: um só menu «Documentos», com os cartões das minutas e dos regulamentos

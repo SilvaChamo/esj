@@ -135,3 +135,16 @@ export function IframeACarregar({
     </>
   );
 }
+
+/** Enquanto um painel carrega, o menu e o cabeçalho ficam no sítio: nunca um ecrã em branco. */
+export function PainelACarregar() {
+  return (
+    <div className="painel min-h-screen bg-cream flex" aria-busy="true">
+      <div className="hidden lg:block w-60 shrink-0 bg-navy-900" />
+      <div className="flex-1 min-w-0">
+        <div className="h-16 bg-navy-900" />
+        <CarregandoTexto texto="A carregar…" />
+      </div>
+    </div>
+  );
+}

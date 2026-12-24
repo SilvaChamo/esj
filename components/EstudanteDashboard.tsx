@@ -1,5 +1,6 @@
 "use client";
 
+import AbrirNoPainel from "@/components/AbrirNoPainel";
 import useLarguraLateral from "@/components/useLarguraLateral";
 
 import MenuUtilizador from "@/components/MenuUtilizador";
@@ -7,7 +8,6 @@ import MenuUtilizador from "@/components/MenuUtilizador";
 import { voltarSeImpersonar } from "@/lib/impersonar-cliente";
 import { classificacao, mediaFinal } from "@/lib/admissao";
 import Image from "next/image";
-import Link from "next/link";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { CarregandoTexto } from "@/components/Carregando";
 import {
@@ -19,7 +19,6 @@ import {
   ClipboardList,
   Clock,
   Download,
-  ExternalLink,
   Eye,
   EyeOff,
   FileText,
@@ -89,8 +88,7 @@ type Section =
   | "pautas"
   | "propinas"
   | "calendario"
-  | "doc-minutas"
-  | "doc-requerimentos";
+  | "documentos";
 
 // Os planos são enviados com o título começado por «Plano analítico»
 const ePlanoAnalitico = (m: MaterialDocencia) => /^plano anal[ií]tico/i.test(m.titulo);
@@ -105,11 +103,15 @@ export default function EstudanteDashboard({
   const [section, setSection] = useState<Section>(initialSection);
   // «?minuta=…» vem do botão «Enviar pelo painel» da página pública
   const [minutaPedida, setMinutaPedida] = useState("");
+  // Os cartões de Documentos começam fechados; cada um abre os seus documentos lá dentro
+  const [cartao, setCartao] = useState<"minutas" | "regulamentos" | null>(null);
+  const [regulamento, setRegulamento] = useState<{ titulo: string; ficheiro: string } | null>(null);
   useEffect(() => {
     const m = new URLSearchParams(window.location.search).get("minuta");
     if (!m) return;
     setMinutaPedida(m);
-    setSection("doc-minutas");
+    setCartao("minutas");
+    setSection("documentos");
   }, []);
   const [perfil, setPerfil] = useState<PerfilUtilizador | null>(null);
   const [matriculaParada, setMatriculaParada] = useState<"trancado" | "desistiu" | null>(null);
@@ -643,14 +645,6 @@ export default function EstudanteDashboard({
     setIsMobileMenuOpen(false);
   };
 
-  if (!pronto) {
-    return (
-      <div className="painel min-h-screen bg-cream flex items-center justify-center">
-        <CarregandoTexto texto="A carregar…" />
-      </div>
-    );
-  }
-
   // Matrícula trancada ou desistida: o estudante vê o estado e a explicação em vez do painel
   if (matriculaParada) {
     const estado = matriculaParada === "trancado" ? "Matrícula trancada" : "Desistência registada";
@@ -801,31 +795,17 @@ export default function EstudanteDashboard({
           <button
             type="button"
             onClick={() => {
-              setSection("doc-minutas");
+              setSection("documentos");
+              setCartao(null);
               setIsMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${section === "doc-minutas"
+            className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${section === "documentos"
               ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
               : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
               }`}
           >
             <FileText size={21} className="shrink-0" />
-            {!isSidebarCollapsed && <span>Minutas</span>}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setSection("doc-requerimentos");
-              setIsMobileMenuOpen(false);
-            }}
-            className={`w-full flex items-center gap-3 ${isSidebarCollapsed ? "lg:justify-center lg:px-0 px-5" : "px-5"} py-2.5 text-sm leading-snug text-left transition-colors ${section === "doc-requerimentos"
-              ? "relative bg-sky/10 text-sky-300 font-bold border-l-2 border-transparent before:absolute before:inset-y-0 before:-left-0.5 before:w-1.5 before:rounded-r-md before:bg-sky-300"
-              : "text-white/70 hover:bg-white/5 hover:text-white border-l-2 border-transparent"
-              }`}
-          >
-            <FileText size={21} className="shrink-0" />
-            {!isSidebarCollapsed && <span>Requerimentos</span>}
+            {!isSidebarCollapsed && <span>Documentos</span>}
           </button>
 
           <button
@@ -878,6 +858,7 @@ export default function EstudanteDashboard({
 
       {/* Conteúdo Principal do Dashboard do Estudante */}
       <main className="painel-conteudo flex-1 min-w-0 pt-16 lg:pt-0">
+        <AbrirNoPainel />
         {/* Barra Superior */}
         <header className={`sticky top-0 z-30 min-h-[64px] lg:h-16 bg-navy-900 text-white border-b border-white/10 px-4 sm:px-5 py-2 items-center justify-between gap-4 shadow-sm ${section === "conta" ? "hidden lg:flex" : "flex"}`}>
           {section === "conta" ? <span /> : (
@@ -889,8 +870,7 @@ export default function EstudanteDashboard({
               {section === "pautas" && "Pautas Eletrónicas e Frequências"}
               {section === "propinas" && "Propinas"}
               {section === "calendario" && "Calendário Académico Oficial 2026"}
-              {section === "doc-minutas" && "Documentos — Minutas Académicas"}
-              {section === "doc-requerimentos" && "Documentos — Requerimentos Oficiais"}
+              {section === "documentos" && "Documentos"}
             </h2>
             <p className="mt-0.5 text-[11px] font-bold tracking-widest text-sky uppercase">Portal do Estudante · ESJ</p>
           </div>
@@ -901,6 +881,8 @@ export default function EstudanteDashboard({
           </div>
         </header>
 
+        {/* O menu e o cabeçalho ficam com o texto; só o conteúdo espera pelos dados */}
+        {!pronto ? <CarregandoTexto texto="A carregar…" /> : (<>
         {/* SECÇÃO: MINHA CONTA E SITUAÇÃO ACADÉMICA */}
         {section === "conta" && (
           <div className="painel-estudante-inicio p-4 sm:p-5 space-y-5">
@@ -2112,57 +2094,72 @@ export default function EstudanteDashboard({
           </div>
         )}
 
-        {/* SECÇÃO: DOCUMENTOS — MINUTAS & REQUERIMENTOS */}
-        {(section === "doc-minutas" || section === "doc-requerimentos") && (
-          <div className="p-4 sm:p-5 space-y-5">
-            {section === "doc-minutas" && <MinutasEstudante key={minutaPedida} inicial={minutaPedida} />}
+        {/* SECÇÃO: DOCUMENTOS — dois cartões; cada um abre a sua página dentro do painel */}
+        {section === "documentos" && (
+          <div className="p-4 sm:p-5">
             <div className="bg-white border border-navy-100 rounded-lg p-6 shadow-sm">
-              <h3 className="font-serif font-bold text-lg lg:text-xl text-navy-900 mb-2">
-                Documentos Académicos — {section === "doc-minutas" ? "Minutas" : "Requerimentos"}
-              </h3>
-              <p className="text-xs text-navy-900/60 mb-6">
-                Modelos de cartas e formulários oficiais para submissão na Secretaria Académica
-              </p>
+              <div className="flex flex-wrap items-start justify-between gap-3 mb-6">
+                <div>
+                  <h3 className="font-serif font-bold text-lg lg:text-xl text-navy-900 mb-2">
+                    {cartao === "minutas" ? "Minutas de Requerimento Geral" : cartao === "regulamentos" ? "Regulamentos Académicos e Normas" : "Documentos Académicos"}
+                  </h3>
+                  <p className="text-xs text-navy-900/60">
+                    {cartao === "minutas" ? "Escolha um documento para preencher e enviar" : cartao === "regulamentos" ? "Estatuto do estudante, avaliação pedagógica e regime disciplinar" : "Modelos de cartas e formulários oficiais para submissão na Secretaria Académica"}
+                  </p>
+                </div>
+                {cartao && (
+                  <button type="button" onClick={() => { setCartao(null); setRegulamento(null); setMinutaPedida(""); }} className="botao-card h-9 whitespace-nowrap border border-navy-100 px-4 text-xs font-bold text-navy-900">
+                    Voltar
+                  </button>
+                )}
+              </div>
 
-              <div className="space-y-4">
-                <Link
-                  href="/minutas"
-                  className="block p-5 border border-navy-100 rounded hover:border-sky transition-colors bg-cream/30"
-                >
-                  <div className="flex items-start justify-between gap-3 mb-3">
-                    <FileText size={24} className="text-sky shrink-0" />
-                    <ExternalLink size={16} className="text-sky shrink-0" />
-                  </div>
+              {!cartao && (
+              <div className="grid gap-4 md:grid-cols-2">
+                <button type="button" onClick={() => setCartao("minutas")} className="block w-full text-left p-5 border border-navy-100 rounded bg-cream/30 hover:border-sky transition-colors">
+                  <FileText size={24} className="text-sky shrink-0 mb-3" />
                   <h4 className="font-serif font-bold text-navy-900 text-base">Minutas de Requerimento Geral</h4>
                   <p className="text-xs text-navy-900/60 mt-0.5">Modelos de declaração de frequência, pedido de revisão de provas e anulação</p>
-                </Link>
-
-                <div className="p-5 border border-navy-100 rounded bg-cream/30">
+                </button>
+                <button type="button" onClick={() => setCartao("regulamentos")} className="block w-full text-left p-5 border border-navy-100 rounded bg-cream/30 hover:border-sky transition-colors">
                   <BookOpen size={24} className="text-leaf shrink-0 mb-3" />
                   <h4 className="font-serif font-bold text-navy-900 text-base">Regulamentos Académicos e Normas</h4>
                   <p className="text-xs text-navy-900/60 mt-0.5">Estatuto do estudante, avaliação pedagógica e regime disciplinar</p>
-                  {/* Só os que já têm ficheiro; abrem no leitor do painel */}
-                  <ul className="mt-3 divide-y divide-navy-100 border border-navy-100 rounded bg-white">
-                    {REGULAMENTOS.filter((r) => r.href).map((r) => (
-                      <li key={r.href} className="flex items-center gap-3 px-3 py-2">
-                        <FileText size={16} className="text-sky shrink-0" />
-                        <span className="flex-1 min-w-0 text-xs font-semibold text-navy-900">{r.label}</span>
-                        <button
-                          type="button"
-                          onClick={() => setLer({ titulo: r.label, ficheiro: r.href! } as MaterialDocencia)}
-                          className="botao-card shrink-0 inline-flex items-center gap-1.5 bg-navy-900 hover:bg-sky text-white text-xs font-bold px-3 rounded transition-colors"
-                        >
-                          <Eye size={14} />
-                          <span>Ler</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                </button>
               </div>
+              )}
+
+              {cartao === "minutas" && <MinutasEstudante key={minutaPedida} inicial={minutaPedida} />}
+
+              {cartao === "regulamentos" && (<>
+              {/* Só os que já têm ficheiro */}
+              <ul className="divide-y divide-navy-100 border border-navy-100 rounded bg-white">
+                {REGULAMENTOS.filter((r) => r.href).map((r) => (
+                  <li key={r.href} className="flex items-center gap-3 px-3 py-2">
+                    <FileText size={16} className="text-sky shrink-0" />
+                    <span className="flex-1 min-w-0 text-xs font-semibold text-navy-900">{r.label}</span>
+                    <button
+                      type="button"
+                      onClick={() => setRegulamento({ titulo: r.label, ficheiro: r.href! })}
+                      className="botao-card shrink-0 inline-flex items-center gap-1.5 bg-navy-900 hover:bg-sky text-white text-xs font-bold px-3 rounded transition-colors"
+                    >
+                      <Eye size={14} />
+                      <span>Ler</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {regulamento && (
+                <div className="fixed inset-0 z-[2147483000] bg-white" role="dialog" aria-modal="true" aria-label={regulamento.titulo}>
+                  <LeitorDocumento url={regulamento.ficheiro} title={regulamento.titulo} modo="modal" onClose={() => setRegulamento(null)} />
+                </div>
+              )}
+              </>)}
             </div>
           </div>
         )}
+
+        </>)}
 
         {/* Leitor de Documentos Fullscreen Modal */}
         {ler && (

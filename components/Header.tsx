@@ -218,7 +218,7 @@ export default function Header() {
                 href={souAdmin ? "/gestao" : souDocente ? "/docencia/partilhar" : "/estudantes"}
                 className="hidden sm:block hover:text-sky-300 transition-colors whitespace-nowrap"
               >
-                {souAdmin ? "Voltar ao PAINEL" : souDocente ? "Voltar à DOCÊNCIA" : "Voltar ao PORTAL"}
+                {souAdmin ? "Voltar ao PAINEL" : souDocente ? "Voltar à DOCÊNCIA" : "Voltar ao PAINEL"}
               </Link>
             )}
             <div className="flex items-center gap-1.5">

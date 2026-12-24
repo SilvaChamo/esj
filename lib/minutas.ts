@@ -121,3 +121,17 @@ export function validarMinuta(
   }
   return { dados };
 }
+
+/** Linha da tabela minutas_modelos: o que a secretaria criou ou alterou. */
+export type LinhaMinuta = { slug: string; titulo: string; destinatario: string; campos: Campo[]; anexo: string | null; sem_numero: boolean };
+
+/** As de origem, com as alterações por cima, e no fim as criadas pela secretaria. */
+export function juntarMinutas(linhas: LinhaMinuta[]): Minuta[] {
+  const porSlug = new Map(
+    linhas.map((l) => [l.slug, { slug: l.slug, titulo: l.titulo, destinatario: l.destinatario, campos: l.campos, anexo: l.anexo || undefined, semNumero: l.sem_numero }]),
+  );
+  return [
+    ...MINUTAS_ELECTRONICAS.map((m) => porSlug.get(m.slug) ?? m),
+    ...[...porSlug.values()].filter((m) => !minutaPorSlug(m.slug)),
+  ];
+}

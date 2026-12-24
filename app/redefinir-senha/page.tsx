@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
+import CampoSenha from "@/components/CampoSenha";
 
 export default function RedefinirSenhaPage() {
   const router = useRouter();
@@ -121,8 +122,7 @@ export default function RedefinirSenhaPage() {
                 <label className="block text-xs font-bold text-navy-900/70 mb-1">
                   Confirmar palavra-passe
                 </label>
-                <input
-                  type={showPassword ? "text" : "password"}
+                <CampoSenha
                   value={confirmar}
                   onChange={(e) => setConfirmar(e.target.value)}
                   required

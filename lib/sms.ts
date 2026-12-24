@@ -121,3 +121,32 @@ export async function enviarUmSms(para: string, texto: string) {
     throw new Error(err.slice(0, 180) || `SMS ${res.status}`);
   }
 }
+
+export const SITUACOES_SMS = [
+  { id: "", label: "Todas as situações" },
+  { id: "regularizado", label: "Regularizados" },
+  { id: "nao-regularizado", label: "Não regularizados" },
+  { id: "trancado", label: "Trancaram" },
+  { id: "desistiu", label: "Desistiram" },
+] as const;
+
+export type AlunoSms = { numero_estudante: string; candidatura_protocolo: string | null };
+export type SituacaoSms = { numero_estudante: string; regularizado: boolean; matricula_estado: string | null };
+
+/** Só as inscrições de estudantes nessa situação; sem registo na secretaria, está regularizado. */
+export function filtrarPorSituacao<T extends { protocolo: string | null }>(rows: T[], situacao: string, turma: AlunoSms[], registos: SituacaoSms[]) {
+  if (!situacao) return rows;
+  const chave = (n: string) => n.trim().toUpperCase();
+  const porNumero = new Map(registos.map((r) => [chave(r.numero_estudante), r]));
+  const protocolos = new Set(
+    turma
+      .filter((a) => {
+        const r = porNumero.get(chave(a.numero_estudante));
+        if (situacao === "regularizado") return r?.regularizado !== false;
+        if (situacao === "nao-regularizado") return r?.regularizado === false;
+        return r?.matricula_estado === situacao;
+      })
+      .map((a) => a.candidatura_protocolo),
+  );
+  return rows.filter((r) => r.protocolo && protocolos.has(r.protocolo));
+}

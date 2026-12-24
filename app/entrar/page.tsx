@@ -238,7 +238,7 @@ export default function EntrarPage() {
   return (
     <main className="min-h-screen bg-cream flex flex-col overflow-x-hidden">
       <div className="flex-1 flex items-center justify-center px-4 py-6 md:py-8 sm:py-16">
-        <div className="w-full max-w-md min-w-0 bg-white border border-navy-100 p-6 sm:p-8 md:p-10 shadow-sm rounded">
+        <div className="w-full max-w-[400px] min-w-0 bg-white border border-navy-100 p-6 shadow-sm rounded">
           <Link href="/" className="block mx-auto w-fit">
             <Image
               src="/esj-logo-mark.webp"

@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { eSuperAdmin } from "@/lib/gestao-auth";
+import { lerMinutas } from "@/lib/minutas-servidor";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
-import { ANEXO_MAX, ANEXO_TIPOS, ESTADOS_MINUTA, minutaPorSlug, validarMinuta } from "@/lib/minutas";
+import { ANEXO_MAX, ANEXO_TIPOS, ESTADOS_MINUTA, validarMinuta } from "@/lib/minutas";
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +46,7 @@ export async function POST(request: Request) {
   if (!admin) return erro("Chave de serviço não configurada no servidor", 503);
 
   const form = await request.formData().catch(() => null);
-  const minuta = minutaPorSlug(String(form?.get("tipo") || ""));
+  const minuta = (await lerMinutas(admin)).find((m) => m.slug === String(form?.get("tipo") || ""));
   if (!form || !minuta) return erro("Pedido inválido", 400);
   const lido = validarMinuta(minuta, (n) => form.get(n));
   if ("erro" in lido) return erro(lido.erro, 400);

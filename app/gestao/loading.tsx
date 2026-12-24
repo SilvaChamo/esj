@@ -1,5 +1,5 @@
-import MolduraCarregar from "@/components/gestao/MolduraCarregar";
+import { PainelACarregar } from "@/components/Carregando";
 
 export default function Loading() {
-  return <MolduraCarregar texto="A carregar o painel…" />;
+  return <PainelACarregar />;
 }

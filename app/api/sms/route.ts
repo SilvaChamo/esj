@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { destEhSubscritores, enviarUmSms, smsProvider, telemoveisUnicos } from "@/lib/sms";
+import { destEhSubscritores, enviarUmSms, filtrarPorSituacao, smsProvider, telemoveisUnicos } from "@/lib/sms";
 
 async function utilizadorGestao() {
   const supabase = createServerSupabase();
@@ -42,7 +42,8 @@ export async function POST(request: Request) {
     );
   }
 
-  let rows: { telefone: string | null; curso: string | null; delegacao: string | null }[] = [];
+  const situacao = String(body.situacao || "");
+  let rows: { protocolo?: string | null; telefone: string | null; curso: string | null; delegacao: string | null }[] = [];
   if (destEhSubscritores(destinatarios)) {
     const lista = await supabase.from("newsletter").select("telefone");
     if (lista.error) {
@@ -73,11 +74,21 @@ export async function POST(request: Request) {
   } else {
     const { data, error } = await supabase
       .from("inscricoes")
-      .select("telefone, curso, delegacao");
+      .select("protocolo, telefone, curso, delegacao");
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
     rows = data ?? [];
+    if (situacao) {
+      const [turma, registos] = await Promise.all([
+        supabase.from("turma_estudantes").select("numero_estudante, candidatura_protocolo"),
+        supabase.from("situacao_estudante").select("numero_estudante, regularizado, matricula_estado"),
+      ]);
+      const falha = turma.error || registos.error;
+      // Nunca enviar a todos por falhar a leitura da situação
+      if (falha) return NextResponse.json({ error: falha.message }, { status: 400 });
+      rows = filtrarPorSituacao(data ?? [], situacao, turma.data ?? [], registos.data ?? []);
+    }
   }
 
   const numeros = telemoveisUnicos(rows, destinatarios, extra);
