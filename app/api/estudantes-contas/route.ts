@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase-env";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
-import { criadaPelaEsj, eContaEsj, eliminarContaEsj } from "@/lib/contas-esj";
+import { eContaEsj, eliminarContaEsj } from "@/lib/contas-esj";
 import { eSuperAdmin } from "@/lib/gestao-auth";
 import { randomBytes } from "crypto";
 import { enviarUmEmail, htmlContaEstudante, siteUrl } from "@/lib/email";
@@ -176,6 +176,18 @@ export async function POST(request: Request) {
 
     const passwordTemporaria = gerarPasswordAleatoria();
 
+    // Dois códigos diferentes podem dar o mesmo número: nunca tomar o lugar de outro estudante
+    if (candidaturaProtocolo) {
+      const { data: ocupados, error: erroOcupado } = await admin
+        .from("turma_estudantes")
+        .select("candidatura_protocolo")
+        .eq("numero_estudante", numeroEstudante);
+      if (erroOcupado) return NextResponse.json({ error: erroOcupado.message }, { status: 400 });
+      if (ocupados?.some((o) => o.candidatura_protocolo !== candidaturaProtocolo)) {
+        return NextResponse.json({ error: `O número ${numeroEstudante} já pertence a outro estudante` }, { status: 409 });
+      }
+    }
+
     // Registar na tabela turma_estudantes se ainda não existir
     const turmaUpsert: Record<string, unknown> = {
       numero_estudante: numeroEstudante,
@@ -341,14 +353,14 @@ export async function PUT(request: Request) {
         curso,
       },
     };
-    if (email && email.includes("@") && criadaPelaEsj(authUser)) {
+    if (email && email.includes("@")) {
       updatePayload.email = email;
       // Sem isto, o Supabase pode deixar o e-mail antigo activo à espera que
       // o estudante confirme o novo por link — o admin vê "gravado" mas nada
       // muda. Uma correcção feita pela secretaria deve aplicar-se já.
       updatePayload.email_confirm = true;
     }
-    if (password && password.length >= 6 && criadaPelaEsj(authUser)) {
+    if (password && password.length >= 6) {
       updatePayload.password = password;
     }
     const { error: updateErr } = await admin.auth.admin.updateUserById(authUser.id, updatePayload);

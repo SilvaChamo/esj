@@ -9,8 +9,8 @@ export type ContaEstudanteCriada = {
 };
 
 /**
- * Núcleo da criação de conta de estudante: gera o número seguinte (só
- * consumido por Admitidos — ver /api/numeracao-estudantes) e cria a conta.
+ * Núcleo da criação de conta de estudante: tira o número do código da
+ * candidatura e cria a conta.
  * Partilhado por todos os sítios do painel que podem originar uma conta —
  * Candidaturas ("Criar conta"/"Repescar", e automático ao lançar um
  * resultado Admitido) e a Pauta interna (quando falta o número a um
@@ -29,14 +29,10 @@ export async function criarContaEstudante(input: {
   if (!input.email) throw new Error(`A candidatura de ${input.nome} não tem e-mail — não é possível criar a conta.`);
   const regime = input.turno === "Pós-laboral" ? "pos-laboral" : "diurno";
 
-  const numRes = await fetch("/api/numeracao-estudantes", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ curso: cursoInfo.slug, regime, ano: input.anoLectivo || ANO_LECTIVO }),
-  });
-  const numJson = await numRes.json();
-  if (!numRes.ok) throw new Error(numJson.error || "Não foi possível gerar o número de estudante.");
-  const numeroEstudante = numJson.numeroAtribuido as string;
+  // O número de estudante é o do código da candidatura, sem letras nem hífenes: EX-2027-001 → 2027001MP
+  const digitos = input.protocolo.replace(/\D/g, "");
+  if (!digitos) throw new Error(`O código "${input.protocolo}" não tem número — não foi possível criar a conta`);
+  const numeroEstudante = `${digitos}MP`;
 
   const contaRes = await fetch("/api/estudantes-contas", {
     method: "POST",

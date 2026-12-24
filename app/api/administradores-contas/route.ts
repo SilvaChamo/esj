@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase-env";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
-import { criadaPelaEsj, eContaEsj, eliminarContaEsj } from "@/lib/contas-esj";
+import { eContaEsj, eliminarContaEsj } from "@/lib/contas-esj";
 import { eDono, eSuperAdmin } from "@/lib/gestao-auth";
 
 export const dynamic = "force-dynamic";
@@ -196,13 +196,6 @@ export async function PUT(request: Request) {
   if (mudaPapel && !mandaNosPapeis(user)) return semPoder();
   // Ninguém muda o próprio papel: podia ficar sem acesso ou dar-se a si o cargo de Director.
   if (mudaPapel && id === user.id) return NextResponse.json({ error: "Não pode mudar o seu próprio papel" }, { status: 400 });
-  if (!criadaPelaEsj(existente.user) && (password || email !== existente.user.email)) {
-    return NextResponse.json(
-      { error: "Esta conta é partilhada com outro site: o correio e a senha mudam-se lá" },
-      { status: 400 }
-    );
-  }
-
   const updatePayload: {
     user_metadata: Record<string, unknown>;
     email: string;
