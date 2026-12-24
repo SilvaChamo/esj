@@ -2396,7 +2396,7 @@ function Candidaturas() {
       ) : itemsFiltrados.length === 0 ? null : (
         <>
           <div className="overflow-x-auto">
-            <table className="pauta-tabela w-full min-w-[900px] text-left text-[11px] border-collapse pauta-compacta [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(4))]:w-px [&_tr>*:nth-child(8)]:!px-1 [&_tr>*]:whitespace-nowrap">
+            <table className="pauta-tabela w-full min-w-[900px] text-left text-[11px] border-collapse pauta-compacta [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(4))]:w-px [&_tr>*:nth-child(5)]:!px-2 [&_tr>*:nth-child(8)]:!px-1 [&_tr>*]:whitespace-nowrap">
               <thead>
                 <tr className="bg-cream/70 border-b border-navy-100 text-[11px] font-bold uppercase tracking-wider text-navy-900/70">
                   <th className="px-2 py-2.5 text-center w-8 border-r border-navy-100/60">
