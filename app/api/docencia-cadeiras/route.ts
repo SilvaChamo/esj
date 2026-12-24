@@ -100,6 +100,7 @@ export async function PUT(request: Request) {
     cadeira_nome: string;
     ano: number | null;
     semestre: number | null;
+    turma: string | null;
   }[] = cadeiras
     .map((c: any) => ({
       docente_id: docenteId,
@@ -109,6 +110,8 @@ export async function PUT(request: Request) {
       cadeira_nome: String(c.nome || ""),
       ano: Number(c.ano) || null,
       semestre: Number(c.semestre) || null,
+      // Vazio: todas as turmas
+      turma: /^[A-Z]$/.test(String(c.turma || "")) ? String(c.turma) : null,
     }))
     .filter((l) => l.curso && l.cadeira_codigo && l.cadeira_nome);
 

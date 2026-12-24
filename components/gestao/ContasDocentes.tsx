@@ -15,6 +15,9 @@ import {
   type CadeiraOverride,
 } from "@/lib/docencia-cadeiras";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
+import { getCurriculoPorCurso } from "@/lib/curriculo";
+import { repartirTurmas } from "@/lib/turma";
+import { createBrowserSupabase } from "@/lib/supabase/browser";
 import Select from "@/components/Select";
 import CampoSenha from "@/components/CampoSenha";
 
@@ -25,15 +28,26 @@ type ContaDocente = {
   createdAt: string;
 };
 
+// Nas listas o curso vai abreviado, para a coluna ficar estreita
+const ABREVIATURA: Record<string, string> = {
+  jornalismo: "JJ",
+  "publicidade-e-marketing": "PM",
+  "relacoes-publicas": "RP",
+  "biblioteconomia-e-documentacao": "BD",
+};
+
 type CadeiraAtribuidaRow = {
   curso: string;
   cadeira_codigo: string;
+  turma?: string | null;
 };
 
 async function pedir<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
+  const res = await fetch(url, init).catch(() => {
+    throw new Error("Sem ligação ao servidor, nada foi guardado. Tente de novo");
+  });
   const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(json.error || "Não foi possível completar o pedido.");
+  if (!res.ok) throw Object.assign(new Error(json.error || `Não foi possível completar o pedido (erro ${res.status})`), { precisaDocente: json.precisaDocente as boolean | undefined });
   return json as T;
 }
 
@@ -44,16 +58,24 @@ function SeletorCadeiras({
   onAlternar,
   cursoFiltro,
   setCursoFiltro,
+  turmas,
+  turmaDe,
+  onTurma,
 }: {
   catalogo: GrupoCadeiras[];
   selecionadas: Set<string>;
   onAlternar: (curso: string, codigo: string) => void;
   cursoFiltro: string;
   setCursoFiltro: (v: string) => void;
+  turmas: string[];
+  turmaDe: Record<string, string>;
+  onTurma: (chave: string, turma: string) => void;
 }) {
   const chave = (curso: string, codigo: string) => `${curso}::${codigo}`;
   const [ano, setAno] = useState("");
   const [semestre, setSemestre] = useState("");
+  // A turma escolhida passa para todas as cadeiras da lista e para a próxima
+  const [turma, setTurma] = useState("");
 
   // Selectores: escolher uma cadeira acrescenta-a à lista das atribuídas
   const grupos = catalogo.filter((g) => cursoFiltro === "todos" || g.curso === cursoFiltro);
@@ -63,12 +85,12 @@ function SeletorCadeiras({
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-10 gap-3">
         <Select
           aria-label="Curso"
           value={cursoFiltro}
           onChange={(e) => setCursoFiltro(e.target.value)}
-          className="esj-field col-span-2"
+          className="esj-field sm:col-span-7"
         >
           <option value="todos">Todos os cursos</option>
           {CURSOS_DOCENCIA.map((c) => (
@@ -77,7 +99,7 @@ function SeletorCadeiras({
             </option>
           ))}
         </Select>
-        <Select aria-label="Ano" value={ano} onChange={(e) => setAno(e.target.value)} className="esj-field">
+        <Select aria-label="Ano" value={ano} onChange={(e) => setAno(e.target.value)} className="esj-field sm:col-span-3">
           <option value="">Ano</option>
           {[1, 2, 3, 4].map((a) => (
             <option key={a} value={a}>
@@ -85,7 +107,26 @@ function SeletorCadeiras({
             </option>
           ))}
         </Select>
-        <Select aria-label="Semestre" value={semestre} onChange={(e) => setSemestre(e.target.value)} className="esj-field">
+        <Select
+          aria-label="Turma"
+          value={turma}
+          onChange={(e) => {
+            const t = e.target.value;
+            setTurma(t);
+            for (const c of escolhidas) {
+              onTurma(chave(c.curso, c.codigo), t);
+            }
+          }}
+          className="esj-field sm:col-span-5"
+        >
+          <option value="">Todas as turmas</option>
+          {turmas.map((t) => (
+            <option key={t} value={t}>
+              Turma {t}
+            </option>
+          ))}
+        </Select>
+        <Select aria-label="Semestre" value={semestre} onChange={(e) => setSemestre(e.target.value)} className="esj-field sm:col-span-5">
           <option value="">Semestre</option>
           {[1, 2].map((n) => (
             <option key={n} value={n}>
@@ -98,9 +139,11 @@ function SeletorCadeiras({
           value=""
           onChange={(e) => {
             const [curso, codigo] = e.target.value.split("::");
-            if (codigo) onAlternar(curso, codigo);
+            if (!codigo) return;
+            onTurma(e.target.value, turma);
+            onAlternar(curso, codigo);
           }}
-          className="esj-field col-span-2"
+          className="esj-field sm:col-span-10"
         >
           <option value="">Escolher cadeira…</option>
           {grupos.map((g) => (
@@ -125,6 +168,9 @@ function SeletorCadeiras({
               <span className="font-mono text-[10px] text-navy-900/50">{c.codigo}</span>
               <span className="min-w-0 flex-1 truncate text-navy-900" title={c.nome}>{c.nome}</span>
               <span className="hidden sm:inline text-navy-900/50">{c.cursoNome}</span>
+              <span className="shrink-0 font-semibold text-navy-900/70">
+                {turmaDe[chave(c.curso, c.codigo)] ? `Turma ${turmaDe[chave(c.curso, c.codigo)]}` : "Todas as turmas"}
+              </span>
               <button
                 type="button"
                 onClick={() => onAlternar(c.curso, c.codigo)}
@@ -171,6 +217,7 @@ export default function ContasDocentes({
   const [aLerCadeiras, setALerCadeiras] = useState(false);
   const [modalCriarAberto, setModalCriarAberto] = useState(false);
   const [cadeirasSelCriar, setCadeirasSelCriar] = useState<Set<string>>(new Set());
+  const [turmaDe, setTurmaDe] = useState<Record<string, string>>({});
   const [cursoFiltroCriar, setCursoFiltroCriar] = useState("todos");
   const [cadeirasPorConta, setCadeirasPorConta] = useState<Record<string, CadeiraAtribuidaRow[]>>({});
   // Contas cuja lista de cadeiras (quando > 3) está aberta na coluna da tabela.
@@ -207,7 +254,7 @@ export default function ContasDocentes({
   /** Cursos leccionados por um docente — os das cadeiras já atribuídas, sem repetir. */
   const cursosDoDocente = (cadeiras: CadeiraAtribuidaRow[]) => {
     const slugs = Array.from(new Set(cadeiras.map((c) => c.curso)));
-    return slugs.map((slug) => CURSOS_DOCENCIA.find((c) => c.slug === slug)?.titulo ?? slug);
+    return slugs.map((slug) => ABREVIATURA[slug] ?? slug);
   };
 
   /**
@@ -225,6 +272,7 @@ export default function ContasDocentes({
     const renderTag = (nome: string) => (
       <span
         key={nome}
+        title={CURSOS_DOCENCIA.find((c) => ABREVIATURA[c.slug] === nome)?.titulo}
         className="etiqueta botao-card shrink-0 whitespace-nowrap px-2 py-0.5 bg-sky/10 text-sky text-[11px] font-semibold rounded border border-sky/30"
       >
         {nome}
@@ -259,7 +307,7 @@ export default function ContasDocentes({
       return <span className="text-xs text-navy-900/40 italic">Nenhuma atribuída</span>;
     }
     const aberta = cadeirasAbertas.has(docenteId);
-    const primeiras = cadeiras.slice(0, 2);
+    const primeiras = cadeiras.slice(0, 1);
     const renderTag = (cad: CadeiraAtribuidaRow) => {
       const ano = anoCadeira(catalogo, cad.curso, cad.cadeira_codigo);
       return (
@@ -277,22 +325,22 @@ export default function ContasDocentes({
     };
     return (
       <div>
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex items-center gap-1.5">
           {primeiras.map(renderTag)}
-          {cadeiras.length > 2 && (
+          {cadeiras.length > 1 && (
             <button
               type="button"
               onClick={() => alternarCadeirasAbertas(docenteId)}
               title={aberta ? "Fechar lista" : "Ver todas as cadeiras"}
               className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[11px] font-bold text-navy-900/60 hover:text-navy-900 transition-colors"
             >
-              {aberta ? <ChevronUp size={12} /> : <>+{cadeiras.length - 2} <ChevronDown size={12} /></>}
+              {aberta ? <ChevronUp size={12} /> : <>+{cadeiras.length - 1} <ChevronDown size={12} /></>}
             </button>
           )}
         </div>
-        {aberta && cadeiras.length > 2 && (
+        {aberta && cadeiras.length > 1 && (
           <div className="flex flex-wrap gap-1.5 mt-1.5">
-            {cadeiras.slice(2).map(renderTag)}
+            {cadeiras.slice(1).map(renderTag)}
           </div>
         )}
       </div>
@@ -357,6 +405,7 @@ export default function ContasDocentes({
     setEmail("");
     setPassword("");
     setCadeirasSelCriar(new Set());
+    setTurmaDe({});
     setCursoFiltroCriar("todos");
     setToast(null);
     setModalCriarAberto(true);
@@ -371,6 +420,7 @@ export default function ContasDocentes({
     pedir<{ cadeiras: CadeiraAtribuidaRow[] }>(`/api/docencia-cadeiras?docenteId=${encodeURIComponent(conta.id)}`)
       .then((r) => {
         setCadeirasSelCriar(new Set(r.cadeiras.map((c) => `${c.curso}::${c.cadeira_codigo}`)));
+        setTurmaDe(Object.fromEntries(r.cadeiras.map((c) => [`${c.curso}::${c.cadeira_codigo}`, c.turma ?? ""])));
         setALerCadeiras(false);
       })
       .catch((err) => {
@@ -394,6 +444,7 @@ export default function ContasDocentes({
     setToast(null);
     setToastErro(false);
     setBusy(true);
+    let criada = "";
     try {
       const r = await pedir<{ actualizado?: boolean; id?: string }>("/api/docencia-contas", {
         method: editando ? "PATCH" : "POST",
@@ -401,10 +452,13 @@ export default function ContasDocentes({
         body: JSON.stringify({ id: editando?.id, nome, email, password }),
       });
       const docenteId = editando?.id || r.id;
+      // Sem identificador não há conta: não dar por criada
+      if (!docenteId) throw new Error("A conta não foi criada: o servidor não confirmou. Tente de novo");
+      if (!editando) criada = docenteId;
 
       // Já com as cadeiras escolhidas no popup — evita um segundo passo
       // (abrir "Gerir") só para atribuir o que já se sabia à partida.
-      if (docenteId && (editando || cadeirasSelCriar.size > 0)) {
+      if (editando || cadeirasSelCriar.size > 0) {
         const cadeiras = catalogo.flatMap((grupo) =>
           grupo.cadeiras
             .filter((cad) => cadeirasSelCriar.has(`${grupo.curso}::${cad.codigo}`))
@@ -414,6 +468,7 @@ export default function ContasDocentes({
               nome: cad.nome,
               ano: cad.ano,
               semestre: cad.semestre,
+              turma: turmaDe[`${grupo.curso}::${cad.codigo}`] || null,
             }))
         );
         await pedir("/api/docencia-cadeiras", {
@@ -433,30 +488,164 @@ export default function ContasDocentes({
       );
       carregar();
     } catch (err) {
-      setToast(err instanceof Error ? err.message : "Não foi possível guardar a conta.");
+      const razao = err instanceof Error ? err.message : "Não foi possível guardar a conta";
+      if (criada) {
+        // A conta já existe: o popup passa a editar, para não a criar outra vez
+        setEditando({ id: criada, email, nome, createdAt: "" });
+        setPassword("");
+        setToast(`A conta foi criada, mas as cadeiras não ficaram atribuídas: ${razao}`);
+        carregar();
+      } else {
+        setToast(razao);
+      }
       setToastErro(true);
     } finally {
       setBusy(false);
     }
   };
 
-  const eliminar = async (conta: ContaDocente) => {
-    if (!window.confirm(`Eliminar a conta de ${conta.nome || conta.email}?`)) return;
+  // Eliminar pede confirmação; com cadeiras ou notas, escolhe-se primeiro quem fica com elas
+  const [passar, setPassar] = useState<{ alvos: ContaDocente[]; precisa: boolean; curso: string; para: string } | null>(null);
+
+  const abrirEliminar = (alvos: ContaDocente[]) =>
+    setPassar({
+      alvos,
+      precisa: alvos.some((c) => (cadeirasPorConta[c.id]?.length ?? 0) > 0),
+      curso: alvos.flatMap((c) => cadeirasPorConta[c.id] ?? [])[0]?.curso ?? CURSOS_DOCENCIA[0].slug,
+      para: "",
+    });
+
+  const confirmarEliminar = async () => {
+    if (!passar || (passar.precisa && !passar.para)) return;
+    const { alvos, para } = passar;
+    setBusy(true);
+    let feitas = 0;
     try {
-      await pedir(`/api/docencia-contas?id=${encodeURIComponent(conta.id)}`, {
-        method: "DELETE",
-      });
-      setSelecionados((prev) => {
-        const novo = new Set(prev);
-        novo.delete(conta.id);
-        return novo;
-      });
+      // Uma de cada vez: as cadeiras de várias contas vão para o mesmo docente
+      for (const conta of alvos) {
+        await pedir(`/api/docencia-contas?id=${encodeURIComponent(conta.id)}${para ? `&para=${encodeURIComponent(para)}` : ""}`, {
+          method: "DELETE",
+        });
+        feitas++;
+        setSelecionados((prev) => {
+          const novo = new Set(prev);
+          novo.delete(conta.id);
+          return novo;
+        });
+      }
+      setPassar(null);
       carregar();
     } catch (err) {
+      if (feitas) carregar();
+      // Sem cadeiras mas com notas: só o servidor sabe
+      if (err instanceof Error && (err as Error & { precisaDocente?: boolean }).precisaDocente) {
+        setPassar({ ...passar, alvos: alvos.slice(feitas), precisa: true, para: "" });
+        return;
+      }
+      setPassar(null);
       setToast(err instanceof Error ? err.message : "Não foi possível eliminar.");
       setToastErro(true);
+    } finally {
+      setBusy(false);
     }
   };
+
+  // Turmas que há em cada curso e ano, para dizer em quais cada docente dá aulas
+  const [turmasDe, setTurmasDe] = useState<Record<string, Record<string, string>>>({});
+  useEffect(() => {
+    // shortcut: o Supabase devolve no máximo 1000 linhas; paginar quando houver mais estudantes
+    createBrowserSupabase()
+      .from("turma_estudantes")
+      .select("curso, regime, ano, turma")
+      .order("nome")
+      .then(({ data }) => {
+        const grupos = new Map<string, { curso: string; regime: string; ano: number; turma: string | null }[]>();
+        for (const r of data ?? []) {
+          const k = `${r.curso}|${r.regime}|${r.ano}`;
+          grupos.set(k, [...(grupos.get(k) ?? []), r]);
+        }
+        const res: Record<string, Record<string, string[]>> = {};
+        for (const lista of grupos.values()) {
+          const { curso, regime, ano } = lista[0];
+          for (const letra of new Set(repartirTurmas(lista.map((r) => r.turma)))) {
+            const doAno = (res[`${curso}|${ano}`] ??= {});
+            (doAno[`${ano}${letra}`] ??= []).push(regime === "diurno" ? "Laboral" : "Pós-laboral");
+          }
+        }
+        setTurmasDe(
+          Object.fromEntries(
+            Object.entries(res).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([t, regimes]) => [t, regimes.sort().join(", ")]))])
+          )
+        );
+      });
+  }, []);
+
+  const renderColunaTurmas = (cadeiras: CadeiraAtribuidaRow[]) => {
+    const turmas = new Map<string, string>();
+    for (const c of cadeiras) {
+      const ano = anoCadeira(catalogo, c.curso, c.cadeira_codigo);
+      const doAno = turmasDe[`${c.curso}|${ano}`] ?? {};
+      if (c.turma) turmas.set(`${ano}${c.turma}`, doAno[`${ano}${c.turma}`] ?? "");
+      else for (const [t, regimes] of Object.entries(doAno)) turmas.set(t, regimes);
+    }
+    if (!turmas.size) return <span className="text-xs text-navy-900/40 italic">Nenhuma</span>;
+    // Só a turma («T: A, B»); o ano e o regime ficam na dica
+    const chaves = Array.from(turmas.keys()).sort();
+    const letras = Array.from(new Set(chaves.map((t) => t.slice(-1)))).sort();
+    return (
+      <span className="whitespace-nowrap text-[11px] font-semibold text-navy-900/70">
+        T: {letras.map((l, i) => (
+          <span key={l} title={chaves.filter((t) => t.endsWith(l)).map((t) => `${t.slice(0, -1)}º ano: ${turmas.get(t) || "sem estudantes"}`).join(" · ")}>
+            {i ? ", " : ""}{l}
+          </span>
+        ))}
+      </span>
+    );
+  };
+
+  // Docentes do plano de estudos que ainda não têm conta
+  const semConta = useMemo(() => {
+    if (!contas || contas.some((c) => !cadeirasPorConta[c.id])) return [];
+    const limpo = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    const temConta = (nome: string) => {
+      const [primeiro, ...resto] = limpo(nome).split(/\s+/);
+      const apelido = resto[resto.length - 1] ?? primeiro;
+      return contas.some((c) => {
+        const n = limpo(c.nome || "");
+        return n === limpo(nome) || (n.split(/\s+/)[0] === primeiro && limpo(c.email || "").split("@")[0].includes(apelido));
+      });
+    };
+    const atribuidas = new Set(Object.values(cadeirasPorConta).flat().map((c) => `${c.curso}::${c.cadeira_codigo}`));
+    const lista = new Map<string, CadeiraAtribuidaRow[]>();
+    for (const { slug } of CURSOS_DOCENCIA) {
+      for (const cad of getCurriculoPorCurso(slug, "diurno")) {
+        const nome = cad.docente.replace(/^(Prof|Profa|Dr|Dra|Eng)\.?\s+/i, "");
+        if (!nome || temConta(nome)) continue;
+        const minhas = lista.get(nome) ?? [];
+        lista.set(nome, minhas);
+        const actual = catalogo.find((g) => g.curso === slug)?.cadeiras.find((c) => c.codigoBase === cad.codigo);
+        if (actual && !atribuidas.has(`${slug}::${actual.codigo}`)) minhas.push({ curso: slug, cadeira_codigo: actual.codigo });
+      }
+    }
+    return Array.from(lista, ([nome, cadeiras]) => ({ nome, cadeiras })).sort((a, b) => a.nome.localeCompare(b.nome, "pt"));
+  }, [contas, cadeirasPorConta, catalogo]);
+
+  const criarContaDe = (d: { nome: string; cadeiras: CadeiraAtribuidaRow[] }) => {
+    abrirModalCriar();
+    setNome(d.nome);
+    setCadeirasSelCriar(new Set(d.cadeiras.map((c) => `${c.curso}::${c.cadeira_codigo}`)));
+  };
+
+  const botaoCriarConta = (d: { nome: string; cadeiras: CadeiraAtribuidaRow[] }) => (
+    <button
+      type="button"
+      onClick={() => criarContaDe(d)}
+      aria-label={`Criar conta de ${d.nome}`}
+      className="shrink-0 inline-flex items-center gap-1 whitespace-nowrap p-1 text-sky font-bold text-xs"
+    >
+      <UserPlus size={14} /> Criar conta
+    </button>
+  );
 
   const toggleSelecionar = (id: string) => {
     setSelecionados((prev) => {
@@ -474,30 +663,6 @@ export default function ContasDocentes({
     if (!contas) return;
     if (todosSelecionados) setSelecionados(new Set());
     else setSelecionados(new Set(contas.map((c) => c.id)));
-  };
-
-  const eliminarSelecionados = async () => {
-    if (selecionados.size === 0) return;
-    if (
-      !window.confirm(
-        `Eliminar ${selecionados.size} conta${selecionados.size === 1 ? "" : "s"} de docente selecionada${
-          selecionados.size === 1 ? "" : "s"
-        }?`
-      )
-    )
-      return;
-    try {
-      await Promise.all(
-        Array.from(selecionados).map((id) =>
-          pedir(`/api/docencia-contas?id=${encodeURIComponent(id)}`, { method: "DELETE" })
-        )
-      );
-      setSelecionados(new Set());
-      carregar();
-    } catch (err) {
-      setToast(err instanceof Error ? err.message : "Não foi possível eliminar as contas selecionadas.");
-      setToastErro(true);
-    }
   };
 
   return (
@@ -533,7 +698,7 @@ export default function ContasDocentes({
               <span className="text-navy-900/70">{selecionados.size} selecionado{selecionados.size === 1 ? "" : "s"}</span>
               <button
                 type="button"
-                onClick={() => void eliminarSelecionados()}
+                onClick={() => abrirEliminar((contas ?? []).filter((c) => selecionados.has(c.id)))}
                 className="inline-flex items-center gap-1 text-crimson hover:text-[#b32d2e] font-bold"
               >
                 <Trash2 size={12} /> Eliminar
@@ -597,7 +762,7 @@ export default function ContasDocentes({
                       </button>
                       <button
                         type="button"
-                        onClick={() => void eliminar(c)}
+                        onClick={() => abrirEliminar([c])}
                         title="Eliminar conta"
                         aria-label={`Eliminar ${c.email}`}
                         className="shrink-0 p-2 text-crimson hover:bg-cream transition-colors"
@@ -609,15 +774,19 @@ export default function ContasDocentes({
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-widest text-navy-900/40 mb-1">Cursos</p>
                     {cadeiras === undefined ? (
-                      <span className="text-xs text-navy-900/40">A carregar…</span>
+                      <span className="whitespace-nowrap text-xs text-navy-900/40">A carregar…</span>
                     ) : (
                       renderColunaCursos(c.id, cadeiras)
                     )}
                   </div>
                   <div>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-navy-900/40 mb-1">Turmas</p>
+                    {renderColunaTurmas(cadeiras ?? [])}
+                  </div>
+                  <div>
                     <p className="text-[10px] font-bold uppercase tracking-widest text-navy-900/40 mb-1">Cadeira(s)</p>
                     {cadeiras === undefined ? (
-                      <span className="text-xs text-navy-900/40">A carregar…</span>
+                      <span className="whitespace-nowrap text-xs text-navy-900/40">A carregar…</span>
                     ) : (
                       renderColunaCadeiras(c.id, cadeiras)
                     )}
@@ -625,10 +794,24 @@ export default function ContasDocentes({
                 </div>
               );
             })}
+            {semConta.map((d, idx) => (
+              <div key={d.nome} className={`p-3 space-y-2 ${(contas.length + idx) % 2 === 1 ? "bg-slate-100/70" : "bg-white"}`}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-navy-900">{d.nome}</p>
+                    <p className="text-navy-900/45 text-sm italic">Sem conta</p>
+                  </div>
+                  {botaoCriarConta(d)}
+                </div>
+                <div>{renderColunaCursos(`sem:${d.nome}`, d.cadeiras)}</div>
+                <div>{renderColunaTurmas(d.cadeiras)}</div>
+                <div>{renderColunaCadeiras(`sem:${d.nome}`, d.cadeiras)}</div>
+              </div>
+            ))}
           </div>
 
           <div className="hidden lg:block overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse [&_tr>*:not([colspan])]:!px-[10px] [&_thead_tr>*:nth-child(-n+4)]:w-px [&_thead_tr>*:last-child]:w-px">
+            <table className="w-full text-left text-xs border-collapse [&_tr>*:not([colspan])]:!px-[10px] [&_tr>*:nth-child(6):not([colspan])]:!pr-[15px] [&_tr>*:nth-child(4)]:text-center [&_tbody_tr>*:nth-child(4)_div]:justify-center [&_thead_tr>*:not(:nth-child(3))]:w-px">
               <thead>
                 <tr className="bg-cream/70 border-b border-navy-100 text-[13px] font-bold uppercase tracking-wider text-navy-900/70">
                   <th className="px-2 py-2.5 text-center w-8 border-r border-navy-100/60">
@@ -640,10 +823,11 @@ export default function ContasDocentes({
                     />
                   </th>
                   <th className="px-3 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nome do Docente</th>
-                  <th className="px-3 py-2.5 whitespace-nowrap">Email</th>
+                  <th className="px-3 py-2.5 w-full whitespace-nowrap">Email</th>
                   <th className="pl-4 pr-1.5 py-2.5">Cursos</th>
+                  <th className="px-3 py-2.5">Turmas</th>
                   <th className="pl-1.5 pr-4 py-2.5">Cadeira(s)</th>
-                  <th className="px-4 py-2.5 text-right">Ações</th>
+                  <th className="px-4 py-2.5 text-right">Acções</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-navy-100">
@@ -670,7 +854,7 @@ export default function ContasDocentes({
                           />
                         </td>
                         <td
-                          className="px-3 py-1 w-44 text-navy-900 align-middle border-r border-navy-100/60 truncate max-w-[11rem]"
+                          className="px-3 py-1 whitespace-nowrap text-navy-900 align-middle border-r border-navy-100/60"
                           title={c.nome || "Sem nome"}
                         >
                           {c.nome ? apelidoNome(c.nome) : "Sem nome"}
@@ -680,14 +864,15 @@ export default function ContasDocentes({
                         </td>
                         <td className="pl-4 pr-1.5 py-1 align-middle">
                           {cadeiras === undefined ? (
-                            <span className="text-xs text-navy-900/40">A carregar…</span>
+                            <span className="whitespace-nowrap text-xs text-navy-900/40">A carregar…</span>
                           ) : (
                             renderColunaCursos(c.id, cadeiras)
                           )}
                         </td>
+                        <td className="px-3 py-1 align-middle">{renderColunaTurmas(cadeiras ?? [])}</td>
                         <td className="pl-1.5 pr-4 py-1 align-middle">
                           {cadeiras === undefined ? (
-                            <span className="text-xs text-navy-900/40">A carregar…</span>
+                            <span className="whitespace-nowrap text-xs text-navy-900/40">A carregar…</span>
                           ) : (
                             renderColunaCadeiras(c.id, cadeiras)
                           )}
@@ -706,7 +891,7 @@ export default function ContasDocentes({
                             </button>
                             <button
                               type="button"
-                              onClick={() => void eliminar(c)}
+                              onClick={() => abrirEliminar([c])}
                               title="Eliminar conta"
                               aria-label={`Eliminar ${c.email}`}
                               className="shrink-0 p-1 text-crimson hover:bg-cream transition-colors"
@@ -719,6 +904,19 @@ export default function ContasDocentes({
                     </Fragment>
                   );
                 })}
+                {semConta.map((d, idx) => (
+                  <tr key={d.nome} className={(contas.length + idx) % 2 === 1 ? "bg-slate-100/70" : "bg-white"}>
+                    <td className="px-2 py-1 border-r border-navy-100/60" />
+                    <td className="px-3 py-1 whitespace-nowrap text-navy-900 align-middle border-r border-navy-100/60" title={d.nome}>
+                      {apelidoNome(d.nome)}
+                    </td>
+                    <td className="px-3 py-1 text-navy-900/45 italic align-middle whitespace-nowrap">Sem conta</td>
+                    <td className="pl-4 pr-1.5 py-1 align-middle">{renderColunaCursos(`sem:${d.nome}`, d.cadeiras)}</td>
+                    <td className="px-3 py-1 align-middle">{renderColunaTurmas(d.cadeiras)}</td>
+                    <td className="pl-1.5 pr-4 py-1 align-middle">{renderColunaCadeiras(`sem:${d.nome}`, d.cadeiras)}</td>
+                    <td className="px-4 py-1 text-right align-middle">{botaoCriarConta(d)}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
@@ -727,12 +925,65 @@ export default function ContasDocentes({
       </div>
     </div>
 
+    {passar && (
+      <div className="fixed inset-0 bg-navy-900/50 z-[180] flex items-center justify-center p-4">
+        <div className="bg-white border border-navy-100 w-full max-w-md p-[15px] space-y-4 animate-scale-in">
+          <div className="flex items-start justify-between gap-3 border-b border-navy-100 pb-3 -mx-[15px] px-[15px]">
+            <div className="min-w-0">
+              <h4 className="font-serif font-bold text-navy-900 !text-[15px] sm:!text-base flex items-center gap-2">
+                <Trash2 size={18} className="text-crimson shrink-0 hidden sm:block" />
+                {passar.alvos.length > 1 ? "Pretende eliminar estas contas?" : "Pretende eliminar esta conta?"}
+              </h4>
+              {passar.precisa && (
+                <p className="mt-1 text-[11px] sm:text-xs text-navy-900/60">
+                  {passar.alvos.length > 1
+                    ? "As contas dos docentes que pretende eliminar têm cadeiras e notas. Escolha o docente que passa a ficar com elas"
+                    : "A conta do Docente que pretende eliminar tem cadeiras e notas. Escolha o docente que passa a ficar com elas"}
+                </p>
+              )}
+            </div>
+            <button type="button" onClick={() => setPassar(null)} className="shrink-0 h-6 flex items-center text-navy-900/50 hover:text-navy-900" aria-label="Fechar">
+              <X size={18} />
+            </button>
+          </div>
+          <p className="text-xs text-navy-900/80">{passar.alvos.map((c) => c.nome || c.email).join(", ")}</p>
+          {passar.precisa && (
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Select aria-label="Curso" value={passar.curso} onChange={(e) => setPassar({ ...passar, curso: e.target.value, para: "" })} className="esj-field">
+                {CURSOS_DOCENCIA.map((c) => (
+                  <option key={c.slug} value={c.slug}>{c.titulo}</option>
+                ))}
+              </Select>
+              <Select aria-label="Docente que fica com as cadeiras" value={passar.para} onChange={(e) => setPassar({ ...passar, para: e.target.value })} className="esj-field">
+                <option value="">Escolha o docente</option>
+                {/* Quem lecciona no curso, mais quem ainda não tem cadeiras em nenhum */}
+                {(contas ?? [])
+                  .filter((c) => !passar.alvos.some((a) => a.id === c.id))
+                  .filter((c) => !cadeirasPorConta[c.id]?.length || cadeirasPorConta[c.id].some((k) => k.curso === passar.curso))
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>{c.nome || c.email}</option>
+                  ))}
+              </Select>
+            </div>
+          )}
+          <div className="flex justify-end gap-2 border-t border-navy-100 pt-3 -mx-[15px] px-[15px]">
+            <button type="button" onClick={() => setPassar(null)} className="h-9 px-3 border border-navy-100 text-xs font-bold text-navy-900">
+              Cancelar
+            </button>
+            <button type="button" disabled={(passar.precisa && !passar.para) || busy} onClick={() => void confirmarEliminar()} className="h-9 px-3 bg-navy-900 text-white text-xs font-bold disabled:opacity-50">
+              {busy ? "A eliminar..." : passar.alvos.length > 1 ? "Eliminar contas" : "Eliminar conta"}
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+
     {/* MODAL: Criar Nova Conta de Docente — fora do space-y-6 para o
         "fixed inset-0" não herdar margin-top do container e deixar uma
         faixa no topo sem o fundo transparente. */}
     {modalCriarAberto && (
         <div className="fixed inset-0 bg-navy-900/50 z-[180] flex items-center justify-center p-4">
-          <div className="bg-white border border-navy-100 w-full max-w-md max-h-[90vh] overflow-y-auto p-[15px] space-y-4 animate-scale-in">
+          <div className="bg-white border border-navy-100 w-full max-w-md max-h-[90vh] overflow-y-auto p-[20px] space-y-4 animate-scale-in">
             <div className="flex items-center justify-between border-b border-navy-100 pb-3">
               <h3 className="font-serif font-bold text-navy-900 text-base flex items-center gap-2">
                 <UserPlus size={18} className="text-sky" /> {editando ? "Editar Docente" : "Criar Conta de Docente"}
@@ -780,11 +1031,14 @@ export default function ContasDocentes({
                 </div>
               </div>
 
-              <div className="border-t border-navy-100 pt-3">
-                <p className="text-xs font-bold text-navy-900 mb-2">Cadeiras que lecciona</p>
+              <div>
+                <h3 className="font-serif font-bold text-navy-900 text-base border-b border-navy-100 pb-3 mb-3">Enquadramento</h3>
                 <SeletorCadeiras
                   catalogo={catalogo}
                   selecionadas={cadeirasSelCriar}
+                  turmas={Array.from(new Set(["A", "B", ...Object.values(turmasDe).flatMap((v) => Object.keys(v).map((t) => t.slice(1)))])).sort()}
+                  turmaDe={turmaDe}
+                  onTurma={(chave, turma) => setTurmaDe((prev) => ({ ...prev, [chave]: turma }))}
                   onAlternar={alternarCadeiraCriar}
                   cursoFiltro={cursoFiltroCriar}
                   setCursoFiltro={setCursoFiltroCriar}

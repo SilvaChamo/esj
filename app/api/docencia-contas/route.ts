@@ -31,6 +31,16 @@ async function pedirSuperAdmin() {
   return eSuperAdmin(data.user);
 }
 
+/** As falhas do serviço de contas chegam em inglês; desconhecidas vão tal como vêm */
+function motivo(msg: string) {
+  if (/already.*(registered|exists)/i.test(msg)) return "o correio já está em uso noutra conta";
+  if (/invalid.*(email|format)|validate email/i.test(msg)) return "o correio não é válido";
+  if (/password/i.test(msg)) return "a palavra-passe não foi aceite, use pelo menos 6 caracteres";
+  if (/database error/i.test(msg)) return "a base de dados recusou o pedido";
+  if (/timeout|context|fetch failed/i.test(msg)) return "o serviço de contas não respondeu, tente de novo";
+  return msg;
+}
+
 export async function GET() {
   if (!(await pedirSuperAdmin())) {
     return NextResponse.json({ error: "Sem permissão." }, { status: 403 });
@@ -70,7 +80,8 @@ export async function POST(request: Request) {
 
   const body = await request.json().catch(() => null);
   const email = String(body?.email || "").trim();
-  const password = String(body?.password || "");
+  // Sem palavra-passe: fica uma aleatória que ninguém vê; define-se depois em «Editar»
+  const password = String(body?.password || "") || crypto.randomUUID();
   const nome = String(body?.nome || "").trim();
 
   if (!email || !email.includes("@")) {
@@ -118,7 +129,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, id: actualizado.user?.id, actualizado: true });
   }
 
-  return NextResponse.json({ error: error.message }, { status: 400 });
+  return NextResponse.json({ error: `A conta não foi criada: ${motivo(error.message)}` }, { status: 400 });
 }
 
 /** Editar uma conta de docente: nome, correio e, se vier, a palavra-passe */
@@ -153,7 +164,7 @@ export async function PATCH(request: Request) {
     ...(email.toLowerCase() !== (alvo.user.email || "").toLowerCase() ? { email, email_confirm: true } : {}),
     ...(password ? { password } : {}),
   });
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: `A conta não foi alterada: ${motivo(error.message)}` }, { status: 400 });
   return NextResponse.json({ ok: true });
 }
 
@@ -177,6 +188,45 @@ export async function DELETE(request: Request) {
   if (!alvo.user || !eContaEsj(alvo.user, "docente")) {
     return NextResponse.json({ error: "Conta de docente não encontrada" }, { status: 404 });
   }
+
+  // Com cadeiras ou notas, a conta só sai depois de passarem para o docente escolhido
+  const [notas, antigas] = await Promise.all([
+    admin.from("estudantes_notas").select("curso, cadeira_codigo").eq("docente_id", id),
+    admin.from("docencia_cadeiras").select("curso, cadeira_codigo, cadeira_nome, ano, semestre, turma").eq("docente_id", id),
+  ]);
+  if (notas.error || antigas.error) {
+    return NextResponse.json({ error: "Não foi possível ver as cadeiras deste docente" }, { status: 503 });
+  }
+  if (notas.data.length || antigas.data.length) {
+    const para = searchParams.get("para") || "";
+    const novo = para && para !== id ? (await admin.auth.admin.getUserById(para)).data.user : null;
+    if (!novo || !eContaEsj(novo, "docente")) {
+      const quem = alvo.user.user_metadata?.full_name || alvo.user.email;
+      return NextResponse.json(
+        { error: `${quem} tem cadeiras ou notas. Escolha o docente que passa a ficar com elas`, precisaDocente: true },
+        { status: 409 }
+      );
+    }
+    const falhou = () => NextResponse.json({ error: "Não foi possível passar as cadeiras. A conta não foi eliminada" }, { status: 400 });
+    const chave = (c: { curso: string; cadeira_codigo: string }) => `${c.curso}::${c.cadeira_codigo}`;
+    const dele = await admin.from("docencia_cadeiras").select("curso, cadeira_codigo").eq("docente_id", para);
+    if (dele.error) return falhou();
+    const jaTem = new Set(dele.data.map(chave));
+    const faltam = antigas.data.filter((c) => !jaTem.has(chave(c)));
+    if (faltam.length) {
+      const r = await admin.from("docencia_cadeiras").insert(faltam.map((c) => ({ ...c, docente_id: para, docente_email: novo.email })));
+      if (r.error) return falhou();
+    }
+    // Nas pautas já publicadas fica o nome de quem as lançou
+    const nome = String(novo.user_metadata?.full_name || "");
+    if (nome) {
+      const r = await admin.from("estudantes_notas").update({ docente_nome: nome }).eq("docente_id", id).eq("publicado", false);
+      if (r.error) return falhou();
+    }
+    const r = await admin.from("estudantes_notas").update({ docente_id: para }).eq("docente_id", id);
+    if (r.error) return falhou();
+  }
+
   const { error } = await eliminarContaEsj(admin, alvo.user);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ ok: true });

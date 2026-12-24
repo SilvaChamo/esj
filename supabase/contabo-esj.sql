@@ -1240,6 +1240,8 @@ create table if not exists docencia_cadeiras (
   unique (docente_id, curso, cadeira_codigo)
 );
 
+-- Turma do docente nesta cadeira (A, B…); vazio quer dizer todas
+alter table docencia_cadeiras add column if not exists turma text;
 create index if not exists docencia_cadeiras_docente_idx on docencia_cadeiras (docente_id);
 create index if not exists docencia_cadeiras_cadeira_idx on docencia_cadeiras (curso, cadeira_codigo);
 

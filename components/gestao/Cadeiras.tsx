@@ -221,7 +221,8 @@ export default function Cadeiras() {
           (c) => !(identidadeOriginal && c.curso === identidadeOriginal.curso && c.cadeira_codigo === identidadeOriginal.codigo)
         );
         const cadeiras = selecionados.has(d.id)
-          ? [...semEsta, { curso, cadeira_codigo: codigo, cadeira_nome: nome, ano, semestre }]
+          // A turma que este docente já tinha nesta cadeira mantém-se
+          ? [...semEsta, { curso, cadeira_codigo: codigo, cadeira_nome: nome, ano, semestre, turma: (atual.cadeiras.find((c) => identidadeOriginal && c.curso === identidadeOriginal.curso && c.cadeira_codigo === identidadeOriginal.codigo) as { turma?: string | null } | undefined)?.turma ?? null }]
           : semEsta;
         await pedir("/api/docencia-cadeiras", {
           method: "PUT",
@@ -235,6 +236,7 @@ export default function Cadeiras() {
               nome: c.cadeira_nome,
               ano: c.ano,
               semestre: c.semestre,
+              turma: (c as { turma?: string | null }).turma ?? null,
             })),
           }),
         });
