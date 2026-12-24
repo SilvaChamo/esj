@@ -204,8 +204,8 @@ export default function CalendarioAcademicoGestao({ onAction = () => {}, soLeitu
 
   return (
     <div className="lg:grid lg:grid-cols-[3fr_1fr] lg:gap-5 lg:items-start">
-      <div className="bg-white border border-navy-100 p-3">
-        <div className="flex items-center justify-between -mx-3 -mt-3 mb-3 px-3 h-16 bg-navy-50 border-b border-navy-100">
+      <div className="bg-white border border-navy-100 p-6">
+        <div className="flex items-center justify-between -mx-6 -mt-6 mb-4 px-6 h-16 bg-navy-50 border-b border-navy-100">
           <h2 className="font-serif text-base font-bold text-navy-900">
             Calendário Académico {ano}
           </h2>
@@ -218,7 +218,7 @@ export default function CalendarioAcademicoGestao({ onAction = () => {}, soLeitu
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-4">
           {mesesComDias.map(({ nome, mesIndex, dias }) => {
             const selecionado = mesSelecionado === mesIndex;
             return (
@@ -236,13 +236,13 @@ export default function CalendarioAcademicoGestao({ onAction = () => {}, soLeitu
                 className="cursor-pointer select-none"
               >
                 <p
-                  className={`font-serif font-bold text-sm leading-none mb-2 transition-colors ${
+                  className={`font-serif font-bold text-sm leading-none mb-1 transition-colors ${
                     selecionado ? "text-crimson underline underline-offset-2" : "text-crimson/90"
                   }`}
                 >
                   {nome}
                 </p>
-                <div className="grid grid-cols-7 gap-y-2">
+                <div className="grid grid-cols-7 gap-y-1">
                   {DIAS_SEMANA.map((d, i) => (
                     <span key={i} className="text-left text-[9px] text-navy-900/40 pb-1">
                       {d}
@@ -317,11 +317,11 @@ export default function CalendarioAcademicoGestao({ onAction = () => {}, soLeitu
         </div>
       </div>
 
-      <aside className="mt-10 lg:mt-0 lg:sticky lg:top-[84px] bg-white border border-navy-100 p-3">
-        <p className="flex items-center -mx-3 -mt-3 mb-3 px-3 h-16 bg-navy-50 border-b border-navy-100 font-serif font-bold text-navy-900 text-sm md:text-base">
+      <aside className="mt-10 lg:mt-0 lg:sticky lg:top-[84px] bg-white border border-navy-100 p-6">
+        <p className="flex items-center -mx-6 -mt-6 mb-6 px-6 h-16 bg-navy-50 border-b border-navy-100 font-serif font-bold text-navy-900 text-sm md:text-base">
           {MESES[mesSelecionado]} {ano}
         </p>
-        <div className="rounded-xl border border-navy-100 p-3">
+        <div className="-mx-2 -mt-2 border border-navy-100 px-2 pt-2 pb-3">
           <div className="grid grid-cols-7 text-center">
             {DIAS_SEMANA.map((d, i) => (
               <span key={i} className="text-[10px] font-bold text-navy-900/40 uppercase tracking-wide pb-1.5">
@@ -349,7 +349,7 @@ export default function CalendarioAcademicoGestao({ onAction = () => {}, soLeitu
                 diasPartilhamEvento(eventosPorDia, key, chaveDia(diaSeguinte));
 
               return (
-                <div key={key} className="flex flex-col items-center gap-1 py-1">
+                <div key={key} className="flex flex-col items-center gap-0.5 py-0.5">
                   <button
                     type="button"
                     onClick={() => (soLeitura || (temEvento && noTelemovel()) ? verDescricao(key) : abrirDia(key))}
@@ -400,7 +400,7 @@ export default function CalendarioAcademicoGestao({ onAction = () => {}, soLeitu
           </div>
         </div>
 
-        <div ref={listaRef} className="mt-3 pt-3 border-t border-navy-100">
+        <div ref={listaRef} className="mt-3 pt-3">
           {eventosDoMesSelecionado.length === 0 ? (
             <p className="text-xs text-navy-900/50">Sem datas assinaladas neste mês.</p>
           ) : (

@@ -630,99 +630,12 @@ input[type="file"] { padding-top: 3px; padding-bottom: 3px; }
   column-gap: 6px;
 }
 
-/* REGRA: dentro das secções (caixas), margens interiores e intervalos de 12px, na horizontal e na vertical.
-   Por fora das secções fica como estava. Só nos painéis: o site público e o login têm as margens próprias */
+/* REGRA: dentro das secções (caixas), intervalos de 12px entre os elementos.
+   Por fora das secções e nas janelas (popups) fica como estava. Só nos painéis: o site público e o login têm as margens próprias */
 :where(html:has(.painel-conteudo)) :is(
   :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]),
   :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]) :is(div, section, article, fieldset, form, ul, ol, li),
-  td, th):is(
-  [class~="p-4"],
-  [class~="p-5"],
-  [class~="p-6"],
-  [class~="p-7"],
-  [class~="p-8"],
-  [class~="sm:p-4"],
-  [class~="sm:p-5"],
-  [class~="sm:p-6"],
-  [class~="sm:p-7"],
-  [class~="sm:p-8"],
-  [class~="md:p-4"],
-  [class~="md:p-5"],
-  [class~="md:p-6"],
-  [class~="md:p-7"],
-  [class~="md:p-8"],
-  [class~="lg:p-4"],
-  [class~="lg:p-5"],
-  [class~="lg:p-6"],
-  [class~="lg:p-7"],
-  [class~="lg:p-8"],
-  [class~="xl:p-4"],
-  [class~="xl:p-5"],
-  [class~="xl:p-6"],
-  [class~="xl:p-7"],
-  [class~="xl:p-8"]) { padding: 12px; }
-:where(html:has(.painel-conteudo)) :is(
-  :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]),
-  :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]) :is(div, section, article, fieldset, form, ul, ol, li),
-  td, th):is(
-  [class~="px-4"],
-  [class~="px-5"],
-  [class~="px-6"],
-  [class~="px-7"],
-  [class~="px-8"],
-  [class~="sm:px-4"],
-  [class~="sm:px-5"],
-  [class~="sm:px-6"],
-  [class~="sm:px-7"],
-  [class~="sm:px-8"],
-  [class~="md:px-4"],
-  [class~="md:px-5"],
-  [class~="md:px-6"],
-  [class~="md:px-7"],
-  [class~="md:px-8"],
-  [class~="lg:px-4"],
-  [class~="lg:px-5"],
-  [class~="lg:px-6"],
-  [class~="lg:px-7"],
-  [class~="lg:px-8"],
-  [class~="xl:px-4"],
-  [class~="xl:px-5"],
-  [class~="xl:px-6"],
-  [class~="xl:px-7"],
-  [class~="xl:px-8"]) { padding-left: 12px; padding-right: 12px; }
-:where(html:has(.painel-conteudo)) :is(
-  :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]),
-  :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]) :is(div, section, article, fieldset, form, ul, ol, li),
-  td, th):is(
-  [class~="py-4"],
-  [class~="py-5"],
-  [class~="py-6"],
-  [class~="py-7"],
-  [class~="py-8"],
-  [class~="sm:py-4"],
-  [class~="sm:py-5"],
-  [class~="sm:py-6"],
-  [class~="sm:py-7"],
-  [class~="sm:py-8"],
-  [class~="md:py-4"],
-  [class~="md:py-5"],
-  [class~="md:py-6"],
-  [class~="md:py-7"],
-  [class~="md:py-8"],
-  [class~="lg:py-4"],
-  [class~="lg:py-5"],
-  [class~="lg:py-6"],
-  [class~="lg:py-7"],
-  [class~="lg:py-8"],
-  [class~="xl:py-4"],
-  [class~="xl:py-5"],
-  [class~="xl:py-6"],
-  [class~="xl:py-7"],
-  [class~="xl:py-8"]) { padding-top: 12px; padding-bottom: 12px; }
-:where(html:has(.painel-conteudo)) :is(
-  :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]),
-  :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]) :is(div, section, article, fieldset, form, ul, ol, li),
-  td, th):is(
+  td, th):not(:where(.fixed.inset-0 *)):is(
   [class~="gap-3"],
   [class~="gap-4"],
   [class~="gap-5"],
@@ -751,7 +664,7 @@ input[type="file"] { padding-top: 3px; padding-bottom: 3px; }
 :where(html:has(.painel-conteudo)) :is(
   :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]),
   :is(div, section, article, fieldset, form, li):is([class~="bg-white"], [class~="border"]) :is(div, section, article, fieldset, form, ul, ol, li),
-  td, th):is(
+  td, th):not(:where(.fixed.inset-0 *)):is(
   [class~="space-y-3"],
   [class~="space-y-4"],
   [class~="space-y-5"],
@@ -847,8 +760,6 @@ html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.paine
 html body main.painel-conteudo.painel-conteudo > [class*="space-y-"] > :not([hidden]) ~ :not([hidden]) { margin-top: 20px; }
 
 /* As barras dos cartões sangram até à borda: nos cartões de 12px a margem negativa também é de 12px (a gestão já o faz) */
-html:not(:has(.gestao-painel)) .painel-conteudo :is(div, section, article, fieldset, form, li):is([class~="p-4"], [class~="p-5"], [class~="p-6"], [class~="p-8"]):is([class~="bg-white"], [class~="border"]) > :is([class~="-mx-5"], [class~="-mx-6"], [class~="-mx-8"]) { margin-left: -12px; margin-right: -12px; }
-html:not(:has(.gestao-painel)) .painel-conteudo :is(div, section, article, fieldset, form, li):is([class~="p-4"], [class~="p-5"], [class~="p-6"], [class~="p-8"]):is([class~="bg-white"], [class~="border"]) > :is([class~="-mt-5"], [class~="-mt-6"], [class~="-mt-8"]) { margin-top: -12px; }
 
 /* Só no formulário de login: campos e botão ligeiramente mais altos */
 .form-login.form-login :is(input, button[type="submit"]) { height: 40px !important; min-height: 40px !important; }
