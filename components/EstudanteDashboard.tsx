@@ -97,8 +97,10 @@ const ePlanoAnalitico = (m: MaterialDocencia) => /^plano anal[ií]tico/i.test(m.
 
 export default function EstudanteDashboard({
   initialSection = "conta",
+  detalhePropina,
 }: {
   initialSection?: Section;
+  detalhePropina?: string;
 }) {
   const [section, setSection] = useState<Section>(initialSection);
   // «?minuta=…» vem do botão «Enviar pelo painel» da página pública
@@ -2051,8 +2053,9 @@ export default function EstudanteDashboard({
         )}
 
         {section === "propinas" && (
-          <div className="p-4 sm:p-5">
+          <div className="painel-estudante-propinas p-4 sm:p-5">
             <Propinas
+              detalhe={detalhePropina}
               regime={regime}
               regularizado={perfil?.regularizado !== false}
               nome={perfil?.nome || ""}

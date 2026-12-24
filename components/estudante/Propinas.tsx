@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { Download, Eye } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, Download, Eye } from "lucide-react";
 import Select from "@/components/Select";
 import { CONTA_BANCARIA, MPESA_PROPINAS, NOME_ESTADO, PROPINA_SEMESTRAL, dataPt, descarregarFactura, type RegistoPropina } from "@/lib/propinas";
 
@@ -16,11 +17,14 @@ export default function Propinas({
   regularizado,
   nome,
   onRegularizado,
+  detalhe,
 }: {
   regime: string;
   regularizado: boolean;
   nome: string;
   onRegularizado: () => void;
+  /** «ano-semestre» do pagamento aberto na sua página */
+  detalhe?: string;
 }) {
   const [sep, setSep] = useState<(typeof SEPARADORES)[number]>("Historial");
   const [registos, setRegistos] = useState<RegistoPropina[] | null>(null);
@@ -76,7 +80,72 @@ export default function Propinas({
     if (corpo.regularizado) onRegularizado();
   };
 
+  const botaoAccao = "inline-flex items-center justify-center gap-1 h-9 whitespace-nowrap rounded border border-navy-100 px-3 text-xs font-semibold text-navy-900 hover:border-sky";
   const botaoLinha = "inline-flex items-center gap-1 h-6 whitespace-nowrap rounded border border-navy-100 px-2 text-xs font-semibold text-navy-900 hover:border-sky";
+
+  if (detalhe) {
+    const r = registos?.find((x) => `${x.ano}-${x.semestre}` === detalhe);
+    const ficheiro = `/api/propinas?ficheiro=${detalhe}`;
+    return (
+      <div className="bg-white border border-navy-100 p-4 space-y-4 text-xs text-navy-900">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-serif font-bold text-base">{r ? `${r.ano}º Ano · ${r.semestre}º Semestre` : "Detalhes do pagamento"}</h2>
+          <div className="flex gap-2">
+            {r?.factura && (
+              <button type="button" onClick={() => void descarregarFactura(r, { numero, nome })} className={botaoAccao}>
+                <Download size={13} />
+                Factura
+              </button>
+            )}
+            <Link href="/estudantes/propinas" className={botaoAccao}>
+              <ArrowLeft size={13} />
+              Voltar
+            </Link>
+          </div>
+        </div>
+        {!r ? (
+          <p role={erro ? "alert" : undefined} className="text-navy-900/60">{erro || (registos ? "Pagamento não encontrado" : "A carregar pagamentos…")}</p>
+        ) : (
+          <>
+            <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 border-y border-navy-100 py-3">
+              {[
+                ["Valor", r.valor || "—"],
+                ["Data", dataPt(r.data)],
+                ["Estado", NOME_ESTADO[r.estado]],
+                ["Método de pagamento", r.metodo ?? "—"],
+                ["Recibo", r.recibo || "—"],
+                ...(r.referencia ? [["Referência M-Pesa", r.referencia]] : []),
+              ].map(([rotulo, texto]) => (
+                <div key={rotulo} className="min-w-0">
+                  <dt className="text-navy-900/60">{rotulo}</dt>
+                  <dd className="font-bold break-words">{texto}</dd>
+                </div>
+              ))}
+            </dl>
+            {r.comprovativo ? (
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-bold">Comprovativo</h3>
+                  <a href={ficheiro} target="_blank" rel="noopener noreferrer" className={botaoAccao}>
+                    <Eye size={13} />
+                    Abrir
+                  </a>
+                </div>
+                {r.comprovativo.endsWith(".pdf") ? (
+                  <iframe src={ficheiro} title="Comprovativo" className="w-full h-[70vh] border border-navy-100" />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={ficheiro} alt="Comprovativo" className="max-w-full border border-navy-100" />
+                )}
+              </div>
+            ) : (
+              r.metodo === "Transferência bancária" && <p className="text-navy-900/60">Sem comprovativo anexado</p>
+            )}
+          </>
+        )}
+      </div>
+    );
+  }
 
   return (
     <>
@@ -134,7 +203,7 @@ export default function Propinas({
                 </Select>
               </label>
               <label className="block">
-                <span className="block text-xs font-bold text-navy-900 mb-1.5">{forma === "M-Pesa" ? "Número M-Pesa" : "Comprovativo (PDF, JPG ou PNG)"}</span>
+                <span className="block text-xs font-bold text-navy-900 mb-1.5">{forma === "M-Pesa" ? "Número M-Pesa" : "Anexar comprovativo"}</span>
                 {forma === "M-Pesa" ? (
                   <input key="tel" name="telefone" type="tel" required placeholder="Número M-Pesa (84 ou 85)" className="esj-field !h-9" />
                 ) : (
@@ -162,7 +231,8 @@ export default function Propinas({
                 <th className="px-3 py-2.5 text-center">Recibo</th>
                 <th className="px-3 py-2.5 text-center">Data</th>
                 <th className="px-3 py-2.5 text-center">Estado</th>
-                <th className="px-3 py-2.5 text-center">Documentos</th>
+                <th className="px-3 py-2.5 text-center">Método</th>
+                <th className="px-3 py-2.5 text-center">Acção</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-navy-100">
@@ -174,22 +244,12 @@ export default function Propinas({
                   <td className="px-3 py-2 text-center">{r.recibo || "—"}</td>
                   <td className="px-3 py-2 text-center whitespace-nowrap">{dataPt(r.data)}</td>
                   <td className={`px-3 py-2 text-center font-semibold whitespace-nowrap ${COR[r.estado]}`}>{NOME_ESTADO[r.estado]}</td>
+                  <td className="px-3 py-2 text-center whitespace-nowrap">{r.metodo ?? "—"}</td>
                   <td className="px-3 py-1 text-center whitespace-nowrap">
-                    <span className="inline-flex gap-2">
-                      {r.factura && (
-                        <button type="button" onClick={() => void descarregarFactura(r, { numero, nome })} className={botaoLinha}>
-                          <Download size={13} />
-                          Factura
-                        </button>
-                      )}
-                      {r.comprovativo && (
-                        <a href={`/api/propinas?ficheiro=${r.ano}-${r.semestre}`} target="_blank" rel="noopener noreferrer" className={botaoLinha}>
-                          <Eye size={13} />
-                          Comprovativo
-                        </a>
-                      )}
-                      {!r.factura && !r.comprovativo && "—"}
-                    </span>
+                    <Link href={`/estudantes/propinas/${r.ano}-${r.semestre}`} className={botaoLinha}>
+                      <Eye size={13} />
+                      Ver detalhes
+                    </Link>
                   </td>
                 </tr>
               ))}
