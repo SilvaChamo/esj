@@ -669,7 +669,7 @@ export async function getSituacaoEstudante(numeroEstudante: string) {
   const supabase = createBrowserSupabase();
   const { data, error } = await supabase
     .from("situacao_estudante")
-    .select("regularizado, observacao, updated_at")
+    .select("regularizado, observacao, updated_at, matricula_estado")
     .eq("numero_estudante", numeroEstudante.trim())
     .maybeSingle();
   if (error) {

@@ -14,14 +14,16 @@ const donoActual = () =>
     .then(({ data }) => (eDono(data.user) ? data.user!.id : "")));
 
 /** Botão «Entrar como» nas listas de contas: só o super admin o vê */
-export default function EntrarComo({ id, tamanho = 14 }: { id: string | null | undefined; tamanho?: number }) {
+/** `proprio`: na linha da própria conta, abre esse painel noutro separador (a gestão fica aberta) */
+export default function EntrarComo({ id, tamanho = 14, proprio }: { id: string | null | undefined; tamanho?: number; proprio?: string }) {
   const [dono, setDono] = useState("");
   useEffect(() => {
     void donoActual().then(setDono);
   }, []);
-  if (!dono || !id || id === dono) return null;
+  if (!dono || !id || (id === dono && !proprio)) return null;
 
   const entrar = async () => {
+    if (id === dono) return void window.open(proprio, "_blank");
     const res = await fetch("/api/impersonar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
     const d = await res.json().catch(() => null);
     if (!res.ok) return window.alert(d?.error || "Não foi possível entrar nesta conta");

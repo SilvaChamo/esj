@@ -672,7 +672,7 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
             </h1>
             {!ficha && section === "estudantes" ? (
               <p className="mt-0.5 text-xs text-white/60 font-medium">
-                Gestão de Contas de Estudantes · Visualize e garanta o acesso dos estudantes por curso/regime
+                Gestão de Contas de Estudantes
               </p>
             ) : section === "situacao" && estudantesTab === "situacao" ? (
               <p className="mt-0.5 text-xs text-white/60 font-medium">
@@ -776,7 +776,7 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
               <button
                 type="button"
                 onClick={() => document.getElementById("btn-criar-estudante-modal")?.click()}
-                className="inline-flex items-center gap-1.5 bg-sky hover:bg-sky/90 text-white font-bold text-xs px-3.5 py-2 rounded shadow-sm transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 bg-sky hover:bg-sky/90 text-white font-bold text-xs px-3.5 !h-[34px] !min-h-0 xl:!h-9 rounded shadow-sm transition-colors whitespace-nowrap"
               >
                 <UserPlus size={14} />
                 Criar Conta

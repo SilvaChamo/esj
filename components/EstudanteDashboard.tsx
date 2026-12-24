@@ -109,6 +109,7 @@ export default function EstudanteDashboard({
     setSection("doc-minutas");
   }, []);
   const [perfil, setPerfil] = useState<PerfilUtilizador | null>(null);
+  const [matriculaParada, setMatriculaParada] = useState<"trancado" | "desistiu" | null>(null);
   const [estadoLigacao, setEstadoLigacao] = useState<EstadoLigacao>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -308,6 +309,8 @@ export default function EstudanteDashboard({
           .then((situacao) => {
             if (cancelled) return;
             const regularizadoReal = situacao ? situacao.regularizado : true;
+            const estado = situacao?.matricula_estado;
+            setMatriculaParada(estado === "trancado" || estado === "desistiu" ? estado : null);
             setPerfil((actual) =>
               actual ? { ...actual, regularizado: regularizadoReal } : actual
             );
@@ -628,6 +631,24 @@ export default function EstudanteDashboard({
     setSection(sec);
     setIsMobileMenuOpen(false);
   };
+
+  // Matrícula trancada ou desistida: o estudante vê o estado e a explicação em vez do painel
+  if (matriculaParada) {
+    const estado = matriculaParada === "trancado" ? "Matrícula trancada" : "Desistência registada";
+    return (
+      <div className="painel min-h-screen bg-cream flex items-center justify-center p-4">
+        <div role="alert" className="w-full max-w-md bg-white border border-navy-100 p-6 text-center space-y-4">
+          <h1 className="font-serif font-bold text-navy-900 text-lg">{estado}</h1>
+          <p className="text-xs text-navy-900/70">
+            A sua conta encontra-se na situação de «{matriculaParada === "trancado" ? "Trancado" : "Desistiu"}». Para voltar a ter acesso, dirija-se à Secretaria
+          </p>
+          <button type="button" onClick={sair} className="h-9 w-full bg-navy-900 text-white text-xs font-bold">
+            Sair
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="painel min-h-screen bg-cream flex flex-col lg:flex-row">

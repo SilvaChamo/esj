@@ -59,7 +59,7 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
   // ver os estudantes de uma cadeira específica (ex.: clicando na cadeira na
   // lista de docentes); em navegação normal pela barra lateral vem vazio.
   const [regimeFiltro, setRegimeFiltro] = useState<string>("todos");
-  const [cursoFiltro, setCursoFiltro] = useState<string>(filtroInicial?.curso || "jornalismo");
+  const [cursoFiltro, setCursoFiltro] = useState<string>(filtroInicial?.curso || "todos");
   const [anoFiltro, setAnoFiltro] = useState<string>(filtroInicial?.ano ? String(filtroInicial.ano) : "todos");
   // "Activos" por omissão — trancados/desistentes saem da turma activa sem
   // desaparecerem, continuam visíveis ao mudar este filtro.
@@ -140,21 +140,17 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
     const k = `${e.curso}|${e.regime}|${e.ano}`;
     grupos.set(k, [...(grupos.get(k) ?? []), e]);
   }
-  const ordemCursos = CURSOS_DOCENCIA.map((c) => c.slug as string);
-  const iniciais: Record<string, string> = { jornalismo: "JJ", "publicidade-e-marketing": "PM", "relacoes-publicas": "RP", "biblioteconomia-e-documentacao": "BD" };
-  const chavesGrupos = [...grupos.keys()].sort((a, b) => {
-    const [ca, ra, aa] = a.split("|");
-    const [cb, rb, ab] = b.split("|");
-    return ordemCursos.indexOf(ca) - ordemCursos.indexOf(cb) || ra.localeCompare(rb) || Number(aa) - Number(ab);
-  });
-  const turmas = chavesGrupos.flatMap((k) => {
-    const lista = grupos.get(k)!;
-    const [curso, regime, ano] = k.split("|");
-    const n = Math.ceil(lista.length / MAX_TURMA);
-    const tamanho = Math.ceil(lista.length / n);
-    const prefixo = chavesGrupos.length === 1 ? "" : `${iniciais[curso] || curso} · ${regime === "diurno" ? "Laboral" : "Pós-laboral"} · ${ano}º ano · `;
-    return Array.from({ length: n }, (_, i) => ({ chave: `${k}|${i}`, etiqueta: `${prefixo}Turma ${String.fromCharCode(65 + i)}`, lista: lista.slice(i * tamanho, (i + 1) * tamanho) }));
-  });
+  // Um separador por letra: a Turma A junta as turmas A de todos os cursos, regimes e anos escolhidos, e assim a B
+  const porLetra: ItemEstudante[][] = [[], []];
+  for (const lista of grupos.values()) {
+    const tamanho = Math.ceil(lista.length / Math.ceil(lista.length / MAX_TURMA));
+    for (let i = 0; i * tamanho < lista.length; i++) (porLetra[i] ??= []).push(...lista.slice(i * tamanho, (i + 1) * tamanho));
+  }
+  const turmas = estudantes.length === 0 ? [] : porLetra.map((lista, i) => ({
+    chave: String(i),
+    etiqueta: `Turma ${String.fromCharCode(65 + i)}`,
+    lista: lista.sort((a, b) => (a.nome || "").localeCompare(b.nome || "", "pt")),
+  }));
   // Numa pesquisa mostram-se todos os resultados, sem separar por turmas
   const comTurmas = !pesquisaCarregada && turmas.length > 0;
   const turma = comTurmas ? turmas.find((t) => t.chave === turmaActiva) ?? turmas[0] : null;
@@ -331,6 +327,28 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
     }
   };
 
+  const contador = selecionados.size > 0 ? (
+              <div className="flex items-center gap-3 text-[11px]">
+                <span className="text-navy-900/70 font-semibold">
+                  {selecionados.size} selecionado{selecionados.size === 1 ? "" : "s"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setConfirmarEliminarLote(true)}
+                  className="inline-flex items-center gap-1 text-crimson hover:text-[#b32d2e] font-bold"
+                >
+                  <Trash2 size={12} /> Eliminar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelecionados(new Set())}
+                  className="text-navy-900/50 hover:text-navy-900 font-semibold"
+                >
+                  Cancelar
+                </button>
+              </div>
+            ) : null;
+
   return (
     <>
     <div className="space-y-4">
@@ -338,24 +356,8 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
       <button id="btn-criar-estudante-modal" type="button" onClick={abrirCriarModal} hidden />
 
       {/* Barra de Filtros */}
-      <div className="-mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5">
-        <form onSubmit={handlePesquisaSubmit} className="grid grid-cols-1 md:grid-cols-6 gap-3">
-          {/* Filtro Regime */}
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-navy-900/70 mb-1">
-              Regime
-            </label>
-            <Select
-              value={regimeFiltro}
-              onChange={(e) => setRegimeFiltro(e.target.value)}
-              className="esj-field !text-xs"
-            >
-              <option value="todos">Todos os Regimes</option>
-              <option value="diurno">Laboral</option>
-              <option value="pos-laboral">Pós-Laboral</option>
-            </Select>
-          </div>
-
+      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5">
+        <form id="filtros-estudantes" onSubmit={handlePesquisaSubmit} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           {/* Filtro Curso */}
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-navy-900/70 mb-1">
@@ -372,6 +374,22 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
                   {c.titulo}
                 </option>
               ))}
+            </Select>
+          </div>
+
+          {/* Filtro Regime */}
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-navy-900/70 mb-1">
+              Regime
+            </label>
+            <Select
+              value={regimeFiltro}
+              onChange={(e) => setRegimeFiltro(e.target.value)}
+              className="esj-field !text-xs"
+            >
+              <option value="todos">Todos os Regimes</option>
+              <option value="diurno">Laboral</option>
+              <option value="pos-laboral">Pós-Laboral</option>
             </Select>
           </div>
 
@@ -409,30 +427,13 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
               <option value="todos">Todos</option>
             </Select>
           </div>
-
-          {/* Pesquisa */}
-          <div className="md:col-span-2">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-navy-900/70 mb-1">
-              Pesquisar por Nome ou Nº de Estudante
-            </label>
-            <div className="relative">
-              <input
-                type="text"
-                value={pesquisa}
-                onChange={(e) => setPesquisa(e.target.value)}
-                placeholder="Ex: 20210101MP ou Silva..."
-                className="esj-field !text-xs !pl-8"
-              />
-              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-navy-900/40" />
-            </div>
-          </div>
         </form>
       </div>
 
       {/* Separadores das turmas */}
-      {!carregando && comTurmas && (
-        <div className="esj-separadores flex overflow-x-auto" role="tablist">
-          {turmas.map((t) => {
+      <div className="flex flex-col sm:flex-row">
+          <div className="esj-separadores flex min-w-0 flex-1 overflow-x-auto" role="tablist">
+          {!carregando && comTurmas && turmas.map((t) => {
             const activa = t.chave === turma!.chave;
             return (
               <button
@@ -450,48 +451,30 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
               </button>
             );
           })}
-          <span className="min-w-0 flex-1 border-b border-navy-100" />
-        </div>
-      )}
+            <span className="flex-1 border-b border-navy-100" />
+          </div>
+          <span className="order-first sm:order-none flex shrink-0 items-center justify-end gap-3 sm:border-b border-navy-100 sm:pl-3 pb-1">
+            <span className="relative w-40 min-[1100px]:w-56">
+              <input
+                type="text"
+                form="filtros-estudantes"
+                aria-label="Pesquisar estudante"
+                value={pesquisa}
+                onChange={(e) => setPesquisa(e.target.value)}
+                placeholder="Ex: 20210101MP ou Silva..."
+                className="esj-field !text-[11px] !pl-8 !h-[30px] !min-h-0 !py-0"
+              />
+              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-navy-900/40" />
+            </span>
+            {!carregando && contador && <span className="whitespace-nowrap">{contador}</span>}
+          </span>
+      </div>
 
       {/* Tabela de Estudantes */}
-      <div className={`bg-white border border-navy-100 rounded-lg shadow-sm overflow-hidden ${!carregando && comTurmas ? "!mt-0 !rounded-t-none !border-t-0" : ""}`}>
-        {/* Barra do título faz sempre parte da estrutura — ao seleccionar, só o
-            lado direito troca para as acções em lote, sem inserir um novo
-            bloco que empurre o resto da página. */}
-        {!carregando && estudantes.length > 0 && (
-          <div className="px-4 py-2.5 border-b border-navy-100 bg-cream/40 flex items-center justify-between gap-3">
-            <h2 className="text-[10px] font-bold uppercase tracking-wider text-navy-900/70">Contas de estudante</h2>
-            {selecionados.size > 0 ? (
-              <div className="flex items-center gap-3 text-[11px]">
-                <span className="text-navy-900/70 font-semibold">
-                  {selecionados.size} selecionado{selecionados.size === 1 ? "" : "s"}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setConfirmarEliminarLote(true)}
-                  className="inline-flex items-center gap-1 text-crimson hover:text-[#b32d2e] font-bold"
-                >
-                  <Trash2 size={12} /> Eliminar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelecionados(new Set())}
-                  className="text-navy-900/50 hover:text-navy-900 font-semibold"
-                >
-                  Cancelar
-                </button>
-              </div>
-            ) : (
-              <span className="text-[11px] font-semibold text-navy-900/50">
-                {visiveis.length} estudante{visiveis.length === 1 ? "" : "s"}
-              </span>
-            )}
-          </div>
-        )}
+      <div className={`bg-white border border-navy-100 rounded-lg shadow-sm overflow-hidden lg:p-[20px] !mt-0 !rounded-t-none !border-t-0`}>
         {carregando ? (
           <div className="p-8 text-center text-[13px] text-navy-900/60">A carregar lista de estudantes…</div>
-        ) : estudantes.length === 0 ? (
+        ) : visiveis.length === 0 ? (
           <div className="p-8 text-center text-[13px] text-navy-900/60">
             Nenhum estudante encontrado com os filtros selecionados.
           </div>
@@ -532,7 +515,7 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
                           >
                             Ver
                           </Link>
-                      <EntrarComo id={std.userId} tamanho={16} />
+                      <EntrarComo id={std.userId} tamanho={16} proprio="/estudantes" />
                       <button
                         type="button"
                         title="Editar Estudante"
@@ -591,8 +574,8 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
             })}
           </div>
 
-          <div className="hidden lg:block overflow-x-auto">
-            <table className="pauta-tabela w-full text-left text-[11px] border-collapse [&_tr>*:nth-child(-n+4)]:!px-[15px] [&_tr>*:nth-child(-n+3)]:w-px">
+          <div className="hidden lg:block overflow-x-auto border border-[#d7e1ec]">
+            <table className="pauta-tabela w-full text-left text-[11px] border-collapse [&_tr>*:nth-child(3)]:!px-[15px] [&_tr>*:nth-child(4)]:!px-[15px] [&_tr>*]:w-px [&_tr>*:nth-child(4)]:!w-auto [&_tr>*:nth-child(n+5)]:!pl-[7px] [&_tr>*:nth-child(n+5):not(:last-child)]:!pr-[8px] [&_tr>*:last-child]:!pr-[15px] [&_tr>*]:!py-1.5 [&_tr]:h-[38px] [&_tr>*:nth-child(-n+2)]:!px-0 [&_tr>*:nth-child(-n+2)]:!w-[38px] [&_tr>*:nth-child(-n+2)]:min-w-[38px]">
               <thead>
                 <tr className="bg-cream border-b-2 border-navy-100 text-navy-900/70 text-[10px] font-bold uppercase tracking-wider">
                   {/* Line after checkbox */}
@@ -608,7 +591,7 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
 
                   {/* Coluna de número dentro de duas linhas verticais */}
                   <th className="p-2.5 text-left border-l border-r border-navy-100/60 px-3">
-                    Nº ESTUDANTE
+                    Nº
                   </th>
 
                   <th className="p-2.5 text-left">NOME COMPLETO</th>
@@ -676,7 +659,7 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
                       {/* Regime (Single line / whitespace-nowrap) */}
                       <td className="p-2 text-left whitespace-nowrap">
                         <span
-                          className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase whitespace-nowrap inline-block ${
+                          className={`etiqueta px-2 rounded text-[9px] font-bold uppercase whitespace-nowrap inline-block ${
                             std.regime === "diurno"
                               ? "bg-sky/10 text-sky border border-sky/20"
                               : "bg-navy-900/10 text-navy-900 border border-navy-900/20"
@@ -689,11 +672,11 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
                       {/* Estado */}
                       <td className="p-2 text-left whitespace-nowrap">
                         {std.temConta ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-leaf/10 text-leaf border border-leaf/30 rounded text-[10px] font-bold">
+                          <span className="etiqueta gap-1 px-2 bg-leaf/10 text-leaf border border-leaf/30 rounded text-[10px] font-bold">
                             <UserCheck size={11} /> Ativa
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-500/10 text-amber-600 border border-amber-500/30 rounded text-[10px] font-bold">
+                          <span className="etiqueta gap-1 px-2 bg-amber-500/10 text-amber-600 border border-amber-500/30 rounded text-[10px] font-bold">
                             <AlertTriangle size={11} /> Pendente
                           </span>
                         )}
@@ -709,7 +692,7 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
                           >
                             Ver
                           </Link>
-                          <EntrarComo id={std.userId} tamanho={14} />
+                          <EntrarComo id={std.userId} tamanho={14} proprio="/estudantes" />
                           <button
                             type="button"
                             title="Editar Estudante"

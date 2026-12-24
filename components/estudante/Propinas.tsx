@@ -79,31 +79,29 @@ export default function Propinas({
   const botaoLinha = "inline-flex items-center gap-1 h-6 whitespace-nowrap rounded border border-navy-100 px-2 text-xs font-semibold text-navy-900 hover:border-sky";
 
   return (
-    <div className="bg-white border border-navy-100">
-      <div className="bg-navy-100/60 border-b border-navy-100 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h3 className="titulo-cadeira font-serif font-bold text-navy-900">Propinas</h3>
-          <p className="mt-0.5 text-xs text-navy-900/60">
-            Propinas semestrais · Regime {regime === "pos-laboral" ? "Pós-Laboral" : "Laboral"}
-          </p>
+    <>
+      {/* Separadores no topo, como nas Pautas */}
+      <div className="-mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 pt-4 flex flex-wrap items-end justify-between gap-x-4">
+        <div className="flex sm:gap-2 -mb-px" role="tablist">
+          {SEPARADORES.map((s) => (
+            <button key={s} type="button" role="tab" aria-selected={sep === s} onClick={() => setSep(s)} className={`esj-separador !mb-0 !text-xs ${sep === s ? "esj-separador-activo" : ""}`}>
+              {s}
+            </button>
+          ))}
         </div>
-        <span
-          className={`h-9 inline-flex items-center whitespace-nowrap rounded border px-3 text-xs font-bold ${
-            regularizado ? "border-leaf/30 bg-leaf/10 text-leaf" : "border-crimson/30 bg-crimson/10 text-crimson"
-          }`}
-        >
-          {regularizado ? "Situação regularizada" : "Situação não regularizada"}
-        </span>
+        <div className="order-first sm:order-none w-full sm:w-auto mb-2 flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+          <span className="text-xs text-navy-900/60">Propinas semestrais · Regime {regime === "pos-laboral" ? "Pós-Laboral" : "Laboral"}</span>
+          <span
+            className={`h-9 inline-flex items-center whitespace-nowrap rounded border px-3 text-xs font-bold ${
+              regularizado ? "border-leaf/30 bg-leaf/10 text-leaf" : "border-crimson/30 bg-crimson/10 text-crimson"
+            }`}
+          >
+            {regularizado ? "Situação regularizada" : "Situação não regularizada"}
+          </span>
+        </div>
       </div>
 
-      <div className="esj-separadores flex overflow-x-auto" role="tablist">
-        {SEPARADORES.map((s) => (
-          <button key={s} type="button" role="tab" aria-selected={sep === s} onClick={() => setSep(s)} className={`esj-separador !mb-0 !border-b ${sep === s ? "esj-separador-activo !bg-white !border-b-white" : "!border-b-navy-100"}`}>
-            {s}
-          </button>
-        ))}
-      </div>
-
+      <div className="mt-4 sm:mt-5 bg-white border border-navy-100">
       {erro && <p role="alert" className="p-4 text-center text-sm text-crimson">{erro}</p>}
       {aviso && <p role="status" className="p-4 text-center text-sm font-semibold text-leaf">{aviso}</p>}
 
@@ -199,6 +197,7 @@ export default function Propinas({
           </table>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }
