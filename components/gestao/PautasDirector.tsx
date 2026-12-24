@@ -258,8 +258,8 @@ export default function PautasDirector({
       ) : visiveis.length === 0 ? (
         <p className="text-sm text-navy-900/50">{separadorActivo === "assinadas" ? "Ainda não há pautas assinadas" : "Não há pautas por assinar"}</p>
       ) : (
-        <div className="lista-cabe-caixa gestao-list-card overflow-x-auto">
-          <table className="lista-cabe pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*:nth-child(-n+2)]:w-px [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:first-child)]:!px-2.5">
+        <div className="gestao-list-card overflow-x-auto">
+          <table className="pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*]:w-px [&_tr>*:nth-child(3)]:!w-auto [&_tr>*:nth-child(n+4)]:!pl-[7px] [&_tr>*:nth-child(n+4):not(:last-child)]:!pr-[8px]">
             <thead>
               <tr className="gestao-list-header text-left">
                 {["#", "Código", "Cadeira", "Pauta", "Curso", "Regime", "Ano", "Semestre", "Estudantes", "Estado"].map((c) => (

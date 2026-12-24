@@ -43,7 +43,7 @@ export default function PautasFrequencia() {
 
   return (
     <div className="space-y-6">
-      <div className="-mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid sm:grid-cols-3 xl:grid-cols-5 gap-3">
+      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid sm:grid-cols-3 xl:grid-cols-5 gap-3">
         <Select value={nivel} onChange={(e) => { setNivel(e.target.value); setCurso(""); }} className="border border-navy-100 bg-white px-3 py-2 text-sm">
           <option value="">Todos os níveis</option>
           {NIVEIS.map((n) => (

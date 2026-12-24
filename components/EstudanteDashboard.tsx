@@ -1780,7 +1780,7 @@ export default function EstudanteDashboard({
         {section === "cadeiras" && (
           <div className="p-4 sm:p-5 space-y-5">
             {/* Barra dos selectores, como no painel do docente */}
-            <div className="-mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               <label className="block">
                 <span className="block text-xs font-bold text-navy-900 mb-1.5">Nível</span>
                 {/* Só há plano de licenciatura: o nível é o do estudante e não se troca */}
@@ -1903,7 +1903,7 @@ export default function EstudanteDashboard({
         {section === "pautas" && (
           <div className="p-4 sm:p-5 space-y-5">
             {/* Barra dos selectores, como no painel do docente */}
-            <div className="-mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:items-end">
+            <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:items-end">
               <label className="block lg:col-span-2">
                 <span className="block text-xs font-bold text-navy-900 mb-1.5">Cadeira</span>
                 <Select

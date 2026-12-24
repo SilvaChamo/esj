@@ -397,7 +397,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter }: { onAction:
       </div>
 
       <div className="overflow-x-auto border border-[#ccd0d4] bg-white">
-        <table className="w-full min-w-[900px] border-collapse text-[12px] min-[1500px]:text-[13px]">
+        <table className="w-full min-w-[900px] border-collapse text-[12px] min-[1500px]:text-[13px] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5">
           <thead>
             <tr className="border-b border-[#ccd0d4] bg-white text-left font-bold text-[#2c3338]">
               <th className="w-10 p-2 text-center text-[13px] min-[1500px]:text-[15px]">

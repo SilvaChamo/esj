@@ -926,7 +926,7 @@ export default function ContasDocentes({
           </div>
 
           <div className="hidden lg:block overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+            <table className="w-full text-left text-xs border-collapse [&_tr>*:not([colspan])]:!px-[10px] [&_thead_tr>*:nth-child(-n+4)]:w-px [&_thead_tr>*:last-child]:w-px">
               <thead>
                 <tr className="bg-cream/70 border-b border-navy-100 text-[13px] font-bold uppercase tracking-wider text-navy-900/70">
                   <th className="px-2 py-2.5 text-center w-8 border-r border-navy-100/60">
@@ -937,10 +937,10 @@ export default function ContasDocentes({
                       className="w-3 h-3 rounded-[2px] border-navy-300 accent-sky cursor-pointer"
                     />
                   </th>
-                  <th className="px-3 py-2.5 w-44 whitespace-nowrap border-r border-navy-100/60">Nome do Docente</th>
+                  <th className="px-3 py-2.5 whitespace-nowrap border-r border-navy-100/60">Nome do Docente</th>
                   <th className="px-3 py-2.5 whitespace-nowrap">Email</th>
-                  <th className="pl-4 pr-1.5 py-2.5 min-w-[140px]">Cursos</th>
-                  <th className="pl-1.5 pr-4 py-2.5 min-w-[380px]">Cadeira(s)</th>
+                  <th className="pl-4 pr-1.5 py-2.5">Cursos</th>
+                  <th className="pl-1.5 pr-4 py-2.5">Cadeira(s)</th>
                   <th className="px-4 py-2.5 text-right">Ações</th>
                 </tr>
               </thead>

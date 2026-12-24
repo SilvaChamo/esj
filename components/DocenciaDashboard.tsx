@@ -939,7 +939,7 @@ export default function DocenciaDashboard({
           <div className="p-4 sm:p-5 space-y-5">
 
             {/* Barra de filtros */}
-            <div className="-mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
+            <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
               <div className="sm:flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 [&>div]:!w-auto">
               {seletorNivel}
               <div className="w-64 shrink-0">
@@ -1026,7 +1026,7 @@ export default function DocenciaDashboard({
           return (
           <div className="p-4 sm:p-5 space-y-5">
             {!!minhasCadeiras?.length && (
-              <div className="-mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 [&>div]:!w-auto">
+              <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 [&>div]:!w-auto">
                     {seletorNivel}
                     <div className="w-48 shrink-0">
                       <Select className="esj-field w-full" aria-label="Curso" value={cursoEscolhido} onChange={(e) => { setCursoLista(e.target.value); guardarFiltro("curso", e.target.value); }}>
@@ -1110,7 +1110,7 @@ export default function DocenciaDashboard({
               </div>
             ) : (
               <>
-                <div className="-mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                     <label className="block">
                       <span className="block text-xs font-bold text-navy-900 mb-1.5">Curso</span>
                       <Select className="esj-field" value={cadeiraNotaInfo?.curso ?? ""} onChange={(e) => {

@@ -318,10 +318,10 @@ export default function BibliotecaCientificaGestao({
         </p>
       ) : (
         <div className="bg-white border border-navy-100 overflow-x-auto">
-          <table className="w-full min-w-[680px] lg:min-w-0 table-fixed text-left text-sm">
+          <table className="w-full min-w-[680px] lg:min-w-0 text-left text-sm [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:first-child]:w-px [&_tr>*:last-child]:!text-right">
             <thead className="bg-cream text-[11px] font-bold tracking-widest text-navy-900/55">
               <tr>
-                <th className="px-2 py-2.5 w-10 text-center align-middle">
+                <th className="px-2 py-2.5 text-center align-middle">
                   <input
                     type="checkbox"
                     checked={selectedIds.size === items.length && items.length > 0}
@@ -381,11 +381,11 @@ export default function BibliotecaCientificaGestao({
                     )}
                   </span>
                 </th>
-                <th className="px-3 py-2.5 text-center whitespace-nowrap w-[9rem]">N.º estudante</th>
-                <th className="px-3 py-2.5 text-center whitespace-nowrap w-[11rem]">Tipo</th>
-                <th className="px-3 py-2.5 text-center whitespace-nowrap w-[4rem]">Ano</th>
-                <th className="px-3 py-2.5 text-center whitespace-nowrap w-[10rem]">Avaliador</th>
-                <th className="px-3 py-2.5 text-center whitespace-nowrap w-[7.5rem]">Acções</th>
+                <th className="px-3 py-2.5 text-left whitespace-nowrap">N.º estudante</th>
+                <th className="px-3 py-2.5 text-left whitespace-nowrap">Tipo</th>
+                <th className="px-3 py-2.5 text-left whitespace-nowrap">Ano</th>
+                <th className="px-3 py-2.5 text-left whitespace-nowrap">Avaliador</th>
+                <th className="px-3 py-2.5 text-left whitespace-nowrap">Acções</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-navy-100">
@@ -416,21 +416,21 @@ export default function BibliotecaCientificaGestao({
                         ) : null}
                       </span>
                     </td>
-                    <td className="px-3 py-2.5 text-navy-900/70 whitespace-nowrap text-center align-top">
+                    <td className="px-3 py-2.5 text-navy-900/70 whitespace-nowrap text-left align-top">
                       {row.numero_estudante || "—"}
                     </td>
-                    <td className="px-3 py-2.5 text-navy-900/70 whitespace-nowrap text-center align-top">
+                    <td className="px-3 py-2.5 text-navy-900/70 whitespace-nowrap text-left align-top">
                       {TIPOS.find((t) => t.id === row.tipo)?.label ?? row.tipo}
                     </td>
-                    <td className="px-3 py-2.5 text-navy-900/70 whitespace-nowrap text-center align-top">{row.ano}</td>
+                    <td className="px-3 py-2.5 text-navy-900/70 whitespace-nowrap text-left align-top">{row.ano}</td>
                     <td
-                      className="px-3 py-2.5 text-navy-900/70 whitespace-nowrap text-center truncate align-top"
+                      className="px-3 py-2.5 text-navy-900/70 whitespace-nowrap text-left truncate align-top"
                       title={row.avaliador || undefined}
                     >
                       {row.avaliador || "—"}
                     </td>
-                    <td className="px-3 py-2.5 whitespace-nowrap text-center align-top">
-                      <div className="inline-flex items-center justify-center gap-1.5">
+                    <td className="px-3 py-2.5 whitespace-nowrap text-left align-top">
+                      <div className="inline-flex items-center justify-end gap-1.5">
                         <button
                           type="button"
                           onClick={() => setLer(row)}
