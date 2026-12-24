@@ -739,6 +739,4 @@ html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.paine
 html body table:has(thead th.col-n:nth-child(1)) tr > :nth-child(1),
 html body table:has(thead th.col-n:nth-child(2)) tr > :nth-child(2),
 html body table:has(thead th:first-child input[type="checkbox"]) tr > :first-child { width: 33px !important; min-width: 33px !important; height: 33px; padding-left: 0 !important; padding-right: 0 !important; text-align: center; }
-/* Linhas dos docentes com 57px: a célula da caixa acompanha, para ficar quadrada */
-@media (min-width: 1024px) { html body table.lista-docentes.lista-docentes:has(thead th input[type="checkbox"]) tr > :first-child { width: 57px !important; min-width: 57px !important; } }
 html body table.pauta-compacta.pauta-compacta:has(thead th.col-n) tr > :first-child { width: 34px !important; min-width: 34px !important; }

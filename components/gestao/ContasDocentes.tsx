@@ -628,7 +628,7 @@ export default function ContasDocentes({
           </div>
 
           <div className="hidden lg:block overflow-x-auto">
-            <table className="lista-docentes w-full text-left text-xs border-collapse [&_tr>*:not([colspan])]:!px-[10px] [&_thead_tr>*:nth-child(-n+4)]:w-px [&_thead_tr>*:last-child]:w-px">
+            <table className="w-full text-left text-xs border-collapse [&_tr>*:not([colspan])]:!px-[10px] [&_thead_tr>*:nth-child(-n+4)]:w-px [&_thead_tr>*:last-child]:w-px">
               <thead>
                 <tr className="bg-cream/70 border-b border-navy-100 text-[13px] font-bold uppercase tracking-wider text-navy-900/70">
                   <th className="px-2 py-2.5 text-center w-8 border-r border-navy-100/60">
@@ -661,7 +661,7 @@ export default function ContasDocentes({
                             : "bg-white hover:bg-sky/5"
                         }`}
                       >
-                        <td className="px-2 py-2.5 text-center align-middle border-r border-navy-100/60">
+                        <td className="px-2 py-1 text-center align-middle border-r border-navy-100/60">
                           <input
                             type="checkbox"
                             checked={estaSelecionado}
@@ -670,29 +670,29 @@ export default function ContasDocentes({
                           />
                         </td>
                         <td
-                          className="px-3 py-2.5 w-44 text-navy-900 align-middle border-r border-navy-100/60 truncate max-w-[11rem]"
+                          className="px-3 py-1 w-44 text-navy-900 align-middle border-r border-navy-100/60 truncate max-w-[11rem]"
                           title={c.nome || "Sem nome"}
                         >
                           {c.nome ? apelidoNome(c.nome) : "Sem nome"}
                         </td>
-                        <td className="px-3 py-2.5 text-navy-900/70 align-middle whitespace-nowrap">
+                        <td className="px-3 py-1 text-navy-900/70 align-middle whitespace-nowrap">
                           {c.email}
                         </td>
-                        <td className="pl-4 pr-1.5 py-2.5 align-middle">
+                        <td className="pl-4 pr-1.5 py-1 align-middle">
                           {cadeiras === undefined ? (
                             <span className="text-xs text-navy-900/40">A carregar…</span>
                           ) : (
                             renderColunaCursos(c.id, cadeiras)
                           )}
                         </td>
-                        <td className="pl-1.5 pr-4 py-2.5 align-middle">
+                        <td className="pl-1.5 pr-4 py-1 align-middle">
                           {cadeiras === undefined ? (
                             <span className="text-xs text-navy-900/40">A carregar…</span>
                           ) : (
                             renderColunaCadeiras(c.id, cadeiras)
                           )}
                         </td>
-                        <td className="px-4 py-2.5 text-right align-middle">
+                        <td className="px-4 py-1 text-right align-middle">
                           <div className="inline-flex items-center gap-2">
                             <EntrarComo id={c.id} tamanho={16} />
                             <button
@@ -700,7 +700,7 @@ export default function ContasDocentes({
                               onClick={() => abrirModalEditar(c)}
                               title="Editar conta"
                               aria-label={`Editar ${c.email}`}
-                              className="shrink-0 p-2 transition-colors text-navy-900/40 hover:text-sky"
+                              className="shrink-0 p-1 transition-colors text-navy-900/40 hover:text-sky"
                             >
                               <Pencil size={16} />
                             </button>
@@ -709,7 +709,7 @@ export default function ContasDocentes({
                               onClick={() => void eliminar(c)}
                               title="Eliminar conta"
                               aria-label={`Eliminar ${c.email}`}
-                              className="shrink-0 p-2 text-crimson hover:bg-cream transition-colors"
+                              className="shrink-0 p-1 text-crimson hover:bg-cream transition-colors"
                             >
                               <Trash2 size={16} />
                             </button>
