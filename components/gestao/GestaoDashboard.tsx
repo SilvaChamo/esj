@@ -1924,7 +1924,7 @@ function LinhaNotas({
         onKeyDown={onEnter}
         placeholder="Port."
         title="Nota de Português"
-        className="w-14 border border-navy-100 px-1 py-1 text-xs text-center outline-none focus:border-sky"
+        className={`w-14 border border-navy-100 px-1 py-1 text-xs text-center outline-none focus:border-sky ${notaPortugues !== "" && Number(notaPortugues) < 10 ? "text-red-600" : ""}`}
       />
       <input
         type="number"
@@ -1936,7 +1936,7 @@ function LinhaNotas({
         onKeyDown={onEnter}
         placeholder="Hist."
         title="Nota de História"
-        className="w-14 border border-navy-100 px-1 py-1 text-xs text-center outline-none focus:border-sky"
+        className={`w-14 border border-navy-100 px-1 py-1 text-xs text-center outline-none focus:border-sky ${notaHistoria !== "" && Number(notaHistoria) < 10 ? "text-red-600" : ""}`}
       />
     </div>
   );
@@ -2192,13 +2192,9 @@ function Candidaturas() {
             return novo;
           });
         }
-      } else if (resultado === "Suplente") {
-        setAviso({
-          texto: `Resultado de ${c.nome} gravado — Suplente (média ${media.toFixed(1)}). Sem conta automática.`,
-          erro: false,
-        });
       } else {
-        setAviso({ texto: `Resultado de ${c.nome} gravado — já visível na pauta pública.`, erro: false });
+        // Gravado com sucesso não mostra mensagem
+        setAviso(null);
       }
       carregar();
     } catch (err) {
@@ -2252,6 +2248,14 @@ function Candidaturas() {
     />
   );
 
+  /** Coluna "Média" — das duas notas gravadas */
+  const colunaMedia = (c: CandidaturaItem) => {
+    const pauta = pautaPorProtocolo[c.protocolo];
+    if (!pauta) return <span className="text-navy-900/30">—</span>;
+    const media = mediaFinal(pauta.nota_portugues, pauta.nota_historia);
+    return <span className={media < 10 ? "text-red-600" : "text-navy-900"}>{media.toFixed(1)}</span>;
+  };
+
   /** Coluna "Situação" — só leitura: Aprovado/Suplente/Chumbou a partir das notas gravadas, ou "—" sem notas ainda. */
   const colunaSituacao = (c: CandidaturaItem) => {
     // A gravar: as reticências ocupam o lugar do «—» (ou do resultado anterior)
@@ -2266,7 +2270,7 @@ function Candidaturas() {
           corResultado(resultado).fundo
         } ${corResultado(resultado).texto}`}
       >
-        {resultado} ({media.toFixed(1)})
+        {resultado}
       </span>
     );
   };
@@ -2276,7 +2280,6 @@ function Candidaturas() {
     <div className="gestao-list-card">
       <div className="gestao-list-header flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex flex-wrap items-center gap-3">
-          Candidatura
           <Select
             value={anoSelecionado}
             onChange={(e) => {
@@ -2393,7 +2396,7 @@ function Candidaturas() {
       ) : itemsFiltrados.length === 0 ? null : (
         <>
           <div className="overflow-x-auto">
-            <table className="pauta-tabela w-full min-w-[900px] text-left text-[11px] border-collapse pauta-compacta [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(4))]:w-px [&_tr>*]:whitespace-nowrap">
+            <table className="pauta-tabela w-full min-w-[900px] text-left text-[11px] border-collapse pauta-compacta [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(4))]:w-px [&_tr>*:nth-child(8)]:!px-1 [&_tr>*]:whitespace-nowrap">
               <thead>
                 <tr className="bg-cream/70 border-b border-navy-100 text-[11px] font-bold uppercase tracking-wider text-navy-900/70">
                   <th className="px-2 py-2.5 text-center w-8 border-r border-navy-100/60">
@@ -2410,6 +2413,7 @@ function Candidaturas() {
                   <th className="px-3 py-2.5 !text-center">Curso</th>
                   <th className="px-3 py-2.5">E-mail</th>
                   <th className="px-3 py-2.5">Resultados</th>
+                  <th className="px-3 py-2.5 !text-center">Média</th>
                   <th className="px-3 py-2.5">Situação</th>
                 </tr>
               </thead>
@@ -2451,6 +2455,7 @@ function Candidaturas() {
                         {c.email || "—"}
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap">{colunaNotas(c)}</td>
+                      <td className="px-3 py-2 text-center whitespace-nowrap">{colunaMedia(c)}</td>
                       <td className="px-3 py-2 whitespace-nowrap">{colunaSituacao(c)}</td>
                     </tr>
                   );
