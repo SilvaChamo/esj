@@ -22,7 +22,7 @@ const ANOS = [1, 2, 3, 4];
 function Grafico({ titulo, dados }: { titulo: string; dados: { nome: string; total: number }[] }) {
   const maximo = Math.max(1, ...dados.map((d) => d.total));
   return (
-    <div className="bg-white border border-navy-100 p-4">
+    <div className="bg-white border border-navy-100 p-4 sm:p-6">
       <h3 className="font-serif text-lg md:text-xl lg:text-2xl font-bold text-navy-900">{titulo}</h3>
       <ul className="mt-3 space-y-2">
         {dados.map((d) => (

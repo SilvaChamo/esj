@@ -896,7 +896,7 @@ export default function EstudanteDashboard({
               const porAno = Array.from(new Set(finais.map((n) => n.ano))).sort().map((a) => `${a}º ano: ${mediaDe(finais.filter((n) => n.ano === a))!.toFixed(1)}`);
               return (
             <div className="indicadores grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white p-5 rounded-lg border border-navy-100 shadow-sm flex items-start gap-4">
+              <div className="bg-white !p-4 sm:!p-6 rounded-lg border border-navy-100 shadow-sm flex items-start gap-4">
                 <div className="p-3 bg-leaf/10 text-leaf rounded-lg shrink-0">
                   <CheckCircle2 size={24} />
                 </div>
@@ -907,7 +907,7 @@ export default function EstudanteDashboard({
                 </div>
               </div>
 
-              <div className="bg-white p-5 rounded-lg border border-navy-100 shadow-sm flex items-start gap-4">
+              <div className="bg-white !p-4 sm:!p-6 rounded-lg border border-navy-100 shadow-sm flex items-start gap-4">
                 <div className="p-3 bg-sky/10 text-sky rounded-lg shrink-0">
                   <Clock size={24} />
                 </div>
@@ -918,7 +918,7 @@ export default function EstudanteDashboard({
                 </div>
               </div>
 
-              <div className="bg-white p-5 rounded-lg border border-navy-100 shadow-sm flex items-start gap-4">
+              <div className="bg-white !p-4 sm:!p-6 rounded-lg border border-navy-100 shadow-sm flex items-start gap-4">
                 <div className="p-3 bg-crimson/10 text-crimson rounded-lg shrink-0">
                   <AlertTriangle size={24} />
                 </div>
@@ -929,7 +929,7 @@ export default function EstudanteDashboard({
                 </div>
               </div>
 
-              <div className="bg-white p-5 rounded-lg border border-navy-100 shadow-sm flex items-start gap-4">
+              <div className="bg-white !p-4 sm:!p-6 rounded-lg border border-navy-100 shadow-sm flex items-start gap-4">
                 <div className="p-3 bg-navy-900/10 text-navy-900 rounded-lg shrink-0">
                   <GraduationCap size={24} />
                 </div>
@@ -1805,7 +1805,7 @@ export default function EstudanteDashboard({
             </div>
 
             <div className="bg-white border border-navy-100">
-              <div className="bg-navy-100/60 border-b border-navy-100 px-4 py-3">
+              <div className="bg-navy-100/60 border-b border-navy-100 px-4 py-3 sm:p-6">
                 <h3 className="titulo-cadeira font-serif font-bold text-navy-900">
                   Plano de Estudos do Curso — {CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo}
                 </h3>
@@ -1815,7 +1815,7 @@ export default function EstudanteDashboard({
               {!cadeirasCurriculo.some((c) => c.ano === anoSelecionado && c.semestre === semestreSelecionado) ? (
                 <p className="text-sm text-navy-900/60 p-4">Sem cadeiras cadastradas neste ano e semestre</p>
               ) : (
-                <div className="space-y-4 p-4">
+                <div className="space-y-4 p-4 sm:p-6">
                   {cadeirasCurriculo.filter((c) => c.ano === anoSelecionado && c.semestre === semestreSelecionado).map((cad) => {
                     const plano = (materiais ?? []).find(
                       (m) => m.curso === curso && (!m.regime || m.regime === regime) && m.cadeiraSlug === slugify(cad.nome) && ePlanoAnalitico(m)
