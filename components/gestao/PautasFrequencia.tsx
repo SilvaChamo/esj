@@ -9,11 +9,11 @@ import Select from "@/components/Select";
 
 /** Todas as cadeiras e as notas de frequência já lançadas; quem preenche é o docente, no painel dele. */
 export default function PautasFrequencia() {
-  const [nivel, setNivel] = useState("");
-  const [curso, setCurso] = useState("");
+  const [nivel, setNivel] = useState("Licenciatura");
+  const [curso, setCurso] = useState("jornalismo");
   const [regime, setRegime] = useState("diurno");
   const [ano, setAno] = useState("");
-  const [semestre, setSemestre] = useState("");
+  const [semestre, setSemestre] = useState("1");
   const [catalogo, setCatalogo] = useState<GrupoCadeiras[] | null>(null);
   const [notas, setNotas] = useState<PautaResumo[]>([]);
 
@@ -43,7 +43,7 @@ export default function PautasFrequencia() {
 
   return (
     <div className="space-y-6">
-      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid sm:grid-cols-3 xl:grid-cols-5 gap-3">
+      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid sm:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_1fr_1.2fr] gap-3">
         <Select value={nivel} onChange={(e) => { setNivel(e.target.value); setCurso(""); }} className="border border-navy-100 bg-white px-3 py-2 text-sm">
           <option value="">Todos os níveis</option>
           {NIVEIS.map((n) => (
