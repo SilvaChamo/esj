@@ -467,11 +467,19 @@ export default function Cadeiras() {
       <button id="btn-criar-cadeira-modal" type="button" onClick={abrirModal} hidden />
       <div className="bg-white border border-navy-100">
         <div className="px-6 py-4 border-b border-navy-100 flex items-center gap-3 justify-between overflow-x-auto">
-          {/* Título faz sempre parte da estrutura — ao seleccionar, as acções
-              em lote aparecem ao lado dele, sem inserir um bloco novo que
-              empurre o resto da página. */}
+          {/* Ao seleccionar, as acções em lote aparecem ao lado da pesquisa,
+              sem inserir um bloco novo que empurre o resto da página. */}
           <div className="flex items-center gap-3 shrink-0">
-            <h2 className="font-serif text-lg font-bold text-navy-900">Cadeiras</h2>
+            <div className="relative w-64">
+              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-navy-900/40" />
+              <input
+                type="text"
+                value={busca}
+                onChange={(e) => setBusca(e.target.value)}
+                placeholder="Pesquisar cadeira por nome ou código…"
+                className="w-full border border-navy-100 pl-8 pr-3 h-9 text-xs outline-none focus:border-sky bg-white"
+              />
+            </div>
             {selecionadas.size > 0 && (
               <div className="flex items-center gap-3 text-xs">
                 <span className="text-navy-900/60 font-semibold">
@@ -505,16 +513,6 @@ export default function Cadeiras() {
             )}
           </div>
           <div className="flex items-center justify-end gap-2 min-w-0 flex-1">
-            <div className="relative flex-1 min-w-[140px] max-w-64">
-              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-navy-900/40" />
-              <input
-                type="text"
-                value={busca}
-                onChange={(e) => setBusca(e.target.value)}
-                placeholder="Pesquisar cadeira por nome ou código…"
-                className="w-full border border-navy-100 pl-8 pr-3 h-9 text-xs outline-none focus:border-sky bg-white"
-              />
-            </div>
             {/* Selectores sem largura fixa — mostram sempre o texto completo
                 (nomes de cursos mais longos, como "Biblioteconomia e
                 Documentação", deixavam de caber). */}
