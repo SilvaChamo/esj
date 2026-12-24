@@ -466,7 +466,7 @@ export default function Cadeiras() {
       {/* Accionado por «Adicionar Cadeira», na barra do topo da gestão */}
       <button id="btn-criar-cadeira-modal" type="button" onClick={abrirModal} hidden />
       <div className="bg-white border border-navy-100">
-        <div className="px-6 py-4 border-b border-navy-100 flex items-center gap-3 justify-between overflow-x-auto">
+        <div className="px-6 py-6 border-b border-navy-100 flex items-center gap-3 justify-between overflow-x-auto">
           {/* Ao seleccionar, as acções em lote aparecem ao lado da pesquisa,
               sem inserir um bloco novo que empurre o resto da página. */}
           <div className="flex items-center gap-3 shrink-0">
@@ -694,7 +694,7 @@ export default function Cadeiras() {
                         cadeiras.length > 0 && cadeiras.every((c) => selecionadas.has(`${grupo.curso}::${c.codigo}`));
                       return (
                         <div key={`${ano}-${semestre}`} className="border border-navy-100 min-w-0">
-                          <div className="flex items-center gap-2 px-3 py-2.5 bg-cream/50 border-b border-navy-100">
+                          <div className="flex items-center gap-3 px-3 py-2.5 bg-cream/50 border-b border-navy-100">
                             <input
                               type="checkbox"
                               checked={todasSelecionadasGrupo}
@@ -725,18 +725,18 @@ export default function Cadeiras() {
                                     selecionada ? "bg-sky/5" : idx % 2 === 1 ? "bg-slate-100/70" : ""
                                   }`}
                                 >
-                                  <div className="flex items-start gap-2">
+                                  <div className="flex items-start gap-3">
                                     <input
                                       type="checkbox"
                                       checked={selecionada}
                                       onChange={() => toggleSelecionada(grupo.curso, cad.codigo)}
                                       className="mt-0.5 w-3 h-3 rounded-[2px] border-navy-300 accent-sky cursor-pointer shrink-0"
                                     />
-                                    <div className="min-w-0 flex-1">
-                                      <p className="font-medium text-navy-900 leading-snug">{cad.nome}</p>
-                                      <p className="mt-0.5 text-[10px] text-navy-900/45 font-mono">
+                                    <div className="min-w-0 flex-1 flex items-baseline gap-3">
+                                      <p className="shrink-0 text-[10px] text-navy-900/45 font-mono">
                                         {cad.codigo}
                                       </p>
+                                      <p className="min-w-0 font-medium text-navy-900 leading-snug">{cad.nome}</p>
                                     </div>
                                     <span className="flex items-center gap-0.5 shrink-0">
                                       <button
