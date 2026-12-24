@@ -888,8 +888,10 @@ export default function EstudanteDashboard({
               const aprovadas = notas.filter((n) => n.publicado && n.resultado === "Aprovado").length;
               const emFreq = notas.filter((n) => !n.publicado || n.resultado === "Em Frequência" || n.resultado === "Admitido").length;
               const reprovadas = notas.filter((n) => n.publicado && (n.resultado === "Reprovado" || n.resultado === "Excluído")).length;
-              const finais = notas.filter((n) => n.publicado && n.mediaFinal != null).map((n) => Number(n.mediaFinal));
-              const media = finais.length ? finais.reduce((a, b) => a + b, 0) / finais.length : null;
+              const finais = notas.filter((n) => n.publicado && (n.resultado === "Aprovado" || n.resultado === "Dispensado") && n.mediaFinal != null);
+              const mediaDe = (l: typeof finais) => (l.length ? l.reduce((t, n) => t + Number(n.mediaFinal), 0) / l.length : null);
+              const media = mediaDe(finais);
+              const porAno = Array.from(new Set(finais.map((n) => n.ano))).sort().map((a) => `${a}º ano: ${mediaDe(finais.filter((n) => n.ano === a))!.toFixed(1)}`);
               return (
             <div className="indicadores grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="bg-white p-5 rounded-lg border border-navy-100 shadow-sm flex items-start gap-4">
@@ -931,7 +933,7 @@ export default function EstudanteDashboard({
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-navy-900/60 uppercase tracking-wider">Média Acumulada</p>
-                  <p className="text-[11px] text-navy-900/70 font-bold">Só cadeiras aprovadas</p>
+                  <p className="text-[11px] text-navy-900/70 font-bold">{porAno.length ? porAno.join(" · ") : "Só cadeiras aprovadas"}</p>
                   <p className="font-serif font-bold text-2xl text-navy-900 mt-0.5">
                     {media != null ? media.toFixed(1) : "—"}{" "}
                     <span className="text-xs font-sans font-normal text-navy-900/50">/ 20 V</span>
