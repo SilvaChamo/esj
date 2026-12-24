@@ -1,5 +1,6 @@
 "use client";
 
+import { useDocentesDasCadeiras } from "@/lib/docentes-cadeiras";
 import { useEffect, useMemo, useState } from "react";
 import { BookPlus, Pencil, RotateCcw, Search, Trash2, UserPlus, Users, X } from "lucide-react";
 import { CURSOS_DOCENCIA, type CursoDocenciaSlug } from "@/lib/docencia";
@@ -34,6 +35,7 @@ async function pedir<T>(url: string, init?: RequestInit): Promise<T> {
 type Editando = { tipo: "extra"; id: string } | { tipo: "base"; curso: CursoDocenciaSlug; codigoOriginal: string };
 
 export default function Cadeiras() {
+  const docenteDe = useDocentesDasCadeiras();
   const [extras, setExtras] = useState<CadeiraExtra[]>([]);
   const [extrasTabelaFalta, setExtrasTabelaFalta] = useState(false);
   const [overrides, setOverrides] = useState<CadeiraOverride[]>([]);
@@ -737,6 +739,7 @@ export default function Cadeiras() {
                                         {cad.codigo}
                                       </p>
                                       <p className="min-w-0 font-medium text-navy-900 leading-snug">{cad.nome}</p>
+                                      <p className="ml-auto min-w-0 truncate text-[11px] text-navy-900/55">{docenteDe(grupo.curso, cad)}</p>
                                     </div>
                                     <span className="flex items-center gap-0.5 shrink-0">
                                       <button

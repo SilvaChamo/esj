@@ -59,6 +59,7 @@ import {
 } from "@/lib/calendario-detalhado";
 import { getCurriculoPorCurso, type RegimeCurso } from "@/lib/curriculo";
 import { comCodigosActuais, listarCadeirasOverrides, type CadeiraOverride } from "@/lib/docencia-cadeiras";
+import { useDocentesDasCadeiras } from "@/lib/docentes-cadeiras";
 import PautasEstudante from "@/components/estudante/Pautas";
 import MinutasEstudante from "@/components/MinutasEstudante";
 import {
@@ -553,6 +554,7 @@ export default function EstudanteDashboard({
     void listarCadeirasOverrides().then(({ overrides }) => setCodigos(overrides));
   }, []);
 
+  const docenteDe = useDocentesDasCadeiras();
   const cadeirasCurriculo = useMemo(
     () => comCodigosActuais(getCurriculoPorCurso(curso, regime), codigos, curso),
     [curso, regime, codigos]
@@ -822,7 +824,7 @@ export default function EstudanteDashboard({
             <h2 className="font-serif text-lg lg:text-xl font-bold text-white">
               {section === "configuracoes" && "Configurações da Conta & Segurança"}
               {(section.startsWith("curso-") || section === "materiais") && `Material de Estudo — ${CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo || "Meu Curso"}`}
-              {section === "cadeiras" && `Cadeiras e Docentes Leccionadores (${regime.toUpperCase()})`}
+              {section === "cadeiras" && `Cadeiras e Docentes Leccionadores (${regime === "diurno" ? "LABORAL" : "PÓS-LABORAL"})`}
               {section === "propinas" && "Propinas"}
               {section === "calendario" && "Calendário Académico Oficial 2026"}
               {section === "documentos" && "Documentos"}
@@ -1834,8 +1836,7 @@ export default function EstudanteDashboard({
                         </div>
                         <h4 className="font-serif font-bold !text-[length:var(--texto)] text-navy-900">{cad.nome}</h4>
                         <p className="text-xs text-navy-900/70">
-                          Docente Responsável: <strong className="text-navy-900">{cad.docente}</strong>
-                          {cad.docenteEmail && ` (${cad.docenteEmail})`}
+                          Docente Responsável: <strong className="text-navy-900">{docenteDe(curso, cad)}</strong>
                         </p>
                         {cad.descricao && <p className="text-xs text-navy-900/55 mt-1">{cad.descricao}</p>}
                       </div>

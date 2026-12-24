@@ -5,6 +5,7 @@ import AbrirNoPainel from "@/components/AbrirNoPainel";
 import { apagarCache } from "@/lib/cache-local";
 import { NIVEIS } from "@/lib/admissao";
 import { slugify } from "@/lib/cms";
+import { useDocentesDasCadeiras } from "@/lib/docentes-cadeiras";
 
 import { getCurriculoPorCurso } from "@/lib/curriculo";
 
@@ -87,6 +88,7 @@ export default function DocenciaDashboard({
 }: {
   initialSection?: Section;
 }) {
+  const docenteDe = useDocentesDasCadeiras();
   const [section, setSection] = useState<Section>(initialSection);
   const [acesso, setAcesso] = useState<Acesso>("a-verificar");
   const [autor, setAutor] = useState<string | null>(null);
@@ -1065,6 +1067,7 @@ export default function DocenciaDashboard({
                         <p className="text-xs text-navy-900/55 mt-0.5">
                           {CURSOS_DOCENCIA.find((cur) => cur.slug === c.curso)?.titulo} · {c.cadeiraCodigo}
                           {c.ano && c.semestre ? ` · ${c.ano}º Ano · ${c.semestre}º Semestre` : ""}
+                          {` · ${docenteDe(c.curso, { codigo: c.cadeiraCodigo, nome: c.cadeiraNome })}`}
                         </p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
