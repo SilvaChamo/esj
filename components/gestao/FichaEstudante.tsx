@@ -2,6 +2,7 @@
 
 import { dataPt, type RegistoPropina } from "@/lib/propinas";
 import { umaPorCadeira } from "@/lib/nota-principal";
+import { deLinha, resumoNotaParaEstudante, type NotaEstudante } from "@/lib/notas";
 import { FormEvent, useEffect, useState } from "react";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
 import { estadoReal, listarSituacaoCompleta, type Defesa, type EstudanteSituacao } from "@/lib/situacao";
@@ -22,7 +23,7 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
   const [row, setRow] = useState<EstudanteSituacao | null | undefined>(undefined);
   const [sep, setSep] = useState<(typeof SEPARADORES)[number]>("Situação");
   const [dados, setDados] = useState<[string, string][]>([]);
-  const [notas, setNotas] = useState<any[]>([]);
+  const [notas, setNotas] = useState<NotaEstudante[]>([]);
   const [pedidos, setPedidos] = useState<any[]>([]);
   // null enquanto não se leu o histórico: gravar antes disso apagava-o
   const [propinas, setPropinas] = useState<Propina[] | null>(null);
@@ -58,12 +59,12 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
     const json = (url: string) => fetch(url).then((r) => (r.ok ? r.json() : Promise.reject(new Error("Não foi possível ler os dados"))));
     const supabase = createBrowserSupabase();
     void json(`/api/propinas?numero=${encodeURIComponent(numero)}`).then((j) => setPropinas(j.registos)).catch((e) => onAction(e.message));
+    // As mesmas pautas e a mesma regra do portal do estudante, para os dois mostrarem o mesmo
     void supabase
       .from("estudantes_notas")
-      .select("cadeira_codigo, media_final, tipo_pauta")
+      .select("*")
       .eq("numero_estudante", numero)
-      .eq("publicado", true)
-      .then(({ data }) => setNotas(umaPorCadeira(data ?? [], (n) => n.cadeira_codigo, (n) => n.tipo_pauta, () => true)));
+      .then(({ data }) => setNotas(umaPorCadeira((data ?? []).map(deLinha), (n) => n.cadeiraCodigo, (n) => n.tipoPauta, (n) => n.publicado)));
     void (async () => {
       const conta = (await json(`/api/estudantes-contas?matricula=todos&q=${encodeURIComponent(numero)}`)).estudantes?.find(
         (e: any) => e.numeroEstudante === numero
@@ -105,7 +106,12 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
     propinas?.find((p) => p.ano === ano && p.semestre === semestre) ?? { ano, semestre, estado: "", valor: "", recibo: "", data: "" };
   const mudarPropina = (p: Propina, mudanca: Partial<Propina>) =>
     setPropinas((todas) => [...(todas ?? []).filter((x) => x.ano !== p.ano || x.semestre !== p.semestre), { ...p, ...mudanca }]);
-  const nota = (codigo: string) => notas.find((n) => n.cadeira_codigo === codigo && n.media_final != null)?.media_final;
+  const cadeira = (codigo: string) => {
+    const r = resumoNotaParaEstudante(notas.find((n) => n.cadeiraCodigo === codigo));
+    const nota = r.pautaFinalAprovada ? r.mediaFinal : r.notaFrequencia;
+    const estado = r.resultado === "Aprovado" || r.resultado === "Dispensado" ? "Aprovada" : r.resultado === "Reprovado" || r.resultado === "Excluído" ? "Em falta" : r.temLancamento ? "Em frequência" : "Por fazer";
+    return { nota: nota != null ? Number(nota).toFixed(1) : "—", estado };
+  };
 
   const decidir = async (p: Propina, accao: "confirmar" | "recusar") => {
     setBusy(true);
@@ -316,15 +322,18 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
                       </tr>
                     </thead>
                     <tbody>
-                      {doSemestre.map((c) => (
-                        <tr key={c.codigo} className={linha}>
-                          <td className="px-2 py-2 text-navy-900">{c.nome}</td>
-                          <td className="px-2 py-2 text-navy-900/70">{nota(c.codigo) ?? "—"}</td>
-                          <td className={`px-2 py-2 font-bold whitespace-nowrap ${c.estado === "aprovada" ? "text-leaf" : c.estado === "falta" ? "text-crimson" : "text-navy-900/40"}`}>
-                            {c.estado === "aprovada" ? "Aprovada" : c.estado === "falta" ? "Em falta" : "Por fazer"}
-                          </td>
-                        </tr>
-                      ))}
+                      {doSemestre.map((c) => {
+                        const { nota, estado } = cadeira(c.codigo);
+                        return (
+                          <tr key={c.codigo} className={linha}>
+                            <td className="px-2 py-2 text-navy-900">{c.nome}</td>
+                            <td className="px-2 py-2 text-navy-900/70">{nota}</td>
+                            <td className={`px-2 py-2 font-bold whitespace-nowrap ${estado === "Aprovada" ? "text-leaf" : estado === "Em falta" ? "text-crimson" : estado === "Em frequência" ? "text-sky" : "text-navy-900/40"}`}>
+                              {estado}
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
