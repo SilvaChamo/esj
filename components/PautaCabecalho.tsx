@@ -33,12 +33,12 @@ export default function PautaCabecalho({
         <p className="text-[8px] min-[400px]:text-[9px] sm:text-[11px] font-bold tracking-widest text-navy-900/50">DEPARTAMENTO PEDAGÓGICO</p>
         <p className="pauta-titulo uppercase mt-2 font-serif text-lg sm:text-xl font-bold text-navy-900 leading-tight">{titulo}</p>
       </div>
-      <div className="mt-5 grid gap-0.5 sm:!gap-3 text-[11px] sm:grid-cols-[1fr_auto_1fr] sm:items-start">
-        <div className="space-y-0.5 sm:order-1 order-2 text-center sm:text-left">
+      <div className="mt-5 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 sm:!gap-3 text-[9px] min-[380px]:text-[11px] sm:grid-cols-[1fr_auto_1fr] sm:items-start">
+        <div className="space-y-0.5 sm:order-1 order-2 text-left">
           <p><strong>CURSO:</strong> {curso.toUpperCase()}</p>
           {ano ? <p><strong>ANO LECTIVO:</strong> {ano}º ANO</p> : null}
           {docenteEditavel ? (
-            <p className="flex items-center justify-center sm:justify-start gap-1">
+            <p className="flex items-center justify-start gap-1">
               <strong>DOCENTE:</strong>
               <input
                 value={docenteEditavel.valor}
@@ -52,7 +52,7 @@ export default function PautaCabecalho({
             </p>
           ) : docente ? <p><strong>DOCENTE:</strong> <span className="underline">{docente}</span></p> : null}
           {juriEditavel && (
-            <p className="flex items-center justify-center sm:justify-start gap-1">
+            <p className="flex items-center justify-start gap-1">
               <strong>Nº DE JÚRI:</strong>
               <input
                 value={juriEditavel.valor}
@@ -66,10 +66,10 @@ export default function PautaCabecalho({
             </p>
           )}
         </div>
-        <div className="text-center font-bold sm:order-2 order-1 mb-3 sm:mb-0">
+        <div className="col-span-2 sm:col-span-1 text-center font-bold sm:order-2 order-1 mb-3 sm:mb-0">
           {cadeira ? <>DISCIPLINA:<p className="mt-0.5 text-xs font-bold leading-[17px]">{cadeira}</p></> : null}
         </div>
-        <div className="space-y-0.5 sm:order-3 order-3 sm:justify-self-end text-center sm:text-left">
+        <div className="space-y-0.5 sm:order-3 order-3 justify-self-end text-left">
           <p>ANO LECTIVO - {ANO_LECTIVO}</p>
           {semestre ? <p>{semestre === 2 ? "II" : "I"} - SEMESTRE</p> : null}
           <p className="underline">{regime === "diurno" ? "LABORAL" : "PÓS-LABORAL"}</p>

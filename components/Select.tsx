@@ -120,7 +120,17 @@ export default function Select({ children, className = "", value, defaultValue, 
         style={style}
         className={`${className} relative block !appearance-none text-left !pr-10 disabled:cursor-not-allowed`}
       >
-        <span className="block truncate">{escolhida?.nome || "\u00a0"}</span>
+        <span className="block truncate">
+          {escolhida?.nome === "Biblioteconomia e Documentação" ? (
+            // no telemóvel o nome completo não cabe numa linha
+            <>
+              <span className="sm:hidden">Biblioteconomia</span>
+              <span className="hidden sm:inline">{escolhida.nome}</span>
+            </>
+          ) : (
+            escolhida?.nome || "\u00a0"
+          )}
+        </span>
         <ChevronDown size={16} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-navy-900/60" />
       </button>
       {/* Mantém o nome, o valor e a validação dos formulários */}

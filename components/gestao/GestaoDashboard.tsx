@@ -508,7 +508,7 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
             height={32}
             className="h-8 w-8 object-contain rounded-sm shrink-0"
           />
-          <span className="font-serif font-bold text-white text-sm truncate">Área de gestão</span>
+          <span className="font-serif font-bold text-white !text-[15px] truncate">Área de gestão</span>
         </span>
         <div className="flex items-center gap-1 shrink-0">
           <MenuUtilizador email={userEmail} onPainel={() => goToLeaf("painel")} onSair={sair} />
@@ -706,6 +706,15 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
             )}
           </div>
           <div className="flex items-center gap-3 shrink-0">
+            {section === "situacao" && estudantesTab === "minutas" && !soDireccao && !ficha && (
+              <button
+                type="button"
+                onClick={() => document.getElementById("btn-adicionar-minuta")?.click()}
+                className="lg:hidden inline-flex items-center bg-sky hover:bg-sky/90 text-white font-bold text-xs px-3.5 !h-[34px] !min-h-0 shadow-sm transition-colors whitespace-nowrap"
+              >
+                + Adicionar minuta
+              </button>
+            )}
             {section === "edital" && (
               <button
                 type="button"
@@ -809,7 +818,7 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
                 className="lg:hidden inline-flex items-center gap-1.5 bg-sky hover:bg-sky/90 text-white font-bold text-xs px-3.5 !h-[34px] !min-h-0 shadow-sm transition-colors whitespace-nowrap"
               >
                 <UserPlus size={14} />
-                {section === "administradores" ? "Adicionar Administrador" : "Adicionar conta"}
+                Adicionar conta
               </button>
             )}
             <div className="hidden lg:block">
@@ -917,7 +926,7 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
                   <button
                     type="button"
                     onClick={() => document.getElementById("btn-adicionar-minuta")?.click()}
-                    className="ml-2 mb-2 h-9 shrink-0 whitespace-nowrap bg-sky px-3 text-xs font-bold text-white hover:bg-sky/90"
+                    className="hidden lg:block ml-2 mb-2 h-9 shrink-0 whitespace-nowrap bg-sky px-3 text-xs font-bold text-white hover:bg-sky/90"
                   >
                     + Adicionar minuta
                   </button>
@@ -2288,7 +2297,7 @@ function Candidaturas() {
     <>
     {/* Selectores na barra de cima, como nas outras pautas */}
       <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-navy-50 border-b border-navy-100 !px-4 sm:!px-5 !py-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex flex-wrap items-center gap-3">
+        <h2 className="barra-duas flex flex-wrap items-center gap-3 max-sm:w-full">
           <Select
             value={anoSelecionado}
             onChange={(e) => {

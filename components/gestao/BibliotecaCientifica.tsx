@@ -322,7 +322,7 @@ export default function BibliotecaCientificaGestao({
         </p>
       ) : (
         <div className="bg-white border border-navy-100 overflow-x-auto">
-          <table className="w-full min-w-[680px] lg:min-w-0 text-left text-sm [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:first-child]:w-px [&_tr>*:last-child]:!text-right">
+          <table className="w-full min-w-[680px] lg:min-w-0 text-left text-sm [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:first-child]:w-px [&_tr>*:last-child]:!text-right max-lg:[&_tbody_td]:!align-middle max-lg:[&_tbody_td]:!py-1.5 max-lg:[&_input]:!mt-0 max-lg:[&_input]:align-middle">
             <thead className="bg-cream text-[11px] font-bold tracking-widest text-navy-900/55">
               <tr>
                 <th className="px-2 py-2.5 text-center align-middle">

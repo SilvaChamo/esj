@@ -284,7 +284,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter }: { onAction:
 
       <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col items-stretch gap-3 [&>button]:justify-center sm:flex-row sm:flex-wrap sm:items-center md:flex-nowrap md:gap-2 min-[1500px]:gap-4">
-          <h1 className="w-full text-2xl font-normal sm:w-auto md:text-xl min-[1500px]:text-2xl">Notícias</h1>
+          <h1 className="max-md:hidden w-full text-2xl font-normal sm:w-auto md:text-xl min-[1500px]:text-2xl">Notícias</h1>
           <button
             type="button"
             aria-pressed={!!partidas}
@@ -396,7 +396,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter }: { onAction:
       </div>
 
       <div className="overflow-x-auto border border-[#ccd0d4] bg-white">
-        <table className="w-full min-w-[900px] border-collapse text-[12px] min-[1500px]:text-[13px] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(2)):not([colspan])]:w-px [&_tr>*:nth-child(n+3)]:whitespace-nowrap [&_tr>*:nth-child(n+3)]:!pl-[7px] [&_tr>*:nth-child(n+3):not(:last-child)]:!pr-[8px]">
+        <table className="w-full min-w-[900px] max-md:!min-w-0 border-collapse text-[12px] min-[1500px]:text-[13px] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(2)):not([colspan])]:w-px [&_tr>*:nth-child(n+3)]:whitespace-nowrap [&_tr>*:nth-child(n+3)]:!pl-[7px] [&_tr>*:nth-child(n+3):not(:last-child)]:!pr-[8px]">
           <thead>
             <tr className="border-b border-[#ccd0d4] bg-white text-left font-bold text-[#2c3338]">
               <th className="w-10 p-2 text-center text-[13px] min-[1500px]:text-[15px]">
@@ -408,7 +408,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter }: { onAction:
                 />
               </th>
               <th className={`${coluna} min-[1500px]:min-w-[300px]`}>Título</th>
-              <th className={coluna}>Categorias</th>
+              <th className={`${coluna} max-md:hidden`}>Categorias</th>
               <th className={coluna}>Data</th>
               <th className={coluna}>Hits</th>
               <th className={coluna}>SEO</th>
@@ -478,28 +478,28 @@ export default function NoticiasPainel({ onAction, onIrNewsletter }: { onAction:
                               <AlertTriangle className="h-6 w-6 text-amber-500" />
                             </div>
                           )}
-                          <div className="flex min-w-0 flex-col gap-1">
+                          <div className="flex min-w-0 flex-col gap-1 max-md:w-[340px]">
                             <div className="flex items-center gap-2">
                               {estado === "arquivado" && <Recycle className="h-4 w-4 shrink-0 text-gray-400" />}
                               <button
                                 type="button"
                                 title={n.title}
                                 onClick={() => setAEditar(n)}
-                                className="noticia-titulo line-clamp-2 max-w-[520px] max-md:!max-w-[calc(100vw-190px)] break-words text-left text-[12px] font-bold leading-snug text-[color:var(--cor-principal)] hover:text-[color:var(--cor-escura)] min-[1500px]:text-[14px]"
+                                className="noticia-titulo line-clamp-2 max-w-[520px] max-md:!max-w-full max-md:!block max-md:!w-full break-words text-left text-[12px] font-bold leading-snug text-[color:var(--cor-principal)] hover:text-[color:var(--cor-escura)] min-[1500px]:text-[14px]"
                               >
                                 {n.title}
                               </button>
                             </div>
-                            <div className="flex items-center gap-x-[3px] whitespace-nowrap max-md:flex-wrap max-md:gap-y-1 max-md:max-w-[calc(100vw-190px)] text-[10px] font-medium leading-none text-[color:var(--cor-principal)] md:invisible md:group-focus-within:visible md:group-hover:visible min-[1500px]:gap-x-1.5 min-[1500px]:text-[11px] [@media(hover:none)]:md:!visible">
+                            <div className="flex items-center gap-x-[3px] whitespace-nowrap max-md:flex-wrap max-md:gap-y-1 text-[10px] font-medium leading-none text-gray-500 max-md:!text-[10px] max-md:[&_:is(a,button)]:!text-[10px] md:invisible md:group-focus-within:visible md:group-hover:visible min-[1500px]:gap-x-1.5 min-[1500px]:text-[11px] [@media(hover:none)]:md:!visible">
                               {accoes.map((a, k) => (
                                 <Fragment key={a.rotulo}>
                                   {k > 0 && <span className="text-gray-300">|</span>}
                                   {a.href ? (
-                                    <a href={a.href} target="_blank" rel="noreferrer" className="hover:text-[color:var(--cor-escura)]">
+                                    <a href={a.href} target="_blank" rel="noreferrer" className="hover:text-[color:var(--cor-principal)]">
                                       {a.rotulo}
                                     </a>
                                   ) : (
-                                    <button type="button" onClick={a.on} className={a.perigo ? "text-[#d63638] hover:text-red-700" : "hover:text-[color:var(--cor-escura)]"}>
+                                    <button type="button" onClick={a.on} className={a.perigo ? "hover:text-[#d63638]" : "hover:text-[color:var(--cor-principal)]"}>
                                       {a.rotulo}
                                     </button>
                                   )}
@@ -509,7 +509,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter }: { onAction:
                           </div>
                         </div>
                       </td>
-                      <td className={celula}>
+                      <td className={`${celula} max-md:hidden`}>
                         {(n.categorias ?? []).length === 0
                           ? "Sem categoria"
                           : (n.categorias ?? []).map((c, k) => (

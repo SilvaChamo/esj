@@ -771,5 +771,30 @@ html body table.pauta-papel :is(th, td) { color: rgb(12 29 57 / 0.78); }
 
 /* Notícias no telemóvel e tablet: o título lê-se bem */
 @media (max-width: 1023px) {
-  html body .gestao-painel main table tbody td button.noticia-titulo { font-size: 13px !important; }
+  html body .gestao-painel main table tbody td button.noticia-titulo { font-size: 12px !important; white-space: normal !important; overflow-wrap: break-word; line-height: 1.35; }
+  /* Menu por baixo do título: mais pequeno que o texto da lista */
+  html body .gestao-painel main table tbody td div:has(> div > button.noticia-titulo) > div:last-child :is(a, button, span) { font-size: 10px !important; }
+}
+
+/* Gestão no telemóvel: os selectores em duas colunas; o que ficar sozinho na última linha ocupa a largura toda */
+@media (max-width: 639px) {
+  html body .gestao-painel :is([class*="lg:top-16"].bg-navy-50.grid, #filtros-estudantes, .barra-duas) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.5rem; }
+  html body .gestao-painel :is([class*="lg:top-16"].bg-navy-50.grid, #filtros-estudantes, .barra-duas) > :not(select) { min-width: 0; width: auto !important; }
+  html body .gestao-painel :is([class*="lg:top-16"].bg-navy-50.grid, #filtros-estudantes, .barra-duas) > :nth-last-child(1 of :not(select)):nth-child(odd of :not(select)) { grid-column: 1 / -1; }
+  /* O texto de cada selector numa só linha, mesmo a 320px */
+  html body .gestao-painel :is([class*="lg:top-16"].bg-navy-50.grid, #filtros-estudantes, .barra-duas) button.esj-field { padding-left: 8px !important; font-size: 11px !important; }
+  html body .gestao-painel :is([class*="lg:top-16"].bg-navy-50.grid, #filtros-estudantes, .barra-duas) button.esj-field span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 359px) {
+  html body .gestao-painel :is([class*="lg:top-16"].bg-navy-50.grid, #filtros-estudantes, .barra-duas) button.esj-field { font-size: 10px !important; }
+}
+
+/* Telemóvel: o botão do cabeçalho fica na linha do título */
+@media (max-width: 639px) {
+  html body .gestao-painel .painel > header > div:first-child { flex: 1 1 auto; }
+}
+@media (max-width: 379px) {
+  html body .gestao-painel .painel > header { column-gap: 8px; }
+  html body .gestao-painel .painel > header h1 { font-size: 15px !important; }
+  html body .gestao-painel .painel > header button { font-size: 11px !important; padding-left: 8px !important; padding-right: 8px !important; }
 }

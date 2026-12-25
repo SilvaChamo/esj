@@ -126,7 +126,7 @@ export default function Accoes() {
           </div>
         ))}
         {/* Período e botão numa só peça */}
-        <div className="flex min-w-0">
+        <div className="contents sm:flex sm:min-w-0">
           <div className="min-w-0 flex-1">
           <Select aria-label="Período a limpar" className="esj-field" value={periodo} onChange={(e) => setPeriodo(e.target.value)}>
             <option value="">Período a limpar</option>
@@ -135,7 +135,7 @@ export default function Accoes() {
             ))}
           </Select>
           </div>
-          <button type="button" onClick={() => void limpar()} disabled={!periodo || aLimpar} className="!h-9 w-[132px] shrink-0 -ml-px relative border border-crimson/50 bg-white text-crimson text-xs font-bold whitespace-nowrap hover:bg-crimson hover:text-white disabled:text-crimson/50 disabled:hover:bg-white disabled:hover:text-crimson/50">
+          <button type="button" onClick={() => void limpar()} disabled={!periodo || aLimpar} className="!h-9 max-sm:col-span-2 sm:w-[132px] shrink-0 sm:-ml-px relative border border-crimson/50 bg-white text-crimson text-xs font-bold whitespace-nowrap hover:bg-crimson hover:text-white disabled:text-crimson/50 disabled:hover:bg-white disabled:hover:text-crimson/50">
           {aLimpar ? "A limpar…" : "Limpar histórico"}
           </button>
         </div>
