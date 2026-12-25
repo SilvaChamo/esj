@@ -58,7 +58,7 @@ export default function PropinasGestao({ onAction }: { onAction: (m: string) => 
     const res = await fetch("/api/propinas", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ numero: l.numero, ano: l.ano, semestre: l.semestre, accao }),
+      body: JSON.stringify({ numero: l.numero, ano: l.ano, semestre: l.semestre, accao, semDivida: accao === "confirmar" && window.confirm("Com este pagamento o estudante fica sem nenhuma propina em falta?\n\nOK: passa a regularizado\nCancelar: confirma o pagamento e continua em dívida") }),
     }).catch(() => null);
     const corpo = await res?.json().catch(() => null);
     await ler();

@@ -77,12 +77,13 @@ async function pagar(request: Request) {
     if (!referencia) return erro("Indique um número M-Pesa válido (84 ou 85)", 400);
     const factura = novaFactura();
     const registos = await gravarRegisto(k, { ...base, estado: "pago", recibo: factura, factura, referencia, metodo: "M-Pesa" }, autor);
-    return NextResponse.json({ registos, regularizado: await regularizar(numero, registos, "M-Pesa") });
+    // Um pagamento não prova que não falta mais nada: quem regulariza é a secretaria
+    return NextResponse.json({ registos, regularizado: false });
   }
 
   const ficheiro = form.get("comprovativo");
   if (!(ficheiro instanceof File) || !TIPOS[ficheiro.type] || !ficheiro.size) return erro("Anexe o comprovativo em PDF, JPG ou PNG", 400);
-  if (ficheiro.size > 5 * 1024 * 1024) return erro("O comprovativo não pode passar de 5 MB", 400);
+  if (ficheiro.size > 3 * 1024 * 1024) return erro("O comprovativo não pode passar de 3 MB", 400);
   const recibo = String(form.get("recibo") || "").trim().slice(0, 60);
   if (!recibo) return erro("Indique o número do recibo", 400);
   const referencia = String(form.get("referencia") || "").trim().slice(0, 60);
@@ -113,7 +114,7 @@ export async function POST(request: Request) {
     if (body?.accao !== "confirmar") return erro("Pedido inválido", 400);
     const factura = novaFactura();
     const registos = await gravarRegisto(k, { ...registo, estado: "pago", recibo: registo.recibo || factura, factura, confirmadoPor: autor }, autor);
-    await regularizar(numero, registos, autor);
+    if (body?.semDivida === true) await regularizar(numero, registos, autor);
     return NextResponse.json({ registos });
   } catch (e: any) {
     return erro(e.message, 400);
