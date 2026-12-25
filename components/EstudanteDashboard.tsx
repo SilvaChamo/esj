@@ -1202,6 +1202,11 @@ export default function EstudanteDashboard({
                         const isAprovado = res === "Aprovado" || res === "Dispensado";
                         const isReprovado = res === "Reprovado" || res === "Excluído";
                         const isFrequencia = !bloqueioDivida && !isAprovado && !isReprovado;
+                        // «Passada» e «Chumbada» só com a pauta final aprovada, como nos cartões do topo
+                        const decidida = r.pautaFinalAprovada && (isAprovado || isReprovado);
+                        const situacao = decidida
+                          ? isAprovado ? "Passada" : "Chumbada"
+                          : isFrequencia || isAprovado || isReprovado ? "A Decorrer" : "—";
                         const lancadaPeloDocente = r.temLancamento;
 
 
@@ -1274,22 +1279,16 @@ export default function EstudanteDashboard({
                               </td>
                               <td
                                 className={`px-4 py-2 text-right font-bold font-sans ${
-                                  isReprovado
+                                  situacao === "Chumbada"
                                     ? "text-crimson"
-                                    : isFrequencia
-                                    ? "text-sky"
-                                    : isAprovado
+                                    : situacao === "Passada"
                                     ? "text-leaf"
+                                    : situacao === "A Decorrer"
+                                    ? "text-sky"
                                     : "text-navy-900/40"
                                 }`}
                               >
-                                {isAprovado
-                                  ? "Passada"
-                                  : isFrequencia
-                                  ? "A Decorrer"
-                                  : isReprovado
-                                  ? "Chumbada"
-                                  : "—"}
+                                {situacao}
                               </td>
                             </tr>
 
