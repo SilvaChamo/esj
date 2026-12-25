@@ -1,4 +1,5 @@
 import type { ModeloAvaliacao } from "@/lib/media-frequencia";
+import { calcularResultadoPauta } from "@/lib/resultado-pauta";
 import { umaPorCadeira } from "@/lib/nota-principal";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { isMissingTable } from "@/lib/cms";
@@ -152,6 +153,7 @@ export function resumoNotaParaEstudante(nota: NotaEstudante | undefined) {
     };
   }
   const pautaFinalAprovada = Boolean(nota.publicado);
+  const texto = (n: number | null | undefined) => (n == null ? "" : String(n));
   return {
     temLancamento: true,
     t1: nota.teste1,
@@ -168,13 +170,15 @@ export function resumoNotaParaEstudante(nota: NotaEstudante | undefined) {
     mediaFinal: pautaFinalAprovada ? nota.mediaFinal : null,
     resultado: pautaFinalAprovada
       ? nota.resultado
-      : nota.estadoFrequencia === "Excluído"
-        ? ("Excluído" as const)
-        : nota.estadoFrequencia === "Dispensado"
-          ? ("Dispensado" as const)
-          : nota.estadoFrequencia === "Admitido"
-            ? ("Admitido" as const)
-            : ("Em Frequência" as const),
+      : // O mesmo resultado que o docente vê na pauta de frequência
+        calcularResultadoPauta(texto(nota.teste1), texto(nota.teste2), texto(nota.trabalho), "", {
+          teste3: texto(nota.teste3),
+          teste4: texto(nota.teste4),
+          trabalho2: texto(nota.trabalho2),
+          trabalho3: texto(nota.trabalho3),
+          trabalho4: texto(nota.trabalho4),
+          avaliacao: nota.avaliacao,
+        }).resultado,
     pautaFinalAprovada,
   };
 }

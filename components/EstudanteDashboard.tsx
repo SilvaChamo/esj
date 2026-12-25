@@ -96,6 +96,14 @@ type Section =
 // Os planos são enviados com o título começado por «Plano analítico»
 const ePlanoAnalitico = (m: MaterialDocencia) => /^plano anal[ií]tico/i.test(m.titulo);
 
+/** Verde: aprovado, admitido ou dispensado; âmbar: recorrência; vermelho: reprovado ou excluído; azul: ainda em frequência. */
+function corDoResultado(res: string | null) {
+  if (res === "Reprovado" || res === "Excluído") return { texto: "text-crimson", caixa: "bg-crimson/10 border-crimson/30 text-crimson", Icone: AlertTriangle };
+  if (res === "Recorrência") return { texto: "text-amber-700", caixa: "bg-amber-50 border-amber-300 text-amber-700", Icone: Clock };
+  if (res === "Aprovado" || res === "Admitido" || res === "Dispensado") return { texto: "text-leaf", caixa: "bg-leaf/10 border-leaf/30 text-leaf", Icone: CheckCircle2 };
+  return { texto: "text-sky", caixa: "bg-sky/10 border-sky/30 text-sky", Icone: Clock };
+}
+
 /** Testes e trabalhos da cadeira, pela ordem da pauta; os de recuperação só quando existem. */
 function notasDaCadeira(r: ReturnType<typeof resumoNotaParaEstudante>): [string, number | null][] {
   const terceiro = r.avaliacao === "recuperacao" ? " (recuperação)" : "";
@@ -1118,21 +1126,14 @@ export default function EstudanteDashboard({
                               <CheckCircle2 size={10} /> {r.pautaFinalAprovada ? "Pauta final" : "Frequência"}
                             </span>
                           )}
-                          {isAprovado && (
-                            <span className="inline-flex items-center gap-1 bg-leaf/10 border border-leaf/30 text-leaf font-bold px-2 py-0.5 rounded text-[11px]">
-                              <CheckCircle2 size={11} /> Aprovado
-                            </span>
-                          )}
-                          {isFrequencia && (
-                            <span className="inline-flex items-center gap-1 bg-sky/10 border border-sky/30 text-sky font-bold px-2 py-0.5 rounded text-[11px]">
-                              <Clock size={11} /> Em Frequência
-                            </span>
-                          )}
-                          {isReprovado && (
-                            <span className="inline-flex items-center gap-1 bg-crimson/10 border border-crimson/30 text-crimson font-bold px-2 py-0.5 rounded text-[11px]">
-                              <AlertTriangle size={11} /> {res}
-                            </span>
-                          )}
+                          {(isAprovado || isFrequencia || isReprovado) && (() => {
+                            const cor = corDoResultado(res);
+                            return (
+                              <span className={`inline-flex items-center gap-1 border font-bold px-2 py-0.5 rounded text-[11px] ${cor.caixa}`}>
+                                <cor.Icone size={11} /> {res ?? "Em Frequência"}
+                              </span>
+                            );
+                          })()}
                         </div>
                         {isExpanded && (
                           <div className="grid grid-cols-2 gap-2 pl-6 pt-1 max-sm:grid-cols-1 max-sm:!pl-0 max-sm:[&>div]:flex max-sm:[&>div]:items-center max-sm:[&>div]:justify-between max-sm:[&>div]:!py-2">
@@ -1262,21 +1263,14 @@ export default function EstudanteDashboard({
                                 {notaStr}
                               </td>
                               <td className="px-4 py-2 text-center">
-                                {isAprovado && (
-                                  <span className="inline-flex items-center gap-1 bg-leaf/10 border border-leaf/30 text-leaf font-bold px-2.5 py-1 rounded text-[11px]">
-                                    <CheckCircle2 size={12} /> Aprovado
-                                  </span>
-                                )}
-                                {isFrequencia && (
-                                  <span className="inline-flex items-center gap-1 bg-sky/10 border border-sky/30 text-sky font-bold px-2.5 py-1 rounded text-[11px]">
-                                    <Clock size={12} /> Em Frequência
-                                  </span>
-                                )}
-                                {isReprovado && (
-                                  <span className="inline-flex items-center gap-1 bg-crimson/10 border border-crimson/30 text-crimson font-bold px-2.5 py-1 rounded text-[11px]">
-                                    <AlertTriangle size={12} /> {res}
-                                  </span>
-                                )}
+                                {(isAprovado || isFrequencia || isReprovado) && (() => {
+                                  const cor = corDoResultado(res);
+                                  return (
+                                    <span className={`inline-flex items-center gap-1 border font-bold px-2.5 py-1 rounded text-[11px] ${cor.caixa}`}>
+                                      <cor.Icone size={12} /> {res ?? "Em Frequência"}
+                                    </span>
+                                  );
+                                })()}
                               </td>
                               <td
                                 className={`px-4 py-2 text-right font-bold font-sans ${
@@ -1312,48 +1306,33 @@ export default function EstudanteDashboard({
                               >
                                 <td
                                   colSpan={6}
-                                  className="px-4 py-2 pl-10 border-t border-navy-100/60"
+                                  className="p-4 border-t border-navy-100/60"
                                 >
-                                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                                    {notasDaCadeira(r).map(([nome, n]) => (
-                                      <div key={nome} className="p-3 bg-white rounded border border-navy-100 shadow-sm">
-                                        <span className="text-navy-900/60 text-[10px] uppercase font-bold block">
-                                          {nome}
-                                        </span>
-                                        <span className="font-mono font-bold text-sm text-navy-900">
-                                          {n != null ? `${n.toFixed(1)} V` : "—"}
-                                        </span>
-                                      </div>
-                                    ))}
-                                    <div
-                                      className={`p-3 bg-white rounded border shadow-sm ${
-                                        isReprovado
-                                          ? "border-crimson/40"
-                                          : "border-leaf/40"
-                                      }`}
-                                    >
-                                      <span
-                                        className={`text-[10px] uppercase font-bold block ${
-                                          isReprovado ? "text-crimson" : "text-leaf"
-                                        }`}
-                                      >
-                                        {r.pautaFinalAprovada ? "Média Final (MF)" : "Nota de Frequência"}
-                                      </span>
-                                      <span
-                                        className={`font-mono font-bold text-sm ${
-                                          isReprovado ? "text-crimson" : "text-leaf"
-                                        }`}
-                                      >
-                                        {notaStr}
-                                      </span>
-                                      <span
-                                        className={`text-[10px] block font-semibold ${
-                                          isReprovado ? "text-crimson" : "text-leaf"
-                                        }`}
-                                      >
-                                        {res ?? "—"}
-                                      </span>
-                                    </div>
+                                  <div className="overflow-x-auto bg-white border border-navy-100 rounded">
+                                    <table className="w-full text-center border-collapse">
+                                      <thead>
+                                        <tr className="bg-cream border-b-2 border-navy-100 text-navy-900/70 uppercase font-bold">
+                                          {notasDaCadeira(r).map(([nome]) => (
+                                            <th key={nome} className="p-2 whitespace-nowrap border-r border-navy-100">
+                                              {r.avaliacao === "maxima" ? nome.replace("Trabalho", "Trab.") : nome}
+                                            </th>
+                                          ))}
+                                          <th className="p-2 whitespace-nowrap border-r border-navy-100">{r.pautaFinalAprovada ? "Média Final" : "Frequência"}</th>
+                                          <th className="p-2 whitespace-nowrap">Resultado</th>
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        <tr className="text-navy-900">
+                                          {notasDaCadeira(r).map(([nome, n]) => (
+                                            <td key={nome} className="p-2 whitespace-nowrap border-r border-navy-100">
+                                              {n != null ? n.toFixed(1) : "—"}
+                                            </td>
+                                          ))}
+                                          <td className={`p-2 whitespace-nowrap font-bold border-r border-navy-100 ${corDoResultado(res).texto}`}>{notaStr}</td>
+                                          <td className={`p-2 whitespace-nowrap font-semibold ${corDoResultado(res).texto}`}>{res ?? "—"}</td>
+                                        </tr>
+                                      </tbody>
+                                    </table>
                                   </div>
                                 </td>
                               </tr>
