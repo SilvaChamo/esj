@@ -3,9 +3,11 @@
 import { gravarCache, lerCache } from "@/lib/cache-local";
 import PautaCabecalho from "@/components/PautaCabecalho";
 import { dataPorExtenso } from "@/components/PautaPapel";
+import Select from "@/components/Select";
+import { MODELOS, type ModeloAvaliacao } from "@/lib/media-frequencia";
 import AssinaturaDocente from "@/components/docencia/AssinaturaDocente";
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Trash2 } from "lucide-react";
 import { CURSOS_DOCENCIA, type CursoDocenciaSlug } from "@/lib/docencia";
 import type { RegimeCurso } from "@/lib/curriculo";
 import { listarPautaCadeira, type NotaEstudante, type ResultadoNota } from "@/lib/notas";
@@ -20,7 +22,12 @@ type LinhaPauta = {
   estudanteId: string | null;
   teste1: string;
   teste2: string;
+  teste3: string;
+  teste4: string;
   trabalho: string;
+  trabalho2: string;
+  trabalho3: string;
+  trabalho4: string;
   exame: string;
   guardando: boolean;
   erro: string | null;
@@ -51,10 +58,23 @@ const COR_RESULTADO: Record<ResultadoNota, string> = {
   "Excluído": "text-crimson",
 };
 
+// Tipo de avaliação escolhido e ainda por guardar, por pauta
+const modeloEscolhido = new Map<string, ModeloAvaliacao>();
+
 const memoria = new Map<string, [EstudanteTurma[] | null, NotaEstudante[] | null]>();
 
 // Notas digitadas e ainda por guardar, por pauta: ficam mesmo que o docente mude de pauta e volte
 const porGuardar = new Map<string, Map<string, LinhaPauta>>();
+
+const CAMPOS_NOTA = ["teste1", "trabalho", "teste2", "trabalho2", "teste3", "trabalho3", "teste4", "trabalho4", "exame"] as const;
+const texto = (n: number | null | undefined) => (n === null || n === undefined ? "" : String(n));
+const calcular = (l: LinhaPauta, avaliacao: ModeloAvaliacao) => calcularResultadoPauta(l.teste1, l.teste2, l.trabalho, l.exame, { ...l, avaliacao });
+
+/** Colunas de notas pela ordem da pauta; a explicação aparece ao passar o rato no título. */
+const COLUNAS = [1, 2, 3, 4].flatMap((n) => [
+  { campo: (`teste${n}`) as "teste1", n, titulo: `${n}º Teste`, ajuda: "Testes: 60% da média da frequência" },
+  { campo: (n === 1 ? "trabalho" : `trabalho${n}`) as "trabalho", n, titulo: `${n}º Trabalho`, ajuda: "Trabalhos: 40% da média da frequência" },
+]);
 
 const TITULOS = { frequencia: "Pauta de frequência", semestral: "Pauta semestral", exame_final: "Pauta de exame final" };
 
@@ -86,6 +106,9 @@ export default function PautaCadeira({
   const [carregando, setCarregando] = useState(true);
   const [aActualizar, setAActualizar] = useState(false);
   const [procura, setProcura] = useState("");
+  // Tipo de avaliação da pauta e linhas escolhidas
+  const [modelo, setModelo] = useState<ModeloAvaliacao>("basica");
+  const [escolhidas, setEscolhidas] = useState<Set<string>>(new Set());
   const [aEnviar, setAEnviar] = useState(false);
   // Assinatura do DP, quando a pauta está aprovada
   const [assinaturaDp, setAssinaturaDp] = useState<string | null>(null);
@@ -114,6 +137,7 @@ export default function PautaCadeira({
   useEffect(() => {
     let cancelado = false;
     setErroCarregar(null);
+    setEscolhidas(new Set());
 
     const anoTurma = ano ?? 1;
     const chave = `pauta:${userId}:${curso}:${cadeiraCodigo}:${regime}:${anoTurma}`;
@@ -125,7 +149,11 @@ export default function PautaCadeira({
         const porNumero = new Map<string, NotaEstudante>();
         for (const n of (notas ?? []).filter((n) => n.tipoPauta === "frequencia")) porNumero.set(n.numeroEstudante, n);
         const doTipo = (notas ?? []).filter((n) => n.tipoPauta === tipo);
-        for (const n of doTipo) porNumero.set(n.numeroEstudante, n);
+        // Na semestral os testes e trabalhos são sempre os da frequência; dela só vem o exame
+        for (const n of doTipo) {
+          const f = porNumero.get(n.numeroEstudante);
+          porNumero.set(n.numeroEstudante, tipo === "semestral" && f ? { ...f, exameNormal: n.exameNormal, publicado: n.publicado } : n);
+        }
 
         const linhasIniciais: LinhaPauta[] = turma.map((aluno) => {
           const existente = porNumero.get(aluno.numeroEstudante);
@@ -137,10 +165,15 @@ export default function PautaCadeira({
             regime: aluno.regime,
             turma: aluno.turma ?? null,
             estudanteId: existente?.estudanteId ?? null,
-            teste1: existente?.teste1 !== null && existente?.teste1 !== undefined ? String(existente.teste1) : "",
-            teste2: existente?.teste2 !== null && existente?.teste2 !== undefined ? String(existente.teste2) : "",
-            trabalho: existente?.trabalho !== null && existente?.trabalho !== undefined ? String(existente.trabalho) : "",
-            exame: existente?.exameNormal !== null && existente?.exameNormal !== undefined ? String(existente.exameNormal) : "",
+            teste1: texto(existente?.teste1),
+            teste2: texto(existente?.teste2),
+            teste3: texto(existente?.teste3),
+            teste4: texto(existente?.teste4),
+            trabalho: texto(existente?.trabalho),
+            trabalho2: texto(existente?.trabalho2),
+            trabalho3: texto(existente?.trabalho3),
+            trabalho4: texto(existente?.trabalho4),
+            exame: texto(existente?.exameNormal),
             guardando: false,
             erro: null,
             ok: Boolean(existente),
@@ -153,21 +186,24 @@ export default function PautaCadeira({
         );
 
         repartirTurmas(linhasIniciais.map((l) => l.turma)).forEach((t, i) => (linhasIniciais[i].turma = t));
-        const porGravar = porGuardar.get(chave);
+        const porGravar = porGuardar.get(`${chave}:${tipo}`); // o que está por guardar é de cada tipo de pauta
         setPendentes(porGravar?.size ?? 0);
         setLinhas(
           linhasIniciais.map((l) => {
             const p = porGravar?.get(l.numeroEstudante);
-            return p ? { ...l, teste1: p.teste1, teste2: p.teste2, trabalho: p.trabalho, exame: p.exame } : l;
+            return p ? { ...l, ...Object.fromEntries((tipo === "semestral" ? (["exame"] as const) : CAMPOS_NOTA).map((c) => [c, p[c]])) } : l;
           })
         );
+        // O tipo é o da frequência; o que se escolheu e ainda não se gravou prevalece
+        const gravado = (notas ?? []).filter((n) => n.tipoPauta === "frequencia" && n.avaliacao).map((n) => n).sort((a, b) => a.updatedAt.localeCompare(b.updatedAt)).pop();
+        setModelo(modeloEscolhido.get(chave) ?? gravado?.avaliacao ?? "basica");
         setNomeDocente((notas ?? []).find((n) => n.docenteNome)?.docenteNome ?? "");
         setDataPauta(doTipo.map((n) => n.updatedAt).filter(Boolean).sort().pop() ?? "");
         const daTurma = tipo === "frequencia" ? [] : doTipo.filter((n) => linhasIniciais.some((l) => l.numeroEstudante === n.numeroEstudante));
         setEstadoPauta(daTurma.length ? (daTurma.every((n) => n.publicado) ? "Aprovada" : "Por aprovar") : "");
     };
 
-    chaveRef.current = chave;
+    chaveRef.current = `${chave}:${tipo}`;
     const guardado = memoria.get(chave) ?? lerCache<[EstudanteTurma[] | null, NotaEstudante[] | null]>(chave);
     if (guardado) mostrar(guardado);
     else setLinhas(null);
@@ -217,7 +253,7 @@ export default function PautaCadeira({
 
     const estudanteId = linha.estudanteId; // sem ele, o servidor encontra a conta pelo número
 
-    const calc = calcularResultadoPauta(linha.teste1, linha.teste2, linha.trabalho, linha.exame);
+    const calc = calcular(linha, modelo);
     const nomeCompleto = `${linha.primeiroNome} ${linha.apelido}`.trim();
 
     try {
@@ -238,6 +274,12 @@ export default function PautaCadeira({
           teste1: linha.teste1 || null,
           teste2: linha.teste2 || null,
           trabalho: linha.trabalho || null,
+          teste3: linha.teste3 || null,
+          trabalho2: linha.trabalho2 || null,
+          trabalho3: linha.trabalho3 || null,
+          teste4: linha.teste4 || null,
+          trabalho4: linha.trabalho4 || null,
+          avaliacao: modelo,
           exameNormal: linha.exame || null,
           mediaFinal: calc.mediaFinal,
           resultado: calc.resultado,
@@ -251,7 +293,7 @@ export default function PautaCadeira({
       // Só sai da lista se entretanto não se digitou outra nota nesta linha
       const porGravar = porGuardar.get(chaveRef.current);
       const p = porGravar?.get(linha.numeroEstudante);
-      if (p && (["teste1", "teste2", "trabalho", "exame"] as const).every((c) => p[c] === linha[c])) porGravar!.delete(linha.numeroEstudante);
+      if (p && CAMPOS_NOTA.every((c) => p[c] === linha[c])) porGravar!.delete(linha.numeroEstudante);
       setPendentes(porGravar?.size ?? 0);
 
       setLinhas((prev) =>
@@ -280,7 +322,7 @@ export default function PautaCadeira({
   // Grava a pauta toda como semestral ou de exame final, para o DP assinar
   const enviarAoDirector = async () => {
     setAEnviar(true);
-    const comNotas = (linhas ?? []).filter((l) => l.teste1 || l.teste2 || l.trabalho || l.exame);
+    const comNotas = (linhas ?? []).filter((l) => CAMPOS_NOTA.some((c) => l[c]));
     for (let i = 0; i < comNotas.length; i += 10) await Promise.all(comNotas.slice(i, i + 10).map(guardarLinhaNoServidor));
     setAEnviar(false);
   };
@@ -342,6 +384,39 @@ export default function PautaCadeira({
     );
   }
 
+  const colunas = COLUNAS.filter((c) => c.n <= MODELOS[modelo].colunas);
+
+  // Apagar só no ecrã; fica gravado com «Guardar»
+  const camposDaPauta: readonly (typeof CAMPOS_NOTA)[number][] = tipo === "semestral" ? ["exame"] : CAMPOS_NOTA;
+  const limpar = (alvo: LinhaPauta[], campos: typeof camposDaPauta, oQue: string) => {
+    const comNotas = alvo.filter((l) => campos.some((c) => l[c]));
+    if (!comNotas.length) return;
+    const quem = comNotas.length === 1 ? `${comNotas[0].primeiroNome} ${comNotas[0].apelido}` : `${comNotas.length} estudantes`;
+    if (!window.confirm(`Apagar ${oQue} de ${quem}? Fica apagado depois de carregar em «Guardar»`)) return;
+    comNotas.forEach((l) => actualizarLinha(l.numeroEstudante, Object.fromEntries(campos.map((c) => [c, ""]))));
+    setEscolhidas(new Set());
+  };
+  const comEscolha = tipo === "frequencia";
+  const seleccionadas = naTabela.filter((l) => escolhidas.has(l.numeroEstudante));
+  const marcar = (numero: string) =>
+    setEscolhidas((v) => {
+      const n = new Set(v);
+      if (!n.delete(numero)) n.add(numero);
+      return n;
+    });
+
+  // Mudar de tipo: apaga o que deixa de ter coluna (com confirmação) e marca a pauta por guardar
+  const mudarModelo = (novo: ModeloAvaliacao) => {
+    const fora = COLUNAS.filter((c) => c.n > MODELOS[novo].colunas).map((c) => c.campo);
+    const perdem = linhas.filter((l) => fora.some((c) => l[c]));
+    if (perdem.length && !window.confirm(`Mudar para «${MODELOS[novo].nome}» apaga as notas das colunas a mais de ${perdem.length} estudante(s). Fica apagado depois de carregar em «Guardar»`)) return;
+    modeloEscolhido.set(chaveRef.current, novo);
+    setModelo(novo);
+    linhas
+      .filter((l) => CAMPOS_NOTA.some((c) => l[c]))
+      .forEach((l) => actualizarLinha(l.numeroEstudante, Object.fromEntries(fora.map((c) => [c, ""]))));
+  };
+
   const tituloRegime = regime === "diurno" ? "Laboral" : "Pós-Laboral";
 
   return (
@@ -370,30 +445,65 @@ export default function PautaCadeira({
           placeholder="Procurar pelo nome e número"
           className="esj-field w-full sm:w-72 bg-white border border-navy-100 rounded px-3 text-xs text-navy-900 outline-none focus:border-sky"
         />
-        <span className="text-navy-900/50 font-sans font-normal text-xs sm:ml-auto">
-          {naTabela.length} estudante{naTabela.length !== 1 ? "s" : ""}
-        </span>
+        {comEscolha && (
+          <>
+            <Select aria-label="Tipo de avaliação" className="esj-field sm:!w-52" value={modelo} disabled={aActualizar} onChange={(e) => mudarModelo(e.target.value as ModeloAvaliacao)}>
+              {Object.entries(MODELOS).map(([v, m]) => (
+                <option key={v} value={v}>{m.nome}</option>
+              ))}
+            </Select>
+            <Select
+              aria-label="Limpar"
+              className="esj-field sm:!w-52"
+              value=""
+              disabled={aActualizar}
+              onChange={(e) => {
+                const v = e.target.value;
+                if (v === "linhas") return limpar(seleccionadas, camposDaPauta, "as notas");
+                const c = [...colunas, { campo: "exame" as const, titulo: "Exame" }].find((x) => x.campo === v);
+                if (c) limpar(seleccionadas.length ? seleccionadas : visiveis, [c.campo], `a coluna «${c.titulo}»`);
+              }}
+            >
+              <option value="">Limpar…</option>
+              <option value="linhas" disabled={!seleccionadas.length}>Linhas seleccionadas</option>
+              {[...colunas, { campo: "exame" as const, titulo: "Exame" }].map((c) => (
+                <option key={c.campo} value={c.campo}>Coluna {c.titulo}</option>
+              ))}
+            </Select>
+          </>
+        )}
       </div>
 
       {/* Tabela com cabeçalho fixo – scroll feito pela página */}
       <fieldset disabled={aActualizar} className="overflow-x-auto min-w-0">
-        <table className="pauta-tabela pauta-compacta w-full min-w-[960px] text-left text-[11px] border-collapse">
+        <table className={`pauta-tabela pauta-compacta pauta-docente w-full ${colunas.length > 6 ? "min-w-[1240px]" : colunas.length > 4 ? "min-w-[1140px]" : "min-w-[1040px]"} text-left text-[11px] border-collapse`}>
           <thead className="sticky top-0 z-20">
             <tr className="bg-cream border-b-2 border-navy-100 text-navy-900/70 text-[10px] font-bold uppercase tracking-wider">
+              {comEscolha && (
+                <th className="p-2.5 text-center border-r border-navy-100">
+                  <input
+                    type="checkbox"
+                    aria-label="Seleccionar todas as linhas"
+                    checked={naTabela.length > 0 && seleccionadas.length === naTabela.length}
+                    onChange={() => setEscolhidas(seleccionadas.length === naTabela.length ? new Set() : new Set(naTabela.map((l) => l.numeroEstudante)))}
+                  />
+                </th>
+              )}
               <th className="col-n p-2.5 text-center w-10 whitespace-nowrap border-r border-navy-100">#</th>
               <th className="p-2.5 !pr-3 w-px whitespace-nowrap border-r border-navy-100" title="Número de estudante">N.º Reg.</th>
               <th className="p-2.5 !pl-3 whitespace-nowrap">Nome completo</th>
-              <th className="p-2.5 text-center w-20 whitespace-nowrap">1º Teste</th>
-              <th className="p-2.5 text-center w-20 whitespace-nowrap">2º Teste</th>
-              <th className="p-2.5 text-center w-20 whitespace-nowrap">Trabalho</th>
-              <th className="p-2.5 text-center w-20 whitespace-nowrap">Exame</th>
+              {colunas.map((c) => (
+                <th key={c.campo} title={c.ajuda} className="p-2.5 text-center w-20 whitespace-nowrap">{modelo === "maxima" ? c.titulo.replace("Trabalho", "Trab.") : c.titulo}</th>
+              ))}
+              <th title="Média final: 50% frequência e 50% exame" className="p-2.5 text-center w-20 whitespace-nowrap">Exame</th>
               <th className="p-2.5 text-center w-16 whitespace-nowrap">Média</th>
               <th className="p-2.5 text-center w-36 whitespace-nowrap">Resultado</th>
+              {!comEscolha && <th className="p-2.5 text-center w-12 whitespace-nowrap">Acção</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-navy-100 text-navy-900">
             {naTabela.map((l, idx) => {
-              const calc = calcularResultadoPauta(l.teste1, l.teste2, l.trabalho, l.exame);
+              const calc = calcular(l, modelo);
 
               return (
                 <tr
@@ -402,6 +512,11 @@ export default function PautaCadeira({
                     idx % 2 === 1 ? "bg-slate-100/70" : "bg-white"
                   }`}
                 >
+                  {comEscolha && (
+                    <td className="p-2 text-center border-r border-navy-100">
+                      <input type="checkbox" aria-label={`Seleccionar ${l.primeiroNome} ${l.apelido}`} checked={escolhidas.has(l.numeroEstudante)} onChange={() => marcar(l.numeroEstudante)} />
+                    </td>
+                  )}
                   {/* Nº de ordem */}
                   <td className="p-2 text-center font-mono text-navy-900/40 text-[13px] select-none border-r border-navy-100">
                     {idx + 1}
@@ -414,47 +529,22 @@ export default function PautaCadeira({
                     {l.apelido.toUpperCase()}, {l.primeiroNome}
                   </td>
 
-                  {/* 1º Teste */}
-                  <td className="p-1.5 text-center">
-                    <input
-                      type="number"
-                      min={0}
-                      max={20}
-                      step={0.1}
-                      value={l.teste1}
-                      onChange={(e) => actualizarLinha(l.numeroEstudante, { teste1: e.target.value })}
-                      className="w-16 p-1.5 text-center bg-white border border-navy-100 rounded text-xs focus:outline-none focus:border-sky font-semibold"
-                      placeholder="0-20"
-                    />
-                  </td>
-
-                  {/* 2º Teste */}
-                  <td className="p-1.5 text-center">
-                    <input
-                      type="number"
-                      min={0}
-                      max={20}
-                      step={0.1}
-                      value={l.teste2}
-                      onChange={(e) => actualizarLinha(l.numeroEstudante, { teste2: e.target.value })}
-                      className="w-16 p-1.5 text-center bg-white border border-navy-100 rounded text-xs focus:outline-none focus:border-sky font-semibold"
-                      placeholder="0-20"
-                    />
-                  </td>
-
-                  {/* Trabalho */}
-                  <td className="p-1.5 text-center">
-                    <input
-                      type="number"
-                      min={0}
-                      max={20}
-                      step={0.1}
-                      value={l.trabalho}
-                      onChange={(e) => actualizarLinha(l.numeroEstudante, { trabalho: e.target.value })}
-                      className="w-16 p-1.5 text-center bg-white border border-navy-100 rounded text-xs focus:outline-none focus:border-sky font-semibold"
-                      placeholder="0-20"
-                    />
-                  </td>
+                  {colunas.map((c) => (
+                    <td key={c.campo} className="p-1.5 text-center">
+                      <input
+                        type="number"
+                        min={0}
+                        max={20}
+                        step={0.1}
+                        value={l[c.campo]}
+                        readOnly={tipo === "semestral"}
+                        onChange={(e) => actualizarLinha(l.numeroEstudante, { [c.campo]: e.target.value })}
+                        aria-label={c.titulo}
+                        className="w-16 p-1.5 text-center bg-white border border-navy-100 rounded text-xs focus:outline-none focus:border-sky font-semibold"
+                        placeholder={tipo === "semestral" ? "—" : "0-20"}
+                      />
+                    </td>
+                  ))}
 
                   {/* Exame Normal / Recorrência (Ativo se Admitido ou Recorrência) */}
                   <td className="p-1.5 text-center">
@@ -488,6 +578,20 @@ export default function PautaCadeira({
 
                   {/* Resultado Calculado Automaticamente */}
                   <td className={`p-2 text-center whitespace-nowrap font-semibold ${COR_RESULTADO[calc.resultado]}`}>{calc.resultado}</td>
+                  {!comEscolha && (
+                    <td className="p-1.5 text-center">
+                      <button
+                        type="button"
+                        onClick={() => limpar([l], camposDaPauta, "as notas")}
+                        disabled={!camposDaPauta.some((c) => l[c])}
+                        title="Apagar as notas desta linha"
+                        aria-label={`Apagar as notas de ${l.primeiroNome} ${l.apelido}`}
+                        className="inline-flex items-center justify-center align-middle text-crimson disabled:opacity-25"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </td>
+                  )}
                 </tr>
               );
             })}

@@ -108,7 +108,7 @@ export async function POST(request: Request) {
     docente.forEach((nome, codigo) => imagemDe.docente.has(nome) && (assinaturasDocente[codigo] = indice(imagemDe.docente.get(nome)!)));
   }
 
-  const semNotas = { teste1: null, teste2: null, trabalho: null, trabalho2: null, participacao: null, notaFrequencia: null, estadoFrequencia: null };
+  const semNotas = { teste1: null, teste2: null, teste3: null, teste4: null, trabalho: null, trabalho2: null, trabalho3: null, trabalho4: null, participacao: null, notaFrequencia: null, estadoFrequencia: null };
   const semFinal = { exameNormal: null, exameRecorrencia: null, mediaFinal: null };
   return NextResponse.json({
     imagens,

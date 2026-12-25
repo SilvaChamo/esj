@@ -163,7 +163,7 @@ export default function PautaAdmissaoDocente({ docente, userId }: { docente?: st
         </div>
         {linhas && linhas.length > 0 && (
           <fieldset disabled={aActualizar} className="overflow-x-auto min-w-0">
-            <table className="pauta-tabela pauta-compacta w-full min-w-[720px] text-left text-[11px] border-collapse">
+            <table className="pauta-tabela pauta-compacta pauta-docente w-full min-w-[720px] text-left text-[11px] border-collapse">
               <thead>
                 <tr className="bg-cream border-b-2 border-navy-100 text-navy-900/70 text-[10px] font-bold uppercase tracking-wider">
                   <th className="col-n p-2.5 text-center w-10 whitespace-nowrap border-r border-navy-100">Nº</th>

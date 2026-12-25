@@ -1,4 +1,5 @@
 import type { ResultadoNota } from "@/lib/notas-formula";
+import { mediaFrequencia, type ModeloAvaliacao } from "@/lib/media-frequencia";
 
 export type AvaliacaoResultado = {
   mf: number | null;
@@ -9,7 +10,7 @@ export type AvaliacaoResultado = {
 
 /**
  * Calcula a situação académica do estudante segundo o regulamento do ESJ:
- * - 3 notas de frequência (T1 30%, T2 30%, Trabalho 40%)
+ * - Média da frequência: testes 60%, trabalhos 40% (ver lib/media-frequencia)
  * - MF >= 14.0: DISPENSADO (sem exame)
  * - 10.0 <= MF < 14.0: ADMITIDO ao Exame
  * - 7.0 <= MF < 10.0: RECORRÊNCIA
@@ -20,19 +21,19 @@ export function calcularResultadoPauta(
   t1Str: string,
   t2Str: string,
   trStr: string,
-  exStr: string
+  exStr: string,
+  extra: { teste3?: string; teste4?: string; trabalho2?: string; trabalho3?: string; trabalho4?: string; avaliacao?: ModeloAvaliacao | null } = {}
 ): AvaliacaoResultado {
-  const n1 = t1Str.trim() !== "" ? Number(t1Str) : null;
-  const n2 = t2Str.trim() !== "" ? Number(t2Str) : null;
-  const n3 = trStr.trim() !== "" ? Number(trStr) : null;
-  const nEx = exStr.trim() !== "" ? Number(exStr) : null;
+  const num = (v: string) => (v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
+  const nEx = num(exStr);
+  const hasEx = nEx !== null;
+  const mf = mediaFrequencia(
+    [num(t1Str), num(t2Str), num(extra.teste3 ?? ""), num(extra.teste4 ?? "")],
+    [num(trStr), num(extra.trabalho2 ?? ""), num(extra.trabalho3 ?? ""), num(extra.trabalho4 ?? "")],
+    extra.avaliacao
+  );
 
-  const hasT1 = n1 !== null && !isNaN(n1) && Number.isFinite(n1);
-  const hasT2 = n2 !== null && !isNaN(n2) && Number.isFinite(n2);
-  const hasTr = n3 !== null && !isNaN(n3) && Number.isFinite(n3);
-  const hasEx = nEx !== null && !isNaN(nEx) && Number.isFinite(nEx);
-
-  if (!hasT1 || !hasT2 || !hasTr) {
+  if (mf === null) {
     return {
       mf: null,
       mediaFinal: null,
@@ -40,8 +41,6 @@ export function calcularResultadoPauta(
       podeExame: false,
     };
   }
-
-  const mf = Math.round(((n1 as number) * 0.3 + (n2 as number) * 0.3 + (n3 as number) * 0.4) * 10) / 10;
 
   if (mf >= 14.0) {
     return {

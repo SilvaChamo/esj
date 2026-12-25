@@ -729,6 +729,8 @@ html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.paine
   html body .painel .painel-estudante-inicio span.text-2xl { font-size: 20px !important; }
   html body .painel .painel-estudante-inicio :is(.text-\[9px\], .text-\[10px\]) { font-size: 10px !important; }
 }
+/* Portal do estudante no telemóvel: valores dos cartões das notas pouco acima da etiqueta */
+@media (max-width: 1023px) { html body .painel .painel-estudante-inicio span.nota-cartao { font-size: 12px !important; } }
 
 /* Telemóvel e tablet: as listas ficam numa linha, como no computador, e deslizam na horizontal */
 @media (max-width: 1023px) {
@@ -797,4 +799,10 @@ html body table.pauta-papel :is(th, td) { color: rgb(12 29 57 / 0.78); }
   html body .gestao-painel .painel > header { column-gap: 8px; }
   html body .gestao-painel .painel > header h1 { font-size: 15px !important; }
   html body .gestao-painel .painel > header button { font-size: 11px !important; padding-left: 8px !important; padding-right: 8px !important; }
+}
+
+/* Painel do docente em computador pequeno: letra das pautas a 11px; os títulos em maiúsculas já se distinguem */
+@media (min-width: 1024px) and (max-width: 1365px) {
+  html body .painel-conteudo table.pauta-docente.pauta-docente thead :is(th, th *) { font-size: 11px !important; }
+  html body .painel-conteudo table.pauta-docente.pauta-docente tbody :is(td, td *) { font-size: 11px !important; }
 }

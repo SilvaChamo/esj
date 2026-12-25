@@ -1,3 +1,4 @@
+import type { ModeloAvaliacao } from "@/lib/media-frequencia";
 import { umaPorCadeira } from "@/lib/nota-principal";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { isMissingTable } from "@/lib/cms";
@@ -25,8 +26,13 @@ export type NotaEstudante = {
   tipoPauta: TipoPauta;
   teste1: number | null;
   teste2: number | null;
+  teste3?: number | null;
+  teste4?: number | null;
   trabalho: number | null;
   trabalho2: number | null;
+  trabalho3?: number | null;
+  trabalho4?: number | null;
+  avaliacao?: ModeloAvaliacao | null;
   participacao: number | null;
   exameNormal: number | null;
   exameRecorrencia: number | null;
@@ -56,8 +62,13 @@ type NotaRow = {
   tipo_pauta: TipoPauta;
   teste1: number | null;
   teste2: number | null;
+  teste3?: number | null;
+  teste4?: number | null;
   trabalho: number | null;
   trabalho2: number | null;
+  trabalho3?: number | null;
+  trabalho4?: number | null;
+  avaliacao?: ModeloAvaliacao | null;
   participacao: number | null;
   exame_normal: number | null;
   exame_recorrencia: number | null;
@@ -72,9 +83,13 @@ export function deLinha(row: NotaRow): NotaEstudante {
   const { notaFrequencia, estado } = calcularFrequencia({
     teste1: row.teste1,
     teste2: row.teste2,
+    teste3: row.teste3,
+    teste4: row.teste4,
     trabalho1: row.trabalho,
     trabalho2: row.trabalho2,
-    participacao: row.participacao,
+    trabalho3: row.trabalho3,
+    trabalho4: row.trabalho4,
+    avaliacao: row.avaliacao,
   });
   return {
     turma: row.turma ?? null,
@@ -91,8 +106,13 @@ export function deLinha(row: NotaRow): NotaEstudante {
     tipoPauta: row.tipo_pauta,
     teste1: row.teste1,
     teste2: row.teste2,
+    teste3: row.teste3,
+    teste4: row.teste4,
     trabalho: row.trabalho,
     trabalho2: row.trabalho2,
+    trabalho3: row.trabalho3,
+    trabalho4: row.trabalho4,
+    avaliacao: row.avaliacao,
     participacao: row.participacao,
     exameNormal: row.exame_normal,
     exameRecorrencia: row.exame_recorrencia,
@@ -117,7 +137,13 @@ export function resumoNotaParaEstudante(nota: NotaEstudante | undefined) {
       temLancamento: false,
       t1: null as number | null,
       t2: null as number | null,
+      t3: null as number | null,
+      t4: null as number | null,
       trabalho: null as number | null,
+      trabalho2: null as number | null,
+      trabalho3: null as number | null,
+      trabalho4: null as number | null,
+      avaliacao: null as ModeloAvaliacao | null,
       notaFrequencia: null as number | null,
       estadoFrequencia: null as NotaEstudante["estadoFrequencia"] | null,
       mediaFinal: null as number | null,
@@ -130,7 +156,13 @@ export function resumoNotaParaEstudante(nota: NotaEstudante | undefined) {
     temLancamento: true,
     t1: nota.teste1,
     t2: nota.teste2,
+    t3: nota.teste3 ?? null,
+    t4: nota.teste4 ?? null,
     trabalho: nota.trabalho,
+    trabalho2: nota.trabalho2 ?? null,
+    trabalho3: nota.trabalho3 ?? null,
+    trabalho4: nota.trabalho4 ?? null,
+    avaliacao: nota.avaliacao ?? null,
     notaFrequencia: nota.notaFrequencia,
     estadoFrequencia: nota.estadoFrequencia,
     mediaFinal: pautaFinalAprovada ? nota.mediaFinal : null,

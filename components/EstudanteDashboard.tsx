@@ -1,6 +1,7 @@
 "use client";
 
 import AbrirNoPainel from "@/components/AbrirNoPainel";
+import { MODELOS } from "@/lib/media-frequencia";
 import useLarguraLateral from "@/components/useLarguraLateral";
 
 import MenuUtilizador from "@/components/MenuUtilizador";
@@ -94,6 +95,19 @@ type Section =
 
 // Os planos são enviados com o título começado por «Plano analítico»
 const ePlanoAnalitico = (m: MaterialDocencia) => /^plano anal[ií]tico/i.test(m.titulo);
+
+/** Testes e trabalhos da cadeira, pela ordem da pauta; os de recuperação só quando existem. */
+function notasDaCadeira(r: ReturnType<typeof resumoNotaParaEstudante>): [string, number | null][] {
+  const terceiro = r.avaliacao === "recuperacao" ? " (recuperação)" : "";
+  const n = r.avaliacao ? MODELOS[r.avaliacao].colunas : 2;
+  const pares: [string, number | null, string, number | null][] = [
+    ["1º Teste", r.t1, "1º Trabalho", r.trabalho],
+    ["2º Teste", r.t2, "2º Trabalho", r.trabalho2],
+    [`3º Teste${terceiro}`, r.t3, `3º Trabalho${terceiro}`, r.trabalho3],
+    ["4º Teste", r.t4, "4º Trabalho", r.trabalho4],
+  ];
+  return pares.slice(0, n).flatMap(([a, x, b, y]): [string, number | null][] => [[a, x], [b, y]]);
+}
 
 export default function EstudanteDashboard({
   initialSection = "conta",
@@ -1055,7 +1069,7 @@ export default function EstudanteDashboard({
                       </p>
                     );
                   }
-                  return cadeirasDoPeriodo.map((cad) => {
+                  return cadeirasDoPeriodo.map((cad, idx) => {
                     const isExpanded = cadeirasExpandidas[cad.id];
                     const notaReal = notasVisiveis.find((n) => n.cadeiraCodigo === cad.codigo);
                     const r = resumoNotaParaEstudante(notaReal);
@@ -1068,15 +1082,12 @@ export default function EstudanteDashboard({
                     const isReprovado = res === "Reprovado" || res === "Excluído";
                     const isFrequencia = !bloqueioDivida && !isAprovado && !isReprovado;
                     const lancadaPeloDocente = r.temLancamento;
-                    const t1 = r.t1;
-                    const t2 = r.t2;
-                    const trab = r.trabalho;
                     return (
                       <div
                         key={cad.id}
                         onClick={() => setCadeirasExpandidas((p) => ({ ...p, [cad.id]: !p[cad.id] }))}
                         className={`p-4 space-y-2 cursor-pointer text-xs ${
-                          isReprovado ? "bg-crimson/5" : isFrequencia ? "bg-sky/5" : "bg-white"
+                          idx % 2 === 1 ? "bg-slate-100" : "bg-white"
                         } ${isExpanded ? "md:col-span-2" : ""}`}
                       >
                         <div className="flex items-start gap-2">
@@ -1094,20 +1105,19 @@ export default function EstudanteDashboard({
                               {cad.ano}º Ano · {cad.semestre}º Semestre
                             </p>
                             {lancadaPeloDocente && (
-                              <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-leaf bg-leaf/10 border border-leaf/30 px-1.5 py-0.5 rounded mt-1">
+                              <span className="hidden sm:inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-leaf bg-leaf/10 border border-leaf/30 px-1.5 py-0.5 rounded mt-1">
                                 <CheckCircle2 size={10} /> {r.pautaFinalAprovada ? "Pauta final" : "Frequência"}
                               </span>
                             )}
                           </div>
                         </div>
-                        <div className="flex flex-wrap items-center gap-1.5 pl-6">
-                          <span
-                            className={`font-bold font-mono px-2 py-0.5 rounded text-[11px] ${
-                              isReprovado ? "text-crimson bg-crimson/10" : isFrequencia ? "text-sky bg-sky/10" : "text-navy-900 bg-navy-900/5"
-                            }`}
-                          >
-                            {notaStr}
-                          </span>
+                        <div className="flex flex-wrap items-center gap-1.5 pl-6 max-sm:[&>span]:inline-flex max-sm:[&>span]:items-center max-sm:[&>span]:!h-[26px] max-sm:[&>span]:!py-0 max-[379px]:!pl-0 max-[379px]:gap-1 max-[379px]:[&>span]:!px-1">
+                          {/* no telemóvel a origem da nota fica na mesma linha da nota e do resultado */}
+                          {lancadaPeloDocente && (
+                            <span className="sm:hidden inline-flex items-center gap-1 whitespace-nowrap text-[9px] font-bold uppercase text-leaf bg-leaf/10 border border-leaf/30 px-1.5 py-0.5 rounded">
+                              <CheckCircle2 size={10} /> {r.pautaFinalAprovada ? "Pauta final" : "Frequência"}
+                            </span>
+                          )}
                           {isAprovado && (
                             <span className="inline-flex items-center gap-1 bg-leaf/10 border border-leaf/30 text-leaf font-bold px-2 py-0.5 rounded text-[11px]">
                               <CheckCircle2 size={11} /> Aprovado
@@ -1125,24 +1135,18 @@ export default function EstudanteDashboard({
                           )}
                         </div>
                         {isExpanded && (
-                          <div className="grid grid-cols-2 gap-2 pl-6 pt-1">
-                            <div className="p-2.5 bg-white rounded border border-navy-100 shadow-sm">
-                              <span className="text-navy-900/60 text-[10px] uppercase font-bold block">1º Teste (30%)</span>
-                              <span className="font-mono font-bold text-sm text-navy-900">{t1 != null ? `${t1.toFixed(1)} V` : "—"}</span>
-                            </div>
-                            <div className="p-2.5 bg-white rounded border border-navy-100 shadow-sm">
-                              <span className="text-navy-900/60 text-[10px] uppercase font-bold block">2º Teste (30%)</span>
-                              <span className="font-mono font-bold text-sm text-navy-900">{t2 != null ? `${t2.toFixed(1)} V` : "—"}</span>
-                            </div>
-                            <div className="p-2.5 bg-white rounded border border-navy-100 shadow-sm">
-                              <span className="text-navy-900/60 text-[10px] uppercase font-bold block">Trabalho (40%)</span>
-                              <span className="font-mono font-bold text-sm text-navy-900">{trab != null ? `${trab.toFixed(1)} V` : "—"}</span>
-                            </div>
+                          <div className="grid grid-cols-2 gap-2 pl-6 pt-1 max-sm:grid-cols-1 max-sm:!pl-0 max-sm:[&>div]:flex max-sm:[&>div]:items-center max-sm:[&>div]:justify-between max-sm:[&>div]:!py-2">
+                            {notasDaCadeira(r).map(([nome, n]) => (
+                              <div key={nome} className="p-2.5 bg-white rounded border border-navy-100 shadow-sm">
+                                <span className="text-navy-900/60 text-[10px] uppercase font-bold block">{nome}</span>
+                                <span className="nota-cartao text-navy-900">{n != null ? `${n.toFixed(1)} V` : "—"}</span>
+                              </div>
+                            ))}
                             <div className={`p-2.5 bg-white rounded border shadow-sm ${isReprovado ? "border-crimson/40" : "border-leaf/40"}`}>
                               <span className={`text-[10px] uppercase font-bold block ${isReprovado ? "text-crimson" : "text-leaf"}`}>
                                 {r.pautaFinalAprovada ? "Média Final" : "Nota de Frequência"}
                               </span>
-                              <span className={`font-mono font-bold text-sm ${isReprovado ? "text-crimson" : "text-leaf"}`}>
+                              <span className={`nota-cartao font-bold ${isReprovado ? "text-crimson" : "text-leaf"}`}>
                                 {notaStr}
                               </span>
                             </div>
@@ -1199,9 +1203,6 @@ export default function EstudanteDashboard({
                         const isFrequencia = !bloqueioDivida && !isAprovado && !isReprovado;
                         const lancadaPeloDocente = r.temLancamento;
 
-                        const t1 = r.t1;
-                        const t2 = r.t2;
-                        const trab = r.trabalho;
 
                         return (
                           <Fragment key={cad.id}>
@@ -1314,30 +1315,16 @@ export default function EstudanteDashboard({
                                   className="px-4 py-2 pl-10 border-t border-navy-100/60"
                                 >
                                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                                    <div className="p-3 bg-white rounded border border-navy-100 shadow-sm">
-                                      <span className="text-navy-900/60 text-[10px] uppercase font-bold block">
-                                        1º Teste Escrito (30%)
-                                      </span>
-                                      <span className="font-mono font-bold text-sm text-navy-900">
-                                        {t1 != null ? `${t1.toFixed(1)} V` : "—"}
-                                      </span>
-                                    </div>
-                                    <div className="p-3 bg-white rounded border border-navy-100 shadow-sm">
-                                      <span className="text-navy-900/60 text-[10px] uppercase font-bold block">
-                                        2º Teste Escrito (30%)
-                                      </span>
-                                      <span className="font-mono font-bold text-sm text-navy-900">
-                                        {t2 != null ? `${t2.toFixed(1)} V` : "—"}
-                                      </span>
-                                    </div>
-                                    <div className="p-3 bg-white rounded border border-navy-100 shadow-sm">
-                                      <span className="text-navy-900/60 text-[10px] uppercase font-bold block">
-                                        Trabalho / Pesquisa (40%)
-                                      </span>
-                                      <span className="font-mono font-bold text-sm text-navy-900">
-                                        {trab != null ? `${trab.toFixed(1)} V` : "—"}
-                                      </span>
-                                    </div>
+                                    {notasDaCadeira(r).map(([nome, n]) => (
+                                      <div key={nome} className="p-3 bg-white rounded border border-navy-100 shadow-sm">
+                                        <span className="text-navy-900/60 text-[10px] uppercase font-bold block">
+                                          {nome}
+                                        </span>
+                                        <span className="font-mono font-bold text-sm text-navy-900">
+                                          {n != null ? `${n.toFixed(1)} V` : "—"}
+                                        </span>
+                                      </div>
+                                    ))}
                                     <div
                                       className={`p-3 bg-white rounded border shadow-sm ${
                                         isReprovado

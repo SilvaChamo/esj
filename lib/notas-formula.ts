@@ -1,15 +1,14 @@
+import { mediaFrequencia, type ModeloAvaliacao } from "@/lib/media-frequencia";
+
 /**
  * Regra real de avaliação da ESJ, confirmada a partir de documentos oficiais:
- * - Plano Analítico (peso da Frequência): Testes 70% + Trabalhos 20% + Participação 10%.
+ * - Peso da Frequência: Testes 60% + Trabalhos 40% (ver lib/media-frequencia).
  * - Pautas de Exame e de Frequência reais: Frequência < 10 exclui sem exame;
  *   Frequência ≥ 14 dispensa de exame (Média Final = Frequência); entre 10 e
  *   13,9 o estudante é Admitido ao Exame Normal — Média Final = média(Frequência, Exame).
  *   Se o Exame Normal < 10, vai a Exame de Recorrência com a mesma regra.
  */
 
-export const PESO_TESTES = 0.7;
-export const PESO_TRABALHOS = 0.2;
-export const PESO_PARTICIPACAO = 0.1;
 export const MEDIA_MINIMA = 10;
 export const DISPENSA_MINIMA = 14;
 
@@ -19,8 +18,13 @@ export type ResultadoNota = "Aprovado" | "Em Frequência" | "Reprovado" | "Exclu
 export type NotasEntrada = {
   teste1?: number | null;
   teste2?: number | null;
+  teste3?: number | null;
+  teste4?: number | null;
   trabalho1?: number | null;
   trabalho2?: number | null;
+  trabalho3?: number | null;
+  trabalho4?: number | null;
+  avaliacao?: ModeloAvaliacao | null;
   participacao?: number | null;
   exameNormal?: number | null;
   exameRecorrencia?: number | null;
@@ -37,26 +41,15 @@ function arredondar(n: number): number {
   return Math.round(n * 10) / 10;
 }
 
-function mediaDe(...valores: (number | null | undefined)[]): number | null {
-  const validos = valores.filter((v): v is number => v !== null && v !== undefined && Number.isFinite(v));
-  if (!validos.length) return null;
-  return validos.reduce((a, b) => a + b, 0) / validos.length;
-}
-
 export function calcularFrequencia(
   input: NotasEntrada
 ): { notaFrequencia: number | null; estado: EstadoFrequencia } {
-  const mediaTestes = mediaDe(input.teste1, input.teste2);
-  const mediaTrabalhos = mediaDe(input.trabalho1, input.trabalho2);
-  // A Frequência só fica completa quando há pelo menos um teste e um trabalho;
-  // a participação é opcional (conta 0 se não preenchida).
-  if (mediaTestes === null || mediaTrabalhos === null) {
-    return { notaFrequencia: null, estado: "Incompleto" };
-  }
-  const participacao = input.participacao ?? 0;
-  const notaFrequencia = arredondar(
-    mediaTestes * PESO_TESTES + mediaTrabalhos * PESO_TRABALHOS + participacao * PESO_PARTICIPACAO
+  const notaFrequencia = mediaFrequencia(
+    [input.teste1, input.teste2, input.teste3, input.teste4],
+    [input.trabalho1, input.trabalho2, input.trabalho3, input.trabalho4],
+    input.avaliacao
   );
+  if (notaFrequencia === null) return { notaFrequencia: null, estado: "Incompleto" };
   const estado: EstadoFrequencia =
     notaFrequencia < MEDIA_MINIMA
       ? "Excluído"

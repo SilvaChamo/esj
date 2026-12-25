@@ -2,6 +2,7 @@ import { apelidoNome } from "@/lib/admissao";
 export { apelidoNome };
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import type { NotaEstudante } from "@/lib/notas";
+import { notasQueContam } from "@/lib/media-frequencia";
 
 // Segue o modelo em papel da ESJ (Direcção Científico e Pedagógica), em A4 ao alto.
 
@@ -35,11 +36,11 @@ export const colunas = (comExame: boolean): Coluna[] => {
     { titulo: "Nome completo", largura: comExame ? 132 : 160, valor: (e) => apelidoNome(e.nomeEstudante) },
     n("1º Trab.", 27, (e) => nota(e.trabalho)),
     n("2º Trab.", 27, (e) => nota(e.trabalho2)),
-    n("Média", 27, (e) => nota(media(e.trabalho, e.trabalho2))),
+    n("Média", 27, (e) => nota(media(...notasQueContam([e.trabalho, e.trabalho2, e.trabalho3, e.trabalho4], e.avaliacao)))),
     n("%", 16, () => ""),
     n("1ª Aval.", 29, (e) => nota(e.teste1)),
     n("2ª Aval.", 29, (e) => nota(e.teste2)),
-    n("Média", 27, (e) => nota(media(e.teste1, e.teste2))),
+    n("Média", 27, (e) => nota(media(...notasQueContam([e.teste1, e.teste2, e.teste3, e.teste4], e.avaliacao, 2)))),
     n("%", 16, () => ""),
     ...(comExame ? [n("Exame", 28, (e) => nota(e.exameRecorrencia ?? e.exameNormal))] : []),
     n("Média Final", 34, (e) => nota(e.mediaFinal)),
