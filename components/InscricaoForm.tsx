@@ -82,8 +82,8 @@ export default function InscricaoForm() {
   }, [lockedCourse, courses]);
 
   const onFile = (id: string, file: File | null) => {
-    if (file && file.size > 5 * 1024 * 1024) {
-      setError(`O ficheiro “${file.name}” ultrapassa 5 MB.`);
+    if (file && file.size > 3 * 1024 * 1024) {
+      setError(`O ficheiro “${file.name}” ultrapassa 3 MB.`);
       return;
     }
     setError("");
@@ -568,7 +568,7 @@ function Attachments({
   return (
     <div className="border-t border-navy-100 pt-6 min-w-0">
       <h3 className="font-serif text-lg font-bold text-navy-900 mb-1">Anexos desta página</h3>
-      <p className="text-[11px] lg:text-xs text-navy-900/60 mb-4">PDF, JPG ou PNG até 5 MB</p>
+      <p className="text-[11px] lg:text-xs text-navy-900/60 mb-4">PDF, JPG ou PNG até 3 MB</p>
       <div className="space-y-4">
         {docs.map((doc) => (
           <label key={doc.id} className="block">
