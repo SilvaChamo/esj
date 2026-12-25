@@ -6,7 +6,8 @@
     "dev": "next dev -p 3411",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "for f in lib/*.test.mjs; do node --experimental-strip-types --no-warnings --import ./scripts/alias-testes.mjs $f || exit 1; done"
   },
   "dependencies": {
     "@s8fy/emf2svg": "^1.0.1",
