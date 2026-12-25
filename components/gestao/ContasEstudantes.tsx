@@ -594,7 +594,7 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
 
                   <th className="p-2.5 text-left pl-3 hidden min-[1366px]:table-cell">EMAIL DE ACESSO</th>
                   <th className="p-2.5 text-left">CURSO</th>
-                  <th className="p-2.5 text-left">ANO</th>
+                  <th className="p-2.5 text-center">ANO</th>
                   <th className="p-2.5 text-left">REGIME</th>
                   <th className="p-2.5 text-left">ESTADO</th>
                   <th className="p-2.5 text-left">AÇÃO</th>
@@ -650,7 +650,7 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
                       <td className="p-2 text-left text-navy-900/80 whitespace-nowrap">{nomeCurso}</td>
 
                       {/* Ano */}
-                      <td className="p-2 text-left text-navy-900/80 whitespace-nowrap">{std.ano}º</td>
+                      <td className="p-2 text-center text-navy-900/80 whitespace-nowrap">{std.ano}º</td>
 
                       {/* Regime (Single line / whitespace-nowrap) */}
                       <td className="p-2 text-left whitespace-nowrap">
