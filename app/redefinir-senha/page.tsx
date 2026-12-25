@@ -18,7 +18,16 @@ export default function RedefinirSenhaPage() {
   const [error, setError] = useState("");
   const [sucesso, setSucesso] = useState(false);
 
+  // Ligação do correio: só é gasta ao guardar, para os leitores automáticos de correio não a consumirem
+  const [token, setToken] = useState("");
+
   useEffect(() => {
+    const recebido = new URLSearchParams(window.location.search).get("token_hash");
+    if (recebido) {
+      setToken(recebido);
+      setPronto(true);
+      return;
+    }
     const supabase = createBrowserSupabase();
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") setPronto(true);
@@ -46,6 +55,11 @@ export default function RedefinirSenhaPage() {
     setBusy(true);
     try {
       const supabase = createBrowserSupabase();
+      if (token) {
+        const { error: tokenError } = await supabase.auth.verifyOtp({ token_hash: token, type: "recovery" });
+        if (tokenError) throw new Error("A ligação expirou ou já foi usada. Peça uma nova em Entrar.");
+        setToken("");
+      }
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) throw updateError;
       setSucesso(true);

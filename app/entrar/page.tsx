@@ -142,11 +142,12 @@ export default function EntrarPage() {
     setRecuperarBusy(true);
     setError("");
     try {
-      const supabase = createBrowserSupabase();
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/redefinir-senha`,
+      const resposta = await fetch("/api/recuperar-senha", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
       });
-      if (resetError) throw resetError;
+      if (!resposta.ok) throw new Error((await resposta.json().catch(() => null))?.error || "Não foi possível enviar o link de recuperação.");
       setRecuperarEnviado(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Não foi possível enviar o link de recuperação.");

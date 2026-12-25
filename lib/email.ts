@@ -3,7 +3,14 @@ export function siteUrl(request?: Request) {
   if (env) return env;
   const origin = request?.headers.get("origin")?.replace(/\/$/, "") || "";
   if (origin) return origin;
-  return "https://esj.edondzo.ac.mz";
+  return "https://esj.visualdesignmoz.com";
+}
+
+/** Para ligações de conta: só endereços conhecidos da ESJ, porque o cabeçalho Origin pode ser forjado. */
+export function siteEsj(request: Request) {
+  const sites = ["https://esj.visualdesignmoz.com", "http://localhost:3411"];
+  const origem = request.headers.get("origin") || "";
+  return sites.includes(origem) ? origem : sites[0];
 }
 
 export function emailProvider() {

@@ -1,7 +1,8 @@
 // Registo de conta pelo servidor: a conta nasce já marcada como da ESJ (`app_metadata.sites`, que o utilizador não escreve)
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
-import { enviarUmEmail, siteUrl } from "@/lib/email";
+import { enviarUmEmail, siteEsj } from "@/lib/email";
+import { demasiados } from "@/lib/limite-pedidos";
 import { gravarFoto, lerFoto } from "@/lib/foto-perfil-servidor";
 
 export const dynamic = "force-dynamic";
@@ -9,16 +10,6 @@ export const dynamic = "force-dynamic";
 const CURSOS = ["jornalismo", "publicidade-e-marketing", "relacoes-publicas", "biblioteconomia-e-documentacao"];
 const REGIMES = ["diurno", "pos-laboral"];
 const erro = (error: string, status: number) => NextResponse.json({ error }, { status });
-
-// shortcut: contador em memória (uma instância), 5 pedidos por hora e por endereço; usar a base se houver mais instâncias
-const pedidos = new Map<string, number[]>();
-function demasiados(ip: string) {
-  const agora = Date.now();
-  const recentes = (pedidos.get(ip) || []).filter((t) => agora - t < 3_600_000);
-  recentes.push(agora);
-  pedidos.set(ip, recentes);
-  return recentes.length > 5;
-}
 
 export async function POST(request: Request) {
   if (!request.headers.get("content-type")?.includes("application/json")) return erro("Pedido inválido", 400);
@@ -48,7 +39,6 @@ export async function POST(request: Request) {
     password,
     options: {
       data: { full_name: nome, tipo, curso, regime, numero_estudante: numeroEstudante, ano },
-      redirectTo: `${siteUrl(request)}/entrar`,
     },
   });
   if (error || !data.user) {
@@ -70,7 +60,7 @@ export async function POST(request: Request) {
     }
   }
 
-  const ligacao = data.properties.action_link;
+  const ligacao = `${siteEsj(request)}/api/confirmar-conta?token_hash=${data.properties.hashed_token}`;
   try {
     await enviarUmEmail(
       email,
