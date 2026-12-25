@@ -35,7 +35,6 @@ async function pedir<T>(url: string, init?: RequestInit): Promise<T> {
 type Editando = { tipo: "extra"; id: string } | { tipo: "base"; curso: CursoDocenciaSlug; codigoOriginal: string };
 
 export default function Cadeiras() {
-  const docenteDe = useDocentesDasCadeiras();
   const [extras, setExtras] = useState<CadeiraExtra[]>([]);
   const [extrasTabelaFalta, setExtrasTabelaFalta] = useState(false);
   const [overrides, setOverrides] = useState<CadeiraOverride[]>([]);
@@ -71,6 +70,7 @@ export default function Cadeiras() {
   const [docentes, setDocentes] = useState<ContaDocente[]>([]);
   const [espera, setEspera] = useState("A carregar…");
   const [docentesCadeiras, setDocentesCadeiras] = useState<Record<string, CadeiraAtribuidaRow[]>>({});
+  const docenteDe = useDocentesDasCadeiras(docentesCadeiras);
   const [docentesSelecionados, setDocentesSelecionados] = useState<Set<string>>(new Set());
   const [buscaDocente, setBuscaDocente] = useState("");
   // Formulário para criar um docente novo sem sair do popup da cadeira —

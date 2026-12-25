@@ -7,14 +7,15 @@ import type { CursoDocenciaSlug } from "@/lib/docencia";
 type Atribuicao = { curso: string; codigo: string; nome: string; docente: string };
 
 /** Vale a atribuição feita na conta do docente; sem ela, o nome que o plano do curso já trazia */
-export function useDocentesDasCadeiras() {
+/** `versao`: ao mudar, volta a ler (depois de gravar docentes) */
+export function useDocentesDasCadeiras(versao?: unknown) {
   const [lista, setLista] = useState<Atribuicao[] | null>(null);
   useEffect(() => {
     fetch("/api/docentes-cadeiras")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => d && setLista(d.atribuicoes))
       .catch(() => {});
-  }, []);
+  }, [versao]);
   return (curso: string, cadeira: { codigo: string; nome: string }) => {
     if (!lista) return "…";
     const doCurso = lista.filter((a) => a.curso === curso);
