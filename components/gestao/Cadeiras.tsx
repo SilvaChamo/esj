@@ -41,7 +41,7 @@ export default function Cadeiras() {
   const catalogo = useMemo(() => montarCatalogo(extras, overrides), [extras, overrides]);
 
   const [busca, setBusca] = useState("");
-  const [cursoFiltro, setCursoFiltro] = useState<string>(CURSOS_DOCENCIA[0].slug);
+  const [cursoFiltro, setCursoFiltro] = useState<string>("todos");
   const [anoFiltro, setAnoFiltro] = useState("todos");
   const [semestreFiltro, setSemestreFiltro] = useState("todos");
   const [verEliminadas, setVerEliminadas] = useState(false);
@@ -154,7 +154,7 @@ export default function Cadeiras() {
     setEditando(null);
     setCursoNovo(cursoFiltro !== "todos" ? (cursoFiltro as CursoDocenciaSlug) : CURSOS_DOCENCIA[0].slug);
     setNomeNovo("");
-    setCodigoNovo(sugerirCodigo(cursoFiltro, "1", "1"));
+    setCodigoNovo(sugerirCodigo(cursoFiltro !== "todos" ? cursoFiltro : CURSOS_DOCENCIA[0].slug, "1", "1"));
     setAnoNovo("1");
     setSemestreNovo("1");
     setToast(null);
@@ -472,94 +472,25 @@ export default function Cadeiras() {
     <div className="space-y-6">
       {/* Accionado por «Adicionar Cadeira», na barra do topo da gestão */}
       <button id="btn-criar-cadeira-modal" type="button" onClick={abrirModal} hidden />
-      <div className="bg-white border border-navy-100">
-        <div className="px-6 py-6 border-b border-navy-100 flex items-center gap-3 justify-between overflow-x-auto">
-          {/* Ao seleccionar, as acções em lote aparecem ao lado da pesquisa,
-              sem inserir um bloco novo que empurre o resto da página. */}
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="relative w-64">
-              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-navy-900/40" />
-              <input
-                type="text"
-                value={busca}
-                onChange={(e) => setBusca(e.target.value)}
-                placeholder="Pesquisar cadeira por nome ou código…"
-                className="w-full border border-navy-100 pl-8 pr-3 h-9 text-xs outline-none focus:border-sky bg-white"
-              />
-            </div>
-            {selecionadas.size > 0 && (
-              <div className="flex items-center gap-3 text-xs">
-                <span className="text-navy-900/60 font-semibold">
-                  {selecionadas.size} selecionada{selecionadas.size === 1 ? "" : "s"}
-                </span>
-                {verEliminadas ? (
-                  <button
-                    type="button"
-                    onClick={() => void reporSelecionadas()}
-                    className="inline-flex items-center gap-1 text-leaf hover:text-leaf/80 font-bold"
-                  >
-                    <RotateCcw size={12} /> Repor
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => void eliminarSelecionadas()}
-                    className="inline-flex items-center gap-1 text-crimson hover:text-[#b32d2e] font-bold"
-                  >
-                    <Trash2 size={12} /> Eliminar
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setSelecionadas(new Set())}
-                  className="text-navy-900/50 hover:text-navy-900 font-semibold"
-                >
-                  Cancelar
-                </button>
-              </div>
-            )}
+      {/* Selectores como nas outras listas da gestão: separados e fixos por baixo da barra do topo */}
+      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 !py-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_160px_1.1fr_2fr]">
+        {[
+          { rotulo: "Curso", valor: cursoFiltro, mudar: setCursoFiltro, todos: "Todos os cursos", opcoes: CURSOS_DOCENCIA.map((c) => ({ valor: c.slug as string, label: c.titulo })) },
+          { rotulo: "Ano", valor: anoFiltro, mudar: setAnoFiltro, todos: "Todos os anos", opcoes: [1, 2, 3, 4].map((a) => ({ valor: String(a), label: `${a}º ano` })) },
+          { rotulo: "Semestre", valor: semestreFiltro, mudar: setSemestreFiltro, todos: "Todos os semestres", opcoes: [1, 2].map((n) => ({ valor: String(n), label: `${n}º semestre` })) },
+        ].map((f) => (
+          <div key={f.rotulo} className="min-w-0">
+            <Select aria-label={f.rotulo} className="esj-field" value={f.valor} onChange={(e) => f.mudar(e.target.value)}>
+              <option value="todos">{f.todos}</option>
+              {f.opcoes.map((o) => (
+                <option key={o.valor} value={o.valor}>{o.label}</option>
+              ))}
+            </Select>
           </div>
-          <div className="flex items-center justify-end gap-2 min-w-0 flex-1">
-            {/* Selectores sem largura fixa — mostram sempre o texto completo
-                (nomes de cursos mais longos, como "Biblioteconomia e
-                Documentação", deixavam de caber). */}
-            <Select
-              value={cursoFiltro}
-              onChange={(e) => setCursoFiltro(e.target.value)}
-              className="min-w-0 border border-navy-100 px-3 h-9 text-xs outline-none focus:border-sky bg-white"
-            >
-              {CURSOS_DOCENCIA.map((c) => (
-                <option key={c.slug} value={c.slug}>
-                  {c.titulo}
-                </option>
-              ))}
-            </Select>
-            <Select
-              value={anoFiltro}
-              onChange={(e) => setAnoFiltro(e.target.value)}
-              className="min-w-0 border border-navy-100 px-3 h-9 text-xs outline-none focus:border-sky bg-white"
-            >
-              <option value="todos">Todos os anos</option>
-              {[1, 2, 3, 4].map((a) => (
-                <option key={a} value={a}>
-                  {a}º ano
-                </option>
-              ))}
-            </Select>
-            <Select
-              value={semestreFiltro}
-              onChange={(e) => setSemestreFiltro(e.target.value)}
-              className="min-w-0 border border-navy-100 px-3 h-9 text-xs outline-none focus:border-sky bg-white"
-            >
-              <option value="todos">Todos os semestres</option>
-              {[1, 2].map((s) => (
-                <option key={s} value={s}>
-                  {s}º semestre
-                </option>
-              ))}
-            </Select>
-            {/* Botão "ver eliminadas" tirado de entre os selectores — fica no
-                fim da barra de filtros. */}
+        ))}
+        <div className="min-w-0">
+          <div className="flex gap-2">
+            <input type="search" aria-label="Pesquisa" className="esj-field flex-1 min-w-0" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome ou código" />
             <button
               type="button"
               onClick={() => {
@@ -578,6 +509,28 @@ export default function Cadeiras() {
             </button>
           </div>
         </div>
+      </div>
+
+      <div className="bg-white border border-navy-100">
+        {selecionadas.size > 0 && (
+          <div className="mx-6 mt-4 flex items-center gap-3 text-xs">
+            <span className="text-navy-900/60 font-semibold">
+              {selecionadas.size} selecionada{selecionadas.size === 1 ? "" : "s"}
+            </span>
+            {verEliminadas ? (
+              <button type="button" onClick={() => void reporSelecionadas()} className="inline-flex items-center gap-1 text-leaf hover:text-leaf/80 font-bold">
+                <RotateCcw size={12} /> Repor
+              </button>
+            ) : (
+              <button type="button" onClick={() => void eliminarSelecionadas()} className="inline-flex items-center gap-1 text-crimson hover:text-[#b32d2e] font-bold">
+                <Trash2 size={12} /> Eliminar
+              </button>
+            )}
+            <button type="button" onClick={() => setSelecionadas(new Set())} className="text-navy-900/50 hover:text-navy-900 font-semibold">
+              Cancelar
+            </button>
+          </div>
+        )}
 
         {notice && (
           <p className={`mx-6 mt-4 text-xs font-semibold ${noticeErro ? "text-crimson" : "text-leaf"}`}>{notice}</p>
@@ -671,13 +624,16 @@ export default function Cadeiras() {
                 );
               })()
             : (() => {
-                const grupo = catalogo.find((g) => g.curso === cursoFiltro);
-                if (!grupo) return null;
-                const lista = grupo.cadeiras
+                const lista = catalogo
+                  .filter((g) => cursoFiltro === "todos" || g.curso === cursoFiltro)
+                  .flatMap((g) =>
+                    g.cadeiras
+                      .map((c) => ({ ...c, curso: g.curso }))
+                      .sort((a, b) => a.ano - b.ano || a.semestre - b.semestre || a.codigo.localeCompare(b.codigo, "pt", { numeric: true }))
+                  )
                   .filter((c) => anoFiltro === "todos" || String(c.ano) === anoFiltro)
                   .filter((c) => semestreFiltro === "todos" || String(c.semestre) === semestreFiltro)
-                  .filter((c) => !q || c.nome.toLowerCase().includes(q) || c.codigo.toLowerCase().includes(q))
-                  .sort((a, b) => a.ano - b.ano || a.semestre - b.semestre || a.codigo.localeCompare(b.codigo, "pt", { numeric: true }));
+                  .filter((c) => !q || c.nome.toLowerCase().includes(q) || c.codigo.toLowerCase().includes(q));
 
                 if (lista.length === 0) {
                   return <p className="text-xs text-navy-900/45 italic">Sem cadeiras neste filtro</p>;
@@ -685,14 +641,14 @@ export default function Cadeiras() {
 
                 return (
                   <div className="gestao-list-card overflow-x-auto">
-                    <table className="pauta-tabela w-full min-w-[760px] [&_th]:!text-[13px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*:nth-child(2)]:!text-center [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
+                    <table className="pauta-tabela w-full min-w-[760px] [&_th]:!text-[13px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*:nth-child(2)]:!text-center [&_tr>*:nth-child(5)]:!text-center [&_tr>*:nth-child(6)]:!text-center [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
                       <thead>
                         <tr className="gestao-list-header text-left">
                           <th className="py-2">
                             <input
                               type="checkbox"
-                              checked={lista.every((c) => selecionadas.has(`${grupo.curso}::${c.codigo}`))}
-                              onChange={() => toggleTodasNaLista(lista.map((c) => ({ curso: grupo.curso, codigo: c.codigo })))}
+                              checked={lista.every((c) => selecionadas.has(`${c.curso}::${c.codigo}`))}
+                              onChange={() => toggleTodasNaLista(lista)}
                               className="w-3 h-3 rounded-[2px] border-navy-300 accent-sky cursor-pointer"
                               aria-label="Seleccionar todas"
                             />
@@ -704,30 +660,30 @@ export default function Cadeiras() {
                       </thead>
                       <tbody>
                         {lista.map((cad) => {
-                          const extra = extrasPorChave.get(`${grupo.curso}::${cad.codigo}`);
-                          const chave = `${grupo.curso}::${cad.codigo}`;
+                          const extra = extrasPorChave.get(`${cad.curso}::${cad.codigo}`);
+                          const chave = `${cad.curso}::${cad.codigo}`;
                           const selecionada = selecionadas.has(chave);
                           return (
-                            <tr key={cad.id} className={`gestao-list-row ${selecionada ? "[&.gestao-list-row]:bg-sky/5" : ""}`}>
+                            <tr key={chave} className={`gestao-list-row ${selecionada ? "[&.gestao-list-row]:bg-sky/5" : ""}`}>
                               <td className="py-2">
                                 <input
                                   type="checkbox"
                                   checked={selecionada}
-                                  onChange={() => toggleSelecionada(grupo.curso, cad.codigo)}
+                                  onChange={() => toggleSelecionada(cad.curso, cad.codigo)}
                                   className="w-3 h-3 rounded-[2px] border-navy-300 accent-sky cursor-pointer"
                                   aria-label={`Seleccionar ${cad.nome}`}
                                 />
                               </td>
                               <td className="py-2 font-mono text-navy-900/45">{cad.codigo}</td>
                               <td className="py-2 font-medium">{cad.nome}</td>
-                              <td className="py-2 text-navy-900/55">{docenteDe(grupo.curso, cad)}</td>
+                              <td className="py-2 text-navy-900/55">{docenteDe(cad.curso, cad)}</td>
                               <td className="py-2 text-navy-900/70">{cad.ano}.º</td>
                               <td className="py-2 text-navy-900/70">{cad.semestre}.º</td>
                               <td className="py-1">
                                 <span className="flex items-center gap-0.5">
                                   <button
                                     type="button"
-                                    onClick={() => (extra ? abrirModalEdicaoExtra(extra) : abrirModalEdicaoBase(grupo.curso, cad))}
+                                    onClick={() => (extra ? abrirModalEdicaoExtra(extra) : abrirModalEdicaoBase(cad.curso, cad))}
                                     title="Editar cadeira"
                                     aria-label={`Editar ${cad.nome}`}
                                     className="p-1 text-navy-900/40 hover:text-sky transition-colors"
@@ -736,7 +692,7 @@ export default function Cadeiras() {
                                   </button>
                                   <button
                                     type="button"
-                                    onClick={() => void (extra ? eliminarExtra(extra) : eliminarBase(grupo.curso, cad))}
+                                    onClick={() => void (extra ? eliminarExtra(extra) : eliminarBase(cad.curso, cad))}
                                     title={extra ? "Eliminar cadeira" : "Esconder cadeira"}
                                     aria-label={`${extra ? "Eliminar" : "Esconder"} ${cad.nome}`}
                                     className="p-1 text-navy-900/40 hover:text-crimson transition-colors"
