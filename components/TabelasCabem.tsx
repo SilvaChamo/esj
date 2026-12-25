@@ -14,6 +14,7 @@ export default function TabelasCabem() {
         if (!caixa?.clientWidth) return;
         tamanho.observe(caixa);
         t.style.zoom = "";
+        t.style.removeProperty("--z");
         if (window.innerWidth < 1024) {
           t.style.removeProperty("min-width");
           return;
@@ -21,7 +22,13 @@ export default function TabelasCabem() {
         t.style.setProperty("min-width", "0", "important");
         const e = getComputedStyle(caixa);
         const cabe = caixa.clientWidth - parseFloat(e.paddingLeft) - parseFloat(e.paddingRight);
-        if (t.offsetWidth > cabe + 1) t.style.zoom = String(Math.floor((cabe / t.offsetWidth) * 1000) / 1000);
+        // --z mantém os títulos das colunas do mesmo tamanho em todas as listas; como alargam a tabela, afina-se em poucas voltas
+        let z = 1;
+        for (let volta = 0; volta < 6 && t.offsetWidth * z > cabe + 1; volta++) {
+          z = Math.floor((cabe / t.offsetWidth) * 1000) / 1000;
+          t.style.zoom = String(z);
+          t.style.setProperty("--z", String(z));
+        }
       });
     };
     const pedir = () => {

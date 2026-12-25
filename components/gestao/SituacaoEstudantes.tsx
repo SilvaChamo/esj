@@ -84,16 +84,15 @@ export default function SituacaoEstudantes({
     <div className="w-full space-y-6">
       {missing && <SchemaInstall />}
 
-      <div className={`lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid gap-3 ${pesquisa === undefined ? "sm:grid-cols-2 lg:grid-cols-5" : "sm:grid-cols-4"}`}>
+      <div className={`lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 !py-5 grid gap-3 ${pesquisa === undefined ? "sm:grid-cols-2 lg:grid-cols-5" : "sm:grid-cols-4"}`}>
         {[
           { rotulo: "Nível", valor: nivel, mudar: setNivel, todos: "Todos os níveis", opcoes: NIVEIS.map((n) => ({ valor: n as string, label: n as string })) },
           { rotulo: "Curso", valor: curso, mudar: setCurso, todos: "Todos os cursos", opcoes: CURSOS_DOCENCIA.map((c) => ({ valor: c.slug as string, label: c.titulo })) },
           { rotulo: "Regime", valor: regimeFiltro, mudar: setRegimeFiltro, todos: "Todos os regimes", opcoes: REGIMES },
           { rotulo: "Ano", valor: ano, mudar: setAno, todos: "Todos os anos", opcoes: [1, 2, 3, 4].map((a) => ({ valor: String(a), label: `${a}º ano` })) },
         ].map((f) => (
-          <label key={f.rotulo} className="block">
-            <span className="block text-xs font-bold text-navy-900 mb-1">{f.rotulo}</span>
-            <Select className="esj-field" value={f.valor} onChange={(e) => f.mudar(e.target.value)}>
+          <div key={f.rotulo} className="min-w-0">
+            <Select aria-label={f.rotulo} className="esj-field" value={f.valor} onChange={(e) => f.mudar(e.target.value)}>
               <option value="">{f.todos}</option>
               {f.opcoes.map((o) => (
                 <option key={o.valor} value={o.valor}>
@@ -101,13 +100,10 @@ export default function SituacaoEstudantes({
                 </option>
               ))}
             </Select>
-          </label>
+          </div>
         ))}
         {pesquisa === undefined && (
-          <label className="block">
-            <span className="block text-xs font-bold text-navy-900 mb-1">Pesquisa</span>
-            <input className="esj-field" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome ou número" />
-          </label>
+          <input aria-label="Pesquisa" className="esj-field" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome ou número" />
         )}
       </div>
 

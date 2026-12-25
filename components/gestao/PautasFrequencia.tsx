@@ -44,8 +44,8 @@ export default function PautasFrequencia() {
 
   return (
     <div className="space-y-6">
-      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid sm:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_1fr_1.2fr] gap-3">
-        <Select value={nivel} onChange={(e) => { setNivel(e.target.value); setCurso(""); }} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 !py-5 grid sm:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_1fr_1.2fr] gap-3">
+        <Select aria-label="Nível" value={nivel} onChange={(e) => { setNivel(e.target.value); setCurso(""); }} className="esj-field">
           <option value="">Todos os níveis</option>
           {NIVEIS.map((n) => (
             <option key={n} value={n}>
@@ -53,7 +53,7 @@ export default function PautasFrequencia() {
             </option>
           ))}
         </Select>
-        <Select value={curso} onChange={(e) => setCurso(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+        <Select aria-label="Curso" value={curso} onChange={(e) => setCurso(e.target.value)} className="esj-field">
           <option value="">Todos os cursos</option>
           {(nivel === "Pós-Graduação" ? CURSOS_POR_NIVEL[nivel] : CURSOS_DOCENCIA).map((c) => (
             <option key={c.slug} value={c.slug}>
@@ -61,11 +61,11 @@ export default function PautasFrequencia() {
             </option>
           ))}
         </Select>
-        <Select value={regime} onChange={(e) => setRegime(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+        <Select aria-label="Regime" value={regime} onChange={(e) => setRegime(e.target.value)} className="esj-field">
           <option value="diurno">Laboral</option>
           <option value="pos-laboral">Pós-laboral</option>
         </Select>
-        <Select value={ano} onChange={(e) => setAno(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+        <Select aria-label="Ano" value={ano} onChange={(e) => setAno(e.target.value)} className="esj-field">
           <option value="">Todos os anos</option>
           {[1, 2, 3, 4].map((n) => (
             <option key={n} value={n}>
@@ -73,7 +73,7 @@ export default function PautasFrequencia() {
             </option>
           ))}
         </Select>
-        <Select value={semestre} onChange={(e) => setSemestre(e.target.value)} className="border border-navy-100 bg-white px-3 py-2 text-sm">
+        <Select aria-label="Semestre" value={semestre} onChange={(e) => setSemestre(e.target.value)} className="esj-field">
           <option value="">Todos os semestres</option>
           <option value="1">1º semestre</option>
           <option value="2">2º semestre</option>

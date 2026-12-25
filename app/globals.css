@@ -466,7 +466,7 @@ select:not(.appearance-none):not([multiple]) {
   --cor-escura: #0c1d3b;
 }
 [class*="rounded"]:not([class*="rounded-full"]),
-.ec-admin button[class*="rounded-full"] {
+.ec-admin button[class*="rounded-full"]:not([role="switch"]) {
   border-radius: 0 !important;
 }
 
@@ -741,3 +741,6 @@ html body table:has(thead th.col-n:nth-child(1)) tr > :nth-child(1),
 html body table:has(thead th.col-n:nth-child(2)) tr > :nth-child(2),
 html body table:has(thead th:first-child input[type="checkbox"]) tr > :first-child { width: 33px !important; min-width: 33px !important; height: 33px; padding-left: 0 !important; padding-right: 0 !important; text-align: center; }
 html body table.pauta-compacta.pauta-compacta:has(thead th.col-n) tr > :first-child { width: 34px !important; min-width: 34px !important; }
+
+/* Gestão: os títulos das colunas têm o mesmo tamanho em todas as listas, numa só linha, mesmo nas que encolhem para caber */
+html body .gestao-painel table thead th { font-size: calc(13px / var(--z, 1)) !important; white-space: nowrap; }

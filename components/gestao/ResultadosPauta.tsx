@@ -231,12 +231,9 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
 
   return (
     <div className="w-full space-y-6">
-      <div className="gestao-list-card">
-        {missing && <SchemaInstall />}
-        <div className="p-4 grid sm:grid-cols-3 gap-3">
-          <label className="block">
-            <span className="block text-xs font-bold text-navy-900 mb-1">Nível</span>
-            <Select
+      {missing && <SchemaInstall />}
+      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 !py-5 grid gap-3 sm:grid-cols-3">
+          <Select aria-label="Nível"
               className="esj-field"
               value={nivel}
               onChange={(e) => setNivel(e.target.value as Nivel | "todos")}
@@ -248,10 +245,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
                 </option>
               ))}
             </Select>
-          </label>
-          <label className="block">
-            <span className="block text-xs font-bold text-navy-900 mb-1">Curso</span>
-            <Select className="esj-field" value={curso} onChange={(e) => setCurso(e.target.value)}>
+          <Select aria-label="Curso" className="esj-field" value={curso} onChange={(e) => setCurso(e.target.value)}>
               <option value="todos">Todos os cursos</option>
               {cursos.map((c) => (
                 <option key={c.slug} value={c.nome}>
@@ -259,10 +253,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
                 </option>
               ))}
             </Select>
-          </label>
-          <label className="block">
-            <span className="block text-xs font-bold text-navy-900 mb-1">Regime</span>
-            <Select
+          <Select aria-label="Regime"
               className="esj-field"
               value={regime}
               onChange={(e) => setRegime(e.target.value as Regime | "todos")}
@@ -274,8 +265,6 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
                 </option>
               ))}
             </Select>
-          </label>
-        </div>
       </div>
 
       {aprovados.length === 0 ? (

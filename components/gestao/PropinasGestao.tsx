@@ -91,21 +91,20 @@ export default function PropinasGestao({ onAction }: { onAction: (m: string) => 
 
   return (
     <div className="w-full space-y-6">
-      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid gap-3 sm:grid-cols-3">
+      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 !py-5 grid gap-3 sm:grid-cols-3">
         {[
           { rotulo: "Curso", valor: curso, mudar: setCurso, todos: "Todos os cursos", opcoes: CURSOS_DOCENCIA.map((c) => ({ valor: c.slug as string, label: c.titulo })) },
           { rotulo: "Regime", valor: regime, mudar: setRegime, todos: "Todos os regimes", opcoes: REGIMES },
           { rotulo: "Estado", valor: estado, mudar: setEstado, todos: "Todos os estados", opcoes: ESTADOS },
         ].map((f) => (
-          <label key={f.rotulo} className="block">
-            <span className="block text-xs font-bold text-navy-900 mb-1">{f.rotulo}</span>
-            <Select className="esj-field" value={f.valor} onChange={(e) => f.mudar(e.target.value)}>
+          <div key={f.rotulo} className="min-w-0">
+            <Select aria-label={f.rotulo} className="esj-field" value={f.valor} onChange={(e) => f.mudar(e.target.value)}>
               <option value="">{f.todos}</option>
               {f.opcoes.map((o) => (
                 <option key={o.valor} value={o.valor}>{o.label}</option>
               ))}
             </Select>
-          </label>
+          </div>
         ))}
       </div>
 

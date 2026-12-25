@@ -84,21 +84,20 @@ export default function Accoes() {
 
   return (
     <div className="space-y-6">
-      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid gap-3 sm:grid-cols-3">
+      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 !py-5 grid gap-3 sm:grid-cols-3">
         {[
           { rotulo: "Conta", valor: conta, mudar: setConta, todos: "Todas as contas", opcoes: unicos(grupos.map((l) => l.conta)).map((v) => [v, v]) },
           { rotulo: "Acção", valor: accao, mudar: setAccao, todos: "Todas as acções", opcoes: Object.entries(ACCOES) },
           { rotulo: "Onde", valor: onde, mudar: setOnde, todos: "Todo o site", opcoes: unicos(grupos.map((l) => ONDE[l.tabela] || l.tabela)).map((v) => [v, v]) },
         ].map((f) => (
-          <label key={f.rotulo} className="block">
-            <span className="block text-xs font-bold text-navy-900 mb-1">{f.rotulo}</span>
-            <Select className="esj-field" value={f.valor} onChange={(e) => f.mudar(e.target.value)}>
+          <div key={f.rotulo} className="min-w-0">
+            <Select aria-label={f.rotulo} className="esj-field" value={f.valor} onChange={(e) => f.mudar(e.target.value)}>
               <option value="">{f.todos}</option>
               {f.opcoes.map(([v, r]) => (
                 <option key={v} value={v}>{r}</option>
               ))}
             </Select>
-          </label>
+          </div>
         ))}
       </div>
 

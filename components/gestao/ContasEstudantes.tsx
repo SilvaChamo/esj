@@ -357,14 +357,12 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
       <button id="btn-criar-estudante-modal" type="button" onClick={abrirCriarModal} hidden />
 
       {/* Barra de Filtros */}
-      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5">
+      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 !py-5">
         <form id="filtros-estudantes" onSubmit={handlePesquisaSubmit} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           {/* Filtro Curso */}
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-navy-900/70 mb-1">
-              Curso
-            </label>
             <Select
+              aria-label="Curso"
               value={cursoFiltro}
               onChange={(e) => setCursoFiltro(e.target.value)}
               className="esj-field !text-xs"
@@ -380,10 +378,8 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
 
           {/* Filtro Regime */}
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-navy-900/70 mb-1">
-              Regime
-            </label>
             <Select
+              aria-label="Regime"
               value={regimeFiltro}
               onChange={(e) => setRegimeFiltro(e.target.value)}
               className="esj-field !text-xs"
@@ -396,10 +392,8 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
 
           {/* Filtro Ano */}
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-navy-900/70 mb-1">
-              Ano
-            </label>
             <Select
+              aria-label="Ano"
               value={anoFiltro}
               onChange={(e) => setAnoFiltro(e.target.value)}
               className="esj-field !text-xs"
@@ -414,10 +408,8 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
 
           {/* Filtro Matrícula */}
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-navy-900/70 mb-1">
-              Matrícula
-            </label>
             <Select
+              aria-label="Matrícula"
               value={matriculaFiltro}
               onChange={(e) => setMatriculaFiltro(e.target.value)}
               className="esj-field !text-xs"
@@ -425,7 +417,7 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
               <option value="activo">Activos</option>
               <option value="trancado">Trancados</option>
               <option value="desistiu">Desistentes</option>
-              <option value="todos">Todos</option>
+              <option value="todos">Todas as matrículas</option>
             </Select>
           </div>
         </form>
