@@ -6,6 +6,7 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { eSuperAdmin, rotuloAutorConta } from "@/lib/gestao-auth";
 import { ANO_LECTIVO } from "@/lib/admissao";
 import { calcularResultadoPauta } from "@/lib/resultado-pauta";
+import { gravarAvaliacao } from "@/lib/avaliacao-cadeira";
 import { eModelo, type ModeloAvaliacao } from "@/lib/media-frequencia";
 
 export const dynamic = "force-dynamic";
@@ -239,6 +240,8 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
+
+  if (tipoPauta === "frequencia" && avaliacao) await gravarAvaliacao(admin, curso, regime, cadeiraCodigo, avaliacao);
 
   // A semestral já guardada acompanha a frequência; se mudar, volta a precisar de aprovação
   if (tipoPauta === "frequencia") {

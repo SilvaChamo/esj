@@ -69,6 +69,7 @@ import {
   resumoNotaParaEstudante,
   type NotaEstudante,
 } from "@/lib/notas";
+import { lerAvaliacoes } from "@/lib/avaliacao-cadeira";
 import { obterMinhaTurma, pedirLigacaoDaConta, type EstadoLigacao } from "@/lib/turma";
 import { slugify } from "@/lib/cms";
 import { separarNome } from "@/lib/admissao";
@@ -158,6 +159,11 @@ export default function EstudanteDashboard({
   // Filtros do estudante
   const [curso, setCurso] = useState<CursoDocenciaSlug>("jornalismo");
   const [regime, setRegime] = useState<RegimeCurso>("diurno");
+  // Tipo de avaliação escolhido pelo docente em cada cadeira, para mostrar as colunas certas antes de haver notas
+  const [tiposAvaliacao, setTiposAvaliacao] = useState<Awaited<ReturnType<typeof lerAvaliacoes>>>({});
+  useEffect(() => {
+    void lerAvaliacoes(curso, regime).then(setTiposAvaliacao);
+  }, [curso, regime]);
   const [cadeiraFiltro, setCadeiraFiltro] = useState("");
   const [anoFrequencia, setAnoFrequencia] = useState<1 | 2 | 3 | 4>(1);
   const [filtroTipo, setFiltroTipo] = useState<"todos" | TipoMaterialDocencia>("todos");
@@ -1081,6 +1087,7 @@ export default function EstudanteDashboard({
                     const isExpanded = cadeirasExpandidas[cad.id];
                     const notaReal = notasVisiveis.find((n) => n.cadeiraCodigo === cad.codigo);
                     const r = resumoNotaParaEstudante(notaReal);
+                    r.avaliacao ??= tiposAvaliacao[cad.codigo] ?? null;
                     const notaMostrada = r.pautaFinalAprovada
                       ? r.mediaFinal
                       : r.notaFrequencia;
@@ -1194,6 +1201,7 @@ export default function EstudanteDashboard({
                         // Nota lançada pelo docente (real) tem sempre prioridade sobre o histórico estático
                         const notaReal = notasVisiveis.find((n) => n.cadeiraCodigo === cad.codigo);
                         const r = resumoNotaParaEstudante(notaReal);
+                        r.avaliacao ??= tiposAvaliacao[cad.codigo] ?? null;
                         const notaMostrada = r.pautaFinalAprovada
                           ? r.mediaFinal
                           : r.notaFrequencia;

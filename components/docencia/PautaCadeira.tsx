@@ -1,5 +1,6 @@
 "use client";
 
+import { lerAvaliacoes } from "@/lib/avaliacao-cadeira";
 import { gravarCache, lerCache } from "@/lib/cache-local";
 import PautaCabecalho from "@/components/PautaCabecalho";
 import { dataPorExtenso } from "@/components/PautaPapel";
@@ -197,6 +198,11 @@ export default function PautaCadeira({
         // O tipo é o da frequência; o que se escolheu e ainda não se gravou prevalece
         const gravado = (notas ?? []).filter((n) => n.tipoPauta === "frequencia" && n.avaliacao).map((n) => n).sort((a, b) => a.updatedAt.localeCompare(b.updatedAt)).pop();
         setModelo(modeloEscolhido.get(chave) ?? gravado?.avaliacao ?? "basica");
+        // Sem notas gravadas vale o que o docente escolheu antes
+        if (!gravado && !modeloEscolhido.has(chave))
+          void lerAvaliacoes(curso, regime).then((t) => {
+            if (!cancelado && !modeloEscolhido.has(chave) && t[cadeiraCodigo]) setModelo(t[cadeiraCodigo]);
+          });
         setNomeDocente((notas ?? []).find((n) => n.docenteNome)?.docenteNome ?? "");
         setDataPauta(doTipo.map((n) => n.updatedAt).filter(Boolean).sort().pop() ?? "");
         const daTurma = tipo === "frequencia" ? [] : doTipo.filter((n) => linhasIniciais.some((l) => l.numeroEstudante === n.numeroEstudante));
@@ -412,6 +418,9 @@ export default function PautaCadeira({
     if (perdem.length && !window.confirm(`Mudar para «${MODELOS[novo].nome}» apaga as notas das colunas a mais de ${perdem.length} estudante(s). Fica apagado depois de carregar em «Guardar»`)) return;
     modeloEscolhido.set(chaveRef.current, novo);
     setModelo(novo);
+    // O estudante vê logo este tipo, mesmo sem notas
+    void fetch("/api/avaliacao-cadeira", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ curso, cadeiraCodigo, regime, avaliacao: novo }) })
+      .then((r) => { if (!r.ok) window.alert("O tipo de avaliação não ficou guardado para os estudantes"); });
     linhas
       .filter((l) => CAMPOS_NOTA.some((c) => l[c]))
       .forEach((l) => actualizarLinha(l.numeroEstudante, Object.fromEntries(fora.map((c) => [c, ""]))));
