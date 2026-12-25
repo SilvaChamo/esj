@@ -10,14 +10,15 @@ type Atribuicao = { curso: string; codigo: string; nome: string; docente: string
 /** `versao`: ao mudar, volta a ler (depois de gravar docentes) */
 export function useDocentesDasCadeiras(versao?: unknown) {
   const [lista, setLista] = useState<Atribuicao[] | null>(null);
+  const [falhou, setFalhou] = useState(false);
   useEffect(() => {
     fetch("/api/docentes-cadeiras")
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => d && setLista(d.atribuicoes))
-      .catch(() => {});
+      .then((d) => (d ? setLista(d.atribuicoes) : setFalhou(true)))
+      .catch(() => setFalhou(true));
   }, [versao]);
   return (curso: string, cadeira: { codigo: string; nome: string }) => {
-    if (!lista) return "…";
+    if (!lista) return falhou ? "—" : "…";
     const doCurso = lista.filter((a) => a.curso === curso);
     let achadas = doCurso.filter((a) => a.codigo === cadeira.codigo);
     if (!achadas.length) achadas = doCurso.filter((a) => a.nome === cadeira.nome);

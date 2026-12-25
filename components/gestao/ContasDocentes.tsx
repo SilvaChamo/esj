@@ -715,7 +715,8 @@ export default function ContasDocentes({
             <span>{contas?.length ?? 0} conta{contas?.length === 1 ? "" : "s"}</span>
           )}
         </div>
-        {loading ? (
+        {/* A tabela só aparece com as cadeiras já lidas: antes disso encolhia segundos depois de abrir */}
+        {loading || contas?.some((c) => !cadeirasPorConta[c.id]) ? (
           <p className="px-6 py-8 text-sm text-navy-900/55">A carregar…</p>
         ) : !contas || contas.length === 0 ? (
           <p className="px-6 py-8 text-sm text-navy-900/55 italic">

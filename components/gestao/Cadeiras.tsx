@@ -511,9 +511,9 @@ export default function Cadeiras() {
         </div>
       </div>
 
-      <div className="bg-white border border-navy-100">
+      <div className="space-y-3">
         {selecionadas.size > 0 && (
-          <div className="mx-6 mt-4 flex items-center gap-3 text-xs">
+          <div className="flex items-center gap-3 text-xs">
             <span className="text-navy-900/60 font-semibold">
               {selecionadas.size} selecionada{selecionadas.size === 1 ? "" : "s"}
             </span>
@@ -533,18 +533,18 @@ export default function Cadeiras() {
         )}
 
         {notice && (
-          <p className={`mx-6 mt-4 text-xs font-semibold ${noticeErro ? "text-crimson" : "text-leaf"}`}>{notice}</p>
+          <p className={`text-xs font-semibold ${noticeErro ? "text-crimson" : "text-leaf"}`}>{notice}</p>
         )}
 
         {extrasTabelaFalta && (
-          <div className="mx-6 mt-4 border border-amber-300 bg-amber-50 p-3 text-xs text-navy-900/80">
+          <div className="border border-amber-300 bg-amber-50 p-3 text-xs text-navy-900/80">
             A tabela <code className="font-mono">cadeiras_adicionais</code> ainda não existe no Supabase —
             corra <code className="font-mono">supabase/cadeiras-adicionais.sql</code>. Até lá, só vê o catálogo
             base dos cursos.
           </div>
         )}
 
-        <div className="p-6 space-y-6">
+        <div className="space-y-6">
           {verEliminadas
             ? (() => {
                 const lista = eliminadas
@@ -558,7 +558,7 @@ export default function Cadeiras() {
                 }
                 const todasSelecionadas = lista.every((c) => selecionadas.has(`${c.curso}::${c.codigo}`));
                 return (
-                  <div className="border border-navy-100">
+                  <div className="border border-navy-100 bg-white">
                     <div className="hidden sm:grid grid-cols-[24px_28px_90px_1fr_110px_60px_92px_70px] gap-3 px-3 py-1.5 bg-cream/50 border-b border-navy-100 text-[10px] font-bold uppercase tracking-wider text-navy-900/45">
                       <span className="flex items-center justify-center">
                         <input
@@ -639,9 +639,14 @@ export default function Cadeiras() {
                   return <p className="text-xs text-navy-900/45 italic">Sem cadeiras neste filtro</p>;
                 }
 
+                // Só mostra a tabela com os docentes já lidos: antes disso mudava de letra ao chegarem
+                if (docenteDe(lista[0].curso, lista[0]) === "…") {
+                  return <p className="text-xs text-navy-900/45 italic">A carregar…</p>;
+                }
+
                 return (
                   <div className="gestao-list-card overflow-x-auto">
-                    <table className="pauta-tabela w-full min-w-[760px] [&_th]:!text-[13px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*:nth-child(2)]:!text-center [&_tr>*:nth-child(5)]:!text-center [&_tr>*:nth-child(6)]:!text-center [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
+                    <table className="pauta-tabela w-full min-w-[760px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*:nth-child(2)]:!text-center [&_tr>*:nth-child(5)]:!text-center [&_tr>*:nth-child(6)]:!text-center [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
                       <thead>
                         <tr className="gestao-list-header text-left">
                           <th className="py-2">
