@@ -71,7 +71,7 @@ export default function EstatisticaEstudantes({ onGo }: { onGo: (s: SeccaoEstuda
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-navy-50 border-b border-navy-100 !px-4 sm:!px-5 !py-5 flex flex-wrap items-center justify-between gap-3">
         <p className="font-serif text-base font-bold text-navy-900">
           Ano lectivo {ANO_LECTIVO} · {ano ? `${ano}º ano` : "Todos os anos"}
         </p>

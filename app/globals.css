@@ -743,4 +743,23 @@ html body table:has(thead th:first-child input[type="checkbox"]) tr > :first-chi
 html body table.pauta-compacta.pauta-compacta:has(thead th.col-n) tr > :first-child { width: 34px !important; min-width: 34px !important; }
 
 /* Gestão: os títulos das colunas têm o mesmo tamanho em todas as listas, numa só linha, mesmo nas que encolhem para caber */
-html body .gestao-painel table thead th { font-size: calc(13px / var(--z, 1)) !important; white-space: nowrap; }
+html body .gestao-painel table thead th { white-space: nowrap; }
+
+/* Álbuns no painel: o título acompanha o ecrã (a regra dos 16px fixava-o) */
+html body .painel-conteudo h2.album-titulo { font-size: clamp(13px, 1.3vw, 18px) !important; }
+
+/* O separador activo leva o fundo da barra de selectores que está por baixo dele */
+html body :has(> main [class*="lg:top-16"].bg-navy-50) > div .esj-separador-activo { background-color: theme("colors.navy.50"); }
+
+/* Folha da pauta: a letra acompanha a largura da folha em qualquer ecrã; os títulos são só um pouco maiores do que as linhas */
+.pauta-papel-caixa { container-type: inline-size; }
+html body table.pauta-papel tbody td { font-size: clamp(8.5px, 1.2cqw, 11.5px) !important; }
+html body table.pauta-papel thead th { font-size: clamp(9px, 1.25cqw, 12px) !important; }
+html body table.pauta-papel :is(th, td) { color: rgb(12 29 57 / 0.78); }
+
+/* Todas as tabelas dos painéis: a letra acompanha o ecrã e os títulos são sempre um pouco maiores do que as linhas.
+   Só o tamanho: o desenho de cada tabela fica o seu. A folha da pauta tem a sua medida; o texto escrito no editor fica como está */
+html body .painel-conteudo table:not(.pauta-papel, [contenteditable] table) tbody td { font-size: clamp(9.5px, 0.95vw, 13px) !important; }
+html body .painel-conteudo table:not(.pauta-papel, [contenteditable] table) tbody td :is(p, span, a, div, strong, button, input, small, label) { font-size: inherit !important; }
+html body .painel-conteudo table:not(.pauta-papel, [contenteditable] table) tbody td :is(small, p + p, [class*="text-[10px]"], [class*="text-[11px]"]) { font-size: 0.92em !important; }
+html body .painel-conteudo table:not(.pauta-papel, [contenteditable] table) thead :is(th, th *) { font-size: calc(clamp(10.5px, 1.1vw, 14px) / var(--z, 1)) !important; }

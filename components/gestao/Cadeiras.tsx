@@ -473,7 +473,7 @@ export default function Cadeiras() {
       {/* Accionado por «Adicionar Cadeira», na barra do topo da gestão */}
       <button id="btn-criar-cadeira-modal" type="button" onClick={abrirModal} hidden />
       {/* Selectores como nas outras listas da gestão: separados e fixos por baixo da barra do topo */}
-      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 !py-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_160px_1.1fr_2fr]">
+      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-navy-50 border-b border-navy-100 !px-4 sm:!px-5 !py-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_160px_1.1fr_2fr]">
         {[
           { rotulo: "Curso", valor: cursoFiltro, mudar: setCursoFiltro, todos: "Todos os cursos", opcoes: CURSOS_DOCENCIA.map((c) => ({ valor: c.slug as string, label: c.titulo })) },
           { rotulo: "Ano", valor: anoFiltro, mudar: setAnoFiltro, todos: "Todos os anos", opcoes: [1, 2, 3, 4].map((a) => ({ valor: String(a), label: `${a}º ano` })) },

@@ -1,6 +1,6 @@
 "use client";
 
-import AdminSelect from "@/components/gestao/noticias/AdminSelect";
+import Select from "@/components/Select";
 import { useEffect, useState } from "react";
 import { listarTodasAsPautas, type PautaResumo, type TipoPauta } from "@/lib/notas";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
@@ -19,7 +19,6 @@ export const tituloDoCurso = (slug: string) => CURSOS_DOCENCIA.find((c) => c.slu
 export default function PautasAcademicas({ onAction }: { onAction: (m: string) => void }) {
   const [curso, setCurso] = useState("");
   const [regime, setRegime] = useState("");
-  const [tipo, setTipo] = useState("");
   const [ano, setAno] = useState("");
   const [semestre, setSemestre] = useState("");
   const [todas, setTodas] = useState<PautaResumo[] | null>(null);
@@ -39,7 +38,7 @@ export default function PautasAcademicas({ onAction }: { onAction: (m: string) =
   }, []);
 
   const lista = todas?.filter(
-    (p) => (!curso || p.curso === curso) && (!regime || p.regime === regime) && (!tipo || p.tipoPauta === tipo) && (!ano || String(p.ano) === ano) && (!semestre || String(p.semestre) === semestre)
+    (p) => (!curso || p.curso === curso) && (!regime || p.regime === regime) && (!ano || String(p.ano) === ano) && (!semestre || String(p.semestre) === semestre)
   );
   const chave = (p: PautaResumo) => [p.curso, p.regime, p.tipoPauta, p.cadeiraCodigo].join("|");
 
@@ -64,43 +63,34 @@ export default function PautasAcademicas({ onAction }: { onAction: (m: string) =
 
   return (
     <div className="space-y-6">
-      <div className="relative z-10 [container-type:inline-size]">
-      <div className="grid gap-3 sm:grid-cols-5 sm:gap-[min(12px,1cqw)] [&>div]:min-w-0 sm:[&>div>button]:!gap-[min(8px,0.8cqw)] sm:[&>div>button]:!px-[min(12px,1cqw)] sm:[&>div>button]:!text-[min(12px,1.4cqw)]">
-        <AdminSelect value={curso} onChange={(e) => setCurso(e.target.value)} className="h-9 px-3 text-sm">
+      {/* Selectores como nas outras listas da gestão */}
+      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-navy-50 border-b border-navy-100 !px-4 sm:!px-5 !py-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.7fr)_1fr_1fr_1.15fr]">
+        <Select aria-label="Curso" value={curso} onChange={(e) => setCurso(e.target.value)} className="esj-field">
           <option value="">Todos os cursos</option>
           {CURSOS_DOCENCIA.map((c) => (
             <option key={c.slug} value={c.slug}>
               {c.titulo}
             </option>
           ))}
-        </AdminSelect>
-        <AdminSelect value={regime} onChange={(e) => setRegime(e.target.value)} className="h-9 px-3 text-sm">
+        </Select>
+        <Select aria-label="Regime" value={regime} onChange={(e) => setRegime(e.target.value)} className="esj-field">
           <option value="">Todos os regimes</option>
           <option value="diurno">Laboral</option>
           <option value="pos-laboral">Pós-laboral</option>
-        </AdminSelect>
-        <AdminSelect value={ano} onChange={(e) => setAno(e.target.value)} className="h-9 px-3 text-sm">
+        </Select>
+        <Select aria-label="Ano" value={ano} onChange={(e) => setAno(e.target.value)} className="esj-field">
           <option value="">Todos os anos</option>
           {[1, 2, 3, 4].map((n) => (
             <option key={n} value={n}>
               {n}º ano
             </option>
           ))}
-        </AdminSelect>
-        <AdminSelect value={semestre} onChange={(e) => setSemestre(e.target.value)} className="h-9 px-3 text-sm">
+        </Select>
+        <Select aria-label="Semestre" value={semestre} onChange={(e) => setSemestre(e.target.value)} className="esj-field">
           <option value="">Todos os semestres</option>
           <option value="1">1º semestre</option>
           <option value="2">2º semestre</option>
-        </AdminSelect>
-        <AdminSelect value={tipo} onChange={(e) => setTipo(e.target.value)} className="h-9 px-3 text-sm">
-          <option value="">Todas as pautas</option>
-          {Object.entries(TIPOS).map(([id, nome]) => (
-            <option key={id} value={id}>
-              {nome}
-            </option>
-          ))}
-        </AdminSelect>
-      </div>
+        </Select>
       </div>
 
       {!lista ? (

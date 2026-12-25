@@ -457,21 +457,30 @@ export default function EventosEsjGestao({
       <button type="button" id="eventos-esj-adicionar" hidden onClick={abrirNovo} />
       {missing && <SchemaInstall />}
 
-      <div className="flex items-end border-b border-navy-100">
-        {(["eventos", "inscritos"] as const).map((a) => (
-          <button
-            key={a}
-            type="button"
-            onClick={() => setAba(a)}
-            className={`esj-separador ${aba === a ? "esj-separador-activo" : ""}`}
-          >
-            {a === "eventos" ? "Eventos" : "Inscritos"}
+      {/* Cada separador abre para o seu cartão, como nas propinas */}
+      <div>
+      <div className="flex items-end">
+        <div className="esj-separadores flex" role="tablist">
+          {(["eventos", "inscritos"] as const).map((a) => (
+            <button
+              key={a}
+              type="button"
+              role="tab"
+              aria-selected={aba === a}
+              onClick={() => setAba(a)}
+              className={`esj-separador !mb-0 !border !border-b ${aba === a ? "esj-separador-activo !border-navy-100 !bg-white !border-b-white" : "!border-transparent !border-b-navy-100"}`}
+            >
+              {a === "eventos" ? "Eventos" : "Inscritos"}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-1 justify-end border-b border-navy-100 pb-2">
+          <button type="button" onClick={abrirNovo} className="!h-[30px] !min-h-0 px-3 bg-white border border-[#2271b1] text-[#2271b1] text-xs font-semibold hover:bg-[#f6f7f7] whitespace-nowrap">
+            Adicionar evento
           </button>
-        ))}
-        <button type="button" onClick={abrirNovo} className="ml-auto mb-px !h-[30px] !min-h-0 px-3 bg-white border border-[#2271b1] text-[#2271b1] text-xs font-semibold hover:bg-[#f6f7f7] whitespace-nowrap">
-          Adicionar evento
-        </button>
+        </div>
       </div>
+      <div className="border border-t-0 border-navy-100 bg-white p-[20px]">
 
       {aba === "inscritos" ? null : loading ? (
         <p className="text-sm text-navy-900/50">A carregar…</p>
@@ -483,7 +492,6 @@ export default function EventosEsjGestao({
         <div className="space-y-4">
           {lista.map((e) => {
             const data = partesDataEvento(e.data_inicio);
-            const resumo = e.resumo || e.descricao;
             return (
               <article key={e.id} className="bg-white border border-navy-100 p-4 sm:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-6 hover:border-sky transition">
                 <div className="flex items-start gap-4 sm:gap-5 min-w-0 flex-1">
@@ -499,7 +507,6 @@ export default function EventosEsjGestao({
                       {!e.publicado && <span className="text-[10px] font-bold text-white bg-navy-900/80 px-2 py-0.5 tracking-wider">RASCUNHO</span>}
                     </div>
                     <h3 className="font-serif text-[15px] sm:text-lg font-bold text-navy-900 leading-snug">{e.titulo}</h3>
-                    {resumo && <p className="text-xs text-navy-900/70 mt-1 line-clamp-2">{resumo}</p>}
                     <div className="flex flex-wrap items-center gap-4 text-xs text-navy-900/60 mt-2">
                       {e.hora && <span className="flex items-center gap-1"><Clock size={14} className="text-sky" /> {e.hora}</span>}
                       {e.local && <span className="flex items-center gap-1"><MapPin size={14} className="text-sky" /> {e.local}</span>}
@@ -558,6 +565,8 @@ export default function EventosEsjGestao({
           </table>
         </div>
       )}
+      </div>
+      </div>
     </div>
   );
 }

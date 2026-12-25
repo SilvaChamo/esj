@@ -232,7 +232,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
   return (
     <div className="w-full space-y-6">
       {missing && <SchemaInstall />}
-      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 !py-5 grid gap-3 sm:grid-cols-3">
+      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-navy-50 border-b border-navy-100 !px-4 sm:!px-5 !py-5 grid gap-3 sm:grid-cols-3">
           <Select aria-label="Nível"
               className="esj-field"
               value={nivel}

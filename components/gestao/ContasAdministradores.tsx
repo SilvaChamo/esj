@@ -253,7 +253,7 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
             bloco que empurre o resto da página. */}
         {!carregando && (
           <div className="px-4 py-2.5 border-b border-navy-100 bg-cream/40 flex items-center justify-between gap-3">
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-navy-900/70">{nivel ? `Contas da ${nivel}` : "Contas de administrador"}</h2>
+            <p className="text-xs font-bold uppercase tracking-wider text-navy-900/70">{nivel ? `Contas da ${nivel}` : "Contas de administrador"}</p>
             {selecionados.size > 0 ? (
               <div className="flex items-center gap-3 text-xs">
                 <span className="text-navy-900/70 font-semibold">
@@ -275,7 +275,7 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
                 </button>
               </div>
             ) : (
-              <button type="button" onClick={abrirModalCriar} className="inline-flex items-center gap-1.5 bg-sky hover:bg-sky/90 text-white font-bold text-xs px-3.5 py-2 rounded shadow-sm transition-colors whitespace-nowrap">
+              <button type="button" onClick={abrirModalCriar} className="inline-flex items-center gap-1.5 bg-sky hover:bg-sky/90 text-white font-bold text-xs px-3.5 !h-[34px] !min-h-0 rounded shadow-sm transition-colors whitespace-nowrap">
                 <UserPlus size={14} />
                 {nivel ? "Adicionar conta" : "Adicionar Administrador"}
               </button>
@@ -365,11 +365,11 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
                     />
                   </th>
                   <th className="col-n p-2 text-center w-10 border-r border-navy-100/60">#</th>
-                  <th className="p-2.5 text-left w-32 border-r border-navy-100/60">APELIDO</th>
-                  <th className="p-2.5 text-left w-36 pr-[15px] border-r border-navy-100/60">NOME</th>
-                  <th className="p-2.5 text-left pl-3">EMAIL DE ACESSO</th>
-                  <th className="p-2.5 text-left w-32">ESTADO</th>
-                  <th className="p-2.5 text-left w-20">AÇÃO</th>
+                  <th className="p-2.5 !px-[15px] text-left w-px whitespace-nowrap border-r border-navy-100/60">APELIDO</th>
+                  <th className="p-2.5 !px-[15px] text-left w-px whitespace-nowrap border-r border-navy-100/60">NOME</th>
+                  <th className="p-2.5 !px-[15px] text-left">EMAIL DE ACESSO</th>
+                  <th className="p-2.5 !px-[15px] !text-right w-px">ESTADO</th>
+                  <th className="p-2.5 !px-[15px] !text-right w-px">ACÇÃO</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-navy-100 text-navy-900">
@@ -403,19 +403,19 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
                         {idx + 1}
                       </td>
 
-                      <td className="p-2 text-left whitespace-nowrap font-bold text-navy-900 uppercase border-r border-navy-100/60 w-32">
+                      <td className="p-2 text-left whitespace-nowrap font-bold text-navy-900 uppercase border-r border-navy-100/60 !px-[15px] w-px">
                         {apelidoUpper}
                       </td>
 
-                      <td className="p-2 text-left whitespace-nowrap pr-[15px] text-navy-900/80 w-36 border-r border-navy-100/60">
+                      <td className="p-2 !px-[15px] text-left whitespace-nowrap text-navy-900/80 w-px border-r border-navy-100/60">
                         {primeiroNome || "—"}
                       </td>
 
-                      <td className="p-2 text-left font-mono text-xs text-navy-900/70 whitespace-nowrap pl-3">
+                      <td className="p-2 text-left font-mono text-xs text-navy-900/70 whitespace-nowrap !px-[15px]">
                         {c.email}
                       </td>
 
-                      <td className="p-2 text-left whitespace-nowrap">
+                      <td className="p-2 !px-[15px] text-right whitespace-nowrap">
                         {c.souEu ? (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-sky/10 text-sky border border-sky/30 rounded text-[11px] font-bold">
                             <ShieldCheck size={11} /> A sua conta
@@ -427,8 +427,8 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
                         )}
                       </td>
 
-                      <td className="p-2 text-left whitespace-nowrap">
-                        <div className="flex items-center gap-1">
+                      <td className="p-2 !px-[15px] text-right whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1">
                           <EntrarComo id={c.id} tamanho={14} />
                           <button
                             type="button"

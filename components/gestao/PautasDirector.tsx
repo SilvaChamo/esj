@@ -187,7 +187,7 @@ export default function PautasDirector({
       ) : (
       <>
       {soPublicadas ? (
-      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 mb-4 sm:mb-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 !py-5 grid gap-3 sm:grid-cols-4">
+      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 mb-4 sm:mb-5 bg-navy-50 border-b border-navy-100 !px-4 sm:!px-5 !py-5 grid gap-3 sm:grid-cols-4">
         {[
           { rotulo: "Curso", valor: fCurso, mudar: setFCurso, opcoes: [{ valor: "", label: "Todos os cursos" }, ...cursos.map((c) => ({ valor: c, label: tituloDoCurso(c) }))] },
           { rotulo: "Regime", valor: fRegime, mudar: setFRegime, opcoes: [{ valor: "", label: "Todos os regimes" }, { valor: "diurno", label: "Laboral" }, { valor: "pos-laboral", label: "Pós-laboral" }] },

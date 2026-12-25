@@ -96,8 +96,8 @@ export default function PautaPapel({
         </div>
       </div>
 
-      <div className="mt-5 overflow-x-auto">
-        <table className="w-full border-collapse">
+      <div className="pauta-papel-caixa mt-5 overflow-x-auto">
+        <table className="pauta-papel w-full border-collapse">
           <thead>
             <tr>
               <th colSpan={cols.length} className="border border-navy-100 bg-slate-100 p-0 font-normal">
