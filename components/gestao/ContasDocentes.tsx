@@ -1,5 +1,6 @@
 "use client";
 
+import Paginacao from "@/components/Paginacao";
 import { apelidoNome } from "@/lib/admissao";
 import EntrarComo from "@/components/gestao/EntrarComo";
 import { Fragment, type FormEvent, useEffect, useMemo, useState } from "react";
@@ -630,6 +631,13 @@ export default function ContasDocentes({
     return Array.from(lista, ([nome, cadeiras]) => ({ nome, cadeiras })).sort((a, b) => a.nome.localeCompare(b.nome, "pt"));
   }, [contas, cadeirasPorConta, catalogo]);
 
+  // 30 por página: primeiro as contas, depois os docentes sem conta
+  const [pagina, setPagina] = useState(1);
+  const totalLinhas = (contas?.length ?? 0) + semConta.length;
+  const paginas = Math.max(1, Math.ceil(totalLinhas / 30));
+  const actual = Math.min(pagina, paginas);
+  const inicio = (actual - 1) * 30;
+
   const criarContaDe = (d: { nome: string; cadeiras: CadeiraAtribuidaRow[] }) => {
     abrirModalCriar();
     setNome(d.nome);
@@ -746,7 +754,7 @@ export default function ContasDocentes({
                 </tr>
               </thead>
               <tbody className="divide-y divide-navy-100">
-                {contas.map((c, idx) => {
+                {contas.slice(inicio, inicio + 30).map((c, idx) => {
                   const cadeiras = cadeirasPorConta[c.id];
                   const estaSelecionado = selecionados.has(c.id);
                   return (
@@ -819,7 +827,7 @@ export default function ContasDocentes({
                     </Fragment>
                   );
                 })}
-                {semConta.map((d, idx) => (
+                {semConta.slice(Math.max(0, inicio - contas.length), Math.max(0, inicio + 30 - contas.length)).map((d, idx) => (
                   <tr key={d.nome} className={(contas.length + idx) % 2 === 1 ? "bg-slate-100/70" : "bg-white"}>
                     <td className="px-2 py-1 border-r border-navy-100/60" />
                     <td className="px-3 py-1 whitespace-nowrap text-navy-900 align-middle border-r border-navy-100/60" title={d.nome}>
@@ -835,6 +843,7 @@ export default function ContasDocentes({
               </tbody>
             </table>
           </div>
+          <Paginacao page={actual} pages={paginas} total={totalLinhas} unit="docentes" onPage={setPagina} />
           </>
         )}
       </div>

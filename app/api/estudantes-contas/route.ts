@@ -1,3 +1,4 @@
+import { todasContas } from "@/lib/todas-contas";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
@@ -73,7 +74,7 @@ export async function GET(request: Request) {
   }
 
   // 2. Obter todas as contas de auth registadas
-  const { data: authData, error: authErr } = await admin.auth.admin.listUsers({ perPage: 1000 });
+  const { data: authData, error: authErr } = await todasContas(admin);
   if (authErr) {
     return NextResponse.json({ error: authErr.message }, { status: 400 });
   }
@@ -231,7 +232,7 @@ export async function POST(request: Request) {
     // As contas são partilhadas com os outros sites: se o e-mail já tem conta,
     // liga-se essa ao número de estudante, sem mexer na password
     if (createErr) {
-      const { data: contas, error: erroContas } = await admin.auth.admin.listUsers({ perPage: 1000 });
+      const { data: contas, error: erroContas } = await todasContas(admin);
       if (erroContas) return NextResponse.json({ error: erroContas.message }, { status: 400 });
       const conta = contas.users.find((u) => u.email?.toLowerCase() === emailInput.toLowerCase());
       if (!conta) return NextResponse.json({ error: createErr.message }, { status: 400 });
@@ -333,7 +334,7 @@ export async function PUT(request: Request) {
   }
 
   // 2. Atualizar no Auth se existir utilizador
-  const { data: authData } = await admin.auth.admin.listUsers({ perPage: 1000 });
+  const { data: authData } = await todasContas(admin);
   const authUser = (authData?.users || []).find(
     (u) => eContaEsj(u, "estudante") && u.app_metadata?.esj_numero_estudante === numeroEstudante
   );
@@ -406,7 +407,7 @@ export async function DELETE(request: Request) {
   await admin.from("turma_estudantes").delete().in("numero_estudante", numeros);
 
   // 2. Eliminar do Supabase Auth
-  const { data: authData } = await admin.auth.admin.listUsers({ perPage: 1000 });
+  const { data: authData } = await todasContas(admin);
   const authUsersToDelete = (authData?.users || []).filter((u) => {
     const num = u.app_metadata?.esj_numero_estudante;
     return eContaEsj(u, "estudante") && num && numeros.includes(String(num));

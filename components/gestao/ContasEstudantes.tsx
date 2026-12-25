@@ -1,5 +1,6 @@
 "use client";
 
+import Paginacao from "@/components/Paginacao";
 import Link from "next/link";
 import EntrarComo from "@/components/gestao/EntrarComo";
 import { useEffect, useState } from "react";
@@ -155,7 +156,12 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
   // Numa pesquisa mostram-se todos os resultados, sem separar por turmas
   const comTurmas = !pesquisaCarregada && turmas.length > 0;
   const turma = comTurmas ? turmas.find((t) => t.chave === turmaActiva) ?? turmas[0] : null;
-  const visiveis = turma ? turma.lista : estudantes;
+  const daTurma = turma ? turma.lista : estudantes;
+  // 30 por página; mudar de turma ou de pesquisa nunca deixa numa página que não existe
+  const [pagina, setPagina] = useState(1);
+  const paginas = Math.max(1, Math.ceil(daTurma.length / 30));
+  const actual = Math.min(pagina, paginas);
+  const visiveis = daTurma.slice((actual - 1) * 30, actual * 30);
 
   // Checkboxes
   const todosSelecionados = visiveis.length > 0 && visiveis.every((e) => selecionados.has(e.numeroEstudante));
@@ -536,7 +542,7 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
 
                       {/* # Ordem (tamanho do número aumentado) */}
                       <td className="p-2 text-center font-mono font-bold text-navy-900 text-[13px] select-none">
-                        {idx + 1}
+                        {(actual - 1) * 30 + idx + 1}
                       </td>
 
                       {/* Nº Estudante dentro de duas linhas verticais + tamanho aumentado */}
@@ -620,6 +626,7 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
               </tbody>
             </table>
           </div>
+          <Paginacao page={actual} pages={paginas} total={daTurma.length} unit="estudantes" onPage={setPagina} />
           </>
         )}
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import Paginacao from "@/components/Paginacao";
 import EntrarComo from "@/components/gestao/EntrarComo";
 import { type FormEvent, useEffect, useState } from "react";
 import {
@@ -105,7 +106,12 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
   useEffect(carregar, []);
 
   // Checkboxes — a própria conta nunca entra na seleção (não se pode auto-eliminar).
-  const seleccionaveis = contas.filter((c) => !c.souEu);
+  // 30 por página
+  const [pagina, setPagina] = useState(1);
+  const paginas = Math.max(1, Math.ceil(contas.length / 30));
+  const actual = Math.min(pagina, paginas);
+  const daPagina = contas.slice((actual - 1) * 30, actual * 30);
+  const seleccionaveis = daPagina.filter((c) => !c.souEu);
   const todosSelecionados =
     seleccionaveis.length > 0 && seleccionaveis.every((c) => selecionados.has(c.id));
 
@@ -310,7 +316,7 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
                 </tr>
               </thead>
               <tbody className="divide-y divide-navy-100 text-navy-900">
-                {contas.map((c, idx) => {
+                {daPagina.map((c, idx) => {
                   const { apelidoUpper, primeiroNome } = formatarNome(c.nome || c.email || "—");
                   const estaSelecionado = selecionados.has(c.id);
 
@@ -337,7 +343,7 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
                       </td>
 
                       <td className="p-2 text-center font-mono font-bold text-navy-900 text-sm select-none border-r border-navy-100/60">
-                        {idx + 1}
+                        {(actual - 1) * 30 + idx + 1}
                       </td>
 
                       <td className="p-2 text-left whitespace-nowrap font-bold text-navy-900 uppercase border-r border-navy-100/60 !px-[15px] w-px">
@@ -392,6 +398,7 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
               </tbody>
             </table>
           </div>
+          <Paginacao page={actual} pages={paginas} total={contas.length} unit="contas" onPage={setPagina} />
           </>
         )}
       </div>

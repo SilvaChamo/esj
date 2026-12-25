@@ -1,3 +1,4 @@
+import { todasContas } from "@/lib/todas-contas";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
@@ -47,7 +48,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ estudantes: [] });
   }
 
-  const { data, error } = await admin.auth.admin.listUsers({ perPage: 1000 });
+  const { data, error } = await todasContas(admin);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   const estudantes = data.users

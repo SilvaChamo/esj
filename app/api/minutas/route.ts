@@ -1,3 +1,4 @@
+import { todasContas } from "@/lib/todas-contas";
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
@@ -80,7 +81,7 @@ export async function POST(request: Request) {
   // O pedido fica na conta do estudante, para ele o ver no painel dele.
   let dono = user.id;
   if (secretaria && numero) {
-    const contas = await admin.auth.admin.listUsers({ perPage: 1000 });
+    const contas = await todasContas(admin);
     if (contas.error) return erro(contas.error.message, 400);
     dono = contas.data.users.find((u) => String(u.app_metadata?.esj_numero_estudante || "").toUpperCase() === numero)?.id ?? user.id;
   }

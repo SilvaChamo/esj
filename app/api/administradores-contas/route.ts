@@ -1,3 +1,4 @@
+import { todasContas } from "@/lib/todas-contas";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
@@ -62,7 +63,7 @@ export async function GET(request: Request) {
       { status: 503 }
     );
   }
-  const { data, error } = await admin.auth.admin.listUsers({ perPage: 200 });
+  const { data, error } = await todasContas(admin);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   const area = areaDe(new URL(request.url).searchParams.get("area"));
@@ -124,7 +125,7 @@ export async function POST(request: Request) {
   // papel de administrador — mas nunca lhe repõe a palavra-passe (é a
   // conta de outra pessoa).
   if (/already.*registered|already.*exists/i.test(error.message)) {
-    const { data: lista, error: listErr } = await admin.auth.admin.listUsers({ perPage: 200 });
+    const { data: lista, error: listErr } = await todasContas(admin);
     if (listErr) return NextResponse.json({ error: listErr.message }, { status: 400 });
     const existente = lista.users.find(
       (u) => (u.email || "").toLowerCase() === email.toLowerCase()

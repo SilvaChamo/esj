@@ -1,3 +1,4 @@
+import { todasContas } from "@/lib/todas-contas";
 import { NextResponse } from "next/server";
 import type { User } from "@supabase/supabase-js";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -37,7 +38,7 @@ export async function GET() {
     .select("numero_estudante, nome, curso, regime")
     .in("numero_estudante", pedidos.map((p) => p.numero_estudante));
   if (turma.error) return erro(turma.error.message, 400);
-  const contas = await admin.auth.admin.listUsers({ perPage: 1000 });
+  const contas = await todasContas(admin);
   if (contas.error) return erro(contas.error.message, 400);
   const ocupados = new Set(contas.data.users.filter((u) => eContaEsj(u)).map(numeroDe));
 
@@ -85,7 +86,7 @@ export async function POST(request: Request) {
     return erro("O pedido mudou entretanto, reveja a lista", 409);
   }
 
-  const contas = await admin.auth.admin.listUsers({ perPage: 1000 });
+  const contas = await todasContas(admin);
   if (contas.error) return erro(contas.error.message, 400);
   if (contas.data.users.some((u) => u.id !== userId && eContaEsj(u) && numeroDe(u) === p.numero_estudante)) {
     return erro("Este número de estudante já pertence a outra conta", 409);
