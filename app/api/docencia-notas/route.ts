@@ -1,3 +1,4 @@
+import { todasContas } from "@/lib/todas-contas";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
@@ -116,10 +117,14 @@ export async function POST(request: Request) {
   // colega ou docente conseguiria calcular e usar. Se o estudante ainda não
   // se registou, o docente é avisado a pedir-lhe para se registar em /entrar
   // (esse registo já o liga à turma automaticamente).
+  // A conta tem de ser a do número de estudante: a que o navegador manda só vale se conferir
+  const numeroDe = (u?: { app_metadata?: Record<string, unknown> } | null) => String(u?.app_metadata?.esj_numero_estudante || "").toUpperCase();
+  if (estudanteId && numeroDe((await admin.auth.admin.getUserById(estudanteId)).data.user) !== numeroEstudante.toUpperCase()) estudanteId = "";
+
   if (!estudanteId) {
-    const { data: lista } = await admin.auth.admin.listUsers({ perPage: 1000 });
+    const { data: lista } = await todasContas(admin);
     const existente = (lista?.users || []).find(
-      (u) => u.app_metadata?.esj_numero_estudante === numeroEstudante
+      (u) => numeroDe(u) === numeroEstudante.toUpperCase()
     );
     if (existente) estudanteId = existente.id;
   }
@@ -138,13 +143,14 @@ export async function POST(request: Request) {
   let teste2 = numOuNull(body?.teste2);
   let trabalho = numOuNull(body?.trabalho);
   const exameNormal = numOuNull(body?.exameNormal);
+  let recorrencia = numOuNull(body?.exameRecorrencia);
 
   // Tudo automático: média e resultado saem sempre das notas do docente, nunca de valores enviados
   // 2.º trabalho e recuperações: o que não vem no pedido fica como está gravado
   const EXTRAS = ["teste3", "teste4", "trabalho2", "trabalho3", "trabalho4"] as const;
   const { data: gravada } = await admin
     .from("estudantes_notas")
-    .select([...EXTRAS, "avaliacao"].join(","))
+    .select([...EXTRAS, "avaliacao", "exame_recorrencia"].join(","))
     .match({ estudante_id: estudanteId, curso, cadeira_codigo: cadeiraCodigo, ano_lectivo: ANO_LECTIVO, tipo_pauta: tipoPauta })
     .maybeSingle();
   const extras = Object.fromEntries(
@@ -154,6 +160,8 @@ export async function POST(request: Request) {
   let avaliacao = eModelo(body?.avaliacao) ? body.avaliacao : ((gravada as { avaliacao?: ModeloAvaliacao | null } | null)?.avaliacao ?? null);
 
   const texto = (n: number | null) => (n === null ? "" : String(n));
+  // O que não vem no pedido fica como está gravado
+  if (!(body && "exameRecorrencia" in body)) recorrencia = (gravada as { exame_recorrencia?: number | null } | null)?.exame_recorrencia ?? null;
   const chave = { estudante_id: estudanteId, curso, cadeira_codigo: cadeiraCodigo, ano_lectivo: ANO_LECTIVO };
 
   // Na semestral os testes e trabalhos são os da frequência; só o exame vem do pedido
@@ -170,7 +178,8 @@ export async function POST(request: Request) {
     }
   }
   const comExtras = () => ({ ...(Object.fromEntries(EXTRAS.map((c) => [c, texto(extras[c])])) as Record<(typeof EXTRAS)[number], string>), avaliacao });
-  const calculo = calcularResultadoPauta(texto(teste1), texto(teste2), texto(trabalho), texto(exameNormal), comExtras());
+  const calculo = calcularResultadoPauta(texto(teste1), texto(teste2), texto(trabalho), texto(exameNormal), { ...comExtras(), recorrencia: texto(recorrencia) });
+  if (!calculo.podeRecorrencia) recorrencia = null;
   const mediaFinal = calculo.mediaFinal;
   const resultado: string = calculo.resultado;
 
@@ -197,6 +206,7 @@ export async function POST(request: Request) {
         ...extras,
         avaliacao,
         exame_normal: exameNormal,
+        exame_recorrencia: recorrencia,
         media_final: mediaFinal,
         resultado: resVal,
         docente_id: user.id,
@@ -247,15 +257,15 @@ export async function POST(request: Request) {
   if (tipoPauta === "frequencia") {
     const { data: s } = await admin
       .from("estudantes_notas")
-      .select("id,teste1,teste2,trabalho,teste3,teste4,trabalho2,trabalho3,trabalho4,avaliacao,exame_normal")
+      .select("id,teste1,teste2,trabalho,teste3,teste4,trabalho2,trabalho3,trabalho4,avaliacao,exame_normal,exame_recorrencia")
       .match({ ...chave, tipo_pauta: "semestral" })
       .maybeSingle();
     const novas = { teste1, teste2, trabalho, ...extras, avaliacao };
     if (s && (Object.keys(novas) as (keyof typeof novas)[]).some((c) => s[c] !== novas[c])) {
-      const semestral = calcularResultadoPauta(texto(teste1), texto(teste2), texto(trabalho), texto(s.exame_normal), comExtras());
+      const semestral = calcularResultadoPauta(texto(teste1), texto(teste2), texto(trabalho), texto(s.exame_normal), { ...comExtras(), recorrencia: texto(s.exame_recorrencia) });
       const { error: erroSemestral } = await admin
         .from("estudantes_notas")
-        .update({ ...novas, media_final: semestral.mediaFinal, resultado: semestral.resultado, publicado: false, assinada_em: null, assinada_por: null, updated_at: new Date().toISOString() })
+        .update({ ...novas, exame_recorrencia: semestral.podeRecorrencia ? s.exame_recorrencia : null, media_final: semestral.mediaFinal, resultado: semestral.resultado, publicado: false, assinada_em: null, assinada_por: null, updated_at: new Date().toISOString() })
         .eq("id", s.id);
       if (erroSemestral) return NextResponse.json({ error: `A frequência ficou guardada, a semestral não: ${erroSemestral.message}` }, { status: 400 });
     }

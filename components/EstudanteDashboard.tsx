@@ -929,8 +929,8 @@ export default function EstudanteDashboard({
             {/* Painel de Indicadores — só pautas finais aprovadas pelo DP */}
             {(() => {
               const notas = notasVisiveis;
-              const aprovadas = notas.filter((n) => n.publicado && n.resultado === "Aprovado").length;
-              const emFreq = notas.filter((n) => !n.publicado || n.resultado === "Em Frequência" || n.resultado === "Admitido").length;
+              const aprovadas = notas.filter((n) => n.publicado && (n.resultado === "Aprovado" || n.resultado === "Dispensado")).length;
+              const emFreq = notas.filter((n) => !n.publicado || n.resultado === "Em Frequência" || n.resultado === "Admitido" || n.resultado === "Recorrência").length;
               const reprovadas = notas.filter((n) => n.publicado && (n.resultado === "Reprovado" || n.resultado === "Excluído")).length;
               const finais = notas.filter((n) => n.publicado && (n.resultado === "Aprovado" || n.resultado === "Dispensado") && n.mediaFinal != null);
               const mediaDe = (l: typeof finais) => (l.length ? l.reduce((t, n) => t + Number(n.mediaFinal), 0) / l.length : null);

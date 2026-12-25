@@ -30,6 +30,7 @@ type LinhaPauta = {
   trabalho3: string;
   trabalho4: string;
   exame: string;
+  recorrencia: string;
   guardando: boolean;
   erro: string | null;
   ok: boolean;
@@ -67,9 +68,10 @@ const memoria = new Map<string, [EstudanteTurma[] | null, NotaEstudante[] | null
 // Notas digitadas e ainda por guardar, por pauta: ficam mesmo que o docente mude de pauta e volte
 const porGuardar = new Map<string, Map<string, LinhaPauta>>();
 
-const CAMPOS_NOTA = ["teste1", "trabalho", "teste2", "trabalho2", "teste3", "trabalho3", "teste4", "trabalho4", "exame"] as const;
+const CAMPOS_NOTA = ["teste1", "trabalho", "teste2", "trabalho2", "teste3", "trabalho3", "teste4", "trabalho4", "exame", "recorrencia"] as const;
 const texto = (n: number | null | undefined) => (n === null || n === undefined ? "" : String(n));
 const calcular = (l: LinhaPauta, avaliacao: ModeloAvaliacao) => calcularResultadoPauta(l.teste1, l.teste2, l.trabalho, l.exame, { ...l, avaliacao });
+const EXAMES = [{ campo: "exame" as const, titulo: "Exame" }, { campo: "recorrencia" as const, titulo: "Recorrência" }];
 
 /** Colunas de notas pela ordem da pauta; a explicação aparece ao passar o rato no título. */
 const COLUNAS = [1, 2, 3, 4].flatMap((n) => [
@@ -153,7 +155,7 @@ export default function PautaCadeira({
         // Na semestral os testes e trabalhos são sempre os da frequência; dela só vem o exame
         for (const n of doTipo) {
           const f = porNumero.get(n.numeroEstudante);
-          porNumero.set(n.numeroEstudante, tipo === "semestral" && f ? { ...f, exameNormal: n.exameNormal, publicado: n.publicado } : n);
+          porNumero.set(n.numeroEstudante, tipo === "semestral" && f ? { ...f, exameNormal: n.exameNormal, exameRecorrencia: n.exameRecorrencia, publicado: n.publicado } : n);
         }
 
         const linhasIniciais: LinhaPauta[] = turma.map((aluno) => {
@@ -175,6 +177,7 @@ export default function PautaCadeira({
             trabalho3: texto(existente?.trabalho3),
             trabalho4: texto(existente?.trabalho4),
             exame: texto(existente?.exameNormal),
+            recorrencia: texto(existente?.exameRecorrencia),
             guardando: false,
             erro: null,
             ok: Boolean(existente),
@@ -192,7 +195,7 @@ export default function PautaCadeira({
         setLinhas(
           linhasIniciais.map((l) => {
             const p = porGravar?.get(l.numeroEstudante);
-            return p ? { ...l, ...Object.fromEntries((tipo === "semestral" ? (["exame"] as const) : CAMPOS_NOTA).map((c) => [c, p[c]])) } : l;
+            return p ? { ...l, ...Object.fromEntries((tipo === "semestral" ? (["exame", "recorrencia"] as const) : CAMPOS_NOTA).map((c) => [c, p[c]])) } : l;
           })
         );
         // O tipo é o da frequência; o que se escolheu e ainda não se gravou prevalece
@@ -287,6 +290,7 @@ export default function PautaCadeira({
           trabalho4: linha.trabalho4 || null,
           avaliacao: modelo,
           exameNormal: linha.exame || null,
+          exameRecorrencia: (calc.podeRecorrencia && linha.recorrencia) || null,
           mediaFinal: calc.mediaFinal,
           resultado: calc.resultado,
           docenteNome: nomeDocente,
@@ -393,7 +397,7 @@ export default function PautaCadeira({
   const colunas = COLUNAS.filter((c) => c.n <= MODELOS[modelo].colunas);
 
   // Apagar só no ecrã; fica gravado com «Guardar»
-  const camposDaPauta: readonly (typeof CAMPOS_NOTA)[number][] = tipo === "semestral" ? ["exame"] : CAMPOS_NOTA;
+  const camposDaPauta: readonly (typeof CAMPOS_NOTA)[number][] = tipo === "semestral" ? ["exame", "recorrencia"] : CAMPOS_NOTA;
   const limpar = (alvo: LinhaPauta[], campos: typeof camposDaPauta, oQue: string) => {
     const comNotas = alvo.filter((l) => campos.some((c) => l[c]));
     if (!comNotas.length) return;
@@ -469,13 +473,13 @@ export default function PautaCadeira({
               onChange={(e) => {
                 const v = e.target.value;
                 if (v === "linhas") return limpar(seleccionadas, camposDaPauta, "as notas");
-                const c = [...colunas, { campo: "exame" as const, titulo: "Exame" }].find((x) => x.campo === v);
+                const c = [...colunas, ...EXAMES].find((x) => x.campo === v);
                 if (c) limpar(seleccionadas.length ? seleccionadas : visiveis, [c.campo], `a coluna «${c.titulo}»`);
               }}
             >
               <option value="">Limpar…</option>
               <option value="linhas" disabled={!seleccionadas.length}>Linhas seleccionadas</option>
-              {[...colunas, { campo: "exame" as const, titulo: "Exame" }].map((c) => (
+              {[...colunas, ...EXAMES].map((c) => (
                 <option key={c.campo} value={c.campo}>Coluna {c.titulo}</option>
               ))}
             </Select>
@@ -485,7 +489,7 @@ export default function PautaCadeira({
 
       {/* Tabela com cabeçalho fixo – scroll feito pela página */}
       <fieldset disabled={aActualizar} className="overflow-x-auto min-w-0">
-        <table className={`pauta-tabela pauta-compacta pauta-docente w-full ${colunas.length > 6 ? "min-w-[1240px]" : colunas.length > 4 ? "min-w-[1140px]" : "min-w-[1040px]"} text-left text-[11px] border-collapse`}>
+        <table className={`pauta-tabela pauta-compacta pauta-docente w-full ${colunas.length > 6 ? "min-w-[1340px]" : colunas.length > 4 ? "min-w-[1240px]" : "min-w-[1140px]"} text-left text-[11px] border-collapse`}>
           <thead className="sticky top-0 z-20">
             <tr className="bg-cream border-b-2 border-navy-100 text-navy-900/70 text-[10px] font-bold uppercase tracking-wider">
               {comEscolha && (
@@ -505,6 +509,7 @@ export default function PautaCadeira({
                 <th key={c.campo} title={c.ajuda} className="p-2.5 text-center w-20 whitespace-nowrap">{modelo === "maxima" ? c.titulo.replace("Trabalho", "Trab.") : c.titulo}</th>
               ))}
               <th title="Média final: 50% frequência e 50% exame" className="p-2.5 text-center w-20 whitespace-nowrap">Exame</th>
+              <th title="Só para quem teve menos de 10 no exame: média com a frequência" className="p-2.5 text-center w-20 whitespace-nowrap">Recorr.</th>
               <th className="p-2.5 text-center w-16 whitespace-nowrap">Média</th>
               <th className="p-2.5 text-center w-36 whitespace-nowrap">Resultado</th>
               {!comEscolha && <th className="p-2.5 text-center w-12 whitespace-nowrap">Acção</th>}
@@ -555,24 +560,30 @@ export default function PautaCadeira({
                     </td>
                   ))}
 
-                  {/* Exame Normal / Recorrência (Ativo se Admitido ou Recorrência) */}
-                  <td className="p-1.5 text-center">
-                    <input
-                      type="number"
-                      min={0}
-                      max={20}
-                      step={0.1}
-                      disabled={!calc.podeExame}
-                      value={l.exame}
-                      onChange={(e) => actualizarLinha(l.numeroEstudante, { exame: e.target.value })}
-                      className={`w-16 p-1.5 text-center rounded text-xs font-semibold focus:outline-none ${
-                        calc.podeExame
-                          ? "bg-white border border-sky/50 text-sky focus:border-sky shadow-sm"
-                          : "bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed"
-                      }`}
-                      placeholder={calc.podeExame ? "0-20" : "—"}
-                    />
-                  </td>
+                  {/* Exame (quem foi admitido) e recorrência (quem teve menos de 10 no exame) */}
+                  {EXAMES.map(({ campo, titulo }) => {
+                    const activo = campo === "exame" ? calc.podeExame : Boolean(calc.podeRecorrencia);
+                    return (
+                      <td key={campo} className="p-1.5 text-center">
+                        <input
+                          type="number"
+                          min={0}
+                          max={20}
+                          step={0.1}
+                          disabled={!activo}
+                          value={l[campo]}
+                          onChange={(e) => actualizarLinha(l.numeroEstudante, { [campo]: e.target.value })}
+                          aria-label={titulo}
+                          className={`w-16 p-1.5 text-center rounded text-xs font-semibold focus:outline-none ${
+                            activo
+                              ? "bg-white border border-sky/50 text-sky focus:border-sky shadow-sm"
+                              : "bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed"
+                          }`}
+                          placeholder={activo ? "0-20" : "—"}
+                        />
+                      </td>
+                    );
+                  })}
 
                   {/* Média Calculada */}
                   <td className="p-2 text-center font-semibold text-xs tabular-nums">

@@ -6,6 +6,7 @@ export type AvaliacaoResultado = {
   mediaFinal: number | null;
   resultado: ResultadoNota;
   podeExame: boolean;
+  podeRecorrencia?: boolean;
 };
 
 /**
@@ -13,8 +14,8 @@ export type AvaliacaoResultado = {
  * - Média da frequência: testes 60%, trabalhos 40% (ver lib/media-frequencia)
  * - MF >= 14.0: DISPENSADO (sem exame)
  * - 10.0 <= MF < 14.0: ADMITIDO ao Exame
- * - 7.0 <= MF < 10.0: RECORRÊNCIA
- * - MF < 7.0: EXCLUÍDO
+ * - Exame < 10: RECORRÊNCIA (média com a frequência; aprova com 10 ou mais)
+ * - MF < 10.0: EXCLUÍDO
  * - Com Exame: Média Final = 50% MF + 50% Exame (Aprovado se MF >= 10 e Exame >= 10)
  */
 export function calcularResultadoPauta(
@@ -22,7 +23,7 @@ export function calcularResultadoPauta(
   t2Str: string,
   trStr: string,
   exStr: string,
-  extra: { teste3?: string; teste4?: string; trabalho2?: string; trabalho3?: string; trabalho4?: string; avaliacao?: ModeloAvaliacao | null } = {}
+  extra: { teste3?: string; teste4?: string; trabalho2?: string; trabalho3?: string; trabalho4?: string; avaliacao?: ModeloAvaliacao | null; recorrencia?: string } = {}
 ): AvaliacaoResultado {
   const num = (v: string) => (v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
   const nEx = num(exStr);
@@ -51,50 +52,25 @@ export function calcularResultadoPauta(
     };
   }
 
-  if (mf >= 10.0) {
-    if (hasEx) {
-      const exVal = nEx as number;
-      const mediaFinal = Math.round((mf * 0.5 + exVal * 0.5) * 10) / 10;
-      const pass = mediaFinal >= 10.0 && exVal >= 10.0;
-      return {
-        mf,
-        mediaFinal,
-        resultado: pass ? "Aprovado" : "Reprovado",
-        podeExame: true,
-      };
-    }
-    return {
-      mf,
-      mediaFinal: mf,
-      resultado: "Admitido",
-      podeExame: true,
-    };
+  // Só vai a exame quem tem frequência de 10 a 13,9; abaixo disso fica excluído
+  if (mf < 10.0) {
+    return { mf, mediaFinal: mf, resultado: "Excluído", podeExame: false };
   }
 
-  if (mf >= 7.0) {
-    if (hasEx) {
-      const exVal = nEx as number;
-      const mediaFinal = Math.round((mf * 0.5 + exVal * 0.5) * 10) / 10;
-      const pass = mediaFinal >= 10.0 && exVal >= 10.0;
-      return {
-        mf,
-        mediaFinal,
-        resultado: pass ? "Aprovado" : "Reprovado",
-        podeExame: true,
-      };
-    }
-    return {
-      mf,
-      mediaFinal: mf,
-      resultado: "Recorrência",
-      podeExame: true,
-    };
+  if (!hasEx) {
+    return { mf, mediaFinal: mf, resultado: "Admitido", podeExame: true };
   }
 
-  return {
-    mf,
-    mediaFinal: mf,
-    resultado: "Excluído",
-    podeExame: false,
-  };
+  const media = (nota: number) => Math.round((mf * 0.5 + nota * 0.5) * 10) / 10;
+  const exVal = nEx as number;
+  if (exVal >= 10.0) {
+    return { mf, mediaFinal: media(exVal), resultado: "Aprovado", podeExame: true };
+  }
+
+  // Exame abaixo de 10: vai à recorrência
+  const rec = num(extra.recorrencia ?? "");
+  if (rec === null) {
+    return { mf, mediaFinal: null, resultado: "Recorrência", podeExame: true, podeRecorrencia: true };
+  }
+  return { mf, mediaFinal: media(rec), resultado: rec >= 10.0 ? "Aprovado" : "Reprovado", podeExame: true, podeRecorrencia: true };
 }
