@@ -229,14 +229,17 @@ export default function AlbunsGaleria() {
       <div className="bg-white border border-navy-100 p-6 md:p-8 space-y-5">
         <button id="albuns-novo" type="button" hidden onClick={abrirNovo} />
 
-        <button
-          type="button"
-          onClick={resetForm}
-          className="inline-flex items-center gap-2 text-sm font-bold text-navy-900/60 hover:text-sky"
-        >
-          <ArrowLeft size={16} />
-          Voltar aos álbuns
-        </button>
+        {/* No telemóvel o botão fica a meio, entre o topo do cartão e a linha */}
+        <div className="max-md:-mx-[var(--esp,1.5rem)] max-md:-mt-[var(--esp,1.5rem)] max-md:border-b max-md:border-navy-100 max-md:px-[var(--esp,1.5rem)] max-md:py-4">
+          <button
+            type="button"
+            onClick={resetForm}
+            className="inline-flex items-center gap-2 text-sm font-bold text-navy-900/60 hover:text-sky"
+          >
+            <ArrowLeft size={16} />
+            Voltar aos álbuns
+          </button>
+        </div>
 
         <div>
           <h2 className="font-serif text-lg lg:text-xl font-bold text-navy-900">{verAlbum.title}</h2>

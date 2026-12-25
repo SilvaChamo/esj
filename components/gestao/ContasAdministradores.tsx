@@ -275,7 +275,7 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
                 </button>
               </div>
             ) : (
-              <button type="button" onClick={abrirModalCriar} className="inline-flex items-center gap-1.5 bg-sky hover:bg-sky/90 text-white font-bold text-xs px-3.5 !h-[34px] !min-h-0 rounded shadow-sm transition-colors whitespace-nowrap">
+              <button type="button" onClick={abrirModalCriar} className="hidden lg:inline-flex items-center gap-1.5 bg-sky hover:bg-sky/90 text-white font-bold text-xs px-3.5 !h-[34px] !min-h-0 rounded shadow-sm transition-colors whitespace-nowrap">
                 <UserPlus size={14} />
                 {nivel ? "Adicionar conta" : "Adicionar Administrador"}
               </button>
@@ -288,72 +288,9 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
           <div className="p-8 text-center text-sm text-navy-900/60">{nivel ? `Ainda não há contas da ${nivel}` : "Ainda não há contas de administrador"}</div>
         ) : (
           <>
-          {/* < lg: cartões — 1 coluna em telemóvel, 2 em tablet (md). */}
-          <div className="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-px bg-navy-100">
-            {contas.map((c, idx) => {
-              const { apelidoUpper, primeiroNome } = formatarNome(c.nome || c.email || "—");
-              const estaSelecionado = selecionados.has(c.id);
-              return (
-                <div
-                  key={c.id}
-                  className={`p-4 space-y-2 ${
-                    estaSelecionado ? "bg-sky/10" : idx % 2 === 1 ? "bg-slate-100/70" : "bg-white"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-start gap-2 min-w-0">
-                      <input
-                        type="checkbox"
-                        checked={estaSelecionado}
-                        disabled={c.souEu}
-                        title={c.souEu ? "Não pode eliminar a sua própria conta" : undefined}
-                        onChange={() => toggleSelecionar(c.id)}
-                        className="mt-1 w-3.5 h-3.5 rounded-[2px] border-navy-300 accent-sky cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed shrink-0"
-                      />
-                      <div className="min-w-0">
-                        <p className="font-bold text-navy-900 uppercase text-sm truncate">
-                          {apelidoUpper} {primeiroNome && <span className="font-normal normal-case">{primeiroNome}</span>}
-                        </p>
-                        <p className="font-mono text-xs text-navy-900/60 truncate">{c.email}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <EntrarComo id={c.id} tamanho={16} />
-                      <button
-                        type="button"
-                        title="Editar conta"
-                        onClick={() => abrirEditarModal(c)}
-                        className="p-1.5 text-sky hover:bg-sky/10 rounded transition-colors"
-                      >
-                        <Pencil size={16} />
-                      </button>
-                      <button
-                        type="button"
-                        title={c.souEu ? "Não pode eliminar a sua própria conta" : "Eliminar Administrador"}
-                        disabled={c.souEu}
-                        onClick={() => setContaEliminando(c)}
-                        className="p-1.5 text-crimson hover:bg-crimson/10 rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
-                  </div>
-                  {c.souEu ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-sky/10 text-sky border border-sky/30 rounded text-[11px] font-bold">
-                      <ShieldCheck size={11} /> A sua conta
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-leaf/10 text-leaf border border-leaf/30 rounded text-[11px] font-bold">
-                      <UserCheck size={11} /> Ativa
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
 
-          <div className="hidden lg:block overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-collapse [&_tr>*]:whitespace-nowrap">
               <thead>
                 <tr className="bg-cream border-b-2 border-navy-100 text-navy-900/70 text-[11px] font-bold uppercase tracking-wider">
                   <th className="p-2 text-center w-7 border-r border-navy-100/60">
@@ -478,6 +415,8 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
         <span>{toastMessage.texto}</span>
       </div>
     )}
+
+    <button id="btn-criar-conta-modal" type="button" onClick={abrirModalCriar} hidden />
 
     {/* MODAL: Criar Nova Conta de Administrador */}
     {modalCriarAberto && (

@@ -44,7 +44,7 @@ export default function PautasFrequencia() {
 
   return (
     <div className="space-y-6">
-      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-navy-50 border-b border-navy-100 !px-4 sm:!px-5 !py-5 grid sm:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_1fr_1.2fr] gap-3">
+      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-navy-50 border-b border-navy-100 !px-4 sm:!px-5 !py-5 grid grid-cols-2 sm:grid-cols-3 [&>button:last-of-type]:col-span-2 sm:[&>button:last-of-type]:col-span-1 lg:grid-cols-[1fr_1fr_1fr_1fr_1.2fr] gap-3">
         <Select aria-label="Nível" value={nivel} onChange={(e) => { setNivel(e.target.value); setCurso(""); }} className="esj-field">
           <option value="">Todos os níveis</option>
           {NIVEIS.map((n) => (

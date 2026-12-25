@@ -494,20 +494,20 @@ export default function EventosEsjGestao({
             const data = partesDataEvento(e.data_inicio);
             return (
               <article key={e.id} className="bg-white border border-navy-100 p-4 sm:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-6 hover:border-sky transition">
-                <div className="flex items-start gap-4 sm:gap-5 min-w-0 flex-1">
+                <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-3 sm:flex sm:gap-5 min-w-0 flex-1">
                   <div className="shrink-0 w-20 h-20 sm:w-24 sm:h-24 bg-navy-900 text-white flex flex-col items-center justify-center text-center">
                     <span className="text-xs sm:text-sm font-bold text-sky-300">DATA</span>
                     <span className="text-2xl sm:text-3xl font-serif font-bold leading-tight">{data.dia}</span>
                     <span className="text-xs text-white/70">{data.mes}</span>
                   </div>
-                  <div className="min-w-0">
+                  <div className="contents sm:block sm:min-w-0">
                     <div className="flex flex-wrap items-center gap-2 mb-1.5">
                       <span className="text-[10px] font-bold text-navy-900 bg-navy-50 border border-navy-100 px-2 py-0.5 uppercase tracking-wider">{labelTipoEvento(e.tipo)}</span>
                       <span className="text-[10px] font-bold text-leaf bg-leaf/10 px-2 py-0.5 uppercase tracking-wider">{e.estado}</span>
                       {!e.publicado && <span className="text-[10px] font-bold text-white bg-navy-900/80 px-2 py-0.5 tracking-wider">RASCUNHO</span>}
                     </div>
-                    <h3 className="font-serif text-[15px] sm:text-lg font-bold text-navy-900 leading-snug">{e.titulo}</h3>
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-navy-900/60 mt-2">
+                    <h3 className="col-span-2 font-serif text-sm sm:text-lg font-bold text-navy-900 leading-snug">{e.titulo}</h3>
+                    <div className="col-span-2 flex flex-wrap items-center gap-4 text-xs text-navy-900/60 sm:mt-2">
                       {e.hora && <span className="flex items-center gap-1"><Clock size={14} className="text-sky" /> {e.hora}</span>}
                       {e.local && <span className="flex items-center gap-1"><MapPin size={14} className="text-sky" /> {e.local}</span>}
                     </div>

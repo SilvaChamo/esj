@@ -261,16 +261,6 @@ export default function Documentos() {
 
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-3 flex-wrap min-w-0">
-            <label className="lg:hidden inline-flex items-center gap-2 text-[13px] text-[#50575e] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={selectedIds.size === files.length && files.length > 0}
-                onChange={toggleSelectAll}
-                className="w-4 h-4 cursor-pointer"
-                title="Seleccionar todos"
-              />
-              Seleccionar todos
-            </label>
             {selectedIds.size > 0 && (
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[13px] text-[#50575e]">{selectedIds.size} seleccionado(s)</span>
@@ -322,47 +312,8 @@ export default function Documentos() {
         </div>
       ) : (
         <>
-        {/* < lg: cartões — 1 coluna em telemóvel, 2 em tablet (md). */}
-        <div className="lg:hidden bg-[#f0f0f1] border border-[#ccd0d4] grid grid-cols-1 md:grid-cols-2 gap-px">
-          {files.map((file, idx) => (
-            <div
-              key={file.name}
-              className={`p-3 flex items-center gap-3 ${
-                selectedIds.has(file.name) ? "bg-[#f0f6fc]" : idx % 2 === 1 ? "bg-[#f6f7f7]" : "bg-white"
-              }`}
-            >
-              <input
-                type="checkbox"
-                checked={selectedIds.has(file.name)}
-                onChange={() => toggleSelect(file.name)}
-                className="shrink-0"
-              />
-              <FileText className="w-5 h-5 text-[#787c82] shrink-0" />
-              <div className="flex-1 min-w-0">
-                <p className="font-semibold text-[#1d2327] text-[13px] truncate">{file.name.split("/").pop()}</p>
-                <p className="text-[#50575e] text-xs">
-                  {rotuloTipo(file)} · {formatSize(file.size || 0)}
-                  {file.createdAt ? ` · ${new Date(file.createdAt).toLocaleDateString("pt-PT")}` : ""}
-                </p>
-                <div className="flex items-center gap-2 mt-1 text-xs">
-                  <button type="button" onClick={() => setLer(file)} className="text-[#2271b1] hover:underline">
-                    Ver
-                  </button>
-                  <span className="text-[#ccd0d4]">|</span>
-                  <button
-                    type="button"
-                    onClick={() => void remove(file.name)}
-                    className="text-[#d63638] hover:underline"
-                  >
-                    Eliminar
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
 
-        <div className="hidden lg:block bg-white border border-[#ccd0d4] overflow-x-auto">
+        <div className="bg-white border border-[#ccd0d4] overflow-x-auto">
           <table className="w-full border-collapse [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#ccd0d4]">
             <thead>
               <tr className="bg-white text-left text-[13px] font-bold border-b border-[#ccd0d4]">

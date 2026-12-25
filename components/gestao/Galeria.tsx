@@ -396,9 +396,10 @@ export default function Galeria() {
           {vista === "galeria" && (
             <label
               htmlFor="galeria-upload"
-              className="inline-flex h-8 items-center px-3 text-sm font-semibold border border-[#2271b1] text-[#2271b1] bg-white hover:bg-[#f6f7f7] cursor-pointer whitespace-nowrap"
+              className="order-last md:order-none inline-flex h-8 shrink-0 items-center px-2 md:px-3 text-xs md:text-sm font-semibold border border-[#2271b1] text-[#2271b1] bg-white hover:bg-[#f6f7f7] cursor-pointer whitespace-nowrap"
             >
-              Adicionar multimédia
+              <span className="md:hidden">+ Multimédia</span>
+              <span className="hidden md:inline">Adicionar multimédia</span>
             </label>
           )}
           <input
@@ -438,8 +439,9 @@ export default function Galeria() {
                 <LayoutGrid className="w-5 h-5" />
               </button>
 
+              <div className="order-first min-w-0 flex-1 md:order-none md:flex-none">
               <Select
-                className="h-8 text-[13px] border border-[#ccd0d4] bg-white px-2"
+                className="h-8 w-full text-[13px] border border-[#ccd0d4] bg-white px-2"
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value)}
               >
@@ -450,6 +452,7 @@ export default function Galeria() {
                   </option>
                 ))}
               </Select>
+              </div>
             </>
           )}
 
@@ -663,54 +666,8 @@ export default function Galeria() {
         </div>
       ) : (
         <>
-        {/* < lg: cartões — 1 coluna em telemóvel, 2 em tablet (md). */}
-        <div className="lg:hidden bg-[#f0f0f1] border border-[#ccd0d4] grid grid-cols-1 md:grid-cols-2 gap-px">
-          {paginatedFiles.map((file, idx) => (
-            <div
-              key={file.name}
-              className={`p-3 flex items-center gap-3 ${
-                selectedIds.has(file.name) ? "bg-[#f0f6fc]" : idx % 2 === 1 ? "bg-[#f6f7f7]" : "bg-white"
-              }`}
-            >
-              <input
-                type="checkbox"
-                checked={selectedIds.has(file.name)}
-                onChange={() => toggleSelect(file.name)}
-                className="shrink-0"
-              />
-              <div className="w-14 h-14 border border-[#ccd0d4] bg-[#f0f0f1] flex-shrink-0">
-                <img src={file.url} className="w-full h-full object-cover" alt="" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <button
-                  onClick={() => openDetails(file)}
-                  className="text-[#2271b1] font-bold hover:text-[#135e96] text-left truncate block w-full text-[13px]"
-                >
-                  {file.name.split("/").pop()}
-                </button>
-                <p className="text-[#50575e] text-xs">
-                  {file.mimeType || "-"}
-                  {file.createdAt ? ` · ${new Date(file.createdAt).toLocaleDateString("pt-PT")}` : ""}
-                </p>
-                <div className="flex items-center gap-2 mt-1 text-xs">
-                  <button onClick={() => openDetails(file)} className="text-[#2271b1] hover:underline">
-                    Editar
-                  </button>
-                  <span className="text-[#ccd0d4]">|</span>
-                  <button onClick={() => deleteSingle(file.name)} className="text-[#d63638] hover:underline">
-                    Lixeira
-                  </button>
-                  <span className="text-[#ccd0d4]">|</span>
-                  <button onClick={() => copyUrl(file)} className="text-[#2271b1] hover:underline">
-                    Ver
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
 
-        <div className="hidden lg:block bg-white border border-[#ccd0d4] overflow-x-auto">
+        <div className="bg-white border border-[#ccd0d4] overflow-x-auto">
           <table className="w-full border-collapse">
             <thead>
               <tr className="bg-white text-left text-[13px] font-bold border-b border-[#ccd0d4]">

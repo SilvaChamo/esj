@@ -510,13 +510,17 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
           />
           <span className="font-serif font-bold text-white text-sm truncate">Área de gestão</span>
         </span>
-        <button
-          type="button"
-          onClick={() => setIsMobileMenuOpen((v) => !v)}
-          className="p-2 text-white/80 hover:text-white"
-        >
-          {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
+        <div className="flex items-center gap-1 shrink-0">
+          <MenuUtilizador email={userEmail} onPainel={() => goToLeaf("painel")} onSair={sair} />
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen((v) => !v)}
+            aria-label="Menu"
+            className="p-2 text-white/80 hover:text-white"
+          >
+            {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
       </header>
 
       {isMobileMenuOpen && (
@@ -685,15 +689,15 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
               {ficha ? "Ficha do estudante" : sectionLabel(section, menu)}
             </h1>
             {!ficha && section === "estudantes" ? (
-              <p className="mt-0.5 text-xs text-white/60 font-medium">
+              <p className="hidden lg:block mt-0.5 text-xs text-white/60 font-medium">
                 Gestão de Contas de Estudantes
               </p>
             ) : section === "situacao" && estudantesTab === "situacao" ? (
-              <p className="mt-0.5 text-xs text-white/60 font-medium">
+              <p className="hidden lg:block mt-0.5 text-xs text-white/60 font-medium">
                 Regularização e matrícula (Activo/Trancado/Desistiu) · o n.º nunca é reatribuído
               </p>
             ) : section === "calendario-datas" ? (
-              <p className="mt-0.5 text-xs text-white/60 font-medium">
+              <p className="hidden lg:block mt-0.5 text-xs text-white/60 font-medium">
                 Feriados, exames, férias e outros eventos do calendário público em /calendario · clique num dia
                 para adicionar ou editar
               </p>
@@ -788,13 +792,44 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
                 Adicionar Cadeira
               </button>
             )}
-            <MenuUtilizador email={userEmail} onPainel={() => goToLeaf("painel")} onSair={sair} />
+            {!ficha && section === "estudantes" && (
+              <button
+                type="button"
+                onClick={() => document.getElementById("btn-criar-estudante-modal")?.click()}
+                className="lg:hidden inline-flex items-center gap-1.5 bg-sky hover:bg-sky/90 text-white font-bold text-xs px-3.5 !h-[34px] !min-h-0 shadow-sm transition-colors whitespace-nowrap"
+              >
+                <UserPlus size={14} />
+                Criar Conta
+              </button>
+            )}
+            {["administradores", "contas-direccao", "contas-secretaria"].includes(section) && (
+              <button
+                type="button"
+                onClick={() => document.getElementById("btn-criar-conta-modal")?.click()}
+                className="lg:hidden inline-flex items-center gap-1.5 bg-sky hover:bg-sky/90 text-white font-bold text-xs px-3.5 !h-[34px] !min-h-0 shadow-sm transition-colors whitespace-nowrap"
+              >
+                <UserPlus size={14} />
+                {section === "administradores" ? "Adicionar Administrador" : "Adicionar conta"}
+              </button>
+            )}
+            <div className="hidden lg:block">
+              <MenuUtilizador email={userEmail} onPainel={() => goToLeaf("painel")} onSair={sair} />
+            </div>
           </div>
         </header>
 
         {section === "eventos" && (
           <div className="bg-white border-b border-navy-100 px-4 sm:px-5">
-            <div className="flex flex-wrap">
+            {/* No telemóvel os tipos de evento ficam num selector */}
+            <div className="sm:hidden py-3">
+              <Select aria-label="Tipo de evento" className="esj-field" value={eventosTab} onChange={(e) => setEventosTab(e.target.value as typeof eventosTab)}>
+                <option value="conferencia">Conferência</option>
+                <option value="semana">Semana da Comunicação</option>
+                <option value="coloquio">Colóquios</option>
+                <option value="livro">Lançamento de livro</option>
+              </Select>
+            </div>
+            <div className="hidden sm:flex flex-wrap">
               {(
                 [
                   { id: "conferencia" as const, label: "Conferência" },

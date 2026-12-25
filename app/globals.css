@@ -510,8 +510,8 @@ html:has(.painel-conteudo) :is(.esj-separador, button[role="tab"]) { height: 30p
 @media (max-width: 1023px) {
   html:has(.gestao-painel) :is(.text-\[9px\], .text-\[9\.5px\], .text-\[10px\]) { font-size: 11px; }
   /* Os títulos das colunas são sempre maiores do que o texto da tabela, e os nomes não ficam cortados: a tabela desliza */
-  html:has(.gestao-painel) main table thead :is(tr, th, th *) { font-size: 13px !important; }
-  html:has(.gestao-painel) main table tbody :is(td, td *) { font-size: 12px !important; }
+  html:has(.gestao-painel) main table thead :is(tr, th, th *) { font-size: 12px !important; }
+  html:has(.gestao-painel) main table tbody :is(td, td *) { font-size: 11px !important; }
   html:has(.gestao-painel) main table tbody :is(.truncate, [class*="max-w-"]) { max-width: none; overflow: visible; }
 }
 
@@ -759,7 +759,17 @@ html body table.pauta-papel :is(th, td) { color: rgb(12 29 57 / 0.78); }
 
 /* Todas as tabelas dos painéis: a letra acompanha o ecrã e os títulos são sempre um pouco maiores do que as linhas.
    Só o tamanho: o desenho de cada tabela fica o seu. A folha da pauta tem a sua medida; o texto escrito no editor fica como está */
-html body .painel-conteudo table:not(.pauta-papel, [contenteditable] table) tbody td { font-size: clamp(9.5px, 0.95vw, 13px) !important; }
-html body .painel-conteudo table:not(.pauta-papel, [contenteditable] table) tbody td :is(p, span, a, div, strong, button, input, small, label) { font-size: inherit !important; }
-html body .painel-conteudo table:not(.pauta-papel, [contenteditable] table) tbody td :is(small, p + p, [class*="text-[10px]"], [class*="text-[11px]"]) { font-size: 0.92em !important; }
-html body .painel-conteudo table:not(.pauta-papel, [contenteditable] table) thead :is(th, th *) { font-size: calc(clamp(10.5px, 0.95vw + 0.5px, 13.5px) / var(--z, 1)) !important; }
+@media (min-width: 1024px) {
+  html body .painel-conteudo table:not(.pauta-papel, [contenteditable] table) tbody td { font-size: clamp(9.5px, 0.95vw, 13px) !important; }
+  html body .painel-conteudo table:not(.pauta-papel, [contenteditable] table) tbody td :is(p, span, a, div, strong, button, input, small, label) { font-size: inherit !important; }
+  html body .painel-conteudo table:not(.pauta-papel, [contenteditable] table) tbody td :is(small, p + p, [class*="text-[10px]"], [class*="text-[11px]"]) { font-size: 0.92em !important; }
+  html body .painel-conteudo table:not(.pauta-papel, [contenteditable] table) thead :is(th, th *) { font-size: calc(clamp(10.5px, 0.95vw + 0.5px, 13.5px) / var(--z, 1)) !important; }
+}
+
+/* Listas: deslizam sempre na horizontal (o cartão escondia o que sobrava) */
+.gestao-list-card.overflow-x-auto { overflow-x: auto; }
+
+/* Notícias no telemóvel e tablet: o título lê-se bem */
+@media (max-width: 1023px) {
+  html body .gestao-painel main table tbody td button.noticia-titulo { font-size: 13px !important; }
+}

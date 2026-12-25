@@ -112,12 +112,12 @@ export default function SituacaoEstudantes({
           {!items ? "A carregar…" : "Nenhum estudante encontrado"}
         </div>
       ) : (
-        <div className="gestao-list-card overflow-x-auto [container-type:inline-size]">
-          <table className={`pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:nth-child(-n+2)]:w-px ${estado === "trancado" ? "[&_tr>*:not(:nth-child(3))]:w-px" : ""}`}>
+        <div className="gestao-list-card !overflow-x-auto [container-type:inline-size]">
+          <table className={`pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px [&_tr>*:nth-child(n+4)]:!pl-[7px] [&_tr>*:nth-child(n+4):not(:last-child)]:!pr-[8px]`}>
             <thead>
               <tr className="gestao-list-header text-left">
-                {["#", "Nº", "Nome completo", "Curso", "Regime", "Ano", ...(comEstado ? ["Estado"] : []), "Situação", "Cadeiras", estado === "trancado" ? "Acção" : ""].map((c) => (
-                  <th key={c} className={`px-1 py-2 whitespace-nowrap${c === "#" ? " col-n" : ""}${c === "Acção" ? " !text-right" : ""}`}>
+                {["#", "Nº", "Nome completo", "Curso", "Regime", "Ano", ...(comEstado ? ["Estado"] : []), "Situação", "Cadeiras", "Acções"].map((c) => (
+                  <th key={c} className={`px-1 py-2 whitespace-nowrap${c === "#" ? " col-n" : ""}${c === "Acções" ? " !text-right" : ""}`}>
                     {c}
                   </th>
                 ))}

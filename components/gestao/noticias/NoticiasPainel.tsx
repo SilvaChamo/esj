@@ -283,7 +283,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter }: { onAction:
       {botaoNova}
 
       <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-wrap items-center gap-3 md:flex-nowrap md:gap-2 min-[1500px]:gap-4">
+        <div className="flex flex-col items-stretch gap-3 [&>button]:justify-center sm:flex-row sm:flex-wrap sm:items-center md:flex-nowrap md:gap-2 min-[1500px]:gap-4">
           <h1 className="w-full text-2xl font-normal sm:w-auto md:text-xl min-[1500px]:text-2xl">Notícias</h1>
           <button
             type="button"
@@ -327,7 +327,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter }: { onAction:
         </div>
       </div>
 
-      <div className="mb-4 flex flex-wrap items-center gap-2 md:flex-nowrap md:gap-1.5 min-[1500px]:gap-2">
+      <div className="mb-4 grid grid-cols-2 gap-2 md:flex md:flex-nowrap md:items-center md:gap-1.5 min-[1500px]:gap-2">
         <AdminSelect aria-label="Acções em massa" className={select} value={accao} onChange={(e) => setAccao(e.target.value)}>
           <option value="">Acções em massa</option>
           {vista !== "activas" && <option value="publicado">Repor e publicar</option>}
@@ -393,11 +393,10 @@ export default function NoticiasPainel({ onAction, onIrNewsletter }: { onAction:
         >
           {semImagem ? "A mostrar sem imagem" : "Filtrar sem imagem"}
         </button>
-        <div className="ml-auto shrink-0">{setas}</div>
       </div>
 
       <div className="overflow-x-auto border border-[#ccd0d4] bg-white">
-        <table className="w-full min-w-[900px] border-collapse text-[12px] min-[1500px]:text-[13px] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5">
+        <table className="w-full min-w-[900px] border-collapse text-[12px] min-[1500px]:text-[13px] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(2)):not([colspan])]:w-px [&_tr>*:nth-child(n+3)]:whitespace-nowrap [&_tr>*:nth-child(n+3)]:!pl-[7px] [&_tr>*:nth-child(n+3):not(:last-child)]:!pr-[8px]">
           <thead>
             <tr className="border-b border-[#ccd0d4] bg-white text-left font-bold text-[#2c3338]">
               <th className="w-10 p-2 text-center text-[13px] min-[1500px]:text-[15px]">
@@ -409,10 +408,10 @@ export default function NoticiasPainel({ onAction, onIrNewsletter }: { onAction:
                 />
               </th>
               <th className={`${coluna} min-[1500px]:min-w-[300px]`}>Título</th>
-              <th className={`${coluna} w-24 min-[1500px]:w-40`}>Categorias</th>
-              <th className={`${coluna} w-32 min-[1500px]:w-48`}>Data</th>
-              <th className={`${coluna} w-24 min-[1500px]:w-32`}>Hits</th>
-              <th className={`${coluna} w-24 pr-5`}>SEO</th>
+              <th className={coluna}>Categorias</th>
+              <th className={coluna}>Data</th>
+              <th className={coluna}>Hits</th>
+              <th className={coluna}>SEO</th>
             </tr>
           </thead>
           <tbody>
@@ -486,12 +485,12 @@ export default function NoticiasPainel({ onAction, onIrNewsletter }: { onAction:
                                 type="button"
                                 title={n.title}
                                 onClick={() => setAEditar(n)}
-                                className="line-clamp-2 max-w-[520px] break-words text-left text-[12px] font-bold leading-snug text-[color:var(--cor-principal)] hover:text-[color:var(--cor-escura)] min-[1500px]:text-[14px]"
+                                className="noticia-titulo line-clamp-2 max-w-[520px] max-md:!max-w-[calc(100vw-190px)] break-words text-left text-[12px] font-bold leading-snug text-[color:var(--cor-principal)] hover:text-[color:var(--cor-escura)] min-[1500px]:text-[14px]"
                               >
                                 {n.title}
                               </button>
                             </div>
-                            <div className="flex items-center gap-x-[3px] whitespace-nowrap text-[10px] font-medium leading-none text-[color:var(--cor-principal)] md:invisible md:group-focus-within:visible md:group-hover:visible min-[1500px]:gap-x-1.5 min-[1500px]:text-[11px] [@media(hover:none)]:md:!visible">
+                            <div className="flex items-center gap-x-[3px] whitespace-nowrap max-md:flex-wrap max-md:gap-y-1 max-md:max-w-[calc(100vw-190px)] text-[10px] font-medium leading-none text-[color:var(--cor-principal)] md:invisible md:group-focus-within:visible md:group-hover:visible min-[1500px]:gap-x-1.5 min-[1500px]:text-[11px] [@media(hover:none)]:md:!visible">
                               {accoes.map((a, k) => (
                                 <Fragment key={a.rotulo}>
                                   {k > 0 && <span className="text-gray-300">|</span>}
@@ -659,7 +658,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter }: { onAction:
         </table>
       </div>
 
-      <div className="mt-3 flex items-center justify-center gap-4 whitespace-nowrap text-[13px] text-[#50575e]">
+      <div className="mt-3 grid grid-cols-1 justify-items-center gap-3 whitespace-nowrap text-[13px] text-[#50575e] md:grid-cols-[1fr_auto_1fr] md:items-center md:justify-items-start">
         <div className="flex items-center gap-3 max-md:hidden">
           <label className="flex items-center gap-1.5">
             Por página:
@@ -685,6 +684,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter }: { onAction:
           </span>
         </div>
         {setas}
+        <span className="hidden md:block" />
       </div>
 
       {seo && (

@@ -446,7 +446,7 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
             <span className="flex-1 border-b border-navy-100" />
           </div>
           <span className="order-first sm:order-none flex shrink-0 items-center justify-end gap-3 sm:border-b border-navy-100 sm:pl-3 pb-3">
-            <span className="relative w-40 min-[1100px]:w-56">
+            <span className="relative w-full sm:w-40 min-[1100px]:w-56">
               <input
                 type="text"
                 form="filtros-estudantes"
@@ -454,11 +454,11 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
                 value={pesquisa}
                 onChange={(e) => setPesquisa(e.target.value)}
                 placeholder="Ex: 20210101MP ou Silva..."
-                className="esj-field !text-[11px] !pl-8 !h-8 !min-h-0 !py-0"
+                className="esj-field !text-[11px] !pl-8 !h-9 lg:!h-8 !min-h-0 !py-0"
               />
               <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-navy-900/40" />
             </span>
-            <button type="button" onClick={abrirCriarModal} className="inline-flex shrink-0 items-center gap-1.5 bg-sky hover:bg-sky/90 text-white font-bold text-xs px-3.5 !h-8 !min-h-0 shadow-sm transition-colors whitespace-nowrap">
+            <button id="btn-criar-estudante-modal" type="button" onClick={abrirCriarModal} className="hidden lg:inline-flex shrink-0 items-center gap-1.5 bg-sky hover:bg-sky/90 text-white font-bold text-xs px-3.5 !h-8 !min-h-0 shadow-sm transition-colors whitespace-nowrap">
               <UserPlus size={14} />
               Criar Conta
             </button>
@@ -476,101 +476,8 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
           </div>
         ) : (
           <>
-          {/* < lg: cartões — 1 coluna em telemóvel, 2 em tablet (md). */}
-          <div className="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-px bg-navy-100">
-            {visiveis.map((std, idx) => {
-              const nomeCurso = CURSOS_DOCENCIA.find((c) => c.slug === std.curso)?.titulo || std.curso;
-              const labelRegime = std.regime === "diurno" ? "Laboral" : "Pós-Laboral";
-              const estaSelecionado = selecionados.has(std.numeroEstudante);
-              return (
-                <div
-                  key={std.numeroEstudante}
-                  className={`p-4 space-y-2 ${
-                    estaSelecionado ? "bg-sky/10" : idx % 2 === 1 ? "bg-slate-100/70" : "bg-white"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-start gap-2 min-w-0">
-                      <input
-                        type="checkbox"
-                        checked={estaSelecionado}
-                        onChange={() => toggleSelecionar(std.numeroEstudante)}
-                        className="mt-1 w-3.5 h-3.5 rounded-[2px] border-navy-300 accent-sky cursor-pointer shrink-0"
-                      />
-                      <div className="min-w-0">
-                        <p className="font-mono font-bold text-sky text-[13px]">{std.numeroEstudante}</p>
-                        <p className="text-navy-900 text-[13px] truncate">{apelidoNome(std.nome)}</p>
-                        <p className="font-mono text-[11px] text-navy-900/60 truncate">{std.email}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <Link
-                            href={`/gestao/estudante/${encodeURIComponent(std.numeroEstudante)}`}
-                            onClick={(e) => { e.preventDefault(); abrirFicha(std.numeroEstudante); }}
-                            className="px-1 text-[11px] font-bold text-sky hover:underline"
-                          >
-                            Ver
-                          </Link>
-                      <EntrarComo id={std.userId} tamanho={16} proprio="/estudantes" />
-                      <button
-                        type="button"
-                        title="Editar Estudante"
-                        onClick={() => abrirEditarModal(std)}
-                        className="p-1.5 text-sky hover:bg-sky/10 rounded transition-colors"
-                      >
-                        <Pencil size={16} />
-                      </button>
-                      <button
-                        type="button"
-                        title="Eliminar Estudante"
-                        onClick={() => setEstudanteEliminando(std)}
-                        className="p-1.5 text-crimson hover:bg-crimson/10 rounded transition-colors"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-navy-900/5 text-navy-900/70 border border-navy-100">
-                      {nomeCurso}
-                    </span>
-                    <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-navy-900/5 text-navy-900/70 border border-navy-100">
-                      {std.ano}º ano
-                    </span>
-                    <span
-                      className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase ${
-                        std.regime === "diurno"
-                          ? "bg-sky/10 text-sky border border-sky/20"
-                          : "bg-navy-900/10 text-navy-900 border border-navy-900/20"
-                      }`}
-                    >
-                      {labelRegime}
-                    </span>
-                    {std.temConta ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-leaf/10 text-leaf border border-leaf/30 rounded text-[9px] font-bold uppercase">
-                        <UserCheck size={11} /> Ativa
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-500/10 text-amber-600 border border-amber-500/30 rounded text-[9px] font-bold uppercase">
-                        <AlertTriangle size={11} /> Pendente
-                      </span>
-                    )}
-                    {std.matriculaEstado !== "activo" && (
-                      <span
-                        className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase border border-current/30 ${corMatricula(
-                          std.matriculaEstado
-                        )}`}
-                      >
-                        {LABEL_MATRICULA[std.matriculaEstado]}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
 
-          <div className="hidden lg:block overflow-x-auto border border-[#d7e1ec]">
+          <div className="overflow-x-auto border border-[#d7e1ec]">
             <table className="pauta-tabela w-full text-left text-[11px] border-collapse [&_tr>*:nth-child(3)]:!px-[15px] [&_tr>*:nth-child(4)]:!px-[15px] [&_tr>*]:w-px [&_tr>*:nth-child(4)]:!w-auto [&_tr>*:nth-child(n+5)]:!pl-[7px] [&_tr>*:nth-child(n+5):not(:last-child)]:!pr-[8px] [&_tr>*:last-child]:!pr-[15px] [&_tr>*]:!py-1.5 [&_tr]:h-[38px] [&_tr>*:nth-child(-n+2)]:!px-0 [&_tr>*:nth-child(-n+2)]:!w-[38px] [&_tr>*:nth-child(-n+2)]:min-w-[38px]">
               <thead>
                 <tr className="bg-cream border-b-2 border-navy-100 text-navy-900/70 text-[10px] font-bold uppercase tracking-wider">
