@@ -187,21 +187,20 @@ export default function PautasDirector({
       ) : (
       <>
       {soPublicadas ? (
-      <div className="-mx-4 sm:-mx-5 -mt-4 sm:-mt-5 mb-4 sm:mb-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid gap-3 sm:grid-cols-4">
+      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 mb-4 sm:mb-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 !py-5 grid gap-3 sm:grid-cols-4">
         {[
           { rotulo: "Curso", valor: fCurso, mudar: setFCurso, opcoes: [{ valor: "", label: "Todos os cursos" }, ...cursos.map((c) => ({ valor: c, label: tituloDoCurso(c) }))] },
           { rotulo: "Regime", valor: fRegime, mudar: setFRegime, opcoes: [{ valor: "", label: "Todos os regimes" }, { valor: "diurno", label: "Laboral" }, { valor: "pos-laboral", label: "Pós-laboral" }] },
           { rotulo: "Semestre", valor: fSemestre, mudar: setFSemestre, opcoes: [{ valor: "", label: "Todos os semestres" }, { valor: "1", label: "1º semestre" }, { valor: "2", label: "2º semestre" }] },
           { rotulo: "Ano lectivo", valor: anoLectivo, mudar: setAnoLectivo, opcoes: anos.map((a) => ({ valor: a, label: a === ANO_LECTIVO ? a : `${a} (arquivo)` })) },
         ].map((f) => (
-          <label key={f.rotulo} className="block">
-            <span className="block text-xs font-bold text-navy-900 mb-1">{f.rotulo}</span>
-            <Select className="esj-field" value={f.valor} onChange={(e) => f.mudar(e.target.value)}>
+          <div key={f.rotulo} className="min-w-0">
+            <Select aria-label={f.rotulo} className="esj-field" value={f.valor} onChange={(e) => f.mudar(e.target.value)}>
               {f.opcoes.map((o) => (
                 <option key={o.valor} value={o.valor}>{o.label}</option>
               ))}
             </Select>
-          </label>
+          </div>
         ))}
       </div>
       ) : (
@@ -231,7 +230,7 @@ export default function PautasDirector({
         </label>
       </div>
       )}
-      <div className="border border-navy-100 bg-white p-[20px]">
+      <div className={soPublicadas ? "" : "border border-navy-100 bg-white p-[20px]"}>
       {!soPublicadas && (
       <div className="mb-3 flex flex-wrap gap-2">
         <Select aria-label="Curso" value={fCurso} onChange={(e) => setFCurso(e.target.value)} className={filtro}>

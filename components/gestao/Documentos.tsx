@@ -259,10 +259,9 @@ export default function Documentos() {
         }}
       />
 
-      {!loading && files.length > 0 && (
-        <div className="sticky top-0 z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between bg-white border border-[#ccd0d4] p-2 gap-2 shadow-sm mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-3 flex-wrap min-w-0">
-            <label className="inline-flex items-center gap-2 text-[13px] text-[#50575e] cursor-pointer">
+            <label className="lg:hidden inline-flex items-center gap-2 text-[13px] text-[#50575e] cursor-pointer">
               <input
                 type="checkbox"
                 checked={selectedIds.size === files.length && files.length > 0}
@@ -301,11 +300,14 @@ export default function Documentos() {
               </div>
             )}
           </div>
-          <div className="text-[13px] text-[#50575e] whitespace-nowrap">
-            {files.length} documento{files.length === 1 ? "" : "s"}
-          </div>
-        </div>
-      )}
+          <label
+            id="documentos-upload-label"
+            htmlFor="documentos-upload"
+            className="ml-auto inline-flex items-center h-9 px-3 bg-white border border-[#2271b1] text-[#2271b1] text-sm font-semibold hover:bg-[#f6f7f7] cursor-pointer whitespace-nowrap"
+          >
+            Adicionar ficheiro
+          </label>
+      </div>
 
       {loading ? (
         <div className="space-y-2">
@@ -361,7 +363,7 @@ export default function Documentos() {
         </div>
 
         <div className="hidden lg:block bg-white border border-[#ccd0d4] overflow-x-auto">
-          <table className="w-full border-collapse">
+          <table className="w-full border-collapse [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#ccd0d4]">
             <thead>
               <tr className="bg-white text-left text-[13px] font-bold border-b border-[#ccd0d4]">
                 <th className="p-2 w-10">
@@ -372,6 +374,7 @@ export default function Documentos() {
                     title="Seleccionar todos"
                   />
                 </th>
+                <th className="col-n p-2 text-center">#</th>
                 <th className="p-3">Ficheiro</th>
                 <th className="p-3">Tipo</th>
                 <th className="p-3">Tamanho</th>
@@ -394,6 +397,7 @@ export default function Documentos() {
                       onChange={() => toggleSelect(file.name)}
                     />
                   </td>
+                  <td className="p-2 text-center font-mono text-[#8c8f94]">{idx + 1}</td>
                   <td className="p-3">
                     <div className="flex items-center gap-3">
                       <FileText className="w-5 h-5 text-[#787c82] shrink-0" />

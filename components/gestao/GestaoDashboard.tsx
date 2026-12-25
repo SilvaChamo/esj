@@ -733,7 +733,7 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
                 Adicionar álbum
               </button>
             )}
-            {section === "eventos" && (
+            {section === "eventos" && eventosTab === "livro" && (
               <button
                 type="button"
                 onClick={() =>
@@ -768,24 +768,6 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
                 Adicionar vídeos
               </button>
             )}
-            {section === "documentos" && (
-              <label
-                id="documentos-upload-label"
-                htmlFor="documentos-upload"
-                className="flex items-center px-3 py-2 bg-white border border-[#2271b1] text-[#2271b1] text-sm font-semibold hover:bg-[#f6f7f7] cursor-pointer whitespace-nowrap"
-              >
-                Adicionar ficheiro
-              </label>
-            )}
-            {section === "subscritores" && (
-              <button
-                type="button"
-                onClick={() => document.getElementById("subscritores-baixar-pdf")?.click()}
-                className="flex items-center px-3 py-2 bg-white border border-[#2271b1] text-[#2271b1] text-sm font-semibold hover:bg-[#f6f7f7] whitespace-nowrap"
-              >
-                Baixar PDF
-              </button>
-            )}
             {section === "estudantes" && (
               <button
                 type="button"
@@ -804,16 +786,6 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
               >
                 <UserPlus size={14} />
                 Adicionar Docente
-              </button>
-            )}
-            {(section === "administradores" || section === "contas-direccao" || section === "contas-secretaria") && (
-              <button
-                type="button"
-                onClick={() => document.getElementById("btn-criar-administrador-modal")?.click()}
-                className="inline-flex items-center gap-1.5 bg-sky hover:bg-sky/90 text-white font-bold text-xs px-3.5 py-2 rounded shadow-sm transition-colors whitespace-nowrap"
-              >
-                <UserPlus size={14} />
-                {section === "administradores" ? "Adicionar Administrador" : "Adicionar conta"}
               </button>
             )}
             {section === "cadeiras" && (
@@ -2661,6 +2633,7 @@ function Subscritores({
   const [missing, setMissing] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [espera, setEspera] = useState("A carregar…");
 
   const refresh = () => {
     listNewsletterGestao()
@@ -2669,8 +2642,10 @@ function Subscritores({
         const ordenados = [...rows].sort((a, b) => (a.email || "").localeCompare(b.email || "", "pt"));
         setItems(ordenados);
         setEscolhidos((prev) => prev.filter((id) => rows.some((r) => r.id === id)));
+        setEspera("");
       })
       .catch((err) => {
+        setEspera("Não foi possível carregar os subscritores");
         if (isMissingTable(err)) setMissing(true);
         else setError(cmsError(err));
       });
@@ -2725,7 +2700,12 @@ function Subscritores({
 
   return (
     <div className="gestao-list-card">
-      <button type="button" id="subscritores-baixar-pdf" hidden onClick={baixarPdf} />
+      <div className="flex justify-end p-2 border-b border-navy-100">
+        <button type="button" onClick={baixarPdf} disabled={items.length === 0} className="inline-flex items-center h-9 px-3 bg-white border border-[#2271b1] text-[#2271b1] text-sm font-semibold hover:bg-[#f6f7f7] disabled:opacity-50 whitespace-nowrap">
+          Baixar PDF
+        </button>
+      </div>
+      {items.length === 0 && <p className="px-5 py-8 text-center text-xs text-navy-900/50">{espera || "Ainda não há subscritores"}</p>}
       {missing && <SchemaInstall />}
       {error && <p className="text-sm text-crimson">{error}</p>}
       <ul>

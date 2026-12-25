@@ -71,7 +71,7 @@ export default function AlbumCard({
         aria-hidden
       />
 
-      <div className="absolute inset-0 flex flex-col justify-end p-5 md:p-6 transition-opacity duration-500 ease-out group-hover:opacity-0 group-hover:pointer-events-none">
+      <div className={`absolute inset-0 flex flex-col justify-end ${tituloPainel ? "p-3" : "p-5 md:p-6"} transition-opacity duration-500 ease-out group-hover:opacity-0 group-hover:pointer-events-none`}>
         <h2
           className={`font-serif font-bold text-white leading-snug line-clamp-2 ${
             tituloPainel ? "text-[clamp(16px,1.25vw,18px)]" : "text-base md:text-lg"
@@ -82,14 +82,14 @@ export default function AlbumCard({
         {album.subtitle ? (
           <p className="mt-2 text-xs text-white/80 line-clamp-2">{album.subtitle}</p>
         ) : null}
-        <div className="mt-3 pt-3 border-t border-white/25 flex items-end justify-between gap-3">
-          <p className="text-[10px] font-bold tracking-wide text-white/70 uppercase">
+        <div className={`${tituloPainel ? "mt-2 pt-2" : "mt-3 pt-3"} border-t border-white/25 flex items-end justify-between gap-3`}>
+          <p className="text-[10px] font-bold tracking-wide text-white/70 uppercase whitespace-nowrap">
             {album.photoCount} foto{album.photoCount === 1 ? "" : "s"}
           </p>
           <p className="text-[10px] font-semibold text-white/80 text-right leading-snug shrink min-w-0">
-            Por: {album.createdBy || "Administrador"}
+            {tituloPainel ? null : `Por: ${album.createdBy || "Administrador"}`}
             {album.createdAt
-              ? ` - ${new Date(album.createdAt).toLocaleDateString("pt-PT")}`
+              ? `${tituloPainel ? "" : " - "}${new Date(album.createdAt).toLocaleDateString("pt-PT")}`
               : ""}
           </p>
         </div>

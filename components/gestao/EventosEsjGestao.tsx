@@ -457,7 +457,7 @@ export default function EventosEsjGestao({
       <button type="button" id="eventos-esj-adicionar" hidden onClick={abrirNovo} />
       {missing && <SchemaInstall />}
 
-      <div className="flex border-b border-navy-100">
+      <div className="flex items-end border-b border-navy-100">
         {(["eventos", "inscritos"] as const).map((a) => (
           <button
             key={a}
@@ -468,6 +468,9 @@ export default function EventosEsjGestao({
             {a === "eventos" ? "Eventos" : "Inscritos"}
           </button>
         ))}
+        <button type="button" onClick={abrirNovo} className="ml-auto mb-px !h-[30px] !min-h-0 px-3 bg-white border border-[#2271b1] text-[#2271b1] text-xs font-semibold hover:bg-[#f6f7f7] whitespace-nowrap">
+          Adicionar evento
+        </button>
       </div>
 
       {aba === "inscritos" ? null : loading ? (
