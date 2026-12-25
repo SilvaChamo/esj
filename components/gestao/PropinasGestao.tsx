@@ -22,6 +22,8 @@ const COR = { pago: "text-leaf", falta: "text-crimson", recusado: "text-crimson"
 export default function PropinasGestao({ onAction }: { onAction: (m: string) => void }) {
   const [linhas, setLinhas] = useState<Linha[] | null>(null);
   const [alunos, setAlunos] = useState(new Map<string, EstudanteSituacao>());
+  const [alunosLidos, setAlunosLidos] = useState(false);
+  const [falhou, setFalhou] = useState(false);
   const [curso, setCurso] = useState("");
   const [regime, setRegime] = useState("");
   const [estado, setEstado] = useState("");
@@ -33,14 +35,21 @@ export default function PropinasGestao({ onAction }: { onAction: (m: string) => 
     const res = await fetch("/api/propinas?todos=1", { cache: "no-store" }).catch(() => null);
     const corpo = await res?.json().catch(() => null);
     if (!res?.ok) onAction(corpo?.error || "Não foi possível ler as propinas");
+    if (!res?.ok) setFalhou(true);
     setLinhas(corpo?.linhas ?? []);
   };
 
   useEffect(() => {
     void ler();
     listarSituacaoCompleta()
-      .then((rows) => setAlunos(new Map(rows.map((r) => [r.numero.toUpperCase(), r]))))
-      .catch(() => onAction("Não foi possível ler os estudantes"));
+      .then((rows) => {
+        setAlunos(new Map(rows.map((r) => [r.numero.toUpperCase(), r])));
+        setAlunosLidos(true);
+      })
+      .catch(() => {
+        setFalhou(true);
+        onAction("Não foi possível ler os estudantes");
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -117,17 +126,17 @@ export default function PropinasGestao({ onAction }: { onAction: (m: string) => 
       </div>
 
       <div className="border border-t-0 border-navy-100 bg-white p-[20px]">
-      {!linhas || visiveis.length === 0 ? (
+      {!linhas || !alunosLidos || visiveis.length === 0 ? (
         <div className="gestao-list-card px-5 py-8 text-center text-navy-900/50 text-xs">
-          {!linhas ? "A carregar…" : "Nenhum estudante neste ano"}
+          {falhou ? "Não foi possível carregar as propinas" : !linhas || !alunosLidos ? "A carregar…" : "Nenhum estudante neste ano"}
         </div>
       ) : (
         <div className="gestao-list-card overflow-x-auto">
-          <table className="pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
+          <table className="pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*:nth-child(4)]:border-l [&_tr>*:nth-child(5)]:border-l [&_tr>*:nth-child(7)]:border-l [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
             <thead>
               <tr className="gestao-list-header text-left">
-                {["#", "Nº", "Nome completo", "Regime", "1º Semestre", "2º Semestre"].map((c) => (
-                  <th key={c} className={`px-1 py-2 whitespace-nowrap${c === "#" ? " col-n" : ""}`}>{c}</th>
+                {["#", "Nº", "Nome completo", "Regime", "1º Semestre", "Data", "2º Semestre", "Data"].map((c, i) => (
+                  <th key={i} className={`px-1 py-2 whitespace-nowrap${c === "#" ? " col-n" : ""}`}>{c}</th>
                 ))}
               </tr>
             </thead>
@@ -138,14 +147,17 @@ export default function PropinasGestao({ onAction }: { onAction: (m: string) => 
                   <td className="px-1 py-2 font-mono font-bold text-sky whitespace-nowrap">{a.numero}</td>
                   <td className="px-1 py-2 text-navy-900 whitespace-nowrap">{a.completo ? apelidoNome(a.completo) : "—"}</td>
                   <td className="px-1 py-2 text-navy-900/70 whitespace-nowrap">{REGIMES.find((r) => r.valor === a.regime)?.label || "—"}</td>
-                  {a.semestres.map((l, s) => {
-                    if (!l) return <td key={s} className="px-1 py-2 text-navy-900/40">—</td>;
+                  {a.semestres.flatMap((l, s) => {
+                    const data = (
+                      <td key={`data-${s}`} className={`px-1 py-2 whitespace-nowrap ${l?.data ? "text-navy-900/70" : "text-navy-900/40"}`}>{l?.data ? dataPt(l.data) : "—"}</td>
+                    );
+                    if (!l) return [<td key={s} className="px-1 py-2 text-navy-900/40">—</td>, data];
                     const chave = `${l.numero}-${l.ano}-${l.semestre}`;
-                    return (
+                    return [
                       <td key={s} className="px-1 py-1 whitespace-nowrap">
                         <span className="inline-flex items-center gap-2" title={l.metodo || undefined}>
                           <span className={`font-semibold ${COR[l.estado]}`}>{NOME_ESTADO[l.estado]}</span>
-                          <span className="text-navy-900/70">{[l.valor, l.data && dataPt(l.data)].filter(Boolean).join(" · ")}</span>
+                          <span className="text-navy-900/70">{l.valor}</span>
                           {l.comprovativo && (
                             <a href={`/api/propinas?numero=${encodeURIComponent(l.numero)}&ficheiro=${l.ano}-${l.semestre}`} target="_blank" rel="noopener noreferrer" className={botao}>
                               <Eye size={13} />
@@ -165,8 +177,9 @@ export default function PropinasGestao({ onAction }: { onAction: (m: string) => 
                             </>
                           )}
                         </span>
-                      </td>
-                    );
+                      </td>,
+                      data,
+                    ];
                   })}
                 </tr>
               ))}
