@@ -10,7 +10,7 @@ const chave = chavePauta;
 export default function ListaPautas({ pautas, busy = false, onAbrir, semEstudantes }: { pautas: PautaResumo[]; busy?: boolean; onAbrir: (p: PautaResumo) => void; semEstudantes?: boolean }) {
   return (
         <div className="gestao-list-card overflow-x-auto">
-          <table className="pauta-tabela lista-pautas w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*]:w-px [&_tr>*:nth-child(3)]:!w-auto [&_tr>*:nth-child(n+4)]:!pl-[7px] [&_tr>*:nth-child(n+4):not(:last-child)]:!pr-[8px]">
+          <table className={`pauta-tabela lista-pautas w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*]:w-px [&_tr>*:nth-child(3)]:!w-auto [&_tr>*:nth-child(n+4)]:!pl-[7px] [&_tr>*:nth-child(n+4):not(:last-child)]:!pr-[8px] ${semEstudantes ? "[&_tr>*:nth-child(7)]:!text-center [&_tr>*:nth-child(8)]:!text-center" : ""}`}>
             <thead>
               <tr className="gestao-list-header text-left">
                 {["#", "Código", "Cadeira", "Pauta", "Curso", "Regime", "Ano", "Semestre", ...(semEstudantes ? [] : ["Estudantes"]), "Estado"].map((c) => (
