@@ -242,7 +242,6 @@ const NAV: NavEntry[] = [
     label: "Ano lectivo",
     icon: GraduationCap,
     children: [
-      { id: "resultados", label: "Pautas", icon: ClipboardList },
       { id: "calendario", label: "Resumo do Calendário", icon: Calendar },
       { id: "calendario-datas", label: "Calendário Académico", icon: CalendarCheck },
       { id: "edital", label: "Edital", icon: FileText },
@@ -264,22 +263,10 @@ const NAV: NavEntry[] = [
     children: [
       { id: "est-estatistica", label: "Estatística", icon: BarChart3 },
       { id: "est-situacao", label: "Situação", icon: UserCheck },
-      { id: "est-pautas", label: "Pautas publicadas", icon: ClipboardList },
       { id: "est-desistidos", label: "Desistidos", icon: Ban },
       { id: "est-trancados", label: "Trancaram a inscrição", icon: PauseCircle },
       { id: "est-falta", label: "Falta defender", icon: Hourglass },
       { id: "est-defenderam", label: "Defenderam", icon: CheckCircle2 },
-      {
-        id: "bib-jj",
-        label: "Biblioteca",
-        icon: Book,
-        tabs: [
-          { id: "bib-jj", label: "Jornalismo" },
-          { id: "bib-pm", label: "P. marketing" },
-          { id: "bib-rp", label: "Relações Públicas" },
-          { id: "bib-bd", label: "B. Documentação" },
-        ],
-      },
     ],
   },
   {
@@ -287,6 +274,18 @@ const NAV: NavEntry[] = [
     icon: BookOpen,
     children: [
       { id: "cadeiras", label: "Cadeiras", icon: BookPlus },
+      { id: "resultados", label: "Pautas", icon: ClipboardList },
+      { id: "est-pautas", label: "Pautas publicadas", icon: ClipboardList },
+    ],
+  },
+  {
+    label: "Biblioteca",
+    icon: Book,
+    children: [
+      { id: "bib-jj", label: "Jornalismo", icon: Book },
+      { id: "bib-pm", label: "Publicidade e Marketing", icon: Book },
+      { id: "bib-rp", label: "Relações Públicas", icon: Book },
+      { id: "bib-bd", label: "Biblioteconomia e Documentação", icon: Book },
     ],
   },
   {
@@ -325,12 +324,11 @@ const NAV_DIRECTOR: NavEntry[] = [
     label: "Ano lectivo",
     icon: GraduationCap,
     children: [
-      { id: "aprovacoes", label: "Pautas", icon: ClipboardList },
       { id: "calendario-datas", label: "Calendário Académico", icon: CalendarCheck },
     ],
   },
   { label: "Estudante", icon: UserRound, children: [{ id: "est-situacao", label: "Situação", icon: UserCheck }, { id: "est-estatistica", label: "Estatística", icon: BarChart3 }] },
-  { label: "Docência", icon: BookOpen, children: [{ id: "cadeiras", label: "Cadeiras", icon: BookPlus }, { id: "docentes", label: "Docentes", icon: GraduationCap }] },
+  { label: "Docência", icon: BookOpen, children: [{ id: "cadeiras", label: "Cadeiras", icon: BookPlus }, { id: "aprovacoes", label: "Pautas", icon: ClipboardList }, { id: "docentes", label: "Docentes", icon: GraduationCap }] },
 ];
 
 // O menu da Direcção tem as suas pautas (as de assinar), que o do administrador não tem
@@ -424,6 +422,8 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
   };
 
   const goToLeaf = (id: Section) => {
+    // Escolher outro menu fecha o que estava aberto
+    setOpenGroup(groupOf(id, menu)?.label ?? null);
     setSmsBloqueado(null);
     setFiltroEstudantesInicial(null);
     sessionStorage.setItem("esj-seccao", id);
@@ -638,7 +638,7 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
                             <div className="absolute left-[26px] top-1/2 -translate-y-1/2 h-4 w-[2px] bg-sky-300" />
                           )}
                           <ChildIcon size={13} className="shrink-0" />
-                          <span className="truncate">{child.label}</span>
+                          <span className={child.id.startsWith("bib-") ? undefined : "truncate"}>{child.label}</span>
                         </button>
                       );
                     })}
@@ -766,16 +766,6 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
                 className="flex items-center px-3 py-2 bg-white border border-[#2271b1] text-[#2271b1] text-sm font-semibold hover:bg-[#f6f7f7] whitespace-nowrap"
               >
                 Adicionar vídeos
-              </button>
-            )}
-            {section === "estudantes" && (
-              <button
-                type="button"
-                onClick={() => document.getElementById("btn-criar-estudante-modal")?.click()}
-                className="inline-flex items-center gap-1.5 bg-sky hover:bg-sky/90 text-white font-bold text-xs px-3.5 !h-[34px] !min-h-0 xl:!h-9 rounded shadow-sm transition-colors whitespace-nowrap"
-              >
-                <UserPlus size={14} />
-                Criar Conta
               </button>
             )}
             {section === "docentes" && (
@@ -2261,8 +2251,8 @@ function Candidaturas() {
 
   return (
     <>
-    <div className="gestao-list-card">
-      <div className="gestao-list-header flex flex-wrap items-center justify-between gap-3">
+    {/* Selectores na barra de cima, como nas outras pautas */}
+      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-navy-50 border-b border-navy-100 !px-4 sm:!px-5 !py-5 flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex flex-wrap items-center gap-3">
           <Select
             value={anoSelecionado}
@@ -2270,7 +2260,8 @@ function Candidaturas() {
               setAnoSelecionado(e.target.value);
               setSelecionados(new Set());
             }}
-            className="normal-case tracking-normal text-xs font-bold bg-cream/60 border border-navy-100 rounded px-1.5 py-0.5 text-navy-900 focus:outline-none focus:border-sky"
+            aria-label="Ano"
+            className="esj-field !w-28"
           >
             {anosDisponiveis.map((ano) => (
               <option key={ano} value={ano}>
@@ -2284,7 +2275,8 @@ function Candidaturas() {
               setCursoSelecionado(e.target.value);
               setSelecionados(new Set());
             }}
-            className="normal-case tracking-normal text-xs font-bold bg-cream/60 border border-navy-100 rounded px-1.5 py-0.5 text-navy-900 focus:outline-none focus:border-sky w-auto"
+            aria-label="Curso"
+            className="esj-field !w-64"
           >
             <option value="todos">Todos os cursos</option>
             {cursosDisponiveis.map((curso) => (
@@ -2299,7 +2291,8 @@ function Candidaturas() {
               setRegimeSelecionado(e.target.value);
               setSelecionados(new Set());
             }}
-            className="normal-case tracking-normal text-xs font-bold bg-cream/60 border border-navy-100 rounded px-1.5 py-0.5 text-navy-900 focus:outline-none focus:border-sky w-auto"
+            aria-label="Regime"
+            className="esj-field !w-48"
           >
             <option value="todos">Todos os regimes</option>
             <option value="Diurno">Laboral</option>
@@ -2344,11 +2337,12 @@ function Candidaturas() {
             </button>
           </div>
         ) : (
-          <span>
+          <span className="text-xs font-bold text-navy-900">
             {itemsFiltrados.length} candidatura{itemsFiltrados.length === 1 ? "" : "s"}
           </span>
         )}
       </div>
+    <div className="gestao-list-card mt-4 sm:mt-5">
       {missing && <SchemaInstall />}
       {error && <p className="px-4 py-2 text-sm text-crimson">{error}</p>}
       {aviso && (
@@ -2701,7 +2695,7 @@ function Subscritores({
   return (
     <div className="gestao-list-card">
       <div className="flex justify-end p-2 border-b border-navy-100">
-        <button type="button" onClick={baixarPdf} disabled={items.length === 0} className="inline-flex items-center h-9 px-3 bg-white border border-[#2271b1] text-[#2271b1] text-sm font-semibold hover:bg-[#f6f7f7] disabled:opacity-50 whitespace-nowrap">
+        <button type="button" onClick={baixarPdf} disabled={items.length === 0} className="inline-flex items-center !h-[34px] !min-h-0 px-3 bg-white border border-[#2271b1] text-[#2271b1] text-sm font-semibold hover:bg-[#f6f7f7] disabled:opacity-50 whitespace-nowrap">
           Baixar PDF
         </button>
       </div>

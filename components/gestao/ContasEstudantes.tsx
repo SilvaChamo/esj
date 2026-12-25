@@ -354,10 +354,9 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
     <>
     <div className="space-y-4">
       {/* Botões ocultos para acionamento do cabeçalho */}
-      <button id="btn-criar-estudante-modal" type="button" onClick={abrirCriarModal} hidden />
 
       {/* Barra de Filtros */}
-      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 !py-5">
+      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-navy-50 border-b border-navy-100 !px-4 sm:!px-5 !py-5">
         <form id="filtros-estudantes" onSubmit={handlePesquisaSubmit} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           {/* Filtro Curso */}
           <div>
@@ -455,10 +454,14 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
                 value={pesquisa}
                 onChange={(e) => setPesquisa(e.target.value)}
                 placeholder="Ex: 20210101MP ou Silva..."
-                className="esj-field !text-[11px] !pl-8 !h-[30px] !min-h-0 !py-0"
+                className="esj-field !text-[11px] !pl-8 !h-8 !min-h-0 !py-0"
               />
               <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-navy-900/40" />
             </span>
+            <button type="button" onClick={abrirCriarModal} className="inline-flex shrink-0 items-center gap-1.5 bg-sky hover:bg-sky/90 text-white font-bold text-xs px-3.5 !h-8 !min-h-0 shadow-sm transition-colors whitespace-nowrap">
+              <UserPlus size={14} />
+              Criar Conta
+            </button>
             {!carregando && contador && <span className="whitespace-nowrap">{contador}</span>}
           </span>
       </div>
@@ -652,7 +655,7 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
                       {/* Regime (Single line / whitespace-nowrap) */}
                       <td className="p-2 text-left whitespace-nowrap">
                         <span
-                          className={`etiqueta px-2 rounded text-[9px] font-bold uppercase whitespace-nowrap inline-block ${
+                          className={`etiqueta px-2 rounded text-[10px] font-bold whitespace-nowrap ${
                             std.regime === "diurno"
                               ? "bg-sky/10 text-sky border border-sky/20"
                               : "bg-navy-900/10 text-navy-900 border border-navy-900/20"

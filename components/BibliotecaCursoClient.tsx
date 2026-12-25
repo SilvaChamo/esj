@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
 import LeitorDocumento from "@/components/LeitorDocumento";
+import ProjectoCientificoPainel from "@/components/ProjectoCientificoPainel";
 import {
   TIPOS_PROJECTO,
   labelTipo,
@@ -24,7 +25,7 @@ function Meta({ label, valor }: { label: string; valor?: string | null }) {
   );
 }
 
-export default function BibliotecaCursoClient({ curso }: { curso: CursoBiblioteca }) {
+export default function BibliotecaCursoClient({ curso, noPainel = false }: { curso: CursoBiblioteca; noPainel?: boolean }) {
   const searchParams = useSearchParams();
   const [tipo, setTipo] = useState<TipoProjecto | "todos">("todos");
   const [acervo, setAcervo] = useState<ProjectoCientifico[]>(PROJECTOS_CIENTIFICOS);
@@ -131,7 +132,7 @@ export default function BibliotecaCursoClient({ curso }: { curso: CursoBibliotec
                     <button
                       type="button"
                       onClick={() => abrir(p)}
-                      className="group block w-full text-left px-5 md:px-6 py-5 hover:bg-cream/70 transition-colors"
+                      className="group block w-full !h-auto text-left px-5 md:px-6 py-5 hover:bg-cream/70 transition-colors"
                     >
                       {corpo}
                     </button>
@@ -150,7 +151,9 @@ export default function BibliotecaCursoClient({ curso }: { curso: CursoBibliotec
         )}
       </div>
 
-      {ler?.ficheiro ? (
+      {noPainel && ler ? <ProjectoCientificoPainel projecto={ler} onClose={() => setLer(null)} /> : null}
+
+      {!noPainel && ler?.ficheiro ? (
         <div
           className="fixed inset-0 z-[200] bg-white flex flex-col"
           role="dialog"

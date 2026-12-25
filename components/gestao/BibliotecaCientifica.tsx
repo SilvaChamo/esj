@@ -472,16 +472,7 @@ export default function BibliotecaCientificaGestao({
         </div>
       )}
 
-      {ler && (
-        <div className="fixed inset-0 bg-navy-900/50 z-[180] flex items-center justify-center p-4">
-          <div className="w-full max-w-5xl h-[85vh] bg-white border border-navy-100 flex flex-col overflow-hidden">
-            <ProjectoCientificoPainel
-              projecto={rowParaProjecto(ler)}
-              onClose={() => setLer(null)}
-            />
-          </div>
-        </div>
-      )}
+      {ler && <ProjectoCientificoPainel projecto={rowParaProjecto(ler)} onClose={() => setLer(null)} />}
 
       {abrir && (
         <div className="fixed inset-0 bg-navy-900/50 z-[180] flex items-center justify-center p-4">

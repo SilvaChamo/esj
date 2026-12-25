@@ -43,6 +43,7 @@ import {
   X,
   CalendarCheck,
 } from "lucide-react";
+import MenuBiblioteca, { BibliotecaNoPainel, tituloBiblioteca, type SeccaoBiblioteca } from "@/components/MenuBiblioteca";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { eSuperAdmin, nomeDeUser } from "@/lib/gestao-auth";
 import {
@@ -70,7 +71,7 @@ import Select from "@/components/Select";
 import { ListaMateriais } from "@/components/docencia/CartaoMateriais";
 import CalendarioAcademicoGestao from "@/components/gestao/CalendarioAcademicoGestao";
 
-type Section = "materiais" | "partilhar" | "gerir" | "cadeiras" | "notas" | "calendario";
+type Section = SeccaoBiblioteca | "materiais" | "partilhar" | "gerir" | "cadeiras" | "notas" | "calendario";
 type Acesso = "a-verificar" | "negado" | "permitido" | "erro";
 
 type EstudanteBusca = {
@@ -99,6 +100,9 @@ export default function DocenciaDashboard({
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const { aside, largura, aArrastar, alca } = useLarguraLateral("esj-docente-lateral", isSidebarCollapsed);
   const [menuMateriaisAberto, setMenuMateriaisAberto] = useState(true);
+  useEffect(() => {
+    if (section !== "cadeiras" && section !== "materiais") setMenuMateriaisAberto(false);
+  }, [section]);
 
   // Lista de materiais
   const [materiais, setMateriais] = useState<MaterialDocencia[] | null>(null);
@@ -847,6 +851,16 @@ export default function DocenciaDashboard({
             <CalendarCheck size={21} className="shrink-0" />
             {!isSidebarCollapsed && <span className="truncate">Calendário Académico</span>}
           </button>
+          <MenuBiblioteca
+            outroAberto={menuMateriaisAberto}
+            aoAbrir={() => setMenuMateriaisAberto(false)}
+            seccao={section}
+            recolhida={isSidebarCollapsed}
+            onEscolher={(s) => {
+              setSection(s);
+              setIsMobileMenuOpen(false);
+            }}
+          />
         </nav>
 
         {/* Rodapé da Sidebar (Utilizador com botão de expandir / colapsar) */}
@@ -886,6 +900,7 @@ export default function DocenciaDashboard({
               {section === "partilhar" && "Partilhar Novo Material de Ensino"}
               {section === "gerir" && "Gestão e Remoção de Ficheiros"}
               {section === "calendario" && "Calendário Académico"}
+              {tituloBiblioteca(section)}
               {section === "cadeiras" && "Minhas Cadeiras Leccionadas"}
               {section === "notas" && `Lançamento de Notas — ${tipoPautaSel === "admissao" ? "Pauta de Admissão" : tipoPautaSel === "frequencia" ? "Pauta de Frequência" : tipoPautaSel === "semestral" ? "Pauta Semestral" : "Pauta de Exame Final"}`}
             </h2>
@@ -936,11 +951,13 @@ export default function DocenciaDashboard({
 
 
         {/* SECÇÃO: MATERIAIS ACADÉMICOS */}
+        <BibliotecaNoPainel seccao={section} />
+
         {section === "materiais" && (
           <div className="p-4 sm:p-5 space-y-5">
 
             {/* Barra de filtros */}
-            <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
+            <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-navy-50 border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
               <div className="sm:flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 [&>div]:!w-auto">
               {seletorNivel}
               <div className="w-64 shrink-0">
@@ -1027,7 +1044,7 @@ export default function DocenciaDashboard({
           return (
           <div className="p-4 sm:p-5 space-y-5">
             {!!minhasCadeiras?.length && (
-              <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 [&>div]:!w-auto">
+              <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-navy-50 border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 [&>div]:!w-auto">
                     {seletorNivel}
                     <div className="w-48 shrink-0">
                       <Select className="esj-field w-full" aria-label="Curso" value={cursoEscolhido} onChange={(e) => { setCursoLista(e.target.value); guardarFiltro("curso", e.target.value); }}>
@@ -1114,7 +1131,7 @@ export default function DocenciaDashboard({
               </div>
             ) : (
               <>
-                <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-white border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-navy-50 border-b border-navy-100 !px-4 sm:!px-5 py-3 !pb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                     <label className="block">
                       <span className="block text-xs font-bold text-navy-900 mb-1.5">Curso</span>
                       <Select className="esj-field" value={cadeiraNotaInfo?.curso ?? ""} onChange={(e) => {
