@@ -66,6 +66,7 @@ import {
   Megaphone,
   Play,
   Wallet,
+  History,
 } from "lucide-react";
 import {
   DEFAULT_CALENDARIO,
@@ -139,6 +140,7 @@ const ContasAdministradores = dynamic(() => import("@/components/gestao/ContasAd
 const Cadeiras = dynamic(() => import("@/components/gestao/Cadeiras"));
 const SituacaoEstudantes = dynamic(() => import("@/components/gestao/SituacaoEstudantes"));
 const PropinasGestao = dynamic(() => import("@/components/gestao/PropinasGestao"));
+const Accoes = dynamic(() => import("@/components/gestao/Accoes"));
 const FichaEstudante = dynamic(() => import("@/components/gestao/FichaEstudante"));
 const DocumentosDireccao = dynamic(() => import("@/components/gestao/DocumentosDireccao"));
 const EstatisticaEstudantes = dynamic(() => import("@/components/gestao/EstatisticaEstudantes"));
@@ -179,6 +181,7 @@ type Section =
   | "contas-secretaria"
   | "situacao"
   | "propinas"
+  | "accoes"
   | "dp-anuncios"
   | "dp-comunicados"
   | "est-estatistica"
@@ -313,6 +316,7 @@ const NAV: NavEntry[] = [
       { id: "subscritores", label: "Subscritores", icon: Mail },
     ],
   },
+  { id: "accoes", label: "Acções", icon: History },
 ];
 
 const NAV_DIRECTOR: NavEntry[] = [
@@ -363,7 +367,7 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
   const [area, setArea] = useState<string | null>(secaoInicial === "dp" ? "direccao" : secaoInicial === "direccao" || secaoInicial === "secretaria" ? secaoInicial : null);
   // A Direcção só vê o menu da Direcção; a Secretaria vê tudo menos a Direcção
   const soDireccao = director || area === "direccao";
-  const menu = soDireccao ? NAV_DIRECTOR : area === "secretaria" ? NAV.filter((e) => e !== DIRECCAO) : NAV;
+  const menu = soDireccao ? NAV_DIRECTOR : area === "secretaria" ? NAV.filter((e) => e !== DIRECCAO && !("id" in e && e.id === "accoes")) : NAV;
   const nomePainel = director ? "Director Pedagógico" : area === "direccao" ? "Direcção" : area === "secretaria" ? "Secretaria académica" : "Administração";
   const [estudantesTab, setEstudantesTab] = useState<"pedidos" | "minutas" | "situacao">("pedidos");
   const [pesquisaSituacao, setPesquisaSituacao] = useState("");
@@ -991,6 +995,7 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
             ] as const
           ).map(([id, estado]) => !ficha && section === id && <SituacaoEstudantes key={id} onAction={showNote} estado={estado} abrirFicha={abrirFicha} comEstado />)}
           {section === "propinas" && <PropinasGestao onAction={showNote} />}
+          {section === "accoes" && area !== "secretaria" && <Accoes />}
           {section === "situacao" && estudantesTab === "pedidos" && <PedidosEstudantes pesquisa={pesquisaSituacao} />}
           {section === "situacao" && estudantesTab === "minutas" && <MinutasGestao onAction={showNote} pesquisa={pesquisaSituacao} />}
           {!ficha && section === "situacao" && estudantesTab === "situacao" && <SituacaoEstudantes onAction={showNote} pesquisa={pesquisaSituacao} abrirFicha={abrirFicha} />}
