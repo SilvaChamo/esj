@@ -8,9 +8,10 @@ export function siteUrl(request?: Request) {
 
 /** Para ligações de conta: só endereços conhecidos da ESJ, porque o cabeçalho Origin pode ser forjado. */
 export function siteEsj(request: Request) {
-  const sites = ["https://esj.visualdesignmoz.com", "http://localhost:3411"];
   const origem = request.headers.get("origin") || "";
-  return sites.includes(origem) ? origem : sites[0];
+  // No computador local (fora do site publicado) vale qualquer porta
+  if (process.env.NODE_ENV !== "production" && /^http:\/\/localhost(:\d+)?$/.test(origem)) return origem;
+  return "https://esj.visualdesignmoz.com";
 }
 
 export function emailProvider() {
