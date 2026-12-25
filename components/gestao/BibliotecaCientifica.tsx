@@ -115,6 +115,7 @@ export default function BibliotecaCientificaGestao({
 }) {
   const cursoInfo = CURSOS_BIBLIOTECA.find((c) => c.codigo === curso);
   const [items, setItems] = useState<BibliotecaCientificaRow[]>([]);
+  const [espera, setEspera] = useState("A carregar…");
   const [missing, setMissing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [abrir, setAbrir] = useState(false);
@@ -130,10 +131,12 @@ export default function BibliotecaCientificaGestao({
         setItems(rows);
         setSelectedIds(new Set());
         setMissing(false);
+        setEspera("");
       })
       .catch((error) => {
         if (isMissingTable(error)) setMissing(true);
         else setMissing(false);
+        setEspera(isMissingTable(error) ? "" : "Não foi possível carregar");
         setItems([]);
         setSelectedIds(new Set());
         if (!isMissingTable(error)) onAction(cmsError(error));
@@ -141,6 +144,8 @@ export default function BibliotecaCientificaGestao({
   };
 
   useEffect(() => {
+    setItems([]);
+    setEspera("A carregar…");
     refresh();
   }, [curso]);
 
@@ -313,8 +318,7 @@ export default function BibliotecaCientificaGestao({
 
       {items.length === 0 ? (
         <p className="text-sm text-navy-900/50 leading-relaxed">
-          Ainda sem projectos em {cursoInfo?.titulo ?? curso}. Clique em «Adicionar projecto» para
-          publicar o primeiro.
+          {espera || `Ainda sem projectos em ${cursoInfo?.titulo ?? curso}. Clique em «Adicionar projecto» para publicar o primeiro`}
         </p>
       ) : (
         <div className="bg-white border border-navy-100 overflow-x-auto">

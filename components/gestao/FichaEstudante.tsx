@@ -23,8 +23,8 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
   const [row, setRow] = useState<EstudanteSituacao | null | undefined>(undefined);
   const [sep, setSep] = useState<(typeof SEPARADORES)[number]>("Situação");
   const [dados, setDados] = useState<[string, string][]>([]);
-  const [notas, setNotas] = useState<NotaEstudante[]>([]);
-  const [pedidos, setPedidos] = useState<any[]>([]);
+  const [notas, setNotas] = useState<NotaEstudante[] | null>(null);
+  const [pedidos, setPedidos] = useState<any[] | null>(null);
   // null enquanto não se leu o histórico: gravar antes disso apagava-o
   const [propinas, setPropinas] = useState<Propina[] | null>(null);
   const [autor, setAutor] = useState<string | null>(null);
@@ -64,7 +64,7 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
       .from("estudantes_notas")
       .select("*")
       .eq("numero_estudante", numero)
-      .then(({ data }) => setNotas(umaPorCadeira((data ?? []).map(deLinha), (n) => n.cadeiraCodigo, (n) => n.tipoPauta, (n) => n.publicado)));
+      .then(({ data, error }) => !error && setNotas(umaPorCadeira((data ?? []).map(deLinha), (n) => n.cadeiraCodigo, (n) => n.tipoPauta, (n) => n.publicado)));
     void (async () => {
       const conta = (await json(`/api/estudantes-contas?matricula=todos&q=${encodeURIComponent(numero)}`)).estudantes?.find(
         (e: any) => e.numeroEstudante === numero
@@ -85,7 +85,7 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
           ["Protocolo da candidatura", protocolo],
         ].map(([r, v]) => [r as string, (v as string) || "—"])
       );
-      if (conta?.userId) setPedidos((await json(`/api/minutas?todos=1&utilizador=${conta.userId}`)).pedidos);
+      setPedidos(conta?.userId ? (await json(`/api/minutas?todos=1&utilizador=${conta.userId}`)).pedidos : []);
     })().catch((e) => onAction(e.message));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [numero]);
@@ -107,7 +107,7 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
   const mudarPropina = (p: Propina, mudanca: Partial<Propina>) =>
     setPropinas((todas) => [...(todas ?? []).filter((x) => x.ano !== p.ano || x.semestre !== p.semestre), { ...p, ...mudanca }]);
   const cadeira = (codigo: string) => {
-    const r = resumoNotaParaEstudante(notas.find((n) => n.cadeiraCodigo === codigo));
+    const r = resumoNotaParaEstudante(notas?.find((n) => n.cadeiraCodigo === codigo));
     const nota = r.pautaFinalAprovada ? r.mediaFinal : r.notaFrequencia;
     const estado = r.resultado === "Aprovado" || r.resultado === "Dispensado" ? "Aprovada" : r.resultado === "Reprovado" || r.resultado === "Excluído" ? "Em falta" : r.temLancamento ? "Em frequência" : "Por fazer";
     return { nota: nota != null ? Number(nota).toFixed(1) : "—", estado };
@@ -301,7 +301,9 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
         </form>
       )}
 
-      {sep === "Cadeiras e notas" && (
+      {sep === "Cadeiras e notas" && !notas && <div className="gestao-list-card px-5 py-8 text-center text-xs text-navy-900/50">A carregar…</div>}
+
+      {sep === "Cadeiras e notas" && notas && (
         <div className="space-y-3">
           <Select aria-label="Ano do curso" value={anoVisto} onChange={(e) => setAnoVisto(Number(e.target.value))} className={`${campo} !w-40`}>
             {anos.map((a) => (
@@ -344,8 +346,8 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
       )}
 
       {sep === "Pedidos" &&
-        (pedidos.length === 0 ? (
-          <div className="gestao-list-card px-5 py-8 text-center text-xs text-navy-900/50">Sem pedidos</div>
+        (!pedidos || pedidos.length === 0 ? (
+          <div className="gestao-list-card px-5 py-8 text-center text-xs text-navy-900/50">{pedidos ? "Sem pedidos" : "A carregar…"}</div>
         ) : (
           <div className="gestao-list-card overflow-x-auto">
             <table className="w-full min-w-[560px] text-xs">

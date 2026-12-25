@@ -27,14 +27,19 @@ function verificacao(p: Pedido) {
 /** Quem se registou como estudante e espera pela secretaria. */
 export default function PedidosEstudantes({ pesquisa = "" }: { pesquisa?: string }) {
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
+  const [espera, setEspera] = useState("A carregar…");
   const [aviso, setAviso] = useState("");
   const [emCurso, setEmCurso] = useState("");
 
   const carregar = async () => {
     const res = await fetch("/api/pedidos-estudante");
     const json = await res.json().catch(() => ({}));
-    if (!res.ok) return setAviso(json.error || "Não foi possível carregar os pedidos");
+    if (!res.ok) {
+      setEspera("Não foi possível carregar");
+      return setAviso(json.error || "Não foi possível carregar os pedidos");
+    }
     setPedidos(json.pedidos);
+    setEspera("");
   };
 
   useEffect(() => {
@@ -71,7 +76,7 @@ export default function PedidosEstudantes({ pesquisa = "" }: { pesquisa?: string
       </div>
       {aviso && <p role="alert" className="px-4 py-2 text-[13px] text-crimson">{aviso}</p>}
       {visiveis.length === 0 ? (
-        <p className="p-4 text-xs text-navy-900/60">{termo ? "Nenhum pedido encontrado" : "Sem pedidos por aprovar"}</p>
+        <p className="p-4 text-xs text-navy-900/60">{espera || (termo ? "Nenhum pedido encontrado" : "Sem pedidos por aprovar")}</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-[13px] border-collapse">

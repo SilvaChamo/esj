@@ -15,16 +15,17 @@ export default function PautasFrequencia() {
   const [ano, setAno] = useState("");
   const [semestre, setSemestre] = useState("1");
   const [catalogo, setCatalogo] = useState<GrupoCadeiras[] | null>(null);
-  const [notas, setNotas] = useState<PautaResumo[]>([]);
+  const [notas, setNotas] = useState<PautaResumo[] | null>(null);
+  const [falhou, setFalhou] = useState(false);
 
   useEffect(() => {
     void Promise.all([listarCadeirasExtras(), listarCadeirasOverrides()]).then(([e, o]) => setCatalogo(montarCatalogo(e.extras, o.overrides)));
     listarTodasAsPautas()
       .then((r) => setNotas((r ?? []).filter((p) => p.tipoPauta === "frequencia")))
-      .catch(() => setNotas([]));
+      .catch(() => setFalhou(true));
   }, []);
 
-  const linhas = catalogo
+  const linhas = (notas ? catalogo : null)
     // As cadeiras registadas são todas de licenciatura
     ?.filter((g) => nivel !== "Pós-Graduação" && (!curso || g.curso === curso))
     .flatMap((g) =>
@@ -35,7 +36,7 @@ export default function PautasFrequencia() {
           ...c,
           chave: `${g.curso}|${c.id}`,
           cursoNome: g.cursoNome,
-          estudantes: notas
+          estudantes: (notas ?? [])
             .filter((p) => p.curso === g.curso && p.regime === regime && (p.cadeiraCodigo === c.codigo || p.cadeiraCodigo === c.codigoBase))
             .reduce((t, p) => t + p.total, 0),
         }))
@@ -80,7 +81,7 @@ export default function PautasFrequencia() {
       </div>
 
       {!linhas ? (
-        <p className="text-sm text-navy-900/50">A carregar…</p>
+        <p className="text-sm text-navy-900/50">{falhou ? "Não foi possível carregar as pautas" : "A carregar…"}</p>
       ) : linhas.length === 0 ? (
         <p className="text-sm text-navy-900/50">Nenhuma cadeira com este filtro</p>
       ) : (

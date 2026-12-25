@@ -1047,7 +1047,9 @@ export default function DocenciaDashboard({
               </div>
             )}
 
-            {!minhasCadeiras || minhasCadeiras.length === 0 ? (
+            {cadeirasCarregando ? (
+              <p className="text-sm text-navy-900/60">A carregar…</p>
+            ) : !minhasCadeiras || minhasCadeiras.length === 0 ? (
               <div className="bg-white border border-navy-100 p-12 text-center">
                 <GraduationCap size={36} className="mx-auto text-navy-900/30 mb-3" />
                 <p className="text-sm md:text-base font-serif font-bold text-navy-900">
@@ -1404,7 +1406,7 @@ export default function DocenciaDashboard({
               </div>
 
               {!materiais || materiais.length === 0 ? (
-                <p className="text-sm text-navy-900/60">Ainda não foram publicados ficheiros.</p>
+                <p className="text-sm text-navy-900/60">{loading || !materiais ? "A carregar…" : "Ainda não foram publicados ficheiros"}</p>
               ) : (
                 <div className="overflow-x-auto">
                   <div className="min-w-[900px] border border-navy-100 divide-y divide-navy-100">

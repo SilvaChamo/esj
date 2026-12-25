@@ -54,6 +54,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
   const [regime, setRegime] = useState<Regime | "todos">("todos");
   const [curso, setCurso] = useState("todos");
   const [items, setItems] = useState<LinhaCompleta[]>([]);
+  const [estado, setEstado] = useState<"a-carregar" | "ok" | "falhou">("a-carregar");
   const [missing, setMissing] = useState(false);
   const [pagina, setPagina] = useState(1);
   const [numeroPorProtocolo, setNumeroPorProtocolo] = useState<Record<string, string>>({});
@@ -92,11 +93,13 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
       .then((rows) => {
         setItems(rows);
         setMissing(false);
+        setEstado("ok");
         gravarCache(chaveCache, rows);
       })
       .catch((err) => {
         if (isMissingTable(err)) setMissing(true);
         else onAction(cmsError(err));
+        setEstado("falhou");
       });
     // Nº de estudante — só existe depois de "Criar conta"/repescagem em
     // Candidaturas (turma_estudantes), por isso vem à parte da pauta e
@@ -166,6 +169,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
 
   useEffect(() => {
     setItems([]);
+    setEstado("a-carregar");
     refresh();
     setPagina(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -276,7 +280,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
 
       {aprovados.length === 0 ? (
         <div className="bg-white border border-navy-100 px-5 py-8 text-center text-navy-900/50 text-xs">
-          Ainda não há admitidos com este filtro — lance resultados em Candidaturas
+          {estado === "a-carregar" ? "A carregar…" : estado === "falhou" ? "Não foi possível carregar a pauta" : "Ainda não há admitidos com este filtro — lance resultados em Candidaturas"}
         </div>
       ) : (
         <>

@@ -124,7 +124,7 @@ export default function NewsletterAds({ setNotice, setError }: { setNotice: (v: 
       <section>
         <h3 className="mb-2 text-[#1d2327]">Anúncios ({data?.ads.length ?? 0})</h3>
         {!data || data.ads.length === 0 ? (
-          <div className="border border-[#ccd0d4] p-6 text-center text-[13px] text-[#50575e]">Ainda não há anúncios</div>
+          <div className="border border-[#ccd0d4] p-6 text-center text-[13px] text-[#50575e]">{data ? 'Ainda não há anúncios' : 'A carregar…'}</div>
         ) : (
           <ul className="space-y-2">
             {data.ads.map((ad) => {

@@ -40,18 +40,19 @@ export default function DocumentosEnsino() {
   const searchParams = useSearchParams();
   const secao = secaoPorId(searchParams.get("sec"));
   const [ler, setLer] = useState<DocLink | null>(null);
-  const [publicados, setPublicados] = useState<{ id: number; tipo: string; titulo: string }[]>([]);
+  const [publicados, setPublicados] = useState<{ id: number; tipo: string; titulo: string }[] | null>(null);
+  const [falhou, setFalhou] = useState(false);
   // «anuncios» e «comunicados» são as secções que se enchem com o que a Direcção publicou
   const tipo = secao.id === "anuncios" ? "anuncio" : secao.id === "comunicados" ? "comunicado" : null;
   const items: DocLink[] = tipo
-    ? publicados.filter((d) => d.tipo === tipo).map((d) => ({ label: d.titulo, href: `/api/documentos-direccao/${d.id}.pdf` }))
+    ? (publicados ?? []).filter((d) => d.tipo === tipo).map((d) => ({ label: d.titulo, href: `/api/documentos-direccao/${d.id}.pdf` }))
     : secao.items;
 
   useEffect(() => {
     fetch("/api/documentos-direccao?publicos")
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error())))
       .then((j) => setPublicados(j.documentos ?? []))
-      .catch(() => {});
+      .catch(() => setFalhou(true));
   }, []);
 
   const escolher = (id: string) => {
@@ -111,7 +112,7 @@ export default function DocumentosEnsino() {
             )}
 
             <ul className="bg-white border border-navy-100 divide-y divide-navy-100">
-              {items.length === 0 && <li className="px-5 py-4 text-sm text-navy-900/50">Ainda não há documentos publicados</li>}
+              {items.length === 0 && <li className="px-5 py-4 text-sm text-navy-900/50">{tipo && !publicados ? (falhou ? "Não foi possível carregar os documentos" : "A carregar…") : "Ainda não há documentos publicados"}</li>}
               {items.map((item) => {
                 const minuta = MINUTAS_ELECTRONICAS.find((m) => m.titulo === item.label);
                 return (

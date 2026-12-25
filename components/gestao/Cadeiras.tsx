@@ -69,6 +69,7 @@ export default function Cadeiras() {
   // no formulário de docente (ContasDocentes.tsx), mas ao contrário: aqui
   // escolhe-se, para UMA cadeira, quais os docentes que a leccionam.
   const [docentes, setDocentes] = useState<ContaDocente[]>([]);
+  const [espera, setEspera] = useState("A carregar…");
   const [docentesCadeiras, setDocentesCadeiras] = useState<Record<string, CadeiraAtribuidaRow[]>>({});
   const [docentesSelecionados, setDocentesSelecionados] = useState<Set<string>>(new Set());
   const [buscaDocente, setBuscaDocente] = useState("");
@@ -98,6 +99,7 @@ export default function Cadeiras() {
     pedir<{ docentes: ContaDocente[] }>("/api/docencia-contas")
       .then(({ docentes }) => {
         setDocentes(docentes);
+        setEspera("");
         return Promise.all(
           docentes.map((d) =>
             pedir<{ cadeiras: CadeiraAtribuidaRow[] }>(
@@ -112,6 +114,7 @@ export default function Cadeiras() {
         if (resultados) setDocentesCadeiras(Object.fromEntries(resultados));
       })
       .catch(() => {
+        setEspera("Não foi possível carregar");
         /* sem permissão/chave de serviço — o selector de docentes fica só sem opções */
       });
   };
@@ -968,7 +971,7 @@ export default function Cadeiras() {
                   )}
 
                   {docentes.length === 0 ? (
-                    <p className="text-[11px] text-navy-900/45">Ainda não há contas de docente criadas.</p>
+                    <p className="text-[11px] text-navy-900/45">{espera || "Ainda não há contas de docente criadas"}</p>
                   ) : (
                     <div className="max-h-40 overflow-y-auto space-y-1 bg-white border border-navy-100 p-2">
                       {docentes

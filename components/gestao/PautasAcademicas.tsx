@@ -23,13 +23,14 @@ export default function PautasAcademicas({ onAction }: { onAction: (m: string) =
   const [ano, setAno] = useState("");
   const [semestre, setSemestre] = useState("");
   const [todas, setTodas] = useState<PautaResumo[] | null>(null);
+  const [falhou, setFalhou] = useState(false);
   const [director, setDirector] = useState(false);
   const [busy, setBusy] = useState("");
 
   const carregar = () => {
     listarTodasAsPautas()
       .then((r) => setTodas(r ?? []))
-      .catch(() => setTodas([]));
+      .catch(() => setFalhou(true));
   };
 
   useEffect(() => {
@@ -103,7 +104,7 @@ export default function PautasAcademicas({ onAction }: { onAction: (m: string) =
       </div>
 
       {!lista ? (
-        <p className="text-sm text-navy-900/50">A carregar…</p>
+        <p className="text-sm text-navy-900/50">{falhou ? "Não foi possível carregar as pautas" : "A carregar…"}</p>
       ) : lista.length === 0 ? (
         <p className="text-sm text-navy-900/50">Ainda não há pautas com notas lançadas</p>
       ) : (

@@ -1184,11 +1184,12 @@ function Edital({ onAction }: { onAction: (m: string) => void }) {
   const [ficheiroUrl, setFicheiroUrl] = useState("");
   const [selectorAberto, setSelectorAberto] = useState(false);
   const [selectorTab, setSelectorTab] = useState<"upload" | "galeria">("upload");
+  const [espera, setEspera] = useState("A carregar…");
 
   const refresh = () => {
     listEditaisGestao()
-      .then(setItems)
-      .catch(() => setItems([]));
+      .then((rows) => { setItems(rows); setEspera(""); })
+      .catch(() => setEspera("Não foi possível carregar"));
   };
 
   useEffect(() => {
@@ -1278,7 +1279,7 @@ function Edital({ onAction }: { onAction: (m: string) => void }) {
       <button id="edital-adicionar" type="button" hidden onClick={abrirNovo} />
 
       {items.length === 0 ? (
-        <p className="text-sm text-navy-900/50">Ainda sem editais na base.</p>
+        <p className="text-sm text-navy-900/50">{espera || "Ainda sem editais na base"}</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {items.map((item) => {
@@ -1452,13 +1453,15 @@ function Publicacoes({
   const [busy, setBusy] = useState(false);
   const [missing, setMissing] = useState(false);
   const livro = categoria === "livro";
+  const [espera, setEspera] = useState("A carregar…");
   const botaoId = livro ? "livros-adicionar" : "eventos-adicionar";
 
   const refresh = () => {
     listPublicacoesGestao(categoria)
-      .then(setItems)
+      .then((rows) => { setItems(rows); setEspera(""); })
       .catch((error) => {
         if (isMissingTable(error)) setMissing(true);
+        setEspera(isMissingTable(error) ? "" : "Não foi possível carregar");
         setItems([]);
       });
   };
@@ -1527,7 +1530,7 @@ function Publicacoes({
       {missing && <SchemaInstall />}
       {items.length === 0 ? (
         <p className="text-sm text-navy-900/50">
-          {livro ? "Ainda sem livros na base." : "Ainda sem cartazes na base."}
+          {espera || (livro ? "Ainda sem livros na base" : "Ainda sem cartazes na base")}
         </p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1651,11 +1654,12 @@ function Videos({ onAction }: { onAction: (m: string) => void }) {
   const [editar, setEditar] = useState<{ id: string; title: string; url: string } | null>(null);
   const [titulo, setTitulo] = useState("");
   const [ligacao, setLigacao] = useState("");
+  const [espera, setEspera] = useState("A carregar…");
 
   const refresh = () => {
     listVideosGestao()
-      .then(setItems)
-      .catch(() => setItems([]));
+      .then((rows) => { setItems(rows); setEspera(""); })
+      .catch(() => setEspera("Não foi possível carregar"));
   };
 
   useEffect(() => {
@@ -1739,7 +1743,7 @@ function Videos({ onAction }: { onAction: (m: string) => void }) {
       <button id="videos-adicionar" type="button" hidden onClick={abrirNovo} />
 
       {items.length === 0 ? (
-        <p className="text-sm text-navy-900/50">Ainda sem vídeos na base.</p>
+        <p className="text-sm text-navy-900/50">{espera || "Ainda sem vídeos na base"}</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {items.map((v) => {
@@ -1951,6 +1955,8 @@ let copiaCandidaturas: { items: CandidaturaItem[]; pauta: Record<string, PautaLi
 
 function Candidaturas() {
   const [items, setItems] = useState<CandidaturaItem[]>(copiaCandidaturas?.items ?? []);
+  // Só depois de a lista chegar é que se pode dizer que não há candidaturas
+  const [carregado, setCarregado] = useState(copiaCandidaturas !== null);
   const [missing, setMissing] = useState(false);
   const [error, setError] = useState("");
   const [selecionados, setSelecionados] = useState<Set<string>>(new Set());
@@ -2023,11 +2029,12 @@ function Candidaturas() {
 
   const carregar = () => {
     listInscricoesGestao()
-      .then((rows) =>
+      .then((rows) => {
         setItems(
           [...rows].sort((a, b) => (a.nome || "").localeCompare(b.nome || "", "pt")) as CandidaturaItem[]
-        )
-      )
+        );
+        setCarregado(true);
+      })
       .catch((err) => {
         if (isMissingTable(err)) setMissing(true);
         else setError(cmsError(err));
@@ -2393,7 +2400,9 @@ function Candidaturas() {
           </button>
         </form>
       )}
-      {itemsFiltrados.length === 0 && !error && !missing ? (
+      {!carregado && items.length === 0 && !error && !missing ? (
+        <p className="px-6 py-8 text-sm text-navy-900/55 italic">A carregar…</p>
+      ) : itemsFiltrados.length === 0 && !error && !missing ? (
         <p className="px-6 py-8 text-sm text-navy-900/55 italic">
           Ainda não há candidaturas em {anoSelecionado}
           {cursoSelecionadoLabel ? ` — ${cursoSelecionadoLabel}` : ""}.
@@ -2834,6 +2843,7 @@ function Anuncios({
   onAction: (m: string) => void;
   bloqueado?: { telefones: string[] } | null;
 }) {
+  const [espera, setEspera] = useState("A carregar…");
   const [items, setItems] = useState<
     { id: string; destinatarios: string; assunto: string; mensagem: string }[]
   >([]);
@@ -2860,10 +2870,11 @@ function Anuncios({
       .then((rows) => {
         setItems(rows);
         setMissing(false);
+        setEspera("");
       })
       .catch((err) => {
         if (isMissingTable(err)) setMissing(true);
-        else setItems([]);
+        setEspera(isMissingTable(err) ? "" : "Não foi possível carregar");
       });
   };
 
@@ -3030,7 +3041,7 @@ function Anuncios({
         <h3 className="font-serif font-bold text-navy-900">SMS enviados</h3>
         <ul className="mt-4 space-y-3 text-sm">
           {items.length === 0 && (
-            <li className="text-navy-900/50">Ainda sem envios.</li>
+            <li className="text-navy-900/50">{espera || "Ainda sem envios"}</li>
           )}
           {items.map((a) => (
             <li key={a.id}>
