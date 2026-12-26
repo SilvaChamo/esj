@@ -103,7 +103,7 @@ export default function SituacaoEstudantes({
           </div>
         ))}
         {pesquisa === undefined && (
-          <input aria-label="Pesquisa" className="esj-field" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome ou número" />
+          <input aria-label="Pesquisa" className="esj-field campo-busca" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome ou número" />
         )}
       </div>
 

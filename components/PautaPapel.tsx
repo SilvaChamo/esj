@@ -108,7 +108,7 @@ export default function PautaPapel({
                     onChange={(e) => setPesquisa(e.target.value)}
                     aria-label="Procurar pelo nome e número do estudante"
                     placeholder="Procurar pelo nome e número do estudante"
-                    className="esj-field !h-8 !text-xs !w-[360px] !max-w-full !border-0 !bg-transparent font-normal"
+                    className="esj-field campo-busca !h-8 !text-xs !w-[360px] !max-w-full !border-0 !bg-transparent font-normal"
                   />
                   {onBaixar && (
                     <button type="button" onClick={onBaixar} className="mr-2 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm text-sky hover:underline">

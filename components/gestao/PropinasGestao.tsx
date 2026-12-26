@@ -143,7 +143,7 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
   const ficheiroDe = (l: Linha) => `/api/propinas?numero=${encodeURIComponent(l.numero)}&ficheiro=${l.ano}-${l.semestre}`;
 
   const pesquisa = (classes: string) => (
-    <input type="search" aria-label="Pesquisa" className={`esj-field !w-full ${classes}`} value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome ou número" />
+    <input type="search" aria-label="Pesquisa" className={`esj-field campo-busca !w-full ${classes}`} value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome ou número" />
   );
 
   // Espaços e letra do menu pequeno da conta (MenuUtilizador)

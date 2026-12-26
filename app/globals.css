@@ -826,3 +826,12 @@ html body [role="menu"] .opcao-linha.opcao-linha { font-size: clamp(10px, calc(0
 
 /* Títulos dos separadores em todos os painéis: a letra acompanha o ecrã (Silva, 26/12/2026) */
 html:has(.painel-conteudo) body :is(.esj-separador, button[role="tab"]) { font-size: clamp(10px, 0.95vw, 12px) !important; }
+
+/* Lupa em todas as caixas de pesquisa que não tinham ícone (Silva, 26/12/2026) */
+html body input.campo-busca {
+  padding-left: 34px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a93a5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: 11px center !important;
+  background-size: 14px 14px !important;
+}

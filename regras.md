@@ -48,3 +48,7 @@
 ## Separadores (Silva, 26/12/2026)
 
 - A letra dos títulos dos separadores acompanha o ecrã (de 12px a 10px), em todos os painéis
+
+## Caixas de pesquisa (Silva, 26/12/2026)
+
+- Todas as caixas de pesquisa têm o ícone da lupa; nas novas, usar a classe `campo-busca`

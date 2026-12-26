@@ -309,7 +309,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter }: { onAction:
               setPesquisa(e.target.value);
               setPagina(1);
             }}
-            className="h-9 w-full min-w-0 flex-1 border border-[#ccd0d4] px-3 text-sm outline-none focus:border-[color:var(--cor-principal)] md:h-8 md:max-w-64 md:text-[12px] min-[1500px]:h-9 min-[1500px]:text-sm"
+            className="campo-busca h-9 w-full min-w-0 flex-1 border border-[#ccd0d4] px-3 text-sm outline-none focus:border-[color:var(--cor-principal)] md:h-8 md:max-w-64 md:text-[12px] min-[1500px]:h-9 min-[1500px]:text-sm"
           />
           {(["arquivado", "lixo"] as const).map((v) => (
             <button

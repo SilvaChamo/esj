@@ -490,7 +490,7 @@ export default function Cadeiras() {
         ))}
         <div className="min-w-0">
           <div className="flex gap-2">
-            <input type="search" aria-label="Pesquisa" className="esj-field flex-1 min-w-0" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome ou código" />
+            <input type="search" aria-label="Pesquisa" className="esj-field campo-busca flex-1 min-w-0" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome ou código" />
             <button
               type="button"
               onClick={() => {

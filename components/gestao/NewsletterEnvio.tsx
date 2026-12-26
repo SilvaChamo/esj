@@ -359,7 +359,7 @@ export default function NewsletterEnvio({ aba = 'news' }: { aba?: AbaNewsletter 
           {/* Subscritores */}
           <div className="mb-6">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Pesquisar e-mail..." className={`${fieldLow} w-full sm:w-80`} />
+              <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Pesquisar e-mail..." className={`${fieldLow} campo-busca w-full sm:w-80`} />
               <div className="flex flex-wrap items-center gap-2">
                 {[
                   ['csv', 'CSV (Excel)'],

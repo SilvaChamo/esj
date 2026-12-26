@@ -456,7 +456,7 @@ export default function PautaCadeira({
           onChange={(e) => setProcura(e.target.value)}
           aria-label="Procurar pelo nome e número do estudante"
           placeholder="Procurar pelo nome e número"
-          className="esj-field w-full sm:w-72 bg-white border border-navy-100 rounded px-3 text-xs text-navy-900 outline-none focus:border-sky"
+          className="esj-field campo-busca w-full sm:w-72 bg-white border border-navy-100 rounded px-3 text-xs text-navy-900 outline-none focus:border-sky"
         />
         {comEscolha && (
           <>

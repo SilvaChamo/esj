@@ -29,7 +29,7 @@ export default function PautaExames({ lugares }: { lugares: LugarExame[] }) {
         onChange={(e) => setBusca(e.target.value)}
         aria-label="Procurar por nome ou número de candidatura"
         placeholder="Nome ou número de candidatura"
-        className="esj-field min-w-0 max-w-md"
+        className="esj-field campo-busca min-w-0 max-w-md"
       />
       {visiveis.length > 0 && (
         <BaixarPdf
