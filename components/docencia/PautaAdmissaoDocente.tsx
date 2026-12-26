@@ -40,14 +40,12 @@ export default function PautaAdmissaoDocente({ docente, userId }: { docente?: st
   const [erro, setErro] = useState("");
   const [aActualizar, setAActualizar] = useState(false);
   const [juri, setJuri] = useState("");
-  // Disciplinas do exame que este docente lecciona (o servidor só envia essas)
   const [campos, setCampos] = useState<("nota_portugues" | "nota_historia")[]>([]);
 
   const [cadeiraSel, setCadeiraSel] = useState("");
   const [turma, setTurma] = useState("");
   const [procura, setProcura] = useState("");
-  const [editaveis, setEditaveis] = useState<string[]>([]);
-  const cadeira = campos.find((c) => c === cadeiraSel) ?? campos.find((c) => editaveis.includes(c)) ?? campos[0];
+  const cadeira = campos.find((c) => c === cadeiraSel) ?? campos[0];
   // A turma é a sala do exame; nenhuma pauta passa de 60
   const turmaDe = repartirTurmas((linhas ?? []).map((l) => l.sala));
   const turmas = [...new Set(turmaDe)].sort();
@@ -59,7 +57,6 @@ export default function PautaAdmissaoDocente({ docente, userId }: { docente?: st
     const chave = `pauta:${userId}:admissao:${curso}:${regime}`;
     const mostrar = (json: any) => {
       setCampos(json.campos);
-      setEditaveis(json.editaveis ?? []);
       setJuri(json.juri ?? "");
       setLinhas(json.linhas);
     };
@@ -78,7 +75,6 @@ export default function PautaAdmissaoDocente({ docente, userId }: { docente?: st
     const chave = `pauta:${userId}:admissao:${curso}:${regime}`;
     const guardado = memoria.get(chave) ?? lerCache<any>(chave);
     setCampos(guardado?.campos ?? []);
-    setEditaveis(guardado?.editaveis ?? []);
     setJuri(guardado?.juri ?? "");
     setLinhas(guardado?.linhas ?? null);
     setAActualizar(true);
@@ -136,7 +132,6 @@ export default function PautaAdmissaoDocente({ docente, userId }: { docente?: st
       </div>
 
       {erro && <p className="text-sm font-semibold text-crimson">{erro}</p>}
-      {linhas && editaveis.length === 0 && <p className="text-sm font-semibold text-navy-900/70">Não tem nenhuma disciplina do exame de admissão atribuída</p>}
 
       <div className="bg-white border border-navy-100 rounded-lg shadow-sm overflow-hidden">
         <div className="px-5 py-4 border-b border-navy-100">
@@ -185,7 +180,6 @@ export default function PautaAdmissaoDocente({ docente, userId }: { docente?: st
                       <td className="p-2 text-navy-900 whitespace-nowrap">{l.apelido.toUpperCase()}, {l.nome}</td>
                       {campos.filter((c) => c === cadeira).map((campo) => (
                         <td key={campo} className="p-1.5 text-center">
-                          {editaveis.includes(campo) ? (
                           <CampoNotaAdmissao
                             id={l.id}
                             campo={campo}
@@ -194,9 +188,6 @@ export default function PautaAdmissaoDocente({ docente, userId }: { docente?: st
                             onGravado={() => void carregar()}
                             onErro={setErro}
                           />
-                          ) : (
-                            <span className="tabular-nums">{l[campo] ?? "—"}</span>
-                          )}
                         </td>
                       ))}
                       <td className="p-2 text-center font-semibold text-xs tabular-nums">{formatNota(l.media)}</td>

@@ -57,3 +57,7 @@
 
 - A lista do ano em curso está no menu Ano lectivo, em primeiro. Os anos passados vêem-se em «Arquivo», no menu Estudante, numa só lista com os selectores Ano, Semestre, Situação e Propinas, sem separadores
 - O botão de abrir a ficha nestas listas é a palavra «VER», sem ícone
+
+## Pauta de admissão (Silva, 26/12/2026)
+
+- Qualquer conta de docente preenche as duas disciplinas do exame, sem cadeira atribuída; a pauta é aprovada pela equipa
