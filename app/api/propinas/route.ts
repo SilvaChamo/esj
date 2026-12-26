@@ -96,16 +96,14 @@ async function pagar(request: Request) {
   const base = { ano, semestre, valor, data: hoje() };
   const autor = user.email || numero;
 
-  // Escrita pelo estudante, nunca gerada pelo sistema
   const referencia = String(form.get("referencia") || "").trim().slice(0, 60);
 
   if (form.get("forma") === "M-Pesa") {
     if (!MPESA_PROPINAS) return erro("O pagamento por M-Pesa ainda não está disponível", 503);
-    if (!referencia) return erro("Indique o número da referência", 400);
     const cobranca = await cobrarPropina(String(form.get("telefone") || ""), Number(valor.split(" ")[0]));
     if ("erro" in cobranca) return erro(cobranca.erro, 400);
     const factura = novaFactura();
-    const registos = await gravarRegisto(k, { ...base, estado: "pago", recibo: factura, factura, referencia, transaccao: cobranca.referencia, telefone: cobranca.telefone, pagoEm: new Date().toISOString(), metodo: "M-Pesa" }, autor);
+    const registos = await gravarRegisto(k, { ...base, estado: "pago", recibo: factura, factura, referencia: numero, transaccao: cobranca.referencia, telefone: cobranca.telefone, pagoEm: new Date().toISOString(), metodo: "M-Pesa" }, autor);
     // Cobrança automática: sem secretaria
     return NextResponse.json({ registos, ...(await regularizar(numero, registos, "M-Pesa")) });
   }

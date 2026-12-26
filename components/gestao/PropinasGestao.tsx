@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, Eye, FileText, Printer } from "lucide-react";
+import { Check, Download, Eye, FileText, Printer, X } from "lucide-react";
 import Select from "@/components/Select";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
 import { separarNome } from "@/lib/admissao";
@@ -145,15 +145,14 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
           </>
         )}
         {l.factura && (
-          <button type="button" onClick={() => void descarregarFactura(l, { numero: l.numero, nome })} className={botao}>
-            <Download size={13} />
-            Factura
+          <button type="button" onClick={() => void descarregarFactura(l, { numero: l.numero, nome })} className="gestao-list-action" title="Factura" aria-label="Factura">
+            <Download size={14} />
           </button>
         )}
         {l.estado === "analise" && (
           <>
-            <button type="button" disabled={ocupado === chave} onClick={() => void decidir(l, "confirmar")} className={`${botao} !text-leaf`}>Confirmar</button>
-            <button type="button" disabled={ocupado === chave} onClick={() => void decidir(l, "recusar")} className={`${botao} !text-crimson`}>Recusar</button>
+            <button type="button" disabled={ocupado === chave} onClick={() => void decidir(l, "confirmar")} className="gestao-list-action !text-leaf" title="Confirmar" aria-label="Confirmar"><Check size={14} /></button>
+            <button type="button" disabled={ocupado === chave} onClick={() => void decidir(l, "recusar")} className="gestao-list-action !text-crimson" title="Recusar" aria-label="Recusar"><X size={14} /></button>
           </>
         )}
       </>
@@ -162,25 +161,27 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
 
   return (
     <div className="w-full space-y-6">
-      <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-navy-50 border-b border-navy-100 !px-4 sm:!px-5 !py-5 grid gap-3 sm:grid-cols-3">
-        {[
-          { rotulo: "Curso", valor: curso, mudar: setCurso, todos: "Todos os cursos", opcoes: CURSOS_DOCENCIA.map((c) => ({ valor: c.slug as string, label: c.titulo })) },
-          { rotulo: "Regime", valor: regime, mudar: setRegime, todos: "Todos os regimes", opcoes: REGIMES },
-          { rotulo: "Estado", valor: estado, mudar: setEstado, todos: "Todos os estados", opcoes: ESTADOS },
-        ].filter((f) => vista === "pagamentos" || f.rotulo !== "Estado").map((f) => (
-          <div key={f.rotulo} className="min-w-0">
-            <Select aria-label={f.rotulo} className="esj-field" value={f.valor} onChange={(e) => f.mudar(e.target.value)}>
-              <option value="">{f.todos}</option>
-              {f.opcoes.map((o) => (
-                <option key={o.valor} value={o.valor}>{o.label}</option>
-              ))}
-            </Select>
-          </div>
-        ))}
-      </div>
+      {vista !== "confirmar" && (
+        <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-navy-50 border-b border-navy-100 !px-4 sm:!px-5 !py-5 grid gap-3 sm:grid-cols-3">
+          {[
+            { rotulo: "Curso", valor: curso, mudar: setCurso, todos: "Todos os cursos", opcoes: CURSOS_DOCENCIA.map((c) => ({ valor: c.slug as string, label: c.titulo })) },
+            { rotulo: "Regime", valor: regime, mudar: setRegime, todos: "Todos os regimes", opcoes: REGIMES },
+            { rotulo: "Estado", valor: estado, mudar: setEstado, todos: "Todos os estados", opcoes: ESTADOS },
+          ].filter((f) => vista === "pagamentos" || f.rotulo !== "Estado").map((f) => (
+            <div key={f.rotulo} className="min-w-0">
+              <Select aria-label={f.rotulo} className="esj-field" value={f.valor} onChange={(e) => f.mudar(e.target.value)}>
+                <option value="">{f.todos}</option>
+                {f.opcoes.map((o) => (
+                  <option key={o.valor} value={o.valor}>{o.label}</option>
+                ))}
+              </Select>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* O separador activo abre para uma caixa; a lista fica dentro dela, com margem em toda a volta */}
-      <div className={vista === "pagamentos" ? "sm:!mt-3" : "!mt-[25px]"}>
+      <div className={vista === "pagamentos" ? "sm:!mt-3" : vista === "mpesa" ? "!mt-[25px]" : "!mt-[5px]"}>
       <div className="flex flex-wrap items-end">
       <div className="esj-separadores flex" role="tablist">
         {vista === "pagamentos" && [1, 2, 3, 4].map((a) => (
@@ -202,10 +203,10 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
         </div>
       ) : vista !== "pagamentos" ? (
         <div className="gestao-list-card overflow-x-auto">
-          <table data-desliza className="pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
+          <table className="pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
             <thead>
               <tr className="gestao-list-header text-left">
-                {["#", "Nº", "Nome completo", "Semestre", "Valor", "Data", ...(vista === "mpesa" ? ["Nº M-Pesa"] : []), "Nº de referência", "Acção"].map((c) => (
+                {["#", "Nº", "Nome completo", "Semestre", "Valor", "Data", "Nº de referência", "Acção"].map((c) => (
                   <th key={c} className={`px-1 py-2 whitespace-nowrap${c === "#" ? " col-n" : ""}`}>{c}</th>
                 ))}
               </tr>
@@ -220,7 +221,6 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
                     `${l.ano}º Ano · ${l.semestre}º Semestre`,
                     l.valor,
                     dataPt(l.data),
-                    ...(vista === "mpesa" ? [l.telefone] : []),
                     l.referencia,
                   ].map((texto, c) => (
                     <td key={c} className={`px-1 py-2 whitespace-nowrap ${c ? "text-navy-900/70" : "col-nome text-navy-900"}`}>{texto || "—"}</td>
@@ -235,7 +235,7 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
         </div>
       ) : (
         <div className="gestao-list-card overflow-x-auto">
-          <table data-desliza className="pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*:nth-child(4)]:border-l [&_tr>*:nth-child(5)]:border-l [&_tr>*:nth-child(7)]:border-l [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
+          <table className="pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*:nth-child(4)]:border-l [&_tr>*:nth-child(5)]:border-l [&_tr>*:nth-child(7)]:border-l [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
             <thead>
               <tr className="gestao-list-header text-left">
                 {["#", "Nº", "Nome completo", "Regime", "1º Semestre", "Data", "2º Semestre", "Data"].map((c, i) => (
@@ -260,7 +260,7 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
                         <span className="inline-flex items-center gap-2" title={l.metodo || undefined}>
                           <span className={`font-semibold ${COR[l.estado]}`}>{NOME_ESTADO[l.estado]}</span>
                           <span className="text-navy-900/70">{l.valor}</span>
-                          {accoes(l, a.completo)}
+                          {l.estado !== "analise" && accoes(l, a.completo)}
                         </span>
                       </td>,
                       data,

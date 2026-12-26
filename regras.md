@@ -31,3 +31,10 @@
 
 - Nenhuma página ou documento visitado a partir de um painel abre fora dele
 - Portal do estudante: um só menu «Documentos», com os cartões das minutas e dos regulamentos
+
+## Listas no computador e no telemóvel (Silva, 26/12/2026)
+
+- No computador a lista cabe inteira na página, sem deslizar para o lado: reduzem-se os componentes (acções em ícone, menos margem, menos colunas)
+- Só no telemóvel e tablet é que desliza na horizontal
+- Os títulos das colunas têm o mesmo tamanho em todas as listas
+- Sem separadores por cima não há cartão branco à volta da lista

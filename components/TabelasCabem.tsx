@@ -15,8 +15,6 @@ export default function TabelasCabem() {
         tamanho.observe(caixa);
         t.style.zoom = "";
         t.style.removeProperty("--z");
-        // «data-desliza»: a lista não encolhe a letra, desliza
-        if (t.dataset.desliza !== undefined) return;
         if (window.innerWidth < 1024) {
           t.style.removeProperty("min-width");
           return;

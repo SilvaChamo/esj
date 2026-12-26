@@ -232,7 +232,7 @@ export default function Propinas({
               {forma === "M-Pesa" && (
                 <label className="block">
                   <span className="block text-xs font-bold text-navy-900 mb-1.5">Nº de referência</span>
-                  <input name="referencia" required maxLength={60} placeholder="Nº de referência do pagamento" className="esj-field !h-9" />
+                  <input className="esj-field !h-9" value={numero} readOnly />
                 </label>
               )}
               <label className="block">
