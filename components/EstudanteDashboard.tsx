@@ -1156,13 +1156,13 @@ export default function EstudanteDashboard({
               <div className="hidden lg:block overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="gestao-list-header !bg-[#e1e9f4]">
-                      <th className="p-4">Cadeira / Disciplina</th>
-                      <th className="p-4">Lançado</th>
-                      <th className="p-4">Ano & Semestre</th>
-                      <th className="p-4 text-center">Nota</th>
-                      <th className="p-4 text-right">Resultado</th>
-                      <th className="p-4 text-right">Situação</th>
+                    <tr className="gestao-list-header !bg-navy-900/10">
+                      <th className="px-4 py-2.5">Cadeira / Disciplina</th>
+                      <th className="px-4 py-2.5">Lançado</th>
+                      <th className="px-4 py-2.5">Ano & Semestre</th>
+                      <th className="px-4 py-2.5 text-center">Nota</th>
+                      <th className="px-4 py-2.5 text-right">Resultado</th>
+                      <th className="px-4 py-2.5 text-right">Situação</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-navy-100 text-navy-900 font-medium">
