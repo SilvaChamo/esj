@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { ClipboardList } from "lucide-react";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
 import { NIVEIS, separarNome } from "@/lib/admissao";
-import { apelidoNome } from "@/lib/admissao";
+import { apelidoNome, codigoCurso } from "@/lib/admissao";
 import { estadoReal, listarSituacaoCompleta, type EstudanteSituacao } from "@/lib/situacao";
 import {
   cmsError,
@@ -113,7 +114,7 @@ export default function SituacaoEstudantes({
         </div>
       ) : (
         <div className="gestao-list-card !overflow-x-auto [container-type:inline-size]">
-          <table className={`pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px [&_tr>*:nth-child(n+4)]:!pl-[7px] [&_tr>*:nth-child(n+4):not(:last-child)]:!pr-[8px]`}>
+          <table className={`pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-1.5 [&_tr>*:not(:nth-child(3))]:w-px`}>
             <thead>
               <tr className="gestao-list-header text-left">
                 {["#", "Nº", "Nome completo", "Curso", "Regime", "Ano", ...(comEstado ? ["Estado"] : []), "Situação", "Cadeiras", "Acções"].map((c) => (
@@ -135,13 +136,13 @@ export default function SituacaoEstudantes({
                       <td className="px-1 py-2 text-center font-mono text-navy-900/40">{indice + 1}</td>
                       <td className="px-1 py-2 font-mono font-bold text-sky whitespace-nowrap">{row.numero}</td>
                       <td className="px-1 py-2 text-navy-900 whitespace-nowrap">{apelidoNome(row.nome)}</td>
-                      <td className="px-1 py-2 text-navy-900/70 whitespace-nowrap">{cursoLabel || "—"}</td>
+                      <td title={cursoLabel} className="px-1 py-2 text-navy-900/70 whitespace-nowrap">{cursoLabel ? codigoCurso(cursoLabel) : "—"}</td>
                       <td className="px-1 py-2 text-navy-900/70 whitespace-nowrap">{regimeLabel || "—"}</td>
                       <td className="px-1 py-2 text-navy-900/70 whitespace-nowrap">{row.ano ? `${row.ano}º` : "—"}</td>
                       {comEstado && <td className="px-1 py-2 text-navy-900/70 whitespace-nowrap">{real.ponto}</td>}
                       <td className={`px-1 py-2 whitespace-nowrap font-semibold ${real.regular ? "text-leaf" : "text-crimson"}`}>
                         {real.regular ? "Regularizado" : "Não regularizado"}
-                        {porConfirmar.includes(row.numero.toUpperCase()) && <span className="ml-2 text-sky">Comprovativo por confirmar</span>}
+                        {porConfirmar.includes(row.numero.toUpperCase()) && <span className="ml-1 inline-flex align-middle text-sky" title="Comprovativo por confirmar" aria-label="Comprovativo por confirmar"><ClipboardList size={12} /></span>}
                       </td>
                       <td className="px-1 py-2 whitespace-nowrap font-semibold">
                         {row.emFalta.length || row.concluidas.length ? (
