@@ -62,7 +62,14 @@ export async function listarSituacaoCompleta(): Promise<EstudanteSituacao[]> {
       if ((data ?? []).length < 1000) return linhas;
     }
   };
-  const [turma, situacao, notas, { overrides }] = await Promise.all([
+  // A dívida calcula-se no servidor a partir dos pagamentos
+  const lerDividas = async (): Promise<{ numero_estudante: string; regularizado: boolean }[]> => {
+    const res = await fetch("/api/propinas?situacao=1", { cache: "no-store" });
+    if (!res.ok) throw new Error("Não foi possível ler as propinas");
+    return (await res.json()).situacoes;
+  };
+  const [dividas, turma, situacao, notas, { overrides }] = await Promise.all([
+    lerDividas(),
     tudo("turma_estudantes", "numero_estudante, nome, curso, regime, ano"),
     tudo("situacao_estudante", "id, numero_estudante, nome, curso, regime, regularizado, observacao, matricula_estado"),
     tudo("estudantes_notas", "numero_estudante, cadeira_codigo, cadeira_nome, semestre, tipo_pauta, resultado, publicado"),
@@ -81,7 +88,7 @@ export async function listarSituacaoCompleta(): Promise<EstudanteSituacao[]> {
     curso: r.curso || "",
     regime: r.regime || "",
     ano: r.ano ?? null,
-    regularizado: true,
+    regularizado: false,
     matricula: "activo",
     observacao: "",
     registoId: null,
@@ -94,11 +101,14 @@ export async function listarSituacaoCompleta(): Promise<EstudanteSituacao[]> {
     const n = chave(s.numero_estudante);
     lista.set(n, {
       ...(lista.get(n) ?? base(s)),
-      regularizado: s.regularizado,
       matricula: s.matricula_estado || "activo",
       observacao: s.observacao || "",
       registoId: s.id,
     });
+  }
+  for (const d of dividas) {
+    const r = lista.get(chave(d.numero_estudante));
+    if (r) r.regularizado = d.regularizado;
   }
   if (defesas) {
     const porNumero = new Map(defesas.map((d) => [chave(d.numero_estudante), d.defesa || ""]));

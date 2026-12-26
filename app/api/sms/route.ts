@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { calcularSituacoes } from "@/lib/divida";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { destEhSubscritores, enviarUmSms, filtrarPorSituacao, smsProvider, telemoveisUnicos } from "@/lib/sms";
 
@@ -82,12 +83,12 @@ export async function POST(request: Request) {
     if (situacao) {
       const [turma, registos] = await Promise.all([
         supabase.from("turma_estudantes").select("numero_estudante, candidatura_protocolo"),
-        supabase.from("situacao_estudante").select("numero_estudante, regularizado, matricula_estado"),
+        calcularSituacoes().catch(() => null),
       ]);
-      const falha = turma.error || registos.error;
+      const falha = turma.error || (registos ? null : { message: "Não foi possível ler as propinas" });
       // Nunca enviar a todos por falhar a leitura da situação
       if (falha) return NextResponse.json({ error: falha.message }, { status: 400 });
-      rows = filtrarPorSituacao(data ?? [], situacao, turma.data ?? [], registos.data ?? []);
+      rows = filtrarPorSituacao(data ?? [], situacao, turma.data ?? [], registos ?? []);
     }
   }
 

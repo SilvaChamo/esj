@@ -330,10 +330,14 @@ export default function EstudanteDashboard({
 
       if (!numEstudante) setPronto(true);
       else {
-        void getSituacaoEstudante(numEstudante)
-          .then((situacao) => {
+        // A dívida calcula-se no servidor a partir dos pagamentos
+        void Promise.all([
+          getSituacaoEstudante(numEstudante),
+          fetch("/api/propinas", { cache: "no-store" }).then((r) => (r.ok ? r.json() : Promise.reject())),
+        ])
+          .then(([situacao, propinas]) => {
             if (cancelled) return;
-            const regularizadoReal = situacao ? situacao.regularizado : true;
+            const regularizadoReal = propinas?.regularizado === true;
             const estado = situacao?.matricula_estado;
             setMatriculaParada(estado === "trancado" || estado === "desistiu" ? estado : null);
             setPerfil((actual) =>

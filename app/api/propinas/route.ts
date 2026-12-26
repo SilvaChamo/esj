@@ -6,7 +6,8 @@ import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase-env";
 import { eSuperAdmin } from "@/lib/gestao-auth";
 import { db, gravar, ler } from "@/lib/newsletter-armazem";
 import { cobrarPropina } from "@/lib/mpesa";
-import { MPESA_PROPINAS, PROPINA_SEMESTRAL, semestresEmDivida, type RegistoPropina } from "@/lib/propinas";
+import { MPESA_PROPINAS, PROPINA_SEMESTRAL, situacaoDePropinas, type RegistoPropina } from "@/lib/propinas";
+import { calcularSituacoes } from "@/lib/divida";
 
 export const dynamic = "force-dynamic";
 
@@ -40,14 +41,31 @@ async function gravarRegisto(k: string, novo: RegistoPropina, autor: string) {
   return registos;
 }
 
-/** Ano do curso em que o estudante está inscrito */
-async function anoDe(numero: string): Promise<number | null> {
-  const { data, error } = await db().from("turma_estudantes").select("ano").eq("numero_estudante", numero);
-  if (error) throw new Error(error.message);
-  return Math.max(0, ...(data ?? []).map((t: any) => Number(t.ano) || 0)) || null;
+/** Inscrição do estudante (o ano mais adiantado) e a sua ficha na secretaria */
+async function dadosDe(numero: string) {
+  const [turma, ficha] = await Promise.all([
+    db().from("turma_estudantes").select("nome, curso, regime, ano").eq("numero_estudante", numero).order("ano", { ascending: false }).limit(1),
+    db().from("situacao_estudante").select("regularizado, matricula_estado").eq("numero_estudante", numero).maybeSingle(),
+  ]);
+  const falha = turma.error || ficha.error;
+  if (falha) throw new Error(falha.message);
+  return { turma: turma.data?.[0], ficha: ficha.data ?? undefined };
 }
 
-/** Depois de um pagamento, só sem semestres por pagar (mesmo os nunca registados) a situação passa a regularizada. */
+/** Grava a situação calculada dos pagamentos; quem paga e não tinha ficha passa a ter. */
+async function actualizarSituacao(numero: string, registos: RegistoPropina[], autor: string) {
+  const { turma, ficha } = await dadosDe(numero);
+  const situacao = situacaoDePropinas(ficha ?? { regularizado: false }, turma?.ano, registos);
+  const marca = { regularizado: situacao.regularizado, updated_at: new Date().toISOString(), updated_by: autor };
+  const { error } = ficha
+    ? await db().from("situacao_estudante").update(marca).eq("numero_estudante", numero)
+    : turma
+      ? await db().from("situacao_estudante").insert({ ...marca, numero_estudante: numero, nome: turma.nome, curso: turma.curso, regime: turma.regime })
+      : { error: { message: "Estudante sem ficha e sem turma" } };
+  if (error) throw new Error(error.message);
+  return situacao;
+}
+
 async function regularizar(numero: string, registos: RegistoPropina[], autor: string) {
   // O pagamento já está gravado: uma falha aqui não o pode dar como falhado
   try {
@@ -56,17 +74,6 @@ async function regularizar(numero: string, registos: RegistoPropina[], autor: st
     console.error("[propinas] situação não actualizada:", numero, e);
     return { regularizado: false, emDivida: null, falhou: true };
   }
-}
-
-async function actualizarSituacao(numero: string, registos: RegistoPropina[], autor: string) {
-  const emDivida = semestresEmDivida(await anoDe(numero), registos);
-  if (!emDivida || emDivida.length) return { regularizado: false, emDivida };
-  const { error } = await db()
-    .from("situacao_estudante")
-    .update({ regularizado: true, updated_at: new Date().toISOString(), updated_by: autor })
-    .eq("numero_estudante", numero);
-  if (error) throw new Error(error.message);
-  return { regularizado: true, emDivida };
 }
 
 /** O estudante paga por M-Pesa (fica pago com factura) ou envia o comprovativo (fica em análise). */
@@ -98,7 +105,7 @@ async function pagar(request: Request) {
     const cobranca = await cobrarPropina(String(form.get("telefone") || ""), Number(valor.split(" ")[0]));
     if ("erro" in cobranca) return erro(cobranca.erro, 400);
     const factura = novaFactura();
-    const registos = await gravarRegisto(k, { ...base, estado: "pago", recibo: factura, factura, referencia, telefone: cobranca.telefone, pagoEm: new Date().toISOString(), metodo: "M-Pesa" }, autor);
+    const registos = await gravarRegisto(k, { ...base, estado: "pago", recibo: factura, factura, referencia, transaccao: cobranca.referencia, telefone: cobranca.telefone, pagoEm: new Date().toISOString(), metodo: "M-Pesa" }, autor);
     // Cobrança automática: sem secretaria
     return NextResponse.json({ registos, ...(await regularizar(numero, registos, "M-Pesa")) });
   }
@@ -154,6 +161,15 @@ export async function GET(request: Request) {
     const linhas = (data ?? []).flatMap((l: any) => (l.valor?.registos ?? []).map((r: RegistoPropina) => ({ ...r, numero: l.chave.slice("propinas:".length) })));
     return NextResponse.json({ linhas });
   }
+  // Situação calculada de todos (gestão: fichas, listas e SMS)
+  if (params.has("situacao")) {
+    if (!user || !eSuperAdmin(user)) return erro("Sem permissão", 403);
+    try {
+      return NextResponse.json({ situacoes: await calcularSituacoes() });
+    } catch (e: any) {
+      return erro(e.message, 400);
+    }
+  }
   // Números com comprovativos por confirmar (lista da secretaria)
   if (params.has("pendentes")) {
     if (!user || !eSuperAdmin(user)) return erro("Sem permissão", 403);
@@ -190,7 +206,8 @@ export async function GET(request: Request) {
       });
     }
     const numero = k.slice("propinas:".length);
-    return NextResponse.json({ registos: await registosDe(k), numero, ano: await anoDe(numero) });
+    const [registos, { turma, ficha }] = await Promise.all([registosDe(k), dadosDe(numero)]);
+    return NextResponse.json({ registos, numero, ano: turma?.ano ?? null, regularizado: situacaoDePropinas(ficha, turma?.ano, registos).regularizado });
   } catch (e: any) {
     return erro(e.message, 400);
   }
@@ -221,6 +238,7 @@ export async function PUT(request: Request) {
     });
     const fora = antes.filter((a) => a.metodo && !juntos.some((r: any) => r.ano === a.ano && r.semestre === a.semestre));
     await gravar(k, { registos: [...juntos, ...fora], actualizadoPor: user.email });
+    await regularizar(String(body.numero).toUpperCase(), [...juntos, ...fora], user.email || "secretaria");
     return NextResponse.json({ ok: true });
   } catch (e: any) {
     return erro(e.message, 400);

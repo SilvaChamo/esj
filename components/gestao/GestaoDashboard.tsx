@@ -2925,8 +2925,8 @@ function Anuncios({
     const base = createBrowserSupabase();
     void Promise.all([
       base.from("turma_estudantes").select("numero_estudante, candidatura_protocolo"),
-      base.from("situacao_estudante").select("numero_estudante, regularizado, matricula_estado"),
-    ]).then(([t, r]) => setAlunos({ turma: t.data ?? [], registos: r.data ?? [] }));
+      fetch("/api/propinas?situacao=1", { cache: "no-store" }).then((r) => (r.ok ? r.json() : Promise.reject())),
+    ]).then(([t, r]) => setAlunos({ turma: t.data ?? [], registos: r.situacoes })).catch(() => {});
     listNewsletterGestao()
       .then(setSubscritores)
       .catch(() => setSubscritores([]));

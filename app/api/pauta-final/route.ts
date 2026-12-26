@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { calcularSituacoes } from "@/lib/divida";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { umaPorCadeira } from "@/lib/nota-principal";
@@ -61,9 +62,9 @@ export async function POST(request: Request) {
 
   const devedores = new Set<string>();
   if (prazoPassou(regime) && !gestor) {
-    const situacao = await admin.from("situacao_estudante").select("numero_estudante").eq("regularizado", false);
-    if (situacao.error) return falha();
-    for (const d of situacao.data) devedores.add(String(d.numero_estudante).toUpperCase());
+    const situacoes = await calcularSituacoes().catch(() => null);
+    if (!situacoes) return falha();
+    for (const d of situacoes) if (!d.regularizado) devedores.add(d.numero_estudante);
     if (devedores.has(numero)) {
       return recusa(
         "Não pode ver a pauta porque tem propinas por pagar. Regularize a situação na Secretaria Académica",

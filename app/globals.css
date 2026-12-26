@@ -806,3 +806,9 @@ html body table.pauta-papel :is(th, td) { color: rgb(12 29 57 / 0.78); }
   html body .painel-conteudo table.pauta-docente.pauta-docente thead :is(th, th *) { font-size: 11px !important; }
   html body .painel-conteudo table.pauta-docente.pauta-docente tbody :is(td, td *) { font-size: 11px !important; }
 }
+
+/* Listas das propinas: a letra da coluna do nome é 1px mais pequena (Silva, 26/12/2026) */
+html body .painel-conteudo table.pauta-tabela.pauta-tabela tbody td.col-nome { font-size: 10px !important; }
+@media (min-width: 1024px) {
+  html body .painel-conteudo table.pauta-tabela.pauta-tabela tbody td.col-nome { font-size: calc(clamp(9.5px, 0.95vw, 13px) - 1px) !important; }
+}

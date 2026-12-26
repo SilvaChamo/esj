@@ -223,7 +223,7 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
           </p>
           <form onSubmit={(e) => void gravarSituacao(e)} className="gestao-list-card flex flex-wrap items-center gap-3 px-4 py-3">
             <label className="flex h-9 items-center gap-2 text-xs font-semibold text-navy-900 whitespace-nowrap">
-              <input type="checkbox" checked={regularizado} onChange={(e) => setRegularizado(e.target.checked)} className="accent-leaf" />
+              <input type="checkbox" checked={regularizado} disabled title="Muda quando as propinas são pagas" className="accent-leaf" />
               Pagamento regularizado
             </label>
             <Select aria-label="Matrícula" value={matricula} onChange={(e) => setMatricula(e.target.value as MatriculaEstado)} className={`${campo} sm:!w-40`}>

@@ -7,7 +7,7 @@ import { CURSOS_DOCENCIA } from "@/lib/docencia";
 import { separarNome } from "@/lib/admissao";
 import { apelidoNome } from "@/lib/admissao";
 import { listarSituacaoCompleta, type EstudanteSituacao } from "@/lib/situacao";
-import { NOME_ESTADO, dataPt, descarregarFactura, nomeSemestres, type RegistoPropina } from "@/lib/propinas";
+import { NOME_ESTADO, dataPt, descarregarFactura, nomeSemestres, semestresEmDivida, type RegistoPropina } from "@/lib/propinas";
 
 type Linha = RegistoPropina & { numero: string };
 
@@ -92,16 +92,25 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
   const termo = busca.trim().toLowerCase();
   // Um estudante por número, esteja na lista de estudantes ou só nos pagamentos
   const numeros = Array.from(new Set(Array.from(alunos.keys()).concat((linhas ?? []).map((l) => l.numero))));
+  // Semestres vencidos sem pagamento: são dívida, haja registo ou não
+  const devidos = new Map(
+    numeros.map((n) => {
+      const aluno = alunos.get(n);
+      return [n, aluno?.matricula === "activo" ? semestresEmDivida(aluno.ano, (linhas ?? []).filter((l) => l.numero === n)) ?? [] : []] as const;
+    })
+  );
   const doAno = (numero: string, ano: number) =>
+    devidos.get(numero)!.some((d) => d.ano === ano) ||
     alunos.get(numero)?.ano === ano || (linhas ?? []).some((l) => l.numero === numero && l.ano === ano && l.estado);
   const visiveis = numeros
     .filter((numero) => doAno(numero, anoSep))
     .map((numero) => {
       const aluno = alunos.get(numero);
       const semestres = [1, 2].map((semestre) => linhas?.find((l) => l.numero === numero && l.ano === anoSep && l.semestre === semestre && l.estado));
-      return { numero, semestres, completo: aluno?.nome ?? "", apelido: separarNome(aluno?.nome ?? "").apelido, curso: aluno?.curso ?? "", regime: aluno?.regime ?? "" };
+      const falta = [1, 2].map((semestre) => devidos.get(numero)!.some((d) => d.ano === anoSep && d.semestre === semestre));
+      return { numero, semestres, falta, completo: aluno?.nome ?? "", apelido: separarNome(aluno?.nome ?? "").apelido, curso: aluno?.curso ?? "", regime: aluno?.regime ?? "" };
     })
-    .filter((a) => (!curso || a.curso === curso) && (!regime || a.regime === regime) && (!estado || a.semestres.some((l) => l?.estado === estado)))
+    .filter((a) => (!curso || a.curso === curso) && (!regime || a.regime === regime) && (!estado || a.semestres.some((l, i) => (l?.estado ?? (a.falta[i] ? "falta" : "")) === estado)))
     .filter((a) => !termo || `${a.numero} ${a.completo}`.toLowerCase().includes(termo))
     .sort(
       (a, b) =>
@@ -124,17 +133,14 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
       <>
         {l.comprovativo && (
           <>
-            <a href={url} target="_blank" rel="noopener noreferrer" className={botao}>
-              <Eye size={13} />
-              Ver
+            <a href={url} target="_blank" rel="noopener noreferrer" className="gestao-list-action" title="Ver" aria-label="Ver">
+              <Eye size={14} />
             </a>
-            <button type="button" onClick={() => imprimir(url)} className={botao}>
-              <Printer size={13} />
-              Imprimir
+            <button type="button" onClick={() => imprimir(url)} className="gestao-list-action" title="Imprimir" aria-label="Imprimir">
+              <Printer size={14} />
             </button>
-            <a href={`${url}&baixar=1`} className={botao}>
-              <FileText size={13} />
-              Baixar
+            <a href={`${url}&baixar=1`} className="gestao-list-action" title="Baixar" aria-label="Baixar">
+              <FileText size={14} />
             </a>
           </>
         )}
@@ -189,17 +195,17 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
       </div>
       </div>
 
-      <div className={`border border-navy-100 bg-white p-[20px] ${vista === "pagamentos" ? "border-t-0" : ""}`}>
+      <div className={vista === "pagamentos" ? "border border-t-0 border-navy-100 bg-white p-[20px]" : ""}>
       {!linhas || !alunosLidos || (vista === "pagamentos" ? visiveis : avisos).length === 0 ? (
         <div className="gestao-list-card px-5 py-8 text-center text-navy-900/50 text-xs">
           {falhou ? "Não foi possível carregar as propinas" : !linhas || !alunosLidos ? "" : vista === "confirmar" ? "Não há comprovativos por confirmar" : vista === "mpesa" ? "Ainda não há pagamentos por M-Pesa" : "Nenhum estudante neste ano"}
         </div>
       ) : vista !== "pagamentos" ? (
         <div className="gestao-list-card overflow-x-auto">
-          <table className="pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
+          <table data-desliza className="pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
             <thead>
               <tr className="gestao-list-header text-left">
-                {["#", "Nº", "Nome completo", "Semestre", "Valor", "Data", "Nº de referência", "Acção"].map((c) => (
+                {["#", "Nº", "Nome completo", "Semestre", "Valor", "Data", ...(vista === "mpesa" ? ["Nº M-Pesa"] : []), "Nº de referência", "Acção"].map((c) => (
                   <th key={c} className={`px-1 py-2 whitespace-nowrap${c === "#" ? " col-n" : ""}`}>{c}</th>
                 ))}
               </tr>
@@ -214,9 +220,10 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
                     `${l.ano}º Ano · ${l.semestre}º Semestre`,
                     l.valor,
                     dataPt(l.data),
+                    ...(vista === "mpesa" ? [l.telefone] : []),
                     l.referencia,
                   ].map((texto, c) => (
-                    <td key={c} className={`px-1 py-2 whitespace-nowrap ${c ? "text-navy-900/70" : "text-navy-900"}`}>{texto || "—"}</td>
+                    <td key={c} className={`px-1 py-2 whitespace-nowrap ${c ? "text-navy-900/70" : "col-nome text-navy-900"}`}>{texto || "—"}</td>
                   ))}
                   <td className="px-1 py-1 whitespace-nowrap">
                     <span className="inline-flex items-center gap-2">{accoes(l, l.aluno?.nome ?? "")}</span>
@@ -228,7 +235,7 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
         </div>
       ) : (
         <div className="gestao-list-card overflow-x-auto">
-          <table className="pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*:nth-child(4)]:border-l [&_tr>*:nth-child(5)]:border-l [&_tr>*:nth-child(7)]:border-l [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
+          <table data-desliza className="pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*:nth-child(4)]:border-l [&_tr>*:nth-child(5)]:border-l [&_tr>*:nth-child(7)]:border-l [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
             <thead>
               <tr className="gestao-list-header text-left">
                 {["#", "Nº", "Nome completo", "Regime", "1º Semestre", "Data", "2º Semestre", "Data"].map((c, i) => (
@@ -241,13 +248,13 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
                 <tr key={a.numero} className={`gestao-list-row [&.gestao-list-row]:text-[11px] ${i % 2 ? "[&.gestao-list-row]:bg-[#f6f9fc]" : "[&.gestao-list-row]:bg-white"}`}>
                   <td className="px-1 py-2 text-center font-mono text-navy-900/40">{i + 1}</td>
                   <td className="px-1 py-2 font-mono font-bold text-sky whitespace-nowrap">{a.numero}</td>
-                  <td className="px-1 py-2 text-navy-900 whitespace-nowrap">{a.completo ? apelidoNome(a.completo) : "—"}</td>
+                  <td className="col-nome px-1 py-2 text-navy-900 whitespace-nowrap">{a.completo ? apelidoNome(a.completo) : "—"}</td>
                   <td className="px-1 py-2 text-navy-900/70 whitespace-nowrap">{REGIMES.find((r) => r.valor === a.regime)?.label || "—"}</td>
                   {a.semestres.flatMap((l, s) => {
                     const data = (
                       <td key={`data-${s}`} className={`px-1 py-2 whitespace-nowrap ${l?.data ? "text-navy-900/70" : "text-navy-900/40"}`}>{l?.data ? dataPt(l.data) : "—"}</td>
                     );
-                    if (!l) return [<td key={s} className="px-1 py-2 text-navy-900/40">—</td>, data];
+                    if (!l) return [<td key={s} className={`px-1 py-2 whitespace-nowrap ${a.falta[s] ? "font-semibold text-crimson" : "text-navy-900/40"}`}>{a.falta[s] ? NOME_ESTADO.falta : "—"}</td>, data];
                     return [
                       <td key={s} className="px-1 py-1 whitespace-nowrap">
                         <span className="inline-flex items-center gap-2" title={l.metodo || undefined}>

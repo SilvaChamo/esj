@@ -16,8 +16,9 @@ export type RegistoPropina = {
   /** Número da factura gerada pelo sistema */
   factura?: string;
   confirmadoPor?: string;
-  /** Número e momento do pagamento M-Pesa */
+  /** Número, transacção da Vodacom e momento do pagamento M-Pesa */
   telefone?: string;
+  transaccao?: string;
   pagoEm?: string;
 };
 
@@ -45,6 +46,23 @@ export function semestresEmDivida(anoCurso: number | null | undefined, registos:
       if (marcado || (vencido && !pago(ano, semestre))) devidos.push({ ano, semestre });
     }
   return devidos;
+}
+
+/**
+ * Regularizado: tem ficha e não deve nenhum semestre. A dívida só sai pagando. Trancado ou desistiu só deve o que está
+ * marcado; sem o ano do estudante vale o que a ficha diz.
+ */
+export function situacaoDePropinas(
+  ficha: { regularizado: boolean; matricula_estado?: string | null } | undefined,
+  anoCurso: number | null | undefined,
+  registos: RegistoPropina[],
+  data = new Date()
+) {
+  const parado = ficha?.matricula_estado === "trancado" || ficha?.matricula_estado === "desistiu";
+  const emDivida = parado
+    ? registos.filter((r) => ["falta", "recusado", "analise"].includes(r.estado)).map(({ ano, semestre }) => ({ ano, semestre }))
+    : semestresEmDivida(anoCurso, registos, data);
+  return { regularizado: !!ficha && (emDivida ? emDivida.length === 0 : ficha.regularizado), emDivida };
 }
 
 export const nomeSemestres = (lista: Semestre[]) => lista.map((s) => `${s.ano}º Ano ${s.semestre}º Semestre`).join(", ");
