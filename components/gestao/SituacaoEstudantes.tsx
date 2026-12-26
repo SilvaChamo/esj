@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ClipboardList } from "lucide-react";
+import { ClipboardList, Eye } from "lucide-react";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
 import { NIVEIS, separarNome } from "@/lib/admissao";
 import { apelidoNome, codigoCurso } from "@/lib/admissao";
@@ -118,7 +118,7 @@ export default function SituacaoEstudantes({
             <thead>
               <tr className="gestao-list-header text-left">
                 {["#", "Nº", "Nome completo", "Curso", "Regime", "Ano", ...(comEstado ? ["Estado"] : []), "Situação", "Cadeiras", "Acções"].map((c) => (
-                  <th key={c} className={`px-1 py-2 whitespace-nowrap${c === "#" ? " col-n" : ""}${c === "Acções" ? " !text-right" : ""}`}>
+                  <th key={c} className={`px-1 py-2 whitespace-nowrap${c === "#" ? " col-n" : ""}${c === "Acções" ? " !text-center" : ""}`}>
                     {c}
                   </th>
                 ))}
@@ -158,9 +158,9 @@ export default function SituacaoEstudantes({
                           <span className="text-navy-900/40">—</span>
                         )}
                       </td>
-                      <td className="px-1 py-0 text-right whitespace-nowrap">
+                      <td className="px-1 py-0 !text-center whitespace-nowrap">
                         <span className="inline-flex items-center gap-2 align-middle">
-                        <Link href={ficha(row.numero)} onClick={(e) => { e.preventDefault(); e.stopPropagation(); abrirFicha(row.numero); }} className="text-[11px] font-bold text-sky hover:underline">Ver</Link>
+                        <Link href={ficha(row.numero)} onClick={(e) => { e.preventDefault(); e.stopPropagation(); abrirFicha(row.numero); }} className="gestao-list-action" title="Ver" aria-label="Ver"><Eye size={14} /></Link>
                         </span>
                       </td>
                     </tr>
