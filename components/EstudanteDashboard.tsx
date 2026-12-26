@@ -1777,7 +1777,7 @@ export default function EstudanteDashboard({
             </div>
 
             <div className="bg-white border border-navy-100">
-              <div className="bg-navy-100/60 border-b border-navy-100 px-4 py-3 sm:p-6">
+              <div className="bg-navy-900/10 border-b border-navy-100 px-4 py-3 sm:p-6">
                 <h3 className="titulo-cadeira font-serif font-bold text-navy-900">
                   Plano de Estudos do Curso — {CURSOS_DOCENCIA.find((c) => c.slug === curso)?.titulo}
                 </h3>
