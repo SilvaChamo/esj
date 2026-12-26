@@ -111,8 +111,6 @@ export default function PautaCadeira({
   const [procura, setProcura] = useState("");
   // Tipo de avaliação da pauta e linhas escolhidas
   const [modelo, setModelo] = useState<ModeloAvaliacao>("basica");
-  // Com notas de frequência gravadas, o método é o dela
-  const [daFrequencia, setDaFrequencia] = useState(false);
   const [escolhidas, setEscolhidas] = useState<Set<string>>(new Set());
   const [aEnviar, setAEnviar] = useState(false);
   // Assinatura do DP, quando a pauta está aprovada
@@ -203,7 +201,6 @@ export default function PautaCadeira({
         // O tipo é o da frequência; o que se escolheu e ainda não se gravou prevalece
         const gravado = (notas ?? []).filter((n) => n.tipoPauta === "frequencia" && n.avaliacao).map((n) => n).sort((a, b) => a.updatedAt.localeCompare(b.updatedAt)).pop();
         setModelo(modeloEscolhido.get(chave) ?? gravado?.avaliacao ?? "basica");
-        setDaFrequencia(!!gravado);
         // Sem notas gravadas vale o que o docente escolheu antes
         if (!gravado && !modeloEscolhido.has(chave))
           void lerAvaliacoes(curso, regime).then((t) => {
@@ -410,13 +407,6 @@ export default function PautaCadeira({
     setEscolhidas(new Set());
   };
   const comEscolha = tipo === "frequencia";
-  const metodo = (
-    <Select aria-label="Tipo de avaliação" className="esj-field sm:!w-52" value={modelo} disabled={aActualizar || (tipo === "exame_final" && daFrequencia)} onChange={(e) => mudarModelo(e.target.value as ModeloAvaliacao)}>
-      {Object.entries(MODELOS).map(([v, m]) => (
-        <option key={v} value={v}>{m.nome}</option>
-      ))}
-    </Select>
-  );
   const seleccionadas = naTabela.filter((l) => escolhidas.has(l.numeroEstudante));
   const marcar = (numero: string) =>
     setEscolhidas((v) => {
@@ -468,10 +458,13 @@ export default function PautaCadeira({
           placeholder="Procurar pelo nome e número"
           className="esj-field campo-busca w-full sm:w-72 bg-white border border-navy-100 rounded px-3 text-xs text-navy-900 outline-none focus:border-sky"
         />
-        {tipo === "exame_final" && metodo}
         {comEscolha && (
           <>
-            {metodo}
+            <Select aria-label="Tipo de avaliação" className="esj-field sm:!w-52" value={modelo} disabled={aActualizar} onChange={(e) => mudarModelo(e.target.value as ModeloAvaliacao)}>
+              {Object.entries(MODELOS).map(([v, m]) => (
+                <option key={v} value={v}>{m.nome}</option>
+              ))}
+            </Select>
             <Select
               aria-label="Limpar"
               className="esj-field sm:!w-52"
