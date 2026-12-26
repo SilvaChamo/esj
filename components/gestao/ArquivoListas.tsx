@@ -12,12 +12,12 @@ const REGIMES: Record<string, string> = { diurno: "Laboral", "pos-laboral": "Pó
 const SITUACOES = ["Activo", "Trancou", "Desistiu", "Defenderam", "Não defenderam"];
 const COR: Record<string, string> = { pago: "text-leaf", analise: "text-sky" };
 
-/** As listas guardadas de cada semestre, com a situação e a propina desses estudantes vistas hoje */
-export default function AnosLectivos({ abrirFicha }: { abrirFicha: (numero: string) => void }) {
+/** As listas guardadas dos anos passados, por semestre, com a situação e a propina desses estudantes vistas hoje */
+export default function ArquivoListas({ abrirFicha }: { abrirFicha: (numero: string) => void }) {
   const actual = semestreDeCalendario().anoLectivo;
   const [guardados, setGuardados] = useState<number[]>([]);
-  const [ano, setAno] = useState(actual);
-  const [semestre, setSemestre] = useState(semestreDeCalendario().semestre);
+  const [ano, setAno] = useState(actual - 1);
+  const [semestre, setSemestre] = useState(2);
   const [situacao, setSituacao] = useState("");
   const [propina, setPropina] = useState("");
   const [busca, setBusca] = useState("");
@@ -41,7 +41,7 @@ export default function AnosLectivos({ abrirFicha }: { abrirFicha: (numero: stri
     ler(`/api/propinas?lista=${ano}`).then((j) => setSemestres(j.semestres)).catch(() => setFalhou(true));
   }, [ano]);
 
-  const anos = Array.from(new Set([actual, actual - 1, actual - 2, actual - 3, ...guardados])).sort((a, b) => b - a);
+  const anos = Array.from(new Set([actual - 1, actual - 2, actual - 3, ...guardados.filter((a) => a < actual)])).sort((a, b) => b - a);
   const lista = semestres?.[semestre] ?? [];
   const lido = semestres && alunos && registos;
   const termo = busca.trim().toLowerCase();

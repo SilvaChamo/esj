@@ -1,7 +1,7 @@
 "use client";
 
 import { semestreDeCalendario } from "@/lib/propinas";
-import AnosLectivos from "@/components/gestao/AnosLectivos";
+import ArquivoListas from "@/components/gestao/ArquivoListas";
 import AbrirNoPainel from "@/components/AbrirNoPainel";
 import { apelidoNome } from "@/lib/admissao";
 import { apagarCache } from "@/lib/cache-local";
@@ -140,7 +140,7 @@ type Section =
   | "dp-comunicados"
   | "est-estatistica"
   | "est-situacao"
-  | "anos-lectivos"
+  | "arquivo"
   | "est-pautas"
   | "est-desistidos"
   | "est-trancados"
@@ -197,10 +197,10 @@ const NAV: NavEntry[] = [
     label: "Ano lectivo",
     icon: GraduationCap,
     children: [
+      { id: "est-situacao", label: LISTA_DO_ANO, icon: UserCheck },
       { id: "calendario", label: "Resumo do Calendário", icon: Calendar },
       { id: "calendario-datas", label: "Calendário Académico", icon: CalendarCheck },
       { id: "edital", label: "Edital", icon: FileText },
-      { id: "anos-lectivos", label: "Anos lectivos", icon: Archive },
     ],
   },
   DIRECCAO,
@@ -225,12 +225,12 @@ const NAV: NavEntry[] = [
     label: "Estudante",
     icon: UserRound,
     children: [
-      { id: "est-situacao", label: LISTA_DO_ANO, icon: UserCheck },
       { id: "est-estatistica", label: "Estatística", icon: BarChart3 },
       { id: "est-desistidos", label: "Desistidos", icon: Ban },
       { id: "est-trancados", label: "Trancaram a inscrição", icon: PauseCircle },
       { id: "est-falta", label: "Falta defender", icon: Hourglass },
       { id: "est-defenderam", label: "Defenderam", icon: CheckCircle2 },
+      { id: "arquivo", label: "Arquivo", icon: Archive },
     ],
   },
   {
@@ -972,7 +972,7 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
               ["est-defenderam", "defendeu"],
             ] as const
           ).map(([id, estado]) => !ficha && section === id && <SituacaoEstudantes key={id} onAction={showNote} estado={estado} abrirFicha={abrirFicha} comEstado />)}
-          {!ficha && section === "anos-lectivos" && <AnosLectivos abrirFicha={abrirFicha} />}
+          {!ficha && section === "arquivo" && <ArquivoListas abrirFicha={abrirFicha} />}
           {(section === "propinas" || section === "propinas-confirmar" || section === "propinas-mpesa") && (
             <PropinasGestao key={section} vista={section === "propinas-confirmar" ? "confirmar" : section === "propinas-mpesa" ? "mpesa" : "pagamentos"} onAction={showNote} onPendentes={setPorConfirmar} />
           )}
