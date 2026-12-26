@@ -115,7 +115,7 @@ export default function BibliotecaCientificaGestao({
 }) {
   const cursoInfo = CURSOS_BIBLIOTECA.find((c) => c.codigo === curso);
   const [items, setItems] = useState<BibliotecaCientificaRow[]>([]);
-  const [espera, setEspera] = useState("A carregar…");
+  const [espera, setEspera] = useState("");
   const [missing, setMissing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [abrir, setAbrir] = useState(false);
@@ -145,7 +145,7 @@ export default function BibliotecaCientificaGestao({
 
   useEffect(() => {
     setItems([]);
-    setEspera("A carregar…");
+    setEspera("");
     refresh();
   }, [curso]);
 

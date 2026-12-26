@@ -249,7 +249,7 @@ export default function AlbunsGaleria() {
         </div>
 
         {verLoading ? (
-          <p className="text-xs text-navy-900/45 py-6 text-center">A carregar fotos…</p>
+          <p className="text-xs text-navy-900/45 py-6 text-center"></p>
         ) : verFotos.length === 0 ? (
           <p className="text-xs text-navy-900/45 italic">Este álbum ainda não tem fotos.</p>
         ) : (
@@ -356,7 +356,7 @@ export default function AlbunsGaleria() {
             Fotos do álbum
           </p>
           {loadingFotos && fotosVisiveis.length === 0 && photos.length === 0 ? (
-            <p className="text-xs text-navy-900/45 py-6 text-center">A carregar fotos…</p>
+            <p className="text-xs text-navy-900/45 py-6 text-center"></p>
           ) : fotosVisiveis.length === 0 && photos.length === 0 ? (
             <p className="text-xs text-navy-900/45 italic mb-3">
               Ainda sem fotos. Use «Subir fotos» para escolher na galeria ou no computador.
@@ -466,7 +466,7 @@ export default function AlbunsGaleria() {
       )}
 
       {loading ? (
-        <p className="text-sm text-navy-900/50">A carregar os álbuns…</p>
+        <p className="text-sm text-navy-900/50"></p>
       ) : albuns.length === 0 ? (
         <div className="bg-white border border-navy-100 px-6 py-12 text-center text-sm text-navy-900/55">
           Ainda sem álbuns. Clique em «Adicionar álbum» na barra para criar o primeiro.

@@ -93,7 +93,7 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
   if (!row)
     return (
       <div className="space-y-4">
-        <div className="gestao-list-card px-5 py-8 text-center text-xs text-navy-900/50">{row === undefined ? "A carregar…" : "Estudante não encontrado"}</div>
+        <div className="gestao-list-card px-5 py-8 text-center text-xs text-navy-900/50">{row === undefined ? "" : "Estudante não encontrado"}</div>
       </div>
     );
 
@@ -301,7 +301,7 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
         </form>
       )}
 
-      {sep === "Cadeiras e notas" && !notas && <div className="gestao-list-card px-5 py-8 text-center text-xs text-navy-900/50">A carregar…</div>}
+      {sep === "Cadeiras e notas" && !notas && <div className="gestao-list-card px-5 py-8 text-center text-xs text-navy-900/50"></div>}
 
       {sep === "Cadeiras e notas" && notas && (
         <div className="space-y-3">
@@ -347,7 +347,7 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
 
       {sep === "Pedidos" &&
         (!pedidos || pedidos.length === 0 ? (
-          <div className="gestao-list-card px-5 py-8 text-center text-xs text-navy-900/50">{pedidos ? "Sem pedidos" : "A carregar…"}</div>
+          <div className="gestao-list-card px-5 py-8 text-center text-xs text-navy-900/50">{pedidos ? "Sem pedidos" : ""}</div>
         ) : (
           <div className="gestao-list-card overflow-x-auto">
             <table className="w-full min-w-[560px] text-xs">

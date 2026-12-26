@@ -103,7 +103,7 @@ export default function Propinas({
           </div>
         </div>
         {!r ? (
-          <p role={erro ? "alert" : undefined} className="text-navy-900/60">{erro || (registos ? "Pagamento não encontrado" : "A carregar pagamentos…")}</p>
+          <p role={erro ? "alert" : undefined} className="text-navy-900/60">{erro || (registos ? "Pagamento não encontrado" : "")}</p>
         ) : (
           <>
             <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 border-y border-navy-100 py-3">
@@ -181,7 +181,7 @@ export default function Propinas({
       {aviso && sep === "Efectuar Pagamento" && <p role="status" className="p-4 text-center text-sm font-semibold text-leaf">{aviso}</p>}
 
       {!registos ? (
-        !erro && <p className="p-4 text-center text-sm text-navy-900/60">A carregar pagamentos…</p>
+        !erro && <p className="p-4 text-center text-sm text-navy-900/60"></p>
       ) : sep === "Efectuar Pagamento" ? (
         !numero || !alvo ? (
           <p className="p-4 text-center text-sm text-navy-900/60">{numero ? "Não há semestres por pagar" : "A sua conta não tem número de estudante"}</p>

@@ -159,7 +159,7 @@ export default function NewsletterEnvio({ aba = 'news' }: { aba?: AbaNewsletter 
 
   if (!data && !error) {
     return (
-      <CarregandoTexto texto="A carregar a newsletter…" />
+      <CarregandoTexto texto="" />
     );
   }
 

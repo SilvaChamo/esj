@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import BannerInterior from "@/components/BannerInterior";
 import PautasLista from "@/components/PautasLista";
-import { CarregandoTexto } from "@/components/Carregando";
 
 export const metadata = {
   title: "Pautas Finais | ESJ",
@@ -18,13 +17,7 @@ export default function PautasPage() {
         description="Filtre o regime na barra lateral e abra a pauta do curso"
       />
       <Suspense
-        fallback={
-          <section className="mx-auto max-w-7xl px-4 py-6 md:py-8">
-            <div className="bg-white border border-navy-100">
-              <CarregandoTexto texto="A carregar os cursos…" />
-            </div>
-          </section>
-        }
+        fallback={null}
       >
         <PautasLista />
       </Suspense>

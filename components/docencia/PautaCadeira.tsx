@@ -360,7 +360,7 @@ export default function PautaCadeira({
   useEffect(() => onTurmas(chaveTurmas ? chaveTurmas.split("|") : []), [chaveTurmas, onTurmas]);
 
   if (carregando) {
-    return <div className="p-8 text-center text-sm text-navy-900/60">A carregar a turma…</div>;
+    return <div className="p-8 text-center text-sm text-navy-900/60"></div>;
   }
 
   if (erroCarregar) {

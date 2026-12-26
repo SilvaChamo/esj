@@ -289,7 +289,7 @@ export default function ContasAdministradores({ area }: { area?: keyof typeof NI
           </div>
         )}
         {carregando ? (
-          <div className="p-8 text-center text-sm text-navy-900/60">A carregar lista de administradores…</div>
+          <div className="p-8 text-center text-sm text-navy-900/60"></div>
         ) : contas.length === 0 ? (
           <div className="p-8 text-center text-sm text-navy-900/60">{nivel ? `Ainda não há contas da ${nivel}` : "Ainda não há contas de administrador"}</div>
         ) : (

@@ -28,7 +28,7 @@ export default function GaleriaPageClient() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 md:py-8">
       {loading ? (
-        <p className="text-sm text-navy-900/50">A carregar os álbuns…</p>
+        <p className="text-sm text-navy-900/50"></p>
       ) : albuns.length === 0 ? (
         <p className="text-sm text-navy-900/55">Ainda sem álbuns publicados.</p>
       ) : (

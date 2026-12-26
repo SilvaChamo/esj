@@ -418,7 +418,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter }: { onAction:
             {itens === null ? (
               <tr>
                 <td colSpan={6} className="p-10">
-                  <CarregandoTexto texto="A carregar as notícias…" />
+                  <CarregandoTexto texto="" />
                 </td>
               </tr>
             ) : erro ? (
@@ -733,7 +733,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter }: { onAction:
             </div>
             <div className="max-h-80 overflow-y-auto">
               {sched.slots === null ? (
-                <p className="p-4 text-center text-[13px] text-[#50575e]">A carregar os horários...</p>
+                <p className="p-4 text-center text-[13px] text-[#50575e]"></p>
               ) : sched.slots.length === 0 ? (
                 <p className="p-4 text-center text-[13px] text-[#50575e]">Ainda não há envios agendados</p>
               ) : (

@@ -68,7 +68,7 @@ export default function EventosArquivoClient() {
         ))}
       </div>
 
-      {loading && <p className="mt-10 text-sm text-navy-900/50">A carregar o arquivo…</p>}
+      {loading && <p className="mt-10 text-sm text-navy-900/50"></p>}
 
       {!loading && porAno.length === 0 && (
         <p className="mt-10 text-sm text-navy-900/55">Ainda sem eventos neste filtro.</p>

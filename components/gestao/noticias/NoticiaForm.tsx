@@ -17,7 +17,7 @@ import { cmsError } from "@/lib/cms";
 // O editor de texto é pesado e só corre no navegador
 const RichEditor = dynamic(() => import("./RichEditor"), {
   ssr: false,
-  loading: () => <div className="flex min-h-[360px] items-center justify-center text-[13px] text-[#50575e]">A carregar o editor de texto…</div>,
+  loading: () => <div className="flex min-h-[360px] items-center justify-center text-[13px] text-[#50575e]"></div>,
 });
 
 const ESTADOS: [EstadoNoticia, string][] = [

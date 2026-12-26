@@ -6,7 +6,6 @@ import Academics from "@/components/Academics";
 import BibliotecaVirtual from "@/components/BibliotecaVirtual";
 import News from "@/components/News";
 import ContactBand from "@/components/ContactBand";
-import { CarregandoTexto } from "@/components/Carregando";
 
 export default function Home() {
   return (
@@ -17,15 +16,7 @@ export default function Home() {
       <Academics />
       <BibliotecaVirtual />
       <Suspense
-        fallback={
-          <section className="bg-cream">
-            <div className="mx-auto max-w-7xl px-4 py-16">
-              <div className="bg-white border border-navy-100">
-                <CarregandoTexto texto="A carregar as notícias e os vídeos…" />
-              </div>
-            </div>
-          </section>
-        }
+        fallback={null}
       >
         <News />
       </Suspense>

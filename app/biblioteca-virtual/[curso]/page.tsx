@@ -36,7 +36,7 @@ export default function BibliotecaCursoPage({ params }: { params: { curso: strin
         }
       />
       <div className="mx-auto max-w-7xl px-4 py-6 md:py-8">
-        <Suspense fallback={<p className="text-sm text-navy-900/55">A carregar o acervo…</p>}>
+        <Suspense fallback={null}>
           <BibliotecaCursoClient curso={curso} />
         </Suspense>
       </div>

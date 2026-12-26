@@ -19,7 +19,7 @@ export default function EventosArquivoPage() {
         }
         description="Cartazes e edições ao longo dos anos — a história académica da ESJ em imagens"
       />
-      <Suspense fallback={<p className="mx-auto max-w-7xl px-4 py-10 text-sm text-navy-900/50">A carregar…</p>}>
+      <Suspense fallback={null}>
         <EventosArquivoClient />
       </Suspense>
     </main>

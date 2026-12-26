@@ -33,7 +33,7 @@ export default function PautasEstudante({ curso, regime }: { curso: CursoDocenci
   }, [curso, regime]);
 
   if (erro) return <div className="bg-white border border-navy-100 p-8 text-center text-sm font-bold text-navy-900" role="alert">{erro}</div>;
-  if (!dados) return <div className="bg-white border border-navy-100 p-8 text-center text-sm text-navy-900/60">A carregar pautas…</div>;
+  if (!dados) return <div className="bg-white border border-navy-100 p-8 text-center text-sm text-navy-900/60"></div>;
 
   const porPauta = new Map<string, PautaResumo>();
   const linhasDe = (p: PautaResumo) => dados.linhas.filter((l) => l.tipoPauta === p.tipoPauta && l.cadeiraCodigo === p.cadeiraCodigo);

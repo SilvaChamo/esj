@@ -276,7 +276,7 @@ export default function RedesSociais() {
   };
 
   if (!data) {
-    return msg ? <p className="text-[13px] text-[#d63638]">{msg.texto}</p> : <CarregandoTexto texto="A carregar as redes sociais…" />;
+    return msg ? <p className="text-[13px] text-[#d63638]">{msg.texto}</p> : <CarregandoTexto texto="" />;
   }
 
   const estadoLigacao = (c: Cartao) => {

@@ -68,7 +68,7 @@ export default function Cadeiras() {
   // no formulário de docente (ContasDocentes.tsx), mas ao contrário: aqui
   // escolhe-se, para UMA cadeira, quais os docentes que a leccionam.
   const [docentes, setDocentes] = useState<ContaDocente[]>([]);
-  const [espera, setEspera] = useState("A carregar…");
+  const [espera, setEspera] = useState("");
   const [docentesCadeiras, setDocentesCadeiras] = useState<Record<string, CadeiraAtribuidaRow[]>>({});
   const docenteDe = useDocentesDasCadeiras(docentesCadeiras);
   const [docentesSelecionados, setDocentesSelecionados] = useState<Set<string>>(new Set());
@@ -641,7 +641,7 @@ export default function Cadeiras() {
 
                 // Só mostra a tabela com os docentes já lidos: antes disso mudava de letra ao chegarem
                 if (docenteDe(lista[0].curso, lista[0]) === "…") {
-                  return <p className="text-xs text-navy-900/45 italic">A carregar…</p>;
+                  return <p className="text-xs text-navy-900/45 italic"></p>;
                 }
 
                 return (

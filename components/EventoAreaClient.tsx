@@ -44,7 +44,7 @@ export default function EventoAreaClient({ tipo }: { tipo: EventoTipo }) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 lg:px-8 py-12 md:py-16 space-y-16">
-      {loading && <p className="text-sm text-navy-900/50">A carregar…</p>}
+      {loading && <p className="text-sm text-navy-900/50"></p>}
 
       {!loading && !destaque && (
         <p className="text-sm text-navy-900/55">Ainda sem edições nesta área.</p>

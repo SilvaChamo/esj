@@ -71,7 +71,7 @@ export default function DocenciaClient() {
       </div>
 
       {loading ? (
-        <p className="text-sm text-navy-900/55">A carregar os materiais…</p>
+        <p className="text-sm text-navy-900/55"></p>
       ) : cadeiras.length === 0 ? (
         <div className="bg-white border border-navy-100 px-6 py-12 text-center text-sm text-navy-900/55">
           Ainda não há materiais partilhados para este curso.

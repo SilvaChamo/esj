@@ -51,7 +51,7 @@ export default function GaleriaHomeTab() {
       </EntradaHome>
 
       {estado === "a-carregar" && (
-        <p className="text-sm text-navy-900/50 mb-6">A carregar a galeria…</p>
+        <p className="text-sm text-navy-900/50 mb-6"></p>
       )}
 
       {destaque.length > 0 ? (

@@ -168,7 +168,7 @@ export default function MinutasGestao({ onAction, pesquisa = "" }: { onAction: (
   };
 
   const termo = pesquisa.trim().toLowerCase();
-  if (!pedidos) return <p className="text-sm text-navy-900/50">A carregar…</p>;
+  if (!pedidos) return <p className="text-sm text-navy-900/50"></p>;
   if (pedidos.length === 0) return <ListaMinutas termo={termo} />;
 
   const botao = "h-9 whitespace-nowrap px-4 text-xs font-bold disabled:opacity-50";

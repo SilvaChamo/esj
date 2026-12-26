@@ -94,7 +94,7 @@ export default function PautasAcademicas({ onAction }: { onAction: (m: string) =
       </div>
 
       {!lista ? (
-        <p className="text-sm text-navy-900/50">{falhou ? "Não foi possível carregar as pautas" : "A carregar…"}</p>
+        <p className="text-sm text-navy-900/50">{falhou ? "Não foi possível carregar as pautas" : ""}</p>
       ) : lista.length === 0 ? (
         <p className="text-sm text-navy-900/50">Ainda não há pautas com notas lançadas</p>
       ) : (

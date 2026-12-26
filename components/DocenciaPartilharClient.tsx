@@ -118,10 +118,6 @@ export default function DocenciaPartilharClient() {
     }
   };
 
-  if (acesso === "a-verificar") {
-    return <p className="text-sm text-navy-900/55">A verificar acesso…</p>;
-  }
-
   if (acesso === "negado") {
     return (
       <div className="bg-white border border-navy-100 px-6 py-12 text-center text-sm text-navy-900/70">
@@ -235,7 +231,7 @@ export default function DocenciaPartilharClient() {
           <h2 className="font-serif text-lg font-bold text-navy-900">Materiais partilhados</h2>
         </div>
         {loading ? (
-          <p className="px-6 py-8 text-sm text-navy-900/55">A carregar…</p>
+          <p className="px-6 py-8 text-sm text-navy-900/55"></p>
         ) : !materiais || materiais.length === 0 ? (
           <p className="px-6 py-8 text-sm text-navy-900/55 italic">
             Ainda não partilhaste nenhum material.

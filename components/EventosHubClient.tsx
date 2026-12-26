@@ -608,7 +608,7 @@ export default function EventosHubClient() {
         </div>
 
         {loading ? (
-          <p className="text-sm text-navy-900/50 py-6">A carregar próximos eventos…</p>
+          <p className="text-sm text-navy-900/50 py-6"></p>
         ) : (
           <div className="space-y-4">
             {upcomingEventsFiltered.map((evt) => (

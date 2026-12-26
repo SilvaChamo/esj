@@ -253,7 +253,7 @@ export default function PautasDirector({
       )}
       {!podeAprovar && !soPublicadas && <p className="mb-3 text-xs text-navy-900/55">Só o Director Pedagógico pode aprovar pautas</p>}
       {!pautas ? (
-        <p className="text-sm text-navy-900/50">A carregar…</p>
+        <p className="text-sm text-navy-900/50"></p>
       ) : visiveis.length === 0 ? (
         <p className="text-sm text-navy-900/50">{separadorActivo === "assinadas" ? "Ainda não há pautas assinadas" : "Não há pautas por assinar"}</p>
       ) : (

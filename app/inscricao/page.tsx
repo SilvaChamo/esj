@@ -4,7 +4,6 @@ import InscricaoForm from "@/components/InscricaoForm";
 import InscricaoSidebar from "@/components/InscricaoSidebar";
 import AdmissaoSidebar from "@/components/AdmissaoSidebar";
 import BannerInterior from "@/components/BannerInterior";
-import { CarregandoTexto } from "@/components/Carregando";
 
 export const metadata = {
   title: "Pré-inscrição 2027 | ESJ",
@@ -38,11 +37,7 @@ export default function InscricaoPage() {
           </Suspense>
           <div className="min-w-0 max-w-full">
             <Suspense
-              fallback={
-                <div className="bg-white border border-navy-100">
-                  <CarregandoTexto texto="A carregar o boletim de inscrição…" />
-                </div>
-              }
+              fallback={null}
             >
               <InscricaoForm />
             </Suspense>

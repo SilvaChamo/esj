@@ -62,7 +62,7 @@ export function BibliotecaNoPainel({ seccao }: { seccao: string }) {
   const curso = cursoDa(seccao);
   if (!curso) return null;
   return (
-    <Suspense fallback={<p className="text-sm text-navy-900/50">A carregar…</p>}>
+    <Suspense fallback={null}>
       <BibliotecaCursoClient key={curso.codigo} curso={curso} noPainel />
     </Suspense>
   );

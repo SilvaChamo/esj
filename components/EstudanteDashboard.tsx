@@ -10,7 +10,6 @@ import { voltarSeImpersonar } from "@/lib/impersonar-cliente";
 import { classificacao, mediaFinal } from "@/lib/admissao";
 import Image from "next/image";
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { CarregandoTexto } from "@/components/Carregando";
 import {
   AlertTriangle,
   BookOpen,
@@ -879,7 +878,7 @@ export default function EstudanteDashboard({
         </header>
 
         {/* O menu e o cabeçalho ficam com o texto; só o conteúdo espera pelos dados */}
-        {!pronto ? <CarregandoTexto texto="A carregar…" /> : (<>
+        {!pronto ? null : (<>
         {/* SECÇÃO: MINHA CONTA E SITUAÇÃO ACADÉMICA */}
         <BibliotecaNoPainel seccao={section} />
 
@@ -1723,9 +1722,7 @@ export default function EstudanteDashboard({
             {filtroTipo === "pauta" ? (
               <PautasEstudante curso={curso} regime={regime} />
             ) : loading ? (
-              <div className="bg-white border border-navy-100 p-8 text-center text-sm text-navy-900/60">
-                A carregar materiais de estudo…
-              </div>
+              <div className="bg-white border border-navy-100 p-8 text-center text-sm text-navy-900/60"></div>
             ) : (
               <CartaoMateriais
                 nome={cadeirasCurriculo.find((c) => slugify(c.nome) === cadeiraActiva)?.nome || "Material de Estudo"}

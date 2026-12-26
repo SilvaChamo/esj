@@ -111,7 +111,7 @@ export default function NewsletterReport() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {sends === null && !error && <tr><td colSpan={6} className="px-4 py-3 text-gray-500">A carregar…</td></tr>}
+              {sends === null && !error && <tr><td colSpan={6} className="px-4 py-3 text-gray-500"></td></tr>}
               {sends?.length === 0 && <tr><td colSpan={6} className="px-4 py-3 text-gray-500">Ainda não foi enviada nenhuma newsletter</td></tr>}
               {list.map((s) => (
                 <tr key={s.at} className="align-top">

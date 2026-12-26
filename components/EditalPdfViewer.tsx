@@ -8,7 +8,7 @@ import { nomeDescargaEdital, tipoFicheiroEdital } from "@/lib/editais";
 export default function EditalPdfViewer({ src, title }: { src: string; title?: string }) {
   const tipo = tipoFicheiroEdital(src);
   const hostRef = useRef<HTMLDivElement>(null);
-  const [status, setStatus] = useState(tipo === "pdf" ? "A carregar o edital…" : "");
+  const [status, setStatus] = useState(tipo === "pdf" ? "" : "");
 
   useEffect(() => {
     if (tipo !== "pdf") return;
@@ -75,7 +75,7 @@ export default function EditalPdfViewer({ src, title }: { src: string; title?: s
         <ImgACarregar
           src={src}
           alt={title || "Edital"}
-          texto="A carregar a imagem do edital…"
+          texto=""
           className="w-full h-auto object-contain mx-auto"
         />
       </div>

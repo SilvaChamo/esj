@@ -20,7 +20,7 @@ export default function Carregando({ texto }: { texto: string }) {
 }
 
 export function FotoACarregar({
-  texto = "A carregar a imagem…",
+  texto = "",
   onLoad,
   onError,
   className,
@@ -66,7 +66,7 @@ export function FotoACarregar({
 }
 
 export function ImgACarregar({
-  texto = "A carregar a imagem…",
+  texto = "",
   className,
   onLoad,
   onError,
@@ -111,7 +111,7 @@ export function ImgACarregar({
 }
 
 export function IframeACarregar({
-  texto = "A carregar o vídeo…",
+  texto = "",
   className,
   onLoad,
   ...props
@@ -133,18 +133,5 @@ export function IframeACarregar({
         }}
       />
     </>
-  );
-}
-
-/** Enquanto um painel carrega, o menu e o cabeçalho ficam no sítio: nunca um ecrã em branco. */
-export function PainelACarregar() {
-  return (
-    <div className="painel min-h-screen bg-cream flex" aria-busy="true">
-      <div className="hidden lg:block w-60 shrink-0 bg-navy-900" />
-      <div className="flex-1 min-w-0">
-        <div className="h-16 bg-navy-900" />
-        <CarregandoTexto texto="A carregar…" />
-      </div>
-    </div>
   );
 }

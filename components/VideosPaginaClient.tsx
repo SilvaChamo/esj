@@ -30,7 +30,7 @@ export default function VideosPaginaClient({ videos }: { videos: VideoItem[] }) 
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
             className="absolute inset-0 w-full h-full"
-            texto="A carregar o vídeo…"
+            texto=""
           />
         ) : (
           <a

@@ -725,7 +725,7 @@ export default function ContasDocentes({
         </div>
         {/* A tabela só aparece com as cadeiras já lidas: antes disso encolhia segundos depois de abrir */}
         {loading || contas?.some((c) => !cadeirasPorConta[c.id]) ? (
-          <p className="px-6 py-8 text-sm text-navy-900/55">A carregar…</p>
+          <p className="px-6 py-8 text-sm text-navy-900/55"></p>
         ) : !contas || contas.length === 0 ? (
           <p className="px-6 py-8 text-sm text-navy-900/55 italic">
             Ainda não há contas de docente.
@@ -787,7 +787,7 @@ export default function ContasDocentes({
                         </td>
                         <td className="pl-4 pr-1.5 py-1 align-middle">
                           {cadeiras === undefined ? (
-                            <span className="whitespace-nowrap text-xs text-navy-900/40">A carregar…</span>
+                            <span className="whitespace-nowrap text-xs text-navy-900/40"></span>
                           ) : (
                             renderColunaCursos(c.id, cadeiras)
                           )}
@@ -795,7 +795,7 @@ export default function ContasDocentes({
                         <td className="px-3 py-1 align-middle">{renderColunaTurmas(cadeiras ?? [])}</td>
                         <td className="pl-1.5 pr-4 py-1 align-middle">
                           {cadeiras === undefined ? (
-                            <span className="whitespace-nowrap text-xs text-navy-900/40">A carregar…</span>
+                            <span className="whitespace-nowrap text-xs text-navy-900/40"></span>
                           ) : (
                             renderColunaCadeiras(c.id, cadeiras)
                           )}

@@ -475,7 +475,7 @@ export default function ContasEstudantes({ filtroInicial, abrirFicha }: { filtro
       {/* Tabela de Estudantes */}
       <div className={`bg-white border border-navy-100 rounded-lg shadow-sm overflow-hidden lg:p-[20px] !mt-0 !rounded-t-none !border-t-0`}>
         {carregando ? (
-          <div className="p-8 text-center text-[13px] text-navy-900/60">A carregar lista de estudantes…</div>
+          <div className="p-8 text-center text-[13px] text-navy-900/60"></div>
         ) : visiveis.length === 0 ? (
           <div className="p-8 text-center text-[13px] text-navy-900/60">
             Nenhum estudante encontrado com os filtros selecionados.

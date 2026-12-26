@@ -483,7 +483,7 @@ export default function EventosEsjGestao({
       <div className="border border-t-0 border-navy-100 bg-white p-[20px]">
 
       {aba === "inscritos" ? null : loading ? (
-        <p className="text-sm text-navy-900/50">A carregar…</p>
+        <p className="text-sm text-navy-900/50"></p>
       ) : lista.length === 0 ? (
         <div className="bg-white border border-navy-100 px-6 py-12 text-center text-sm text-navy-900/55">
           Ainda sem eventos deste tipo. Clique em «Adicionar evento» e carregue o cartaz A4.

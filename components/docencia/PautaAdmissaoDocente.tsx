@@ -158,7 +158,7 @@ export default function PautaAdmissaoDocente({ docente, userId }: { docente?: st
             className="esj-field w-full sm:w-72 bg-white border border-navy-100 rounded px-3 text-xs text-navy-900 outline-none focus:border-sky"
           />
           <span className="text-navy-900/50 font-sans font-normal text-xs sm:ml-auto">
-            {linhas ? `${visiveis.length} candidato${visiveis.length === 1 ? "" : "s"}` : "A carregar…"}
+            {linhas ? `${visiveis.length} candidato${visiveis.length === 1 ? "" : "s"}` : ""}
           </span>
         </div>
         {linhas && linhas.length > 0 && (

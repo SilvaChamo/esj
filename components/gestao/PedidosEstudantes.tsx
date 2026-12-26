@@ -27,7 +27,7 @@ function verificacao(p: Pedido) {
 /** Quem se registou como estudante e espera pela secretaria. */
 export default function PedidosEstudantes({ pesquisa = "" }: { pesquisa?: string }) {
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
-  const [espera, setEspera] = useState("A carregar…");
+  const [espera, setEspera] = useState("");
   const [aviso, setAviso] = useState("");
   const [emCurso, setEmCurso] = useState("");
 

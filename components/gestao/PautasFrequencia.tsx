@@ -81,7 +81,7 @@ export default function PautasFrequencia() {
       </div>
 
       {!linhas ? (
-        <p className="text-sm text-navy-900/50">{falhou ? "Não foi possível carregar as pautas" : "A carregar…"}</p>
+        <p className="text-sm text-navy-900/50">{falhou ? "Não foi possível carregar as pautas" : ""}</p>
       ) : linhas.length === 0 ? (
         <p className="text-sm text-navy-900/50">Nenhuma cadeira com este filtro</p>
       ) : (

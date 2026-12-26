@@ -1,6 +1,5 @@
 "use client";
 
-import { PainelACarregar } from "@/components/Carregando";
 import AbrirNoPainel from "@/components/AbrirNoPainel";
 import { apagarCache } from "@/lib/cache-local";
 import { NIVEIS } from "@/lib/admissao";
@@ -641,10 +640,6 @@ export default function DocenciaDashboard({
     window.location.href = "/";
   };
 
-  if (acesso === "a-verificar") {
-    return <PainelACarregar />;
-  }
-
   return (
     <div className="painel min-h-screen bg-cream flex flex-col lg:flex-row">
       {/* Cabeçalho Mobile */}
@@ -982,9 +977,7 @@ export default function DocenciaDashboard({
 
             {/* Conteúdo por Cadeira */}
             {loading ? (
-              <div className="bg-white border border-navy-100 p-8 text-center text-sm text-navy-900/60">
-                A carregar…
-              </div>
+              <div className="bg-white border border-navy-100 p-8 text-center text-sm text-navy-900/60"></div>
             ) : cadeiras.length === 0 ? (
               <div className="bg-white border border-navy-100 p-12 text-center">
                 <p className="text-sm md:text-base font-serif font-bold text-navy-900">
@@ -1065,7 +1058,7 @@ export default function DocenciaDashboard({
             )}
 
             {cadeirasCarregando ? (
-              <p className="text-sm text-navy-900/60">A carregar…</p>
+              <p className="text-sm text-navy-900/60"></p>
             ) : !minhasCadeiras || minhasCadeiras.length === 0 ? (
               <div className="bg-white border border-navy-100 p-12 text-center">
                 <GraduationCap size={36} className="mx-auto text-navy-900/30 mb-3" />
@@ -1418,7 +1411,7 @@ export default function DocenciaDashboard({
               </div>
 
               {!materiais || materiais.length === 0 ? (
-                <p className="text-sm text-navy-900/60">{loading || !materiais ? "A carregar…" : "Ainda não foram publicados ficheiros"}</p>
+                <p className="text-sm text-navy-900/60">{loading || !materiais ? "" : "Ainda não foram publicados ficheiros"}</p>
               ) : (
                 <div className="overflow-x-auto">
                   <div className="min-w-[900px] border border-navy-100 divide-y divide-navy-100">

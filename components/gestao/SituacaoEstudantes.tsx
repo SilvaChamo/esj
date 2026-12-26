@@ -109,7 +109,7 @@ export default function SituacaoEstudantes({
 
       {!items || visiveis.length === 0 ? (
         <div className="gestao-list-card px-5 py-8 text-center text-navy-900/50 text-xs">
-          {!items ? "A carregar…" : "Nenhum estudante encontrado"}
+          {!items ? "" : "Nenhum estudante encontrado"}
         </div>
       ) : (
         <div className="gestao-list-card !overflow-x-auto [container-type:inline-size]">

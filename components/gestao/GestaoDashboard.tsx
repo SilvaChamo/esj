@@ -1190,7 +1190,7 @@ function Edital({ onAction }: { onAction: (m: string) => void }) {
   const [ficheiroUrl, setFicheiroUrl] = useState("");
   const [selectorAberto, setSelectorAberto] = useState(false);
   const [selectorTab, setSelectorTab] = useState<"upload" | "galeria">("upload");
-  const [espera, setEspera] = useState("A carregar…");
+  const [espera, setEspera] = useState("");
 
   const refresh = () => {
     listEditaisGestao()
@@ -1459,7 +1459,7 @@ function Publicacoes({
   const [busy, setBusy] = useState(false);
   const [missing, setMissing] = useState(false);
   const livro = categoria === "livro";
-  const [espera, setEspera] = useState("A carregar…");
+  const [espera, setEspera] = useState("");
   const botaoId = livro ? "livros-adicionar" : "eventos-adicionar";
 
   const refresh = () => {
@@ -1660,7 +1660,7 @@ function Videos({ onAction }: { onAction: (m: string) => void }) {
   const [editar, setEditar] = useState<{ id: string; title: string; url: string } | null>(null);
   const [titulo, setTitulo] = useState("");
   const [ligacao, setLigacao] = useState("");
-  const [espera, setEspera] = useState("A carregar…");
+  const [espera, setEspera] = useState("");
 
   const refresh = () => {
     listVideosGestao()
@@ -2411,7 +2411,7 @@ function Candidaturas() {
         </form>
       )}
       {!carregado && items.length === 0 && !error && !missing ? (
-        <p className="px-6 py-8 text-sm text-navy-900/55 italic">A carregar…</p>
+        <p className="px-6 py-8 text-sm text-navy-900/55 italic"></p>
       ) : itemsFiltrados.length === 0 && !error && !missing ? (
         <p className="px-6 py-8 text-sm text-navy-900/55 italic">
           Ainda não há candidaturas em {anoSelecionado}
@@ -2671,7 +2671,7 @@ function Subscritores({
   const [missing, setMissing] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [espera, setEspera] = useState("A carregar…");
+  const [espera, setEspera] = useState("");
 
   const refresh = () => {
     listNewsletterGestao()
@@ -2861,7 +2861,7 @@ function Anuncios({
   onAction: (m: string) => void;
   bloqueado?: { telefones: string[] } | null;
 }) {
-  const [espera, setEspera] = useState("A carregar…");
+  const [espera, setEspera] = useState("");
   const [items, setItems] = useState<
     { id: string; destinatarios: string; assunto: string; mensagem: string }[]
   >([]);

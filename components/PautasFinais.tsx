@@ -250,7 +250,7 @@ export default function PautasFinais({
         <div className="min-w-0 space-y-5">
           <div className="bg-white border border-navy-100 overflow-hidden">
             {carregando ? (
-              <div className="p-8 text-center text-sm text-navy-900/60">A carregar pauta…</div>
+              <div className="p-8 text-center text-sm text-navy-900/60"></div>
             ) : !pauta ? (
               <div className="p-8 text-center">
                 <p className="text-sm font-bold text-navy-900" role="alert">

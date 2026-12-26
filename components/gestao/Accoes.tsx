@@ -143,7 +143,7 @@ export default function Accoes() {
 
       {!linhas || visiveis.length === 0 ? (
         <div className="gestao-list-card px-5 py-8 text-center text-navy-900/50 text-xs">
-          {!linhas ? "A carregar…" : erro || "Ainda não há acções registadas"}
+          {!linhas ? "" : erro || "Ainda não há acções registadas"}
         </div>
       ) : (
         <div className="gestao-list-card overflow-x-auto">

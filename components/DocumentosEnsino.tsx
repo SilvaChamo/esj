@@ -112,7 +112,7 @@ export default function DocumentosEnsino() {
             )}
 
             <ul className="bg-white border border-navy-100 divide-y divide-navy-100">
-              {items.length === 0 && <li className="px-5 py-4 text-sm text-navy-900/50">{tipo && !publicados ? (falhou ? "Não foi possível carregar os documentos" : "A carregar…") : "Ainda não há documentos publicados"}</li>}
+              {items.length === 0 && <li className="px-5 py-4 text-sm text-navy-900/50">{tipo && !publicados ? (falhou ? "Não foi possível carregar os documentos" : "") : "Ainda não há documentos publicados"}</li>}
               {items.map((item) => {
                 const minuta = MINUTAS_ELECTRONICAS.find((m) => m.titulo === item.label);
                 return (

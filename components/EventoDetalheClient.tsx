@@ -31,7 +31,7 @@ export default function EventoDetalheClient({ slug }: { slug: string }) {
 
   if (loading) {
     return (
-      <p className="mx-auto max-w-7xl px-4 py-16 text-sm text-navy-900/50">A carregar o evento…</p>
+      <p className="mx-auto max-w-7xl px-4 py-16 text-sm text-navy-900/50"></p>
     );
   }
 

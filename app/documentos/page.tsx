@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import BannerInterior from "@/components/BannerInterior";
 import DocumentosEnsino from "@/components/DocumentosEnsino";
-import Carregando from "@/components/Carregando";
 
 export const metadata = {
   title: "Documentos | ESJ",
@@ -17,7 +16,7 @@ export default function DocumentosPage() {
         title="Documentos e Regulamentos"
         description="Minutas de requerimentos, estatuto do estudante, regulamento académico e normas da Escola Superior de Jornalismo"
       />
-      <Suspense fallback={<Carregando texto="A carregar os documentos…" />}>
+      <Suspense fallback={null}>
         <DocumentosEnsino />
       </Suspense>
     </main>

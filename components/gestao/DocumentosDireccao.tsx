@@ -122,7 +122,7 @@ export default function DocumentosDireccao({ tipo, onAction }: { tipo: Documento
 
       {aviso && <p className="mb-3 text-sm text-crimson">{aviso}</p>}
       {!docs ? (
-        <p className="text-sm text-navy-900/50">A carregar…</p>
+        <p className="text-sm text-navy-900/50"></p>
       ) : docs.length === 0 ? (
         !aviso && <p className="text-sm text-navy-900/50">Ainda não há {nome}s</p>
       ) : (

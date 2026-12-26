@@ -269,7 +269,7 @@ export default function ResultadosPauta({ onAction }: { onAction: (m: string) =>
 
       {aprovados.length === 0 ? (
         <div className="bg-white border border-navy-100 px-5 py-8 text-center text-navy-900/50 text-xs">
-          {estado === "a-carregar" ? "A carregar…" : estado === "falhou" ? "Não foi possível carregar a pauta" : "Ainda não há admitidos com este filtro — lance resultados em Candidaturas"}
+          {estado === "a-carregar" ? "" : estado === "falhou" ? "Não foi possível carregar a pauta" : "Ainda não há admitidos com este filtro — lance resultados em Candidaturas"}
         </div>
       ) : (
         <>

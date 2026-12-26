@@ -52,7 +52,7 @@ export default async function NoticiasPage({
                   sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                   className="object-cover group-hover:scale-105 transition-transform duration-500"
                   loading="eager"
-                  texto="A carregar a imagem da notícia…"
+                  texto=""
                 />
               </div>
               <div className="p-3 flex-1 flex flex-col">
