@@ -322,12 +322,13 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
               const doSemestre = row.plano.filter((c) => c.ano === anoVisto && c.semestre === sem);
               return doSemestre.length ? (
                 <div key={sem} className="gestao-list-card overflow-x-auto">
-                  <table className="w-full text-xs">
+                  {/* larguras fixas: «Nota» e «Estado» alinham entre os dois semestres */}
+                  <table className="w-full table-fixed text-xs">
                     <thead>
                       <tr className="gestao-list-header text-left">
                         <th className={th}>{sem}º semestre</th>
-                        <th className={th}>Nota</th>
-                        <th className={th}>Estado</th>
+                        <th className={`${th} w-20 sm:w-28`}>Nota</th>
+                        <th className={`${th} w-28 sm:w-36`}>Estado</th>
                       </tr>
                     </thead>
                     <tbody>

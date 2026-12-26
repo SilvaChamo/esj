@@ -1,5 +1,6 @@
 "use client";
 
+import { semestreDeCalendario } from "@/lib/propinas";
 import AbrirNoPainel from "@/components/AbrirNoPainel";
 import { apelidoNome } from "@/lib/admissao";
 import { apagarCache } from "@/lib/cache-local";
@@ -127,6 +128,9 @@ import { tipoFicheiroEdital } from "@/lib/editais";
 import type { CursoBibliotecaCodigo } from "@/lib/producao-cientifica";
 
 // Cada secção do painel só é descarregada quando se abre
+// A lista segue o ano lectivo: muda sozinha em Fevereiro
+const LISTA_DO_ANO = `Lista ${semestreDeCalendario().anoLectivo}`;
+
 const SchemaInstall = dynamic(() => import("@/components/gestao/SchemaInstall"));
 const Galeria = dynamic(() => import("@/components/gestao/Galeria"));
 const AlbunsGaleria = dynamic(() => import("@/components/gestao/AlbunsGaleria"));
@@ -273,7 +277,7 @@ const NAV: NavEntry[] = [
     icon: UserRound,
     children: [
       { id: "est-estatistica", label: "Estatística", icon: BarChart3 },
-      { id: "est-situacao", label: "Situação", icon: UserCheck },
+      { id: "est-situacao", label: LISTA_DO_ANO, icon: UserCheck },
       { id: "est-desistidos", label: "Desistidos", icon: Ban },
       { id: "est-trancados", label: "Trancaram a inscrição", icon: PauseCircle },
       { id: "est-falta", label: "Falta defender", icon: Hourglass },
@@ -338,7 +342,7 @@ const NAV_DIRECTOR: NavEntry[] = [
       { id: "calendario-datas", label: "Calendário Académico", icon: CalendarCheck },
     ],
   },
-  { label: "Estudante", icon: UserRound, children: [{ id: "est-situacao", label: "Situação", icon: UserCheck }, { id: "est-estatistica", label: "Estatística", icon: BarChart3 }] },
+  { label: "Estudante", icon: UserRound, children: [{ id: "est-situacao", label: LISTA_DO_ANO, icon: UserCheck }, { id: "est-estatistica", label: "Estatística", icon: BarChart3 }] },
   { label: "Docência", icon: BookOpen, children: [{ id: "cadeiras", label: "Cadeiras", icon: BookPlus }, { id: "aprovacoes", label: "Pautas", icon: ClipboardList }, { id: "docentes", label: "Docentes", icon: GraduationCap }] },
 ];
 
