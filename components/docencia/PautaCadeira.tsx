@@ -1,6 +1,7 @@
 "use client";
 
 import { lerAvaliacoes } from "@/lib/avaliacao-cadeira";
+import { confirmar } from "@/components/confirmar";
 import { gravarCache, lerCache } from "@/lib/cache-local";
 import PautaCabecalho from "@/components/PautaCabecalho";
 import { dataPorExtenso } from "@/components/PautaPapel";
@@ -398,11 +399,11 @@ export default function PautaCadeira({
 
   // Apagar só no ecrã; fica gravado com «Guardar»
   const camposDaPauta: readonly (typeof CAMPOS_NOTA)[number][] = tipo === "semestral" ? ["exame", "recorrencia"] : CAMPOS_NOTA;
-  const limpar = (alvo: LinhaPauta[], campos: typeof camposDaPauta, oQue: string) => {
+  const limpar = async (alvo: LinhaPauta[], campos: typeof camposDaPauta, oQue: string) => {
     const comNotas = alvo.filter((l) => campos.some((c) => l[c]));
     if (!comNotas.length) return;
     const quem = comNotas.length === 1 ? `${comNotas[0].primeiroNome} ${comNotas[0].apelido}` : `${comNotas.length} estudantes`;
-    if (!window.confirm(`Apagar ${oQue} de ${quem}? Fica apagado depois de carregar em «Guardar»`)) return;
+    if (!(await confirmar("Apagar notas", `Apagar ${oQue} de ${quem}? Fica apagado depois de carregar em «Guardar»`, "Apagar"))) return;
     comNotas.forEach((l) => actualizarLinha(l.numeroEstudante, Object.fromEntries(campos.map((c) => [c, ""]))));
     setEscolhidas(new Set());
   };
@@ -416,15 +417,15 @@ export default function PautaCadeira({
     });
 
   // Mudar de tipo: apaga o que deixa de ter coluna (com confirmação) e marca a pauta por guardar
-  const mudarModelo = (novo: ModeloAvaliacao) => {
+  const mudarModelo = async (novo: ModeloAvaliacao) => {
     const fora = COLUNAS.filter((c) => c.n > MODELOS[novo].colunas).map((c) => c.campo);
     const perdem = linhas.filter((l) => fora.some((c) => l[c]));
-    if (perdem.length && !window.confirm(`Mudar para «${MODELOS[novo].nome}» apaga as notas das colunas a mais de ${perdem.length} estudante(s). Fica apagado depois de carregar em «Guardar»`)) return;
+    if (perdem.length && !(await confirmar("Mudar o método", `Mudar para «${MODELOS[novo].nome}» apaga as notas das colunas a mais de ${perdem.length} estudante(s). Fica apagado depois de carregar em «Guardar»`, "Mudar"))) return;
     modeloEscolhido.set(chaveRef.current, novo);
     setModelo(novo);
     // O estudante vê logo este tipo, mesmo sem notas
     void fetch("/api/avaliacao-cadeira", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ curso, cadeiraCodigo, regime, avaliacao: novo }) })
-      .then((r) => { if (!r.ok) window.alert("O tipo de avaliação não ficou guardado para os estudantes"); });
+      .then((r) => { if (!r.ok) void confirmar("Método de avaliação", "O tipo de avaliação não ficou guardado para os estudantes"); });
     linhas
       .filter((l) => CAMPOS_NOTA.some((c) => l[c]))
       .forEach((l) => actualizarLinha(l.numeroEstudante, Object.fromEntries(fora.map((c) => [c, ""]))));
