@@ -38,3 +38,7 @@
 - Só no telemóvel e tablet é que desliza na horizontal
 - Os títulos das colunas têm o mesmo tamanho em todas as listas
 - Sem separadores por cima não há cartão branco à volta da lista
+
+## Menu de três pontos nas listas (Silva, 26/12/2026)
+
+- As acções de uma linha abrem num menu pequeno junto aos três pontos, com os espaços e a letra do menu da conta (12px normal, 34px por opção); não é janela centrada

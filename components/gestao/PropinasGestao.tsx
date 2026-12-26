@@ -41,12 +41,19 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
   const [busca, setBusca] = useState("");
   const [ocupado, setOcupado] = useState("");
   const [anoSep, setAnoSep] = useState(1);
-  const [menu, setMenu] = useState<(Linha & { aluno?: { nome: string } }) | null>(null);
+  const [menu, setMenu] = useState<{ linha: Linha; topo: number; direita: number } | null>(null);
   useEffect(() => {
     if (!menu) return;
-    const tecla = (e: KeyboardEvent) => e.key === "Escape" && setMenu(null);
+    const fechar = () => setMenu(null);
+    const tecla = (e: KeyboardEvent) => e.key === "Escape" && fechar();
     window.addEventListener("keydown", tecla);
-    return () => window.removeEventListener("keydown", tecla);
+    window.addEventListener("scroll", fechar, true);
+    window.addEventListener("resize", fechar);
+    return () => {
+      window.removeEventListener("keydown", tecla);
+      window.removeEventListener("scroll", fechar, true);
+      window.removeEventListener("resize", fechar);
+    };
   }, [menu]);
 
   const ler = async () => {
@@ -139,7 +146,8 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
     <input type="search" aria-label="Pesquisa" className={`esj-field !w-full ${classes}`} value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome ou número" />
   );
 
-  const opcao = "flex w-full items-center gap-2 px-4 h-9 text-xs font-semibold text-left text-navy-900 whitespace-nowrap hover:bg-navy-50 disabled:opacity-60";
+  // Espaços e letra do menu pequeno da conta (MenuUtilizador)
+  const opcao = "flex w-full items-center gap-2.5 px-3 py-2 text-[12px] font-normal text-left text-navy-900 whitespace-nowrap hover:bg-navy-50 disabled:opacity-60";
 
   const accoes = (l: Linha, nome: string) => {
     const url = ficheiroDe(l);
@@ -254,8 +262,11 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
                         className="gestao-list-action"
                         title="Acções"
                         aria-label="Acções"
-                        aria-haspopup="dialog"
-                        onClick={() => setMenu(l)}
+                        aria-haspopup="menu"
+                        onClick={(e) => {
+                          const b = e.currentTarget.getBoundingClientRect();
+                          setMenu({ linha: l, topo: b.bottom + 4, direita: window.innerWidth - b.right });
+                        }}
                       >
                         <MoreVertical size={14} />
                       </button>
@@ -309,43 +320,36 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
       </div>
 
       {menu && (
-        // Popup modelo do painel (o das contas); margin 0 para o intervalo entre blocos não o deslocar
-        <div className="fixed inset-0 bg-navy-900/50 z-[180] flex items-center justify-center p-4" style={{ margin: 0 }} onClick={() => setMenu(null)}>
-          <div role="dialog" aria-modal="true" aria-label="Acções" className="bg-white border border-navy-100 w-full max-w-sm p-[15px] space-y-4 animate-scale-in" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between border-b border-navy-100 pb-3">
-              <h3 className="font-serif font-bold text-navy-900 text-base">{menu.aluno?.nome ?? menu.numero}</h3>
-              <button type="button" aria-label="Fechar" onClick={() => setMenu(null)} className="text-navy-900/50 hover:text-navy-900">
-                <X size={18} />
-              </button>
-            </div>
-            <div className="flex flex-col">
-            {menu.comprovativo && (
+        <>
+          {/* margin 0: o intervalo entre blocos do painel empurrava o menu */}
+          <div className="fixed inset-0 z-40" style={{ margin: 0 }} onClick={() => setMenu(null)} />
+          <div role="menu" className="fixed z-50 border border-navy-100 bg-white rounded py-1 shadow-lg" style={{ top: menu.topo, right: menu.direita, margin: 0 }}>
+            {menu.linha.comprovativo && (
               <>
-                <a href={ficheiroDe(menu)} target="_blank" rel="noopener noreferrer" className={opcao} onClick={() => setMenu(null)}>
+                <a role="menuitem" href={ficheiroDe(menu.linha)} target="_blank" rel="noopener noreferrer" className={opcao} onClick={() => setMenu(null)}>
                   <Eye size={14} />
                   Ver
                 </a>
-                <button type="button" className={opcao} onClick={() => { imprimir(ficheiroDe(menu)); setMenu(null); }}>
+                <button role="menuitem" type="button" className={opcao} onClick={() => { imprimir(ficheiroDe(menu.linha)); setMenu(null); }}>
                   <Printer size={14} />
                   Imprimir
                 </button>
-                <a href={`${ficheiroDe(menu)}&baixar=1`} className={opcao} onClick={() => setMenu(null)}>
+                <a role="menuitem" href={`${ficheiroDe(menu.linha)}&baixar=1`} className={opcao} onClick={() => setMenu(null)}>
                   <FileText size={14} />
                   Baixar
                 </a>
               </>
             )}
-            <button type="button" className={`${opcao} !text-leaf`} onClick={() => { void decidir(menu, "confirmar"); setMenu(null); }}>
+            <button role="menuitem" type="button" className={`${opcao} !text-leaf`} onClick={() => { void decidir(menu.linha, "confirmar"); setMenu(null); }}>
               <Check size={14} />
               Confirmar
             </button>
-            <button type="button" className={`${opcao} !text-crimson`} onClick={() => { void decidir(menu, "recusar"); setMenu(null); }}>
+            <button role="menuitem" type="button" className={`${opcao} !text-crimson`} onClick={() => { void decidir(menu.linha, "recusar"); setMenu(null); }}>
               <X size={14} />
               Recusar
             </button>
-            </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   );
