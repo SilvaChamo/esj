@@ -197,7 +197,7 @@ const NAV: NavEntry[] = [
     label: "Ano lectivo",
     icon: GraduationCap,
     children: [
-      { id: "est-situacao", label: LISTA_DO_ANO, icon: UserCheck },
+      { id: "est-situacao", label: String(semestreDeCalendario().anoLectivo), icon: UserCheck },
       { id: "calendario", label: "Resumo do Calendário", icon: Calendar },
       { id: "calendario-datas", label: "Calendário Académico", icon: CalendarCheck },
       { id: "edital", label: "Edital", icon: FileText },
