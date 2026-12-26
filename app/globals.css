@@ -817,5 +817,9 @@ html body .painel-conteudo table.pauta-tabela.lista-propinas thead th { font-siz
   html body .painel-conteudo table.pauta-tabela.lista-propinas thead th { font-size: calc((clamp(10.5px, 0.95vw + 0.5px, 13.5px) - 1px) / var(--z, 1)) !important; }
 }
 
-/* Propinas: o nome do painel fica a 10px também no telemóvel (Silva, 26/12/2026) */
-html body .gestao-painel .painel > header p.sub-propinas.sub-propinas { font-size: 10px !important; }
+/* Barra de cima da gestão e menu de três pontos: a letra acompanha o ecrã (Silva, 26/12/2026) */
+html body .gestao-painel .painel > header h1.titulo-painel { font-size: clamp(15px, 1.3vw, 17px) !important; }
+html body .gestao-painel .painel > header p.sub-painel { font-size: clamp(9px, 0.77vw, 10px) !important; }
+html body .gestao-painel .painel > header p.descricao-painel { font-size: clamp(10px, 0.84vw, 11px) !important; }
+html body [role="menu"] .opcao-linha.opcao-linha { font-size: clamp(10px, calc(0.95vw - 1px), 13px) !important; }
+.opcao-linha svg { width: 1.2em; height: 1.2em; }

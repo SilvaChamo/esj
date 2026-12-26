@@ -147,7 +147,7 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
   );
 
   // Espaços e letra do menu pequeno da conta (MenuUtilizador)
-  const opcao = "flex w-full items-center gap-2.5 px-3 py-1 text-[length:clamp(10.5px,calc(0.6vw_+_4.5px),12px)] font-normal text-left text-navy-900 whitespace-nowrap hover:bg-navy-50 disabled:opacity-60";
+  const opcao = "flex w-full items-center gap-2.5 opcao-linha px-3 py-1 font-normal text-left text-navy-900 whitespace-nowrap hover:bg-navy-50 disabled:opacity-60";
 
   const accoes = (l: Linha, nome: string) => {
     const url = ficheiroDe(l);
