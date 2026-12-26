@@ -147,7 +147,7 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
   );
 
   // Espaços e letra do menu pequeno da conta (MenuUtilizador)
-  const opcao = "flex w-full items-center gap-2.5 px-3 py-2 text-[12px] font-normal text-left text-navy-900 whitespace-nowrap hover:bg-navy-50 disabled:opacity-60";
+  const opcao = "flex w-full items-center gap-2.5 px-3 py-1 text-[12px] font-normal text-left text-navy-900 whitespace-nowrap hover:bg-navy-50 disabled:opacity-60";
 
   const accoes = (l: Linha, nome: string) => {
     const url = ficheiroDe(l);
@@ -233,7 +233,7 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
         </div>
       ) : vista !== "pagamentos" ? (
         <div className="gestao-list-card overflow-x-auto">
-          <table className="pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
+          <table className="pauta-tabela lista-propinas w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
             <thead>
               <tr className="gestao-list-header text-left">
                 {["#", "Nº", "Nome completo", "Semestre", "Valor", "Data", "Nº de referência", ...(vista === "confirmar" ? ["Acção"] : [])].map((c) => (
@@ -253,7 +253,7 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
                     dataPt(l.data),
                     l.referencia,
                   ].map((texto, c) => (
-                    <td key={c} className={`px-1 py-2 whitespace-nowrap ${c ? "text-navy-900/70" : "col-nome text-navy-900"}`}>{texto || "—"}</td>
+                    <td key={c} className={`px-1 py-2 whitespace-nowrap ${c ? "text-navy-900/70" : "text-navy-900"}`}>{texto || "—"}</td>
                   ))}
                   {vista === "confirmar" && (
                     <td className="px-1 py-1 text-center whitespace-nowrap">
@@ -265,7 +265,8 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
                         aria-haspopup="menu"
                         onClick={(e) => {
                           const b = e.currentTarget.getBoundingClientRect();
-                          setMenu({ linha: l, topo: b.bottom + 4, direita: window.innerWidth - b.right });
+                          // ao lado dos três pontos; sobe se não couber em baixo (5 opções = 140px)
+                          setMenu({ linha: l, topo: Math.min(b.top, window.innerHeight - 148), direita: window.innerWidth - b.left + 4 });
                         }}
                       >
                         <MoreVertical size={14} />
@@ -279,7 +280,7 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
         </div>
       ) : (
         <div className="gestao-list-card overflow-x-auto">
-          <table className="pauta-tabela lista-pagamentos w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*:nth-child(4)]:border-l [&_tr>*:nth-child(5)]:border-l [&_tr>*:nth-child(7)]:border-l [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
+          <table className="pauta-tabela lista-propinas w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*:nth-child(4)]:border-l [&_tr>*:nth-child(5)]:border-l [&_tr>*:nth-child(7)]:border-l [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
             <thead>
               <tr className="gestao-list-header text-left">
                 {["#", "Nº", "Nome completo", "Regime", "1º Semestre", "Data", "2º Semestre", "Data"].map((c, i) => (
@@ -292,7 +293,7 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
                 <tr key={a.numero} className={`gestao-list-row [&.gestao-list-row]:text-[11px] ${i % 2 ? "[&.gestao-list-row]:bg-[#f6f9fc]" : "[&.gestao-list-row]:bg-white"}`}>
                   <td className="px-1 py-2 text-center font-mono text-navy-900/40">{i + 1}</td>
                   <td className="px-1 py-2 font-mono font-bold text-sky whitespace-nowrap">{a.numero}</td>
-                  <td className="col-nome px-1 py-2 text-navy-900 whitespace-nowrap">{a.completo ? apelidoNome(a.completo) : "—"}</td>
+                  <td className="px-1 py-2 text-navy-900 whitespace-nowrap">{a.completo ? apelidoNome(a.completo) : "—"}</td>
                   <td className="px-1 py-2 text-navy-900/70 whitespace-nowrap">{REGIMES.find((r) => r.valor === a.regime)?.label || "—"}</td>
                   {a.semestres.flatMap((l, s) => {
                     const data = (

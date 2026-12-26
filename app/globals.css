@@ -807,16 +807,12 @@ html body table.pauta-papel :is(th, td) { color: rgb(12 29 57 / 0.78); }
   html body .painel-conteudo table.pauta-docente.pauta-docente tbody :is(td, td *) { font-size: 11px !important; }
 }
 
-/* Listas das propinas: a letra da coluna do nome é 1px mais pequena (Silva, 26/12/2026) */
-html body .painel-conteudo table.pauta-tabela.pauta-tabela tbody td.col-nome { font-size: 10px !important; }
+/* Listas das propinas: letra e títulos das colunas 1px mais pequenos do que nas outras listas (Silva, 26/12/2026) */
+html body .painel-conteudo table.pauta-tabela.lista-propinas tbody td,
+html body .painel-conteudo table.pauta-tabela.lista-propinas tbody td * { font-size: 10px !important; }
+html body .painel-conteudo table.pauta-tabela.lista-propinas thead th { font-size: 11px !important; }
 @media (min-width: 1024px) {
-  html body .painel-conteudo table.pauta-tabela.pauta-tabela tbody td.col-nome { font-size: calc(clamp(9.5px, 0.95vw, 13px) - 1px) !important; }
-}
-
-/* Propinas, «Pagamentos»: do regime em diante a letra também é 1px mais pequena (Silva, 26/12/2026) */
-html body .painel-conteudo table.pauta-tabela.lista-pagamentos tbody td:nth-child(n+4),
-html body .painel-conteudo table.pauta-tabela.lista-pagamentos tbody td:nth-child(n+4) * { font-size: 10px !important; }
-@media (min-width: 1024px) {
-  html body .painel-conteudo table.pauta-tabela.lista-pagamentos tbody td:nth-child(n+4),
-  html body .painel-conteudo table.pauta-tabela.lista-pagamentos tbody td:nth-child(n+4) * { font-size: calc(clamp(9.5px, 0.95vw, 13px) - 1px) !important; }
+  html body .painel-conteudo table.pauta-tabela.lista-propinas tbody td,
+  html body .painel-conteudo table.pauta-tabela.lista-propinas tbody td * { font-size: calc(clamp(9.5px, 0.95vw, 13px) - 1px) !important; }
+  html body .painel-conteudo table.pauta-tabela.lista-propinas thead th { font-size: calc((clamp(10.5px, 0.95vw + 0.5px, 13.5px) - 1px) / var(--z, 1)) !important; }
 }

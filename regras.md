@@ -41,4 +41,5 @@
 
 ## Menu de três pontos nas listas (Silva, 26/12/2026)
 
-- As acções de uma linha abrem num menu pequeno junto aos três pontos, com os espaços e a letra do menu da conta (12px normal, 34px por opção); não é janela centrada
+- As acções de uma linha abrem num menu pequeno junto aos três pontos, ao lado esquerdo deles, com a letra do menu da conta (12px normal) e pouco espaço vertical (26px por opção); não é janela centrada
+- Nas listas de propinas, a letra e os títulos das colunas são 1px mais pequenos (os títulos continuam maiores do que o texto)
