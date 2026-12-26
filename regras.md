@@ -44,3 +44,7 @@
 - As acções de uma linha abrem num menu pequeno junto aos três pontos, ao lado esquerdo deles, com letra normal que acompanha o ecrã (de 13px a 10px, como o texto da lista) e pouco espaço vertical (26px por opção); não é janela centrada
 - Em toda a gestão, o título da barra de cima vai de 17px a 15px e o nome do painel de 10px a 9px, conforme o ecrã
 - Nas listas de propinas, a letra e os títulos das colunas são 1px mais pequenos (os títulos continuam maiores do que o texto)
+
+## Separadores (Silva, 26/12/2026)
+
+- A letra dos títulos dos separadores acompanha o ecrã (de 12px a 10px), em todos os painéis

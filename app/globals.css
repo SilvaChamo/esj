@@ -823,3 +823,6 @@ html body .gestao-painel .painel > header p.sub-painel { font-size: clamp(9px, 0
 html body .gestao-painel .painel > header p.descricao-painel { font-size: clamp(10px, 0.84vw, 11px) !important; }
 html body [role="menu"] .opcao-linha.opcao-linha { font-size: clamp(10px, calc(0.95vw - 1px), 13px) !important; }
 .opcao-linha svg { width: 1.2em; height: 1.2em; }
+
+/* Títulos dos separadores em todos os painéis: a letra acompanha o ecrã (Silva, 26/12/2026) */
+html:has(.painel-conteudo) body :is(.esj-separador, button[role="tab"]) { font-size: clamp(10px, 0.95vw, 12px) !important; }
