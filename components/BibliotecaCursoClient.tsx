@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
 import LeitorDocumento from "@/components/LeitorDocumento";
+import Select from "@/components/Select";
 import ProjectoCientificoPainel from "@/components/ProjectoCientificoPainel";
 import {
   TIPOS_PROJECTO,
@@ -72,7 +73,26 @@ export default function BibliotecaCursoClient({ curso, noPainel = false }: { cur
   };
 
   return (
-    <div className="flex flex-col lg:flex-row gap-5">
+    <div className={noPainel ? "" : "flex flex-col lg:flex-row gap-5"}>
+      {noPainel ? (
+        // No painel, separadores no topo como nas Propinas (selector no telemóvel)
+        <div className="bg-white border-b border-navy-100 px-4 sm:px-5 pt-4">
+          <div className="sm:hidden pb-3">
+            <Select aria-label="Tipo de projecto" className="esj-field" value={tipo} onChange={(e) => setTipo(e.target.value as TipoProjecto | "todos")}>
+              {TIPOS_PROJECTO.map((t) => (
+                <option key={t.id} value={t.id}>{t.label}</option>
+              ))}
+            </Select>
+          </div>
+          <div className="hidden sm:flex gap-2 -mb-px overflow-x-auto" role="tablist">
+            {TIPOS_PROJECTO.map((t) => (
+              <button key={t.id} type="button" role="tab" aria-selected={tipo === t.id} onClick={() => setTipo(t.id)} className={`esj-separador !mb-0 !text-xs !py-0 !h-8 !min-h-0 ${tipo === t.id ? "esj-separador-activo" : ""}`}>
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
       <aside className="lg:w-64 shrink-0">
         <nav className="bg-white border border-navy-100" aria-label="Tipo de projecto">
           {TIPOS_PROJECTO.map((t, i) => {
@@ -96,8 +116,9 @@ export default function BibliotecaCursoClient({ curso, noPainel = false }: { cur
           })}
         </nav>
       </aside>
+      )}
 
-      <div className="flex-1 min-w-0 bg-white border border-navy-100">
+      <div className={`flex-1 min-w-0 bg-white border border-navy-100 ${noPainel ? "m-4 sm:m-5" : ""}`}>
         {lista.length === 0 ? (
           <p className="px-5 md:px-6 py-8 text-sm text-navy-900/55 italic">
             Ainda não há trabalhos neste filtro. Experimente outro tipo de projecto.
@@ -107,13 +128,13 @@ export default function BibliotecaCursoClient({ curso, noPainel = false }: { cur
             {lista.map((p, i) => {
               const corpo = (
                 <>
-                  <p className="text-[11px] text-navy-900/40 truncate">
+                  <p className={`${noPainel ? "text-[11px] min-[1366px]:text-xs" : "text-[11px]"} text-navy-900/40 truncate`}>
                     esj.ac.mz › acervo › {curso.titulo.toLowerCase()}
                   </p>
-                  <h3 className="mt-1 font-serif text-[15px] md:text-base font-bold text-sky leading-snug line-clamp-3 group-hover:underline underline-offset-2">
+                  <h3 className={`mt-1 font-serif ${noPainel ? "text-sm min-[1366px]:text-base" : "text-[15px] md:text-base"} font-bold text-sky leading-snug line-clamp-3 group-hover:underline underline-offset-2`}>
                     {p.titulo}
                   </h3>
-                  <p className="mt-2 text-[13px] leading-relaxed flex flex-wrap gap-3">
+                  <p className={`mt-2 ${noPainel ? "text-[11px] min-[1366px]:text-xs" : "text-[13px]"} leading-relaxed flex flex-wrap gap-3`}>
                     <Meta label="Tipo" valor={labelTipo(p.tipo)} />
                     <Meta label="Ano" valor={String(p.ano)} />
                     {p.numeroEstudante ? (
