@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Check, Download, Eye, FileText, MoreVertical, Printer, X } from "lucide-react";
 import Select from "@/components/Select";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
+import { codigoCurso } from "@/lib/admissao";
 import { separarNome } from "@/lib/admissao";
 import { apelidoNome } from "@/lib/admissao";
 import { listarSituacaoCompleta, type EstudanteSituacao } from "@/lib/situacao";
@@ -236,7 +237,7 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
           <table className="pauta-tabela lista-propinas w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
             <thead>
               <tr className="gestao-list-header text-left">
-                {["#", "Nº", "Nome completo", "Semestre", "Valor", "Data", "Nº de referência", ...(vista === "confirmar" ? ["Acção"] : [])].map((c) => (
+                {["#", "Nº", "Nome completo", ...(vista === "mpesa" ? ["Curso"] : []), "Semestre", "Valor", "Data", "Nº de referência", ...(vista === "confirmar" ? ["Acção"] : [])].map((c) => (
                   <th key={c} className={`px-1 py-2 whitespace-nowrap${c === "#" ? " col-n" : ""}`}>{c}</th>
                 ))}
               </tr>
@@ -248,6 +249,8 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
                   <td className="px-1 py-2 font-mono font-bold text-sky whitespace-nowrap">{l.numero}</td>
                   {[
                     l.aluno?.nome ? apelidoNome(l.aluno.nome) : "",
+                    // a mesma sigla da lista de candidaturas
+                    ...(vista === "mpesa" ? [codigoCurso(CURSOS_DOCENCIA.find((x) => x.slug === l.aluno?.curso)?.titulo ?? "")] : []),
                     `${l.ano}º Ano · ${l.semestre}º Semestre`,
                     l.valor,
                     dataPt(l.data),
