@@ -1,8 +1,8 @@
 /**
  * Popup do site em vez do window.confirm / window.alert. Com `sim` pergunta (Cancelar ou sim);
- * sem ele só avisa. O <dialog> do navegador já trata o foco e a tecla Esc.
+ * sem ele só avisa. `nao` e `cor` mudam os botões. O <dialog> do navegador já trata o foco e a tecla Esc.
  */
-export function confirmar(titulo: string, texto: string, sim?: string): Promise<boolean> {
+export function confirmar(titulo: string, texto: string, sim?: string, nao = "Cancelar", cor = "bg-crimson hover:bg-navy-900"): Promise<boolean> {
   return new Promise((resolve) => {
     const criar = <T extends keyof HTMLElementTagNameMap>(tag: T, className: string, textContent = "") =>
       Object.assign(document.createElement(tag), { className, textContent });
@@ -13,8 +13,8 @@ export function confirmar(titulo: string, texto: string, sim?: string): Promise<
       b.onclick = () => janela.close(valor);
       botoes.append(b);
     };
-    if (sim) botao("Cancelar", "", "border border-navy-100 text-navy-900 hover:bg-cream");
-    botao(sim ?? "OK", "sim", "bg-crimson text-white hover:bg-navy-900");
+    if (sim) botao(nao, "", "border border-navy-100 text-navy-900 hover:bg-cream");
+    botao(sim ?? "OK", "sim", `text-white ${cor}`);
     janela.append(criar("h3", "font-serif font-bold leading-tight text-navy-900", titulo), criar("p", "mt-2 text-xs leading-relaxed text-navy-900/70", texto), botoes);
     janela.onclose = () => {
       janela.remove();

@@ -112,13 +112,11 @@ async function pagar(request: Request) {
   const ficheiro = form.get("comprovativo");
   if (!(ficheiro instanceof File) || !TIPOS[ficheiro.type] || !ficheiro.size) return erro("Anexe o comprovativo em PDF, JPG ou PNG", 400);
   if (ficheiro.size > 3 * 1024 * 1024) return erro("O comprovativo não pode passar de 3 MB", 400);
-  const recibo = String(form.get("recibo") || "").trim().slice(0, 60);
-  if (!recibo) return erro("Indique o número do recibo", 400);
   if (!referencia) return erro("Indique o número da referência", 400);
   const comprovativo = `propinas/${numero}/${crypto.randomUUID()}.${TIPOS[ficheiro.type]}`;
   const envio = await db().storage.from(BALDE).upload(comprovativo, ficheiro, { contentType: ficheiro.type });
   if (envio.error) throw new Error(envio.error.message);
-  const registos = await gravarRegisto(k, { ...base, estado: "analise", recibo, referencia, comprovativo, metodo: "Transferência bancária" }, autor);
+  const registos = await gravarRegisto(k, { ...base, estado: "analise", recibo: "", referencia, comprovativo, metodo: "Transferência bancária" }, autor);
   return NextResponse.json({ registos, regularizado: false });
 }
 

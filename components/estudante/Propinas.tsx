@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, Download, Eye } from "lucide-react";
 import Select from "@/components/Select";
+import { confirmar } from "@/components/confirmar";
 import { CONTA_BANCARIA, MPESA_PROPINAS, NOME_ESTADO, PROPINA_SEMESTRAL, dataPt, descarregarFactura, nomeSemestres, semestresEmDivida, type RegistoPropina } from "@/lib/propinas";
 
 const SEPARADORES = ["Historial", "Efectuar Pagamento"] as const;
@@ -84,7 +85,14 @@ export default function Propinas({
     setFalhas(0);
     setRegistos(ordenar(corpo.registos));
     setEscolhido("");
-    setAviso(forma === "M-Pesa" ? (corpo.emDivida?.length ? `Pagamento confirmado. Ainda por pagar: ${nomeSemestres(corpo.emDivida)}` : "Pagamento confirmado, a factura está no historial") : "Comprovativo enviado, aguarda a confirmação da secretaria");
+    if (forma === "M-Pesa") {
+      // O número do recibo é o da factura que o sistema acabou de gerar
+      const pago = (corpo.registos as RegistoPropina[]).find((r) => r.ano === alvo.ano && r.semestre === alvo.semestre);
+      const texto = corpo.emDivida?.length ? `Recibo ${pago?.recibo}. Ainda por pagar: ${nomeSemestres(corpo.emDivida)}` : `Recibo ${pago?.recibo}, também no historial`;
+      void confirmar("Pagamento confirmado", texto, "Baixar comprovativo", "OK", "bg-leaf hover:bg-crimson").then((baixar) => {
+        if (baixar && pago) void descarregarFactura(pago, { numero, nome });
+      });
+    } else setAviso("Comprovativo enviado, aguarda a confirmação da secretaria");
     if (corpo.regularizado) onRegularizado();
   };
 
@@ -217,12 +225,6 @@ export default function Propinas({
                   ))}
                 </Select>
               </label>
-              {forma === "Transferência bancária" && (
-                <label className="block">
-                  <span className="block text-xs font-bold text-navy-900 mb-1.5">Número do recibo</span>
-                  <input name="recibo" required maxLength={60} placeholder="Número do recibo do banco" className="esj-field !h-9" />
-                </label>
-              )}
               {forma === "Transferência bancária" && (
                 <label className="block">
                   <span className="block text-xs font-bold text-navy-900 mb-1.5">Número da referência</span>
