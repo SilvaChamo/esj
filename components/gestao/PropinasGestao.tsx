@@ -7,7 +7,7 @@ import { CURSOS_DOCENCIA } from "@/lib/docencia";
 import { separarNome } from "@/lib/admissao";
 import { apelidoNome } from "@/lib/admissao";
 import { listarSituacaoCompleta, type EstudanteSituacao } from "@/lib/situacao";
-import { NOME_ESTADO, dataPt, descarregarFactura, nomeSemestres, semestresEmDivida, type RegistoPropina } from "@/lib/propinas";
+import { NOME_ESTADO, dataPt, descarregarFactura, nomeSemestres, type RegistoPropina } from "@/lib/propinas";
 
 type Linha = RegistoPropina & { numero: string };
 
@@ -29,7 +29,6 @@ function imprimir(url: string) {
 }
 
 type Vista = "pagamentos" | "confirmar" | "mpesa";
-const dataHora = (l: RegistoPropina) => (l.pagoEm ? new Date(l.pagoEm).toLocaleString("pt-PT", { timeZone: "Africa/Maputo", dateStyle: "short", timeStyle: "short" }) : dataPt(l.data));
 
 export default function PropinasGestao({ vista, onAction, onPendentes }: { vista: Vista; onAction: (m: string) => void; onPendentes: (n: number) => void }) {
   const [linhas, setLinhas] = useState<Linha[] | null>(null);
@@ -78,7 +77,9 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
     setOcupado("");
     const confirmado = corpo?.regularizado
       ? "Pagamento confirmado, situação regularizada"
-      : corpo?.emDivida?.length
+      : corpo?.falhou
+        ? "Pagamento confirmado, mas não foi possível actualizar a situação"
+        : corpo?.emDivida?.length
         ? `Pagamento confirmado. Ainda por pagar: ${nomeSemestres(corpo.emDivida)}`
         : "Pagamento confirmado. Sem o ano do estudante, a situação não mudou";
     onAction(res?.ok ? (accao === "confirmar" ? confirmado : "Comprovativo recusado") : corpo?.error || "Não foi possível gravar");
@@ -98,12 +99,9 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
     .map((numero) => {
       const aluno = alunos.get(numero);
       const semestres = [1, 2].map((semestre) => linhas?.find((l) => l.numero === numero && l.ano === anoSep && l.semestre === semestre && l.estado));
-      // Semestres vencidos sem registo, de quem está a estudar
-      const devidos = aluno?.matricula === "activo" ? semestresEmDivida(aluno.ano, (linhas ?? []).filter((l) => l.numero === numero)) ?? [] : [];
-      const falta = [1, 2].map((semestre) => devidos.some((d) => d.ano === anoSep && d.semestre === semestre));
-      return { numero, semestres, falta, completo: aluno?.nome ?? "", apelido: separarNome(aluno?.nome ?? "").apelido, curso: aluno?.curso ?? "", regime: aluno?.regime ?? "" };
+      return { numero, semestres, completo: aluno?.nome ?? "", apelido: separarNome(aluno?.nome ?? "").apelido, curso: aluno?.curso ?? "", regime: aluno?.regime ?? "" };
     })
-    .filter((a) => (!curso || a.curso === curso) && (!regime || a.regime === regime) && (!estado || a.semestres.some((l, s) => (l?.estado ?? (a.falta[s] ? "falta" : "")) === estado)))
+    .filter((a) => (!curso || a.curso === curso) && (!regime || a.regime === regime) && (!estado || a.semestres.some((l) => l?.estado === estado)))
     .filter((a) => !termo || `${a.numero} ${a.completo}`.toLowerCase().includes(termo))
     .sort(
       (a, b) =>
@@ -176,7 +174,7 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
       </div>
 
       {/* O separador activo abre para uma caixa; a lista fica dentro dela, com margem em toda a volta */}
-      <div className="sm:!mt-3">
+      <div className={vista === "pagamentos" ? "sm:!mt-3" : "!mt-[25px]"}>
       <div className="flex flex-wrap items-end">
       <div className="esj-separadores flex" role="tablist">
         {vista === "pagamentos" && [1, 2, 3, 4].map((a) => (
@@ -187,7 +185,7 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
       </div>
       {/* No telemóvel a pesquisa passa para cima dos separadores */}
       <div className={`order-first w-full flex justify-end sm:order-none sm:w-auto sm:flex-1 border-navy-100 ${vista === "pagamentos" ? "sm:border-b" : ""}`}>
-        <input type="search" aria-label="Pesquisa" className="esj-field !w-full sm:!max-w-[368px] mb-2" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome ou número" />
+        <input type="search" aria-label="Pesquisa" className={`esj-field !w-full sm:!max-w-[368px] ${vista === "pagamentos" ? "mb-2" : "mb-[25px]"}`} value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome ou número" />
       </div>
       </div>
 
@@ -198,10 +196,10 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
         </div>
       ) : vista !== "pagamentos" ? (
         <div className="gestao-list-card overflow-x-auto">
-          <table className="pauta-tabela w-full min-w-[1200px] text-[11px] [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
+          <table className="pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
             <thead>
               <tr className="gestao-list-header text-left">
-                {["#", "Nº", "Nome completo", "Curso", "Regime", "Semestre", "Valor", ...(vista === "mpesa" ? ["Data de pagamento", "Número M-Pesa", "Referência", "Factura"] : ["Data de envio", "Recibo", "Referência"]), "Acção"].map((c) => (
+                {["#", "Nº", "Nome completo", "Semestre", "Valor", "Data", "Nº de referência", "Acção"].map((c) => (
                   <th key={c} className={`px-1 py-2 whitespace-nowrap${c === "#" ? " col-n" : ""}`}>{c}</th>
                 ))}
               </tr>
@@ -213,13 +211,12 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
                   <td className="px-1 py-2 font-mono font-bold text-sky whitespace-nowrap">{l.numero}</td>
                   {[
                     l.aluno?.nome ? apelidoNome(l.aluno.nome) : "",
-                    CURSOS_DOCENCIA.find((c) => c.slug === l.aluno?.curso)?.titulo,
-                    REGIMES.find((r) => r.valor === l.aluno?.regime)?.label,
                     `${l.ano}º Ano · ${l.semestre}º Semestre`,
                     l.valor,
-                    ...(vista === "mpesa" ? [dataHora(l), l.telefone, l.referencia, l.factura] : [dataPt(l.data), l.recibo, l.referencia]),
+                    dataPt(l.data),
+                    l.referencia,
                   ].map((texto, c) => (
-                    <td key={c} className="px-1 py-2 text-navy-900/70 whitespace-nowrap">{texto || "—"}</td>
+                    <td key={c} className={`px-1 py-2 whitespace-nowrap ${c ? "text-navy-900/70" : "text-navy-900"}`}>{texto || "—"}</td>
                   ))}
                   <td className="px-1 py-1 whitespace-nowrap">
                     <span className="inline-flex items-center gap-2">{accoes(l, l.aluno?.nome ?? "")}</span>
@@ -250,7 +247,7 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
                     const data = (
                       <td key={`data-${s}`} className={`px-1 py-2 whitespace-nowrap ${l?.data ? "text-navy-900/70" : "text-navy-900/40"}`}>{l?.data ? dataPt(l.data) : "—"}</td>
                     );
-                    if (!l) return [<td key={s} className={`px-1 py-2 whitespace-nowrap ${a.falta[s] ? "font-semibold text-crimson" : "text-navy-900/40"}`}>{a.falta[s] ? NOME_ESTADO.falta : "—"}</td>, data];
+                    if (!l) return [<td key={s} className="px-1 py-2 text-navy-900/40">—</td>, data];
                     return [
                       <td key={s} className="px-1 py-1 whitespace-nowrap">
                         <span className="inline-flex items-center gap-2" title={l.metodo || undefined}>

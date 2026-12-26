@@ -1,6 +1,6 @@
 "use client";
 
-import { dataPt, type RegistoPropina } from "@/lib/propinas";
+import { dataPt, nomeSemestres, type RegistoPropina } from "@/lib/propinas";
 import { umaPorCadeira } from "@/lib/nota-principal";
 import { deLinha, resumoNotaParaEstudante, type NotaEstudante } from "@/lib/notas";
 import { FormEvent, useEffect, useState } from "react";
@@ -118,14 +118,21 @@ export default function FichaEstudante({ numero, onAction }: { numero: string; o
     const res = await fetch("/api/propinas", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ numero: row.numero, ano: p.ano, semestre: p.semestre, accao, semDivida: accao === "confirmar" && window.confirm("Com este pagamento o estudante fica sem nenhuma propina em falta?\n\nOK: passa a regularizado\nCancelar: confirma o pagamento e continua em dívida") }),
+      body: JSON.stringify({ numero: row.numero, ano: p.ano, semestre: p.semestre, accao }),
     }).catch(() => null);
     const corpo = await res?.json().catch(() => null);
     setBusy(false);
     if (!res?.ok) return onAction(corpo?.error || "Não foi possível gravar a decisão");
     setPropinas(corpo.registos);
     await carregar();
-    onAction(accao === "confirmar" ? "Pagamento confirmado" : "Comprovativo recusado");
+    const confirmado = corpo.regularizado
+      ? "Pagamento confirmado, situação regularizada"
+      : corpo.falhou
+        ? "Pagamento confirmado, mas não foi possível actualizar a situação"
+        : corpo.emDivida?.length
+          ? `Pagamento confirmado. Ainda por pagar: ${nomeSemestres(corpo.emDivida)}`
+          : "Pagamento confirmado. Sem o ano do estudante, a situação não mudou";
+    onAction(accao === "confirmar" ? confirmado : "Comprovativo recusado");
   };
 
   const gravarSituacao = async (e: FormEvent) => {

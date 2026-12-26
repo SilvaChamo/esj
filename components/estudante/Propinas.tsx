@@ -229,6 +229,12 @@ export default function Propinas({
                   <input name="referencia" required maxLength={60} placeholder="Número da referência da transferência" className="esj-field !h-9" />
                 </label>
               )}
+              {forma === "M-Pesa" && (
+                <label className="block">
+                  <span className="block text-xs font-bold text-navy-900 mb-1.5">Nº de referência</span>
+                  <input name="referencia" required maxLength={60} placeholder="Nº de referência do pagamento" className="esj-field !h-9" />
+                </label>
+              )}
               <label className="block">
                 <span className="block text-xs font-bold text-navy-900 mb-1.5">{forma === "M-Pesa" ? "Número M-Pesa" : "Anexar comprovativo"}</span>
                 {forma === "M-Pesa" ? (

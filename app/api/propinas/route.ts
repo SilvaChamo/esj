@@ -49,6 +49,16 @@ async function anoDe(numero: string): Promise<number | null> {
 
 /** Depois de um pagamento, só sem semestres por pagar (mesmo os nunca registados) a situação passa a regularizada. */
 async function regularizar(numero: string, registos: RegistoPropina[], autor: string) {
+  // O pagamento já está gravado: uma falha aqui não o pode dar como falhado
+  try {
+    return await actualizarSituacao(numero, registos, autor);
+  } catch (e) {
+    console.error("[propinas] situação não actualizada:", numero, e);
+    return { regularizado: false, emDivida: null, falhou: true };
+  }
+}
+
+async function actualizarSituacao(numero: string, registos: RegistoPropina[], autor: string) {
   const emDivida = semestresEmDivida(await anoDe(numero), registos);
   if (!emDivida || emDivida.length) return { regularizado: false, emDivida };
   const { error } = await db()
@@ -79,12 +89,16 @@ async function pagar(request: Request) {
   const base = { ano, semestre, valor, data: hoje() };
   const autor = user.email || numero;
 
+  // Escrita pelo estudante, nunca gerada pelo sistema
+  const referencia = String(form.get("referencia") || "").trim().slice(0, 60);
+
   if (form.get("forma") === "M-Pesa") {
     if (!MPESA_PROPINAS) return erro("O pagamento por M-Pesa ainda não está disponível", 503);
+    if (!referencia) return erro("Indique o número da referência", 400);
     const cobranca = await cobrarPropina(String(form.get("telefone") || ""), Number(valor.split(" ")[0]));
     if ("erro" in cobranca) return erro(cobranca.erro, 400);
     const factura = novaFactura();
-    const registos = await gravarRegisto(k, { ...base, estado: "pago", recibo: factura, factura, ...cobranca, pagoEm: new Date().toISOString(), metodo: "M-Pesa" }, autor);
+    const registos = await gravarRegisto(k, { ...base, estado: "pago", recibo: factura, factura, referencia, telefone: cobranca.telefone, pagoEm: new Date().toISOString(), metodo: "M-Pesa" }, autor);
     // Cobrança automática: sem secretaria
     return NextResponse.json({ registos, ...(await regularizar(numero, registos, "M-Pesa")) });
   }
@@ -94,7 +108,6 @@ async function pagar(request: Request) {
   if (ficheiro.size > 3 * 1024 * 1024) return erro("O comprovativo não pode passar de 3 MB", 400);
   const recibo = String(form.get("recibo") || "").trim().slice(0, 60);
   if (!recibo) return erro("Indique o número do recibo", 400);
-  const referencia = String(form.get("referencia") || "").trim().slice(0, 60);
   if (!referencia) return erro("Indique o número da referência", 400);
   const comprovativo = `propinas/${numero}/${crypto.randomUUID()}.${TIPOS[ficheiro.type]}`;
   const envio = await db().storage.from(BALDE).upload(comprovativo, ficheiro, { contentType: ficheiro.type });
