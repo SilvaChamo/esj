@@ -73,6 +73,7 @@ import { obterMinhaTurma, pedirLigacaoDaConta, type EstadoLigacao } from "@/lib/
 import { slugify } from "@/lib/cms";
 import { separarNome } from "@/lib/admissao";
 import { prazoPassou } from "@/lib/prazo-propinas";
+import { semestreDeCalendario } from "@/lib/propinas";
 import { getPerfilActual, savePerfilActual, clearPerfilActual, type PerfilUtilizador } from "@/lib/auth-perfil";
 import { getSituacaoEstudante } from "@/lib/cms";
 import LeitorDocumento from "@/components/LeitorDocumento";
@@ -210,22 +211,8 @@ export default function EstudanteDashboard({
 
   // Calcula o semestre académico actual com base na data real do sistema
   // Calendário ESJ: 1º Sem (Fev–Jul) · 2º Sem (Ago–Jan)
-  const getSemestreActual = (): string => {
-    const agora = new Date();
-    const mes = agora.getMonth() + 1; // 1=Jan … 12=Dez
-    const ano = agora.getFullYear();
-    // Agosto a Dezembro → 2º Semestre do ano em curso
-    // Janeiro             → 2º Semestre do ano anterior
-    // Fevereiro a Julho   → 1º Semestre do ano em curso
-    if (mes >= 8) {
-      return `2º Semestre · Ano Lectivo ${ano}`;
-    } else if (mes === 1) {
-      return `2º Semestre · Ano Lectivo ${ano - 1}`;
-    } else {
-      return `1º Semestre · Ano Lectivo ${ano}`;
-    }
-  };
-  const semestreActual = getSemestreActual();
+  const { semestre, anoLectivo } = semestreDeCalendario();
+  const semestreActual = `${semestre}º Semestre · Ano Lectivo ${anoLectivo}`;
 
   useEffect(() => {
     // O perfil guardado no navegador pode ser de outra conta: só se usa quando é o desta sessão

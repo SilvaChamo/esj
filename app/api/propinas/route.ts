@@ -5,8 +5,8 @@ import { createServerClient } from "@supabase/ssr";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase-env";
 import { eSuperAdmin } from "@/lib/gestao-auth";
 import { db, gravar, ler } from "@/lib/newsletter-armazem";
-import { cobrarMpesa } from "@/lib/mpesa";
-import { MPESA_PROPINAS, PROPINA_SEMESTRAL, type RegistoPropina } from "@/lib/propinas";
+import { cobrarPropina } from "@/lib/mpesa";
+import { MPESA_PROPINAS, PROPINA_SEMESTRAL, semestresEmDivida, type RegistoPropina } from "@/lib/propinas";
 
 export const dynamic = "force-dynamic";
 
@@ -40,15 +40,23 @@ async function gravarRegisto(k: string, novo: RegistoPropina, autor: string) {
   return registos;
 }
 
-/** Depois de um pagamento, sem nada em dívida, a situação do estudante passa a regularizada. */
+/** Ano do curso em que o estudante está inscrito */
+async function anoDe(numero: string): Promise<number | null> {
+  const { data, error } = await db().from("turma_estudantes").select("ano").eq("numero_estudante", numero);
+  if (error) throw new Error(error.message);
+  return Math.max(0, ...(data ?? []).map((t: any) => Number(t.ano) || 0)) || null;
+}
+
+/** Depois de um pagamento, só sem semestres por pagar (mesmo os nunca registados) a situação passa a regularizada. */
 async function regularizar(numero: string, registos: RegistoPropina[], autor: string) {
-  if (registos.some((r) => r.estado === "falta" || r.estado === "recusado" || r.estado === "analise")) return false;
+  const emDivida = semestresEmDivida(await anoDe(numero), registos);
+  if (!emDivida || emDivida.length) return { regularizado: false, emDivida };
   const { error } = await db()
     .from("situacao_estudante")
     .update({ regularizado: true, updated_at: new Date().toISOString(), updated_by: autor })
     .eq("numero_estudante", numero);
   if (error) throw new Error(error.message);
-  return true;
+  return { regularizado: true, emDivida };
 }
 
 /** O estudante paga por M-Pesa (fica pago com factura) ou envia o comprovativo (fica em análise). */
@@ -73,12 +81,12 @@ async function pagar(request: Request) {
 
   if (form.get("forma") === "M-Pesa") {
     if (!MPESA_PROPINAS) return erro("O pagamento por M-Pesa ainda não está disponível", 503);
-    const referencia = await cobrarMpesa(String(form.get("telefone") || ""));
-    if (!referencia) return erro("Indique um número M-Pesa válido (84 ou 85)", 400);
+    const cobranca = await cobrarPropina(String(form.get("telefone") || ""), Number(valor.split(" ")[0]));
+    if ("erro" in cobranca) return erro(cobranca.erro, 400);
     const factura = novaFactura();
-    const registos = await gravarRegisto(k, { ...base, estado: "pago", recibo: factura, factura, referencia, metodo: "M-Pesa" }, autor);
-    // Um pagamento não prova que não falta mais nada: quem regulariza é a secretaria
-    return NextResponse.json({ registos, regularizado: false });
+    const registos = await gravarRegisto(k, { ...base, estado: "pago", recibo: factura, factura, ...cobranca, pagoEm: new Date().toISOString(), metodo: "M-Pesa" }, autor);
+    // Cobrança automática: sem secretaria
+    return NextResponse.json({ registos, ...(await regularizar(numero, registos, "M-Pesa")) });
   }
 
   const ficheiro = form.get("comprovativo");
@@ -114,8 +122,7 @@ export async function POST(request: Request) {
     if (body?.accao !== "confirmar") return erro("Pedido inválido", 400);
     const factura = novaFactura();
     const registos = await gravarRegisto(k, { ...registo, estado: "pago", recibo: registo.recibo || factura, factura, confirmadoPor: autor }, autor);
-    if (body?.semDivida === true) await regularizar(numero, registos, autor);
-    return NextResponse.json({ registos });
+    return NextResponse.json({ registos, ...(await regularizar(numero, registos, autor)) });
   } catch (e: any) {
     return erro(e.message, 400);
   }
@@ -140,7 +147,8 @@ export async function GET(request: Request) {
     const { data, error } = await db().from("definicoes").select("chave, valor").like("chave", "propinas:%");
     if (error) return erro(error.message, 400);
     const pendentes = (data ?? []).filter((l: any) => l.valor?.registos?.some((r: RegistoPropina) => r.estado === "analise"));
-    return NextResponse.json({ numeros: pendentes.map((l: any) => l.chave.slice("propinas:".length)) });
+    const total = pendentes.reduce((n: number, l: any) => n + l.valor.registos.filter((r: RegistoPropina) => r.estado === "analise").length, 0);
+    return NextResponse.json({ numeros: pendentes.map((l: any) => l.chave.slice("propinas:".length)), total });
   }
   if (!user || (pedido !== null && !eSuperAdmin(user))) return erro("Sem permissão", 403);
   const proprio = String(user.app_metadata?.esj_numero_estudante || "");
@@ -148,16 +156,28 @@ export async function GET(request: Request) {
   const k = chave(pedido ?? proprio);
   if (!k) return erro("Número de estudante inválido", 400);
   try {
-    // «ficheiro=ano-semestre» abre o comprovativo (o próprio ou a secretaria)
+    // «ficheiro=ano-semestre» abre o comprovativo (o próprio ou a secretaria); com «baixar», descarrega
     const ficheiro = params.get("ficheiro");
     if (ficheiro) {
       const registo = (await registosDe(k)).find((r) => `${r.ano}-${r.semestre}` === ficheiro);
       if (!registo?.comprovativo) return erro("Comprovativo não encontrado", 404);
-      const { data, error } = await db().storage.from(BALDE).createSignedUrl(registo.comprovativo, 60);
+      const { data, error } = await db().storage.from(BALDE).download(registo.comprovativo);
       if (error) throw new Error(error.message);
-      return NextResponse.redirect(data.signedUrl);
+      const ext = registo.comprovativo.split(".").pop()!;
+      const tipo = Object.keys(TIPOS).find((t) => TIPOS[t] === ext) ?? "application/octet-stream";
+      const nome = `comprovativo-${k.slice("propinas:".length).replace(/\//g, "-")}-${ficheiro}.${ext}`;
+      // Servido pelo próprio site para se poder imprimir
+      return new NextResponse(data, {
+        headers: {
+          "Content-Type": tipo,
+          "Content-Disposition": `${params.has("baixar") ? "attachment" : "inline"}; filename="${nome}"`,
+          "X-Content-Type-Options": "nosniff",
+          "Cache-Control": "private, no-store",
+        },
+      });
     }
-    return NextResponse.json({ registos: await registosDe(k), numero: k.slice("propinas:".length) });
+    const numero = k.slice("propinas:".length);
+    return NextResponse.json({ registos: await registosDe(k), numero, ano: await anoDe(numero) });
   } catch (e: any) {
     return erro(e.message, 400);
   }

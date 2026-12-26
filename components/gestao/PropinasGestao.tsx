@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, Eye } from "lucide-react";
+import { Download, Eye, FileText, Printer } from "lucide-react";
 import Select from "@/components/Select";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
 import { separarNome } from "@/lib/admissao";
 import { apelidoNome } from "@/lib/admissao";
 import { listarSituacaoCompleta, type EstudanteSituacao } from "@/lib/situacao";
-import { NOME_ESTADO, dataPt, descarregarFactura, type RegistoPropina } from "@/lib/propinas";
+import { NOME_ESTADO, dataPt, descarregarFactura, nomeSemestres, semestresEmDivida, type RegistoPropina } from "@/lib/propinas";
 
 type Linha = RegistoPropina & { numero: string };
 
@@ -19,7 +19,19 @@ const ESTADOS = (["analise", "pago", "falta", "recusado"] as const).map((e) => (
 const COR = { pago: "text-leaf", falta: "text-crimson", recusado: "text-crimson", analise: "text-sky", "": "text-navy-900/40" };
 
 /** Propinas por ano do curso: um estudante por linha; o que pagou nos anos anteriores fica no separador desse ano. */
-export default function PropinasGestao({ onAction }: { onAction: (m: string) => void }) {
+/** Abre o comprovativo num quadro escondido e manda imprimir */
+function imprimir(url: string) {
+  const quadro = document.createElement("iframe");
+  quadro.style.cssText = "position:fixed;width:0;height:0;border:0";
+  quadro.onload = () => quadro.contentWindow?.print();
+  quadro.src = url;
+  document.body.appendChild(quadro);
+}
+
+type Vista = "pagamentos" | "confirmar" | "mpesa";
+const dataHora = (l: RegistoPropina) => (l.pagoEm ? new Date(l.pagoEm).toLocaleString("pt-PT", { timeZone: "Africa/Maputo", dateStyle: "short", timeStyle: "short" }) : dataPt(l.data));
+
+export default function PropinasGestao({ vista, onAction, onPendentes }: { vista: Vista; onAction: (m: string) => void; onPendentes: (n: number) => void }) {
   const [linhas, setLinhas] = useState<Linha[] | null>(null);
   const [alunos, setAlunos] = useState(new Map<string, EstudanteSituacao>());
   const [alunosLidos, setAlunosLidos] = useState(false);
@@ -37,6 +49,7 @@ export default function PropinasGestao({ onAction }: { onAction: (m: string) => 
     if (!res?.ok) onAction(corpo?.error || "Não foi possível ler as propinas");
     if (!res?.ok) setFalhou(true);
     setLinhas(corpo?.linhas ?? []);
+    if (corpo?.linhas) onPendentes(corpo.linhas.filter((l: Linha) => l.estado === "analise").length);
   };
 
   useEffect(() => {
@@ -58,13 +71,22 @@ export default function PropinasGestao({ onAction }: { onAction: (m: string) => 
     const res = await fetch("/api/propinas", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ numero: l.numero, ano: l.ano, semestre: l.semestre, accao, semDivida: accao === "confirmar" && window.confirm("Com este pagamento o estudante fica sem nenhuma propina em falta?\n\nOK: passa a regularizado\nCancelar: confirma o pagamento e continua em dívida") }),
+      body: JSON.stringify({ numero: l.numero, ano: l.ano, semestre: l.semestre, accao }),
     }).catch(() => null);
     const corpo = await res?.json().catch(() => null);
     await ler();
     setOcupado("");
-    onAction(res?.ok ? (accao === "confirmar" ? "Pagamento confirmado" : "Comprovativo recusado") : corpo?.error || "Não foi possível gravar");
+    const confirmado = corpo?.regularizado
+      ? "Pagamento confirmado, situação regularizada"
+      : corpo?.emDivida?.length
+        ? `Pagamento confirmado. Ainda por pagar: ${nomeSemestres(corpo.emDivida)}`
+        : "Pagamento confirmado. Sem o ano do estudante, a situação não mudou";
+    onAction(res?.ok ? (accao === "confirmar" ? confirmado : "Comprovativo recusado") : corpo?.error || "Não foi possível gravar");
   };
+
+  // Notificações: o que espera pela secretaria e o relatório do que o M-Pesa cobrou sozinho
+  const porConfirmar = (linhas ?? []).filter((l) => l.estado === "analise").sort((a, b) => a.data.localeCompare(b.data));
+  const porMpesa = (linhas ?? []).filter((l) => l.estado === "pago" && l.metodo === "M-Pesa").sort((a, b) => b.data.localeCompare(a.data));
 
   const termo = busca.trim().toLowerCase();
   // Um estudante por número, esteja na lista de estudantes ou só nos pagamentos
@@ -76,9 +98,12 @@ export default function PropinasGestao({ onAction }: { onAction: (m: string) => 
     .map((numero) => {
       const aluno = alunos.get(numero);
       const semestres = [1, 2].map((semestre) => linhas?.find((l) => l.numero === numero && l.ano === anoSep && l.semestre === semestre && l.estado));
-      return { numero, semestres, completo: aluno?.nome ?? "", apelido: separarNome(aluno?.nome ?? "").apelido, curso: aluno?.curso ?? "", regime: aluno?.regime ?? "" };
+      // Semestres vencidos sem registo, de quem está a estudar
+      const devidos = aluno?.matricula === "activo" ? semestresEmDivida(aluno.ano, (linhas ?? []).filter((l) => l.numero === numero)) ?? [] : [];
+      const falta = [1, 2].map((semestre) => devidos.some((d) => d.ano === anoSep && d.semestre === semestre));
+      return { numero, semestres, falta, completo: aluno?.nome ?? "", apelido: separarNome(aluno?.nome ?? "").apelido, curso: aluno?.curso ?? "", regime: aluno?.regime ?? "" };
     })
-    .filter((a) => (!curso || a.curso === curso) && (!regime || a.regime === regime) && (!estado || a.semestres.some((l) => l?.estado === estado)))
+    .filter((a) => (!curso || a.curso === curso) && (!regime || a.regime === regime) && (!estado || a.semestres.some((l, s) => (l?.estado ?? (a.falta[s] ? "falta" : "")) === estado)))
     .filter((a) => !termo || `${a.numero} ${a.completo}`.toLowerCase().includes(termo))
     .sort(
       (a, b) =>
@@ -89,6 +114,48 @@ export default function PropinasGestao({ onAction }: { onAction: (m: string) => 
 
   const botao = "inline-flex items-center gap-1 h-6 whitespace-nowrap rounded border border-navy-100 bg-white px-2 text-[11px] font-semibold text-navy-900 hover:border-sky disabled:opacity-60";
 
+  const avisos = (vista === "mpesa" ? porMpesa : porConfirmar)
+    .map((l) => ({ ...l, aluno: alunos.get(l.numero) }))
+    .filter((l) => (!curso || l.aluno?.curso === curso) && (!regime || l.aluno?.regime === regime) && (!estado || vista !== "pagamentos" || l.estado === estado))
+    .filter((l) => !termo || `${l.numero} ${l.aluno?.nome ?? ""}`.toLowerCase().includes(termo));
+
+  const accoes = (l: Linha, nome: string) => {
+    const chave = `${l.numero}-${l.ano}-${l.semestre}`;
+    const url = `/api/propinas?numero=${encodeURIComponent(l.numero)}&ficheiro=${l.ano}-${l.semestre}`;
+    return (
+      <>
+        {l.comprovativo && (
+          <>
+            <a href={url} target="_blank" rel="noopener noreferrer" className={botao}>
+              <Eye size={13} />
+              Ver
+            </a>
+            <button type="button" onClick={() => imprimir(url)} className={botao}>
+              <Printer size={13} />
+              Imprimir
+            </button>
+            <a href={`${url}&baixar=1`} className={botao}>
+              <FileText size={13} />
+              Baixar
+            </a>
+          </>
+        )}
+        {l.factura && (
+          <button type="button" onClick={() => void descarregarFactura(l, { numero: l.numero, nome })} className={botao}>
+            <Download size={13} />
+            Factura
+          </button>
+        )}
+        {l.estado === "analise" && (
+          <>
+            <button type="button" disabled={ocupado === chave} onClick={() => void decidir(l, "confirmar")} className={`${botao} !text-leaf`}>Confirmar</button>
+            <button type="button" disabled={ocupado === chave} onClick={() => void decidir(l, "recusar")} className={`${botao} !text-crimson`}>Recusar</button>
+          </>
+        )}
+      </>
+    );
+  };
+
   return (
     <div className="w-full space-y-6">
       <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-navy-50 border-b border-navy-100 !px-4 sm:!px-5 !py-5 grid gap-3 sm:grid-cols-3">
@@ -96,7 +163,7 @@ export default function PropinasGestao({ onAction }: { onAction: (m: string) => 
           { rotulo: "Curso", valor: curso, mudar: setCurso, todos: "Todos os cursos", opcoes: CURSOS_DOCENCIA.map((c) => ({ valor: c.slug as string, label: c.titulo })) },
           { rotulo: "Regime", valor: regime, mudar: setRegime, todos: "Todos os regimes", opcoes: REGIMES },
           { rotulo: "Estado", valor: estado, mudar: setEstado, todos: "Todos os estados", opcoes: ESTADOS },
-        ].map((f) => (
+        ].filter((f) => vista === "pagamentos" || f.rotulo !== "Estado").map((f) => (
           <div key={f.rotulo} className="min-w-0">
             <Select aria-label={f.rotulo} className="esj-field" value={f.valor} onChange={(e) => f.mudar(e.target.value)}>
               <option value="">{f.todos}</option>
@@ -112,22 +179,55 @@ export default function PropinasGestao({ onAction }: { onAction: (m: string) => 
       <div className="sm:!mt-3">
       <div className="flex flex-wrap items-end">
       <div className="esj-separadores flex" role="tablist">
-        {[1, 2, 3, 4].map((a) => (
+        {vista === "pagamentos" && [1, 2, 3, 4].map((a) => (
           <button key={a} type="button" role="tab" aria-selected={anoSep === a} onClick={() => setAnoSep(a)} className={`esj-separador !mb-0 !border !border-b ${anoSep === a ? "esj-separador-activo !border-navy-100 !bg-white !border-b-white" : "!border-transparent !border-b-navy-100"}`}>
-            {a}º Ano{linhas?.some((l) => l.ano === a && l.estado === "analise") ? " (por confirmar)" : ""}
+            {a}º Ano
           </button>
         ))}
       </div>
       {/* No telemóvel a pesquisa passa para cima dos separadores */}
-      <div className="order-first w-full flex justify-end sm:order-none sm:w-auto sm:flex-1 sm:border-b border-navy-100">
+      <div className={`order-first w-full flex justify-end sm:order-none sm:w-auto sm:flex-1 border-navy-100 ${vista === "pagamentos" ? "sm:border-b" : ""}`}>
         <input type="search" aria-label="Pesquisa" className="esj-field !w-full sm:!max-w-[368px] mb-2" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome ou número" />
       </div>
       </div>
 
-      <div className="border border-t-0 border-navy-100 bg-white p-[20px]">
-      {!linhas || !alunosLidos || visiveis.length === 0 ? (
+      <div className={`border border-navy-100 bg-white p-[20px] ${vista === "pagamentos" ? "border-t-0" : ""}`}>
+      {!linhas || !alunosLidos || (vista === "pagamentos" ? visiveis : avisos).length === 0 ? (
         <div className="gestao-list-card px-5 py-8 text-center text-navy-900/50 text-xs">
-          {falhou ? "Não foi possível carregar as propinas" : !linhas || !alunosLidos ? "A carregar…" : "Nenhum estudante neste ano"}
+          {falhou ? "Não foi possível carregar as propinas" : !linhas || !alunosLidos ? "" : vista === "confirmar" ? "Não há comprovativos por confirmar" : vista === "mpesa" ? "Ainda não há pagamentos por M-Pesa" : "Nenhum estudante neste ano"}
+        </div>
+      ) : vista !== "pagamentos" ? (
+        <div className="gestao-list-card overflow-x-auto">
+          <table className="pauta-tabela w-full min-w-[1200px] text-[11px] [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
+            <thead>
+              <tr className="gestao-list-header text-left">
+                {["#", "Nº", "Nome completo", "Curso", "Regime", "Semestre", "Valor", ...(vista === "mpesa" ? ["Data de pagamento", "Número M-Pesa", "Referência", "Factura"] : ["Data de envio", "Recibo", "Referência"]), "Acção"].map((c) => (
+                  <th key={c} className={`px-1 py-2 whitespace-nowrap${c === "#" ? " col-n" : ""}`}>{c}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {avisos.map((l, i) => (
+                <tr key={`${l.numero}-${l.ano}-${l.semestre}`} className={`gestao-list-row [&.gestao-list-row]:text-[11px] ${i % 2 ? "[&.gestao-list-row]:bg-[#f6f9fc]" : "[&.gestao-list-row]:bg-white"}`}>
+                  <td className="px-1 py-2 text-center font-mono text-navy-900/40">{i + 1}</td>
+                  <td className="px-1 py-2 font-mono font-bold text-sky whitespace-nowrap">{l.numero}</td>
+                  {[
+                    l.aluno?.nome ? apelidoNome(l.aluno.nome) : "",
+                    CURSOS_DOCENCIA.find((c) => c.slug === l.aluno?.curso)?.titulo,
+                    REGIMES.find((r) => r.valor === l.aluno?.regime)?.label,
+                    `${l.ano}º Ano · ${l.semestre}º Semestre`,
+                    l.valor,
+                    ...(vista === "mpesa" ? [dataHora(l), l.telefone, l.referencia, l.factura] : [dataPt(l.data), l.recibo, l.referencia]),
+                  ].map((texto, c) => (
+                    <td key={c} className="px-1 py-2 text-navy-900/70 whitespace-nowrap">{texto || "—"}</td>
+                  ))}
+                  <td className="px-1 py-1 whitespace-nowrap">
+                    <span className="inline-flex items-center gap-2">{accoes(l, l.aluno?.nome ?? "")}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       ) : (
         <div className="gestao-list-card overflow-x-auto">
@@ -150,31 +250,13 @@ export default function PropinasGestao({ onAction }: { onAction: (m: string) => 
                     const data = (
                       <td key={`data-${s}`} className={`px-1 py-2 whitespace-nowrap ${l?.data ? "text-navy-900/70" : "text-navy-900/40"}`}>{l?.data ? dataPt(l.data) : "—"}</td>
                     );
-                    if (!l) return [<td key={s} className="px-1 py-2 text-navy-900/40">—</td>, data];
-                    const chave = `${l.numero}-${l.ano}-${l.semestre}`;
+                    if (!l) return [<td key={s} className={`px-1 py-2 whitespace-nowrap ${a.falta[s] ? "font-semibold text-crimson" : "text-navy-900/40"}`}>{a.falta[s] ? NOME_ESTADO.falta : "—"}</td>, data];
                     return [
                       <td key={s} className="px-1 py-1 whitespace-nowrap">
                         <span className="inline-flex items-center gap-2" title={l.metodo || undefined}>
                           <span className={`font-semibold ${COR[l.estado]}`}>{NOME_ESTADO[l.estado]}</span>
                           <span className="text-navy-900/70">{l.valor}</span>
-                          {l.comprovativo && (
-                            <a href={`/api/propinas?numero=${encodeURIComponent(l.numero)}&ficheiro=${l.ano}-${l.semestre}`} target="_blank" rel="noopener noreferrer" className={botao}>
-                              <Eye size={13} />
-                              Comprovativo
-                            </a>
-                          )}
-                          {l.factura && (
-                            <button type="button" onClick={() => void descarregarFactura(l, { numero: l.numero, nome: a.completo })} className={botao}>
-                              <Download size={13} />
-                              Factura
-                            </button>
-                          )}
-                          {l.estado === "analise" && (
-                            <>
-                              <button type="button" disabled={ocupado === chave} onClick={() => void decidir(l, "confirmar")} className={`${botao} !text-leaf`}>Confirmar</button>
-                              <button type="button" disabled={ocupado === chave} onClick={() => void decidir(l, "recusar")} className={`${botao} !text-crimson`}>Recusar</button>
-                            </>
-                          )}
+                          {accoes(l, a.completo)}
                         </span>
                       </td>,
                       data,

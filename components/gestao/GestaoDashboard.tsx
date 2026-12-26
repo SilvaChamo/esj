@@ -67,6 +67,7 @@ import {
   Play,
   Wallet,
   History,
+  Smartphone,
 } from "lucide-react";
 import {
   DEFAULT_CALENDARIO,
@@ -181,6 +182,8 @@ type Section =
   | "contas-secretaria"
   | "situacao"
   | "propinas"
+  | "propinas-confirmar"
+  | "propinas-mpesa"
   | "accoes"
   | "dp-anuncios"
   | "dp-comunicados"
@@ -256,7 +259,15 @@ const NAV: NavEntry[] = [
       { id: "anuncios", label: "Interacção", icon: MessageSquare },
     ],
   },
-  { id: "propinas", label: "Propinas", icon: Wallet },
+  {
+    label: "Propinas",
+    icon: Wallet,
+    children: [
+      { id: "propinas", label: "Pagamentos", icon: Wallet },
+      { id: "propinas-confirmar", label: "Por confirmar", icon: ClipboardList },
+      { id: "propinas-mpesa", label: "Pagos por M-Pesa", icon: Smartphone },
+    ],
+  },
   {
     label: "Estudante",
     icon: UserRound,
@@ -370,6 +381,14 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
   const [estudantesTab, setEstudantesTab] = useState<"pedidos" | "minutas" | "situacao">("pedidos");
   const [pesquisaSituacao, setPesquisaSituacao] = useState("");
   const [note, setNote] = useState("");
+  const [porConfirmar, setPorConfirmar] = useState(0);
+  // Aviso no menu: comprovativos à espera da secretaria
+  useEffect(() => {
+    fetch("/api/propinas?pendentes=1", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((c) => c && setPorConfirmar(c.total))
+      .catch(() => {});
+  }, []);
   const [needsSchema, setNeedsSchema] = useState(false);
   const [userEmail, setUserEmail] = useState("");
   const [openGroup, setOpenGroup] = useState<string | null>(null);
@@ -642,7 +661,7 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
                             <div className="absolute left-[26px] top-1/2 -translate-y-1/2 h-4 w-[2px] bg-sky-300" />
                           )}
                           <ChildIcon size={13} className="shrink-0" />
-                          <span className={child.id.startsWith("bib-") ? undefined : "truncate"}>{child.label}</span>
+                          <span className={child.id.startsWith("bib-") ? undefined : "truncate"}>{child.label}{child.id === "propinas-confirmar" && porConfirmar ? ` (${porConfirmar})` : ""}</span>
                         </button>
                       );
                     })}
@@ -1000,7 +1019,9 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
               ["est-defenderam", "defendeu"],
             ] as const
           ).map(([id, estado]) => !ficha && section === id && <SituacaoEstudantes key={id} onAction={showNote} estado={estado} abrirFicha={abrirFicha} comEstado />)}
-          {section === "propinas" && <PropinasGestao onAction={showNote} />}
+          {(section === "propinas" || section === "propinas-confirmar" || section === "propinas-mpesa") && (
+            <PropinasGestao key={section} vista={section === "propinas-confirmar" ? "confirmar" : section === "propinas-mpesa" ? "mpesa" : "pagamentos"} onAction={showNote} onPendentes={setPorConfirmar} />
+          )}
           {section === "accoes" && area !== "secretaria" && <Accoes />}
           {section === "situacao" && estudantesTab === "pedidos" && <PedidosEstudantes pesquisa={pesquisaSituacao} />}
           {section === "situacao" && estudantesTab === "minutas" && <MinutasGestao onAction={showNote} pesquisa={pesquisaSituacao} />}

@@ -16,7 +16,38 @@ export type RegistoPropina = {
   /** Número da factura gerada pelo sistema */
   factura?: string;
   confirmadoPor?: string;
+  /** Número e momento do pagamento M-Pesa */
+  telefone?: string;
+  pagoEm?: string;
 };
+
+export type Semestre = { ano: number; semestre: number };
+
+/** Calendário ESJ: 1º semestre de Fevereiro a Julho; 2º de Agosto a Janeiro (hora de Maputo). */
+export function semestreDeCalendario(data = new Date()) {
+  const [ano, mes] = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Maputo" }).format(data).split("-").map(Number);
+  return { anoLectivo: mes === 1 ? ano - 1 : ano, semestre: mes >= 2 && mes <= 7 ? 1 : 2 };
+}
+
+/**
+ * Semestres por pagar: todos até ao semestre actual do ano do estudante sem «pago», mesmo sem registo, mais os marcados
+ * em falta, recusados ou em análise. Sem o ano do estudante não se sabe: devolve null.
+ */
+export function semestresEmDivida(anoCurso: number | null | undefined, registos: RegistoPropina[], data = new Date()): Semestre[] | null {
+  if (!anoCurso) return null;
+  const actual = semestreDeCalendario(data).semestre;
+  const pago = (a: number, s: number) => registos.some((r) => r.ano === a && r.semestre === s && r.estado === "pago");
+  const devidos: Semestre[] = [];
+  for (let ano = 1; ano <= 6; ano++)
+    for (let semestre = 1; semestre <= 2; semestre++) {
+      const vencido = ano < anoCurso || (ano === anoCurso && semestre <= actual);
+      const marcado = registos.some((r) => r.ano === ano && r.semestre === semestre && !["pago", ""].includes(r.estado));
+      if (marcado || (vencido && !pago(ano, semestre))) devidos.push({ ano, semestre });
+    }
+  return devidos;
+}
+
+export const nomeSemestres = (lista: Semestre[]) => lista.map((s) => `${s.ano}º Ano ${s.semestre}º Semestre`).join(", ");
 
 // shortcut: valores e conta inventados (os mesmos da pré-inscrição), trocar pelos reais da ESJ antes de cobrar a sério
 export const PROPINA_SEMESTRAL = { diurno: 4500, "pos-laboral": 6000 } as const;

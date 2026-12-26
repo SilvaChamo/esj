@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, Download, Eye } from "lucide-react";
 import Select from "@/components/Select";
-import { CONTA_BANCARIA, MPESA_PROPINAS, NOME_ESTADO, PROPINA_SEMESTRAL, dataPt, descarregarFactura, type RegistoPropina } from "@/lib/propinas";
+import { CONTA_BANCARIA, MPESA_PROPINAS, NOME_ESTADO, PROPINA_SEMESTRAL, dataPt, descarregarFactura, nomeSemestres, semestresEmDivida, type RegistoPropina } from "@/lib/propinas";
 
 const SEPARADORES = ["Historial", "Efectuar Pagamento"] as const;
 const FORMAS = (["M-Pesa", "Transferência bancária"] as const).filter((f) => f !== "M-Pesa" || MPESA_PROPINAS);
@@ -29,6 +29,8 @@ export default function Propinas({
   const [sep, setSep] = useState<(typeof SEPARADORES)[number]>("Historial");
   const [registos, setRegistos] = useState<RegistoPropina[] | null>(null);
   const [numero, setNumero] = useState("");
+  const [anoCurso, setAnoCurso] = useState<number | null>(null);
+  const [falhas, setFalhas] = useState(0);
   const [erro, setErro] = useState("");
   const [aviso, setAviso] = useState("");
   const [escolhido, setEscolhido] = useState("");
@@ -43,6 +45,7 @@ export default function Propinas({
         const corpo = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(corpo.error || "Não foi possível ler as propinas");
         setNumero(corpo.numero || "");
+        setAnoCurso(corpo.ano ?? null);
         setRegistos(ordenar(corpo.registos));
       })
       .catch((e) => setErro(e.message));
@@ -52,7 +55,9 @@ export default function Propinas({
   const porPagar = SEMESTRES.filter((s) => !["pago", "analise"].includes(estadoDe(s.ano, s.semestre)));
   // Primeiro o que está em dívida; senão o semestre a seguir ao último pago
   const ultimoPago = SEMESTRES.reduce((m, s, i) => (estadoDe(s.ano, s.semestre) === "pago" ? i : m), -1);
+  const emDivida = semestresEmDivida(anoCurso, registos ?? []) ?? [];
   const sugerido =
+    porPagar.find((s) => emDivida.some((d) => d.ano === s.ano && d.semestre === s.semestre)) ??
     porPagar.find((s) => ["falta", "recusado"].includes(estadoDe(s.ano, s.semestre))) ??
     porPagar.find((s) => SEMESTRES.indexOf(s) > ultimoPago) ??
     porPagar[0];
@@ -72,10 +77,14 @@ export default function Propinas({
     const res = await fetch("/api/propinas", { method: "POST", body: dados }).catch(() => null);
     const corpo = await res?.json().catch(() => null);
     setAPagar(false);
-    if (!res?.ok) return setErro(corpo?.error || "Não foi possível registar o pagamento");
+    if (!res?.ok) {
+      if (forma === "M-Pesa") setFalhas((n) => n + 1);
+      return setErro(corpo?.error || "Não foi possível registar o pagamento");
+    }
+    setFalhas(0);
     setRegistos(ordenar(corpo.registos));
     setEscolhido("");
-    setAviso(forma === "M-Pesa" ? "Pagamento confirmado, a factura está no historial" : "Comprovativo enviado, aguarda a confirmação da secretaria");
+    setAviso(forma === "M-Pesa" ? (corpo.emDivida?.length ? `Pagamento confirmado. Ainda por pagar: ${nomeSemestres(corpo.emDivida)}` : "Pagamento confirmado, a factura está no historial") : "Comprovativo enviado, aguarda a confirmação da secretaria");
     if (corpo.regularizado) onRegularizado();
   };
 
@@ -223,17 +232,22 @@ export default function Propinas({
               <label className="block">
                 <span className="block text-xs font-bold text-navy-900 mb-1.5">{forma === "M-Pesa" ? "Número M-Pesa" : "Anexar comprovativo"}</span>
                 {forma === "M-Pesa" ? (
-                  <input key="tel" name="telefone" type="tel" required placeholder="Número M-Pesa (84 ou 85)" className="esj-field !h-9" />
+                  <input key="tel" name="telefone" type="tel" inputMode="numeric" required placeholder="Ex.: 84 000 0000" className="esj-field !h-9" />
                 ) : (
                   <input key="doc" name="comprovativo" type="file" required accept="application/pdf,image/jpeg,image/png" className="esj-field !h-9 !py-1.5" />
                 )}
               </label>
             </div>
             {forma === "Transferência bancária" && <p className="text-xs text-navy-900/70">{[...CONTA_BANCARIA, `Valor: ${valor}`].join(" · ")}</p>}
-            {forma === "M-Pesa" && aPagar && <p role="status" className="text-xs text-navy-900/70">Confirme no seu telemóvel, escrevendo o PIN M-Pesa</p>}
+            {forma === "M-Pesa" && aPagar && <p role="status" className="text-xs text-navy-900/70">Enviámos o pedido de pagamento para o número indicado. Abra o pedido do M-Pesa no telemóvel e escreva lá o seu PIN (não é aqui no site). Pode demorar até 1 minuto</p>}
             <button type="submit" disabled={aPagar} className="h-9 bg-leaf px-4 text-xs font-bold text-white whitespace-nowrap rounded hover:bg-crimson disabled:opacity-60">
               {aPagar ? "A aguardar…" : forma === "M-Pesa" ? `Pagar ${valor}` : "Enviar comprovativo"}
             </button>
+            {forma === "M-Pesa" && falhas >= 2 && (
+              <button type="button" onClick={() => { setForma("Transferência bancária"); setErro(""); }} className="block text-xs font-bold text-navy-900/70 underline hover:text-sky">
+                Já paguei por outra via: anexar o comprovativo
+              </button>
+            )}
           </form>
         )
       ) : registos.length === 0 ? (
