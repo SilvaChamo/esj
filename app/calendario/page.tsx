@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import BannerInterior from "@/components/BannerInterior";
 import CalendarioAnual from "@/components/CalendarioAnual";
@@ -24,7 +25,10 @@ export default function CalendarioPage() {
         }
       />
       <div className="mx-auto max-w-7xl px-4 py-6 md:py-8">
-        <CalendarioAnual />
+        {/* useSearchParams precisa deste limite para a compilação */}
+        <Suspense>
+          <CalendarioAnual />
+        </Suspense>
       </div>
     </main>
   );
