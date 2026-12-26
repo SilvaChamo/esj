@@ -816,3 +816,6 @@ html body .painel-conteudo table.pauta-tabela.lista-propinas thead th { font-siz
   html body .painel-conteudo table.pauta-tabela.lista-propinas tbody td * { font-size: calc(clamp(9.5px, 0.95vw, 13px) - 1px) !important; }
   html body .painel-conteudo table.pauta-tabela.lista-propinas thead th { font-size: calc((clamp(10.5px, 0.95vw + 0.5px, 13.5px) - 1px) / var(--z, 1)) !important; }
 }
+
+/* Propinas: o nome do painel fica a 10px também no telemóvel (Silva, 26/12/2026) */
+html body .gestao-painel .painel > header p.sub-propinas.sub-propinas { font-size: 10px !important; }

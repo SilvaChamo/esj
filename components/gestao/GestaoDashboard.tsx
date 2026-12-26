@@ -704,7 +704,7 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
       >
         <header className="sticky top-0 z-30 min-h-[64px] lg:h-16 bg-navy-900 text-white border-b border-white/10 px-4 sm:px-5 py-2 flex items-center justify-between gap-4 shadow-sm">
           <div>
-            <h1 className="font-serif text-lg lg:text-xl font-bold text-white">
+            <h1 className={`font-serif font-bold text-white ${section.startsWith("propinas") ? "text-base lg:text-[17px]" : "text-lg lg:text-xl"}`}>
               {ficha ? "Ficha do estudante" : sectionLabel(section, menu)}
             </h1>
             {!ficha && section === "estudantes" ? (
@@ -721,7 +721,7 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
                 para adicionar ou editar
               </p>
             ) : (
-              <p className="mt-0.5 text-[11px] font-bold tracking-widest text-sky uppercase">{nomePainel}</p>
+              <p className={`mt-0.5 font-bold tracking-widest text-sky uppercase ${section.startsWith("propinas") ? "sub-propinas text-[10px]" : "text-[11px]"}`}>{nomePainel}</p>
             )}
           </div>
           <div className="flex items-center gap-3 shrink-0">
