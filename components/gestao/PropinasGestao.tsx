@@ -268,7 +268,7 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
         </div>
       ) : (
         <div className="gestao-list-card overflow-x-auto">
-          <table className="pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*:nth-child(4)]:border-l [&_tr>*:nth-child(5)]:border-l [&_tr>*:nth-child(7)]:border-l [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
+          <table className="pauta-tabela lista-pagamentos w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*:nth-child(4)]:border-l [&_tr>*:nth-child(5)]:border-l [&_tr>*:nth-child(7)]:border-l [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
             <thead>
               <tr className="gestao-list-header text-left">
                 {["#", "Nº", "Nome completo", "Regime", "1º Semestre", "Data", "2º Semestre", "Data"].map((c, i) => (
