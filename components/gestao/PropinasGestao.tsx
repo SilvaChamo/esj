@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Download, Eye, FileText, Printer, X } from "lucide-react";
+import { Check, Download, Eye, FileText, MoreVertical, Printer, X } from "lucide-react";
 import Select from "@/components/Select";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
 import { separarNome } from "@/lib/admissao";
@@ -41,6 +41,20 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
   const [busca, setBusca] = useState("");
   const [ocupado, setOcupado] = useState("");
   const [anoSep, setAnoSep] = useState(1);
+  const [menu, setMenu] = useState<{ linha: Linha; topo: number; direita: number } | null>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const fechar = () => setMenu(null);
+    const tecla = (e: KeyboardEvent) => e.key === "Escape" && fechar();
+    window.addEventListener("keydown", tecla);
+    window.addEventListener("scroll", fechar, true);
+    window.addEventListener("resize", fechar);
+    return () => {
+      window.removeEventListener("keydown", tecla);
+      window.removeEventListener("scroll", fechar, true);
+      window.removeEventListener("resize", fechar);
+    };
+  }, [menu]);
 
   const ler = async () => {
     const res = await fetch("/api/propinas?todos=1", { cache: "no-store" }).catch(() => null);
@@ -126,9 +140,16 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
     .filter((l) => (!curso || l.aluno?.curso === curso) && (!regime || l.aluno?.regime === regime) && (!estado || vista !== "pagamentos" || l.estado === estado))
     .filter((l) => !termo || `${l.numero} ${l.aluno?.nome ?? ""}`.toLowerCase().includes(termo));
 
+  const ficheiroDe = (l: Linha) => `/api/propinas?numero=${encodeURIComponent(l.numero)}&ficheiro=${l.ano}-${l.semestre}`;
+
+  const pesquisa = (classes: string) => (
+    <input type="search" aria-label="Pesquisa" className={`esj-field !w-full ${classes}`} value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome ou número" />
+  );
+
+  const opcao = "flex w-full items-center gap-2 px-4 h-9 text-xs font-semibold text-left text-navy-900 whitespace-nowrap hover:bg-navy-50 disabled:opacity-60";
+
   const accoes = (l: Linha, nome: string) => {
-    const chave = `${l.numero}-${l.ano}-${l.semestre}`;
-    const url = `/api/propinas?numero=${encodeURIComponent(l.numero)}&ficheiro=${l.ano}-${l.semestre}`;
+    const url = ficheiroDe(l);
     return (
       <>
         {l.comprovativo && (
@@ -148,12 +169,6 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
           <button type="button" onClick={() => void descarregarFactura(l, { numero: l.numero, nome })} className="gestao-list-action" title="Factura" aria-label="Factura">
             <Download size={14} />
           </button>
-        )}
-        {l.estado === "analise" && (
-          <>
-            <button type="button" disabled={ocupado === chave} onClick={() => void decidir(l, "confirmar")} className="gestao-list-action !text-leaf" title="Confirmar" aria-label="Confirmar"><Check size={14} /></button>
-            <button type="button" disabled={ocupado === chave} onClick={() => void decidir(l, "recusar")} className="gestao-list-action !text-crimson" title="Recusar" aria-label="Recusar"><X size={14} /></button>
-          </>
         )}
       </>
     );
@@ -177,24 +192,38 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
               </Select>
             </div>
           ))}
+          {vista === "mpesa" && pesquisa("")}
         </div>
       )}
 
       {/* O separador activo abre para uma caixa; a lista fica dentro dela, com margem em toda a volta */}
-      <div className={vista === "pagamentos" ? "sm:!mt-3" : vista === "mpesa" ? "!mt-[25px]" : "!mt-[5px]"}>
-      <div className="flex flex-wrap items-end">
-      <div className="esj-separadores flex" role="tablist">
-        {vista === "pagamentos" && [1, 2, 3, 4].map((a) => (
-          <button key={a} type="button" role="tab" aria-selected={anoSep === a} onClick={() => setAnoSep(a)} className={`esj-separador !mb-0 !border !border-b ${anoSep === a ? "esj-separador-activo !border-navy-100 !bg-white !border-b-white" : "!border-transparent !border-b-navy-100"}`}>
-            {a}º Ano
-          </button>
-        ))}
-      </div>
-      {/* No telemóvel a pesquisa passa para cima dos separadores */}
-      <div className={`order-first w-full flex justify-end sm:order-none sm:w-auto sm:flex-1 border-navy-100 ${vista === "pagamentos" ? "sm:border-b" : ""}`}>
-        <input type="search" aria-label="Pesquisa" className={`esj-field !w-full sm:!max-w-[368px] ${vista === "pagamentos" ? "mb-2" : "mb-[25px]"}`} value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome ou número" />
-      </div>
-      </div>
+      <div className={vista === "pagamentos" ? "sm:!mt-3" : vista === "confirmar" ? "!mt-[5px]" : ""}>
+      {vista !== "mpesa" && (
+        <div className="flex flex-wrap items-end">
+          {vista === "pagamentos" ? (
+            <div className="esj-separadores flex" role="tablist">
+              {[1, 2, 3, 4].map((a) => (
+                <button key={a} type="button" role="tab" aria-selected={anoSep === a} onClick={() => setAnoSep(a)} className={`esj-separador !mb-0 !border !border-b ${anoSep === a ? "esj-separador-activo !border-navy-100 !bg-white !border-b-white" : "!border-transparent !border-b-navy-100"}`}>
+                  {a}º Ano
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="w-full sm:w-[252px] mb-[25px]">
+              <Select aria-label="Curso" className="esj-field" value={curso} onChange={(e) => setCurso(e.target.value)}>
+                <option value="">Todos os cursos</option>
+                {CURSOS_DOCENCIA.map((c) => (
+                  <option key={c.slug} value={c.slug}>{c.titulo}</option>
+                ))}
+              </Select>
+            </div>
+          )}
+          {/* No telemóvel a pesquisa passa para cima */}
+          <div className={`order-first w-full flex justify-end sm:order-none sm:w-auto sm:flex-1 border-navy-100 ${vista === "pagamentos" ? "sm:border-b" : ""}`}>
+            {pesquisa(vista === "pagamentos" ? "sm:!max-w-[368px] mb-2" : "sm:!max-w-[368px] mb-[25px]")}
+          </div>
+        </div>
+      )}
 
       <div className={vista === "pagamentos" ? "border border-t-0 border-navy-100 bg-white p-[20px]" : ""}>
       {!linhas || !alunosLidos || (vista === "pagamentos" ? visiveis : avisos).length === 0 ? (
@@ -206,7 +235,7 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
           <table className="pauta-tabela w-full min-w-[960px] text-[11px] [&_tr>*:nth-child(-n+2)]:border-r [&_tr>*]:border-[#d7e1ec] [&_tr>*]:!px-2.5 [&_tr>*:not(:nth-child(3))]:w-px">
             <thead>
               <tr className="gestao-list-header text-left">
-                {["#", "Nº", "Nome completo", "Semestre", "Valor", "Data", "Nº de referência", "Acção"].map((c) => (
+                {["#", "Nº", "Nome completo", "Semestre", "Valor", "Data", "Nº de referência", ...(vista === "confirmar" ? ["Acção"] : [])].map((c) => (
                   <th key={c} className={`px-1 py-2 whitespace-nowrap${c === "#" ? " col-n" : ""}`}>{c}</th>
                 ))}
               </tr>
@@ -225,9 +254,23 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
                   ].map((texto, c) => (
                     <td key={c} className={`px-1 py-2 whitespace-nowrap ${c ? "text-navy-900/70" : "col-nome text-navy-900"}`}>{texto || "—"}</td>
                   ))}
-                  <td className="px-1 py-1 whitespace-nowrap">
-                    <span className="inline-flex items-center gap-2">{accoes(l, l.aluno?.nome ?? "")}</span>
-                  </td>
+                  {vista === "confirmar" && (
+                    <td className="px-1 py-1 text-center whitespace-nowrap">
+                      <button
+                        type="button"
+                        className="gestao-list-action"
+                        title="Acções"
+                        aria-label="Acções"
+                        aria-haspopup="menu"
+                        onClick={(e) => {
+                          const b = e.currentTarget.getBoundingClientRect();
+                          setMenu({ linha: l, topo: b.bottom + 4, direita: window.innerWidth - b.right });
+                        }}
+                      >
+                        <MoreVertical size={14} />
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -274,6 +317,39 @@ export default function PropinasGestao({ vista, onAction, onPendentes }: { vista
       )}
       </div>
       </div>
+
+      {menu && (
+        <>
+          {/* margin 0: o intervalo entre blocos do painel empurrava o menu */}
+          <div className="fixed inset-0 z-40" style={{ margin: 0 }} onClick={() => setMenu(null)} />
+          <div role="menu" className="fixed z-50 border border-navy-100 bg-white py-1 shadow-lg" style={{ top: menu.topo, right: menu.direita, margin: 0 }}>
+            {menu.linha.comprovativo && (
+              <>
+                <a role="menuitem" href={ficheiroDe(menu.linha)} target="_blank" rel="noopener noreferrer" className={opcao} onClick={() => setMenu(null)}>
+                  <Eye size={14} />
+                  Ver
+                </a>
+                <button role="menuitem" type="button" className={opcao} onClick={() => { imprimir(ficheiroDe(menu.linha)); setMenu(null); }}>
+                  <Printer size={14} />
+                  Imprimir
+                </button>
+                <a role="menuitem" href={`${ficheiroDe(menu.linha)}&baixar=1`} className={opcao} onClick={() => setMenu(null)}>
+                  <FileText size={14} />
+                  Baixar
+                </a>
+              </>
+            )}
+            <button role="menuitem" type="button" className={`${opcao} !text-leaf`} onClick={() => { void decidir(menu.linha, "confirmar"); setMenu(null); }}>
+              <Check size={14} />
+              Confirmar
+            </button>
+            <button role="menuitem" type="button" className={`${opcao} !text-crimson`} onClick={() => { void decidir(menu.linha, "recusar"); setMenu(null); }}>
+              <X size={14} />
+              Recusar
+            </button>
+          </div>
+        </>
+      )}
     </div>
   );
 }
