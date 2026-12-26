@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ClipboardList, Eye } from "lucide-react";
+import { ClipboardList } from "lucide-react";
 import { CURSOS_DOCENCIA } from "@/lib/docencia";
 import { NIVEIS, separarNome } from "@/lib/admissao";
 import { apelidoNome, codigoCurso } from "@/lib/admissao";
@@ -160,7 +160,7 @@ export default function SituacaoEstudantes({
                       </td>
                       <td className="px-1 py-0 !text-center whitespace-nowrap">
                         <span className="inline-flex items-center gap-2 align-middle">
-                        <Link href={ficha(row.numero)} onClick={(e) => { e.preventDefault(); e.stopPropagation(); abrirFicha(row.numero); }} className="gestao-list-action" title="Ver" aria-label="Ver"><Eye size={14} /></Link>
+                        <Link href={ficha(row.numero)} onClick={(e) => { e.preventDefault(); e.stopPropagation(); abrirFicha(row.numero); }} className="text-[11px] font-bold text-sky hover:underline">VER</Link>
                         </span>
                       </td>
                     </tr>

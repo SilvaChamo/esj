@@ -52,3 +52,8 @@
 ## Caixas de pesquisa (Silva, 26/12/2026)
 
 - Todas as caixas de pesquisa têm o ícone da lupa; nas novas, usar a classe `campo-busca`
+
+## Listas de estudantes por ano lectivo (Silva, 26/12/2026)
+
+- No menu Estudante a lista do ano vem em primeiro, seguida dos três anos anteriores; o mais antigo passa para «Arquivo de listas», no menu Ano lectivo, com selector de ano
+- O botão de abrir a ficha nestas listas é a palavra «VER», sem ícone

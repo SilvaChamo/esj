@@ -6,6 +6,7 @@ import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase-env";
 import { eSuperAdmin } from "@/lib/gestao-auth";
 import { db, gravar, ler } from "@/lib/newsletter-armazem";
 import { cobrarPropina } from "@/lib/mpesa";
+import { guardarListaDoAno } from "@/lib/listas";
 import { MPESA_PROPINAS, PROPINA_SEMESTRAL, situacaoDePropinas, type RegistoPropina } from "@/lib/propinas";
 import { calcularSituacoes } from "@/lib/divida";
 
@@ -163,10 +164,25 @@ export async function GET(request: Request) {
   if (params.has("situacao")) {
     if (!user || !eSuperAdmin(user)) return erro("Sem permissão", 403);
     try {
-      return NextResponse.json({ situacoes: await calcularSituacoes() });
+      const situacoes = await calcularSituacoes();
+      // O historial nunca impede a lista de abrir
+      await guardarListaDoAno(situacoes).catch((e) => console.error("Historial das listas", e));
+      return NextResponse.json({ situacoes });
     } catch (e: any) {
       return erro(e.message, 400);
     }
+  }
+  // Historial das listas por ano lectivo
+  if (params.has("listas") || params.has("lista")) {
+    if (!user || !eSuperAdmin(user)) return erro("Sem permissão", 403);
+    const ano = Number(params.get("lista"));
+    const pedidoDb = db().from("definicoes");
+    const { data, error } = params.has("lista")
+      ? await pedidoDb.select("valor").eq("chave", `lista:${ano}`)
+      : await pedidoDb.select("chave").like("chave", "lista:%");
+    if (error) return erro(error.message, 400);
+    if (params.has("lista")) return NextResponse.json({ linhas: (data?.[0] as any)?.valor?.linhas ?? [] });
+    return NextResponse.json({ anos: (data ?? []).map((l: any) => Number(l.chave.slice("lista:".length))).sort((a, b) => b - a) });
   }
   // Números com comprovativos por confirmar (lista da secretaria)
   if (params.has("pendentes")) {
