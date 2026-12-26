@@ -1,4 +1,4 @@
-// Historial das listas de estudantes (só no servidor): a lista do ano lectivo vai sendo guardada e fica como está quando o ano muda
+// Historial das listas de estudantes (só no servidor): a lista de cada semestre vai sendo guardada e fica como está quando o semestre muda
 import { db } from "@/lib/newsletter-armazem";
 import { semestreDeCalendario } from "@/lib/propinas";
 import type { calcularSituacoes } from "@/lib/divida";
@@ -23,6 +23,7 @@ export async function guardarListaDoAno(situacoes: Awaited<ReturnType<typeof cal
     const s = situacao.get(numero);
     lista.set(numero, { numero, nome: t.nome, curso: t.curso || "", regime: t.regime || "", ano: t.ano ?? null, matricula: s?.matricula_estado || "activo", regularizado: !!s?.regularizado });
   }
-  const { error } = await db().from("definicoes").upsert({ chave: `lista:${semestreDeCalendario().anoLectivo}`, valor: { linhas: Array.from(lista.values()) }, updated_at: new Date().toISOString() }, { onConflict: "chave" });
+  const { anoLectivo, semestre } = semestreDeCalendario();
+  const { error } = await db().from("definicoes").upsert({ chave: `lista:${anoLectivo}:${semestre}`, valor: { linhas: Array.from(lista.values()) }, updated_at: new Date().toISOString() }, { onConflict: "chave" });
   if (error) throw new Error(error.message);
 }

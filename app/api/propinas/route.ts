@@ -176,13 +176,11 @@ export async function GET(request: Request) {
   if (params.has("listas") || params.has("lista")) {
     if (!user || !eSuperAdmin(user)) return erro("Sem permissão", 403);
     const ano = Number(params.get("lista"));
-    const pedidoDb = db().from("definicoes");
-    const { data, error } = params.has("lista")
-      ? await pedidoDb.select("valor").eq("chave", `lista:${ano}`)
-      : await pedidoDb.select("chave").like("chave", "lista:%");
+    const { data, error } = await db().from("definicoes").select("chave, valor").like("chave", params.has("lista") ? `lista:${ano}:%` : "lista:%:%");
     if (error) return erro(error.message, 400);
-    if (params.has("lista")) return NextResponse.json({ linhas: (data?.[0] as any)?.valor?.linhas ?? [] });
-    return NextResponse.json({ anos: (data ?? []).map((l: any) => Number(l.chave.slice("lista:".length))).sort((a, b) => b - a) });
+    // Chaves «lista:ano:semestre»
+    if (params.has("lista")) return NextResponse.json({ semestres: Object.fromEntries((data ?? []).map((l: any) => [l.chave.split(":")[2], l.valor?.linhas ?? []])) });
+    return NextResponse.json({ anos: Array.from(new Set((data ?? []).map((l: any) => Number(l.chave.split(":")[1])))) });
   }
   // Números com comprovativos por confirmar (lista da secretaria)
   if (params.has("pendentes")) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { semestreDeCalendario } from "@/lib/propinas";
-import ListasAnteriores, { ANOS_NO_MENU } from "@/components/gestao/ListasAnteriores";
+import AnosLectivos from "@/components/gestao/AnosLectivos";
 import AbrirNoPainel from "@/components/AbrirNoPainel";
 import { apelidoNome } from "@/lib/admissao";
 import { apagarCache } from "@/lib/cache-local";
@@ -16,7 +16,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useLayoutEffect, CSSProperties, FormEvent, KeyboardEvent, useEffect, useState } from "react";
-import { Search, AlertTriangle, Bell, Book, BookOpen, BookPlus, Calendar, CalendarCheck, CalendarDays, ChevronUp, ClipboardList, Copy, ExternalLink, Eye, FileText, GraduationCap, Image as ImageIcon, Images, KeyRound, Plus, UserRound, ChevronDown, LayoutDashboard, Mail, Menu, Newspaper, PanelLeftClose, PanelLeftOpen, ScrollText, Send, Share2, ShieldCheck, Trash2, Upload, UserCheck, UserPlus, Users, Video, LogOut, X, Briefcase, CheckCircle2, MessageSquare, LayoutGrid, Ban, BarChart3, Hourglass, PauseCircle, Megaphone, Play, Wallet, History, Smartphone, Archive } from "lucide-react";
+import { Search, AlertTriangle, Bell, Book, BookOpen, BookPlus, Calendar, CalendarCheck, CalendarDays, ChevronUp, ClipboardList, Copy, ExternalLink, Eye, FileText, GraduationCap, Image as ImageIcon, Images, KeyRound, Plus, UserRound, ChevronDown, LayoutDashboard, Mail, Menu, Newspaper, PanelLeftClose, PanelLeftOpen, ScrollText, Send, Share2, ShieldCheck, Trash2, Upload, UserCheck, UserPlus, Users, Video, LogOut, X, Briefcase, CheckCircle2, MessageSquare, LayoutGrid, Ban, BarChart3, Hourglass, PauseCircle, Megaphone, Play, Wallet, Smartphone, Archive, History } from "lucide-react";
 import {
   DEFAULT_CALENDARIO,
   loadCalendario,
@@ -77,7 +77,6 @@ import type { CursoBibliotecaCodigo } from "@/lib/producao-cientifica";
 // Cada secção do painel só é descarregada quando se abre
 // A lista segue o ano lectivo: muda sozinha em Fevereiro
 const LISTA_DO_ANO = `Lista ${semestreDeCalendario().anoLectivo}`;
-const ANOS_ANTERIORES = Array.from({ length: ANOS_NO_MENU - 1 }, (_, i) => semestreDeCalendario().anoLectivo - i - 1);
 
 const SchemaInstall = dynamic(() => import("@/components/gestao/SchemaInstall"));
 const Galeria = dynamic(() => import("@/components/gestao/Galeria"));
@@ -141,10 +140,7 @@ type Section =
   | "dp-comunicados"
   | "est-estatistica"
   | "est-situacao"
-  | "lista-1"
-  | "lista-2"
-  | "lista-3"
-  | "arquivo-listas"
+  | "anos-lectivos"
   | "est-pautas"
   | "est-desistidos"
   | "est-trancados"
@@ -204,7 +200,7 @@ const NAV: NavEntry[] = [
       { id: "calendario", label: "Resumo do Calendário", icon: Calendar },
       { id: "calendario-datas", label: "Calendário Académico", icon: CalendarCheck },
       { id: "edital", label: "Edital", icon: FileText },
-      { id: "arquivo-listas", label: "Arquivo de listas", icon: Archive },
+      { id: "anos-lectivos", label: "Anos lectivos", icon: Archive },
     ],
   },
   DIRECCAO,
@@ -230,7 +226,6 @@ const NAV: NavEntry[] = [
     icon: UserRound,
     children: [
       { id: "est-situacao", label: LISTA_DO_ANO, icon: UserCheck },
-      ...ANOS_ANTERIORES.map((a, i) => ({ id: `lista-${i + 1}` as Section, label: `Lista ${a}`, icon: History })),
       { id: "est-estatistica", label: "Estatística", icon: BarChart3 },
       { id: "est-desistidos", label: "Desistidos", icon: Ban },
       { id: "est-trancados", label: "Trancaram a inscrição", icon: PauseCircle },
@@ -977,8 +972,7 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
               ["est-defenderam", "defendeu"],
             ] as const
           ).map(([id, estado]) => !ficha && section === id && <SituacaoEstudantes key={id} onAction={showNote} estado={estado} abrirFicha={abrirFicha} comEstado />)}
-          {!ficha && ANOS_ANTERIORES.map((a, i) => section === `lista-${i + 1}` && <ListasAnteriores key={a} ano={a} abrirFicha={abrirFicha} />)}
-          {!ficha && section === "arquivo-listas" && <ListasAnteriores abrirFicha={abrirFicha} />}
+          {!ficha && section === "anos-lectivos" && <AnosLectivos abrirFicha={abrirFicha} onAction={showNote} onPendentes={setPorConfirmar} />}
           {(section === "propinas" || section === "propinas-confirmar" || section === "propinas-mpesa") && (
             <PropinasGestao key={section} vista={section === "propinas-confirmar" ? "confirmar" : section === "propinas-mpesa" ? "mpesa" : "pagamentos"} onAction={showNote} onPendentes={setPorConfirmar} />
           )}
