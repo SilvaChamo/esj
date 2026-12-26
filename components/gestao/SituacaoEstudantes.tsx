@@ -19,7 +19,7 @@ const REGIMES = [
   { valor: "pos-laboral", label: "Pós-laboral" },
 ];
 
-export type FiltroEstado = "desistiu" | "trancado" | "falta" | "defendeu" | "naodefendeu";
+export type FiltroEstado = "desistiu" | "trancado" | "falta" | "defendeu";
 
 /** Uma só lista com tudo sobre cada estudante; ao clicar numa linha abre-se a ficha dele. */
 export default function SituacaoEstudantes({
@@ -28,8 +28,6 @@ export default function SituacaoEstudantes({
   estado,
   comEstado,
   abrirFicha,
-  so,
-  embutido,
 }: {
   onAction: (m: string) => void;
   /** Sem ela, a lista traz o seu próprio campo de pesquisa. */
@@ -38,10 +36,6 @@ export default function SituacaoEstudantes({
   /** Mostra a coluna do ponto de situação (menu Estudante). */
   comEstado?: boolean;
   abrirFicha: (numero: string) => void;
-  /** Só estes números (um ano lectivo) */
-  so?: Set<string>;
-  /** Dentro de outra página: a barra de filtros não encosta ao topo */
-  embutido?: boolean;
 }) {
   const [busca, setBusca] = useState("");
   const [ano, setAno] = useState("");
@@ -79,8 +73,7 @@ export default function SituacaoEstudantes({
   const termo = (pesquisa ?? busca).trim().toLowerCase();
   // Como nas pautas: apelido à frente e ordem alfabética por ele
   const visiveis = (items ?? [])
-    .filter((r) => !so || so.has(r.numero.toUpperCase()))
-    .filter((r) => !estado || (estado === "naodefendeu" ? estadoReal(r).defesa !== "defendeu" : estado === "falta" || estado === "defendeu" ? estadoReal(r).defesa === estado : r.matricula === estado))
+    .filter((r) => !estado || (estado === "falta" || estado === "defendeu" ? estadoReal(r).defesa === estado : r.matricula === estado))
     // Os estudantes das turmas são todos de Licenciatura: as turmas não guardam o nível
     .filter((r) => !nivel || nivel === "Licenciatura")
     .filter((r) => (!curso || r.curso === curso) && (!regimeFiltro || r.regime === regimeFiltro) && (!ano || String(r.ano) === ano))
@@ -92,7 +85,7 @@ export default function SituacaoEstudantes({
     <div className="w-full space-y-6">
       {missing && <SchemaInstall />}
 
-      <div className={`${embutido ? "" : "lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-navy-50 border-b border-navy-100 !px-4 sm:!px-5 !py-5"} grid gap-3 ${pesquisa === undefined ? "sm:grid-cols-2 lg:grid-cols-5" : "sm:grid-cols-4"}`}>
+      <div className={`lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-navy-50 border-b border-navy-100 !px-4 sm:!px-5 !py-5 grid gap-3 ${pesquisa === undefined ? "sm:grid-cols-2 lg:grid-cols-5" : "sm:grid-cols-4"}`}>
         {[
           { rotulo: "Nível", valor: nivel, mudar: setNivel, todos: "Todos os níveis", opcoes: NIVEIS.map((n) => ({ valor: n as string, label: n as string })) },
           { rotulo: "Curso", valor: curso, mudar: setCurso, todos: "Todos os cursos", opcoes: CURSOS_DOCENCIA.map((c) => ({ valor: c.slug as string, label: c.titulo })) },

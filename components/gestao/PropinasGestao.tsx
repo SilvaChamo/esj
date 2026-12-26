@@ -31,7 +31,7 @@ function imprimir(url: string) {
 
 type Vista = "pagamentos" | "confirmar" | "mpesa";
 
-export default function PropinasGestao({ vista, onAction, onPendentes, so, embutido }: { vista: Vista; onAction: (m: string) => void; onPendentes: (n: number) => void; so?: Set<string>; embutido?: boolean }) {
+export default function PropinasGestao({ vista, onAction, onPendentes }: { vista: Vista; onAction: (m: string) => void; onPendentes: (n: number) => void }) {
   const [linhas, setLinhas] = useState<Linha[] | null>(null);
   const [alunos, setAlunos] = useState(new Map<string, EstudanteSituacao>());
   const [alunosLidos, setAlunosLidos] = useState(false);
@@ -106,7 +106,7 @@ export default function PropinasGestao({ vista, onAction, onPendentes, so, embut
 
   const termo = busca.trim().toLowerCase();
   // Um estudante por número, esteja na lista de estudantes ou só nos pagamentos
-  const numeros = Array.from(new Set(Array.from(alunos.keys()).concat((linhas ?? []).map((l) => l.numero)))).filter((n) => !so || so.has(n.toUpperCase()));
+  const numeros = Array.from(new Set(Array.from(alunos.keys()).concat((linhas ?? []).map((l) => l.numero))));
   // Semestres vencidos sem pagamento: são dívida, haja registo ou não
   const devidos = new Map(
     numeros.map((n) => {
@@ -179,7 +179,7 @@ export default function PropinasGestao({ vista, onAction, onPendentes, so, embut
   return (
     <div className="w-full space-y-6">
       {vista !== "confirmar" && (
-        <div className={`${embutido ? "" : "lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-navy-50 border-b border-navy-100 !px-4 sm:!px-5 !py-5"} grid gap-3 sm:grid-cols-3`}>
+        <div className="lg:sticky lg:top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-navy-50 border-b border-navy-100 !px-4 sm:!px-5 !py-5 grid gap-3 sm:grid-cols-3">
           {[
             { rotulo: "Curso", valor: curso, mudar: setCurso, todos: "Todos os cursos", opcoes: CURSOS_DOCENCIA.map((c) => ({ valor: c.slug as string, label: c.titulo })) },
             { rotulo: "Regime", valor: regime, mudar: setRegime, todos: "Todos os regimes", opcoes: REGIMES },

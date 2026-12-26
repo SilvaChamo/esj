@@ -55,5 +55,5 @@
 
 ## Listas de estudantes por ano lectivo (Silva, 26/12/2026)
 
-- No menu Estudante só há a lista do ano em curso, em primeiro. Os outros anos vêem-se em «Anos lectivos», no menu Ano lectivo, com selector de ano e separadores: 1º Semestre, 2º Semestre, Propinas, Defenderam, Não defenderam e Situação
+- No menu Estudante só há a lista do ano em curso, em primeiro. Os outros anos vêem-se em «Anos lectivos», no menu Ano lectivo, numa só lista com os selectores Ano, Semestre, Situação e Propinas, sem separadores
 - O botão de abrir a ficha nestas listas é a palavra «VER», sem ícone

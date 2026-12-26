@@ -972,7 +972,7 @@ export default function GestaoDashboard({ ficha: fichaDaRota, secaoInicial }: { 
               ["est-defenderam", "defendeu"],
             ] as const
           ).map(([id, estado]) => !ficha && section === id && <SituacaoEstudantes key={id} onAction={showNote} estado={estado} abrirFicha={abrirFicha} comEstado />)}
-          {!ficha && section === "anos-lectivos" && <AnosLectivos abrirFicha={abrirFicha} onAction={showNote} onPendentes={setPorConfirmar} />}
+          {!ficha && section === "anos-lectivos" && <AnosLectivos abrirFicha={abrirFicha} />}
           {(section === "propinas" || section === "propinas-confirmar" || section === "propinas-mpesa") && (
             <PropinasGestao key={section} vista={section === "propinas-confirmar" ? "confirmar" : section === "propinas-mpesa" ? "mpesa" : "pagamentos"} onAction={showNote} onPendentes={setPorConfirmar} />
           )}
