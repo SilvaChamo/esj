@@ -880,10 +880,7 @@ export default function EstudanteDashboard({
               const isRegularizado = perfil?.regularizado !== false;
               return (
                 <div
-                  className={`-mx-4 -mt-4 sm:-mx-5 sm:-mt-5 px-4 sm:px-5 py-4 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-5 transition-all ${isRegularizado
-                      ? "bg-gradient-to-r from-[#1b3158] to-[#27426f] text-white"
-                      : "bg-gradient-to-r from-[#1b3158] via-crimson/30 to-[#27426f] text-white border-b-2 border-crimson/60 shadow-crimson/20"
-                    }`}
+                  className={`-mx-4 -mt-4 sm:-mx-5 sm:-mt-5 px-4 sm:px-5 py-4 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-5 transition-all bg-gradient-to-r from-navy-900 via-navy-800 to-navy-900 text-white${isRegularizado ? "" : " border-b-2 border-crimson/60"}`}
                 >
                   <div className="flex items-center gap-5">
                     <div className="relative h-16 w-16 rounded-full bg-leaf flex items-center justify-center text-white font-bold text-2xl shadow-inner border-2 border-white/20 shrink-0 overflow-hidden">
@@ -1159,7 +1156,7 @@ export default function EstudanteDashboard({
               <div className="hidden lg:block overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="bg-navy-900/5 border-b border-navy-100 text-navy-900 font-bold uppercase tracking-wider">
+                    <tr className="gestao-list-header !bg-[#e1e9f4]">
                       <th className="p-4">Cadeira / Disciplina</th>
                       <th className="p-4">Lançado</th>
                       <th className="p-4">Ano & Semestre</th>
